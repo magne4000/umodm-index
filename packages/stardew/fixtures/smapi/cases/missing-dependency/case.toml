@@ -16,3 +16,4 @@ status = "missing_dependency"
 severity = "error"
 mod = "east_scarp"
 note = "no library mod provides spacechase0.SpaceCore"
+
