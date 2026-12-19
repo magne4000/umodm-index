@@ -59,8 +59,9 @@ Most games need data only.
    maintainer reviews it.
 
 **Changing a package.** A published version never changes: a change to what
-it ships (`umodm.toml`, its game file, its built `package.wasm`) needs a
-higher version. Fixtures may change without one. Bump MAJOR when a change can
+it ships (`umodm.toml`, its game file, its code) needs a higher version. CI
+compares a published version's manifest and game file with the snapshot, and
+its code with its tag, `<id>@<version>`. Fixtures may change without one. Bump MAJOR when a change can
 break a user's profiles or journal, MINOR for additions, PATCH for fixes
 (PLUGINS §5).
 
@@ -69,9 +70,10 @@ can share is better than code one package owns. A package's own code is Rust,
 in `packages/<id>/wasm/`, a member of this workspace, built for
 `wasm32-unknown-unknown` with the toolchain `rust-toolchain.toml` pins, from
 the WIT in `wit/` (PLUGINS §7). `umodm package check` builds it and writes
-`package.wasm` at the package's root, with the same bytes CI gets. Its
-manifest lists what it exports in `[[provides]]`, and each export needs a
-fixture case that calls it.
+`package.wasm` at the package's root. Another machine than CI's may build
+other bytes from the same source; CI's build is the one that ships. The
+manifest lists what the code exports in `[[provides]]`, and each export needs
+a fixture case that calls it.
 
 ## CI
 
@@ -82,6 +84,7 @@ runs:
 ```sh
 umodm package check packages/<id>       # the package the pull request changes
 umodm index check . --last <last>       # unique ids; each version unchanged, or new and higher
+git diff <id>@<version> -- packages/<id> # a published version's code is its tag's
 python3 umodm/tools/check.py --index .  # the corpus against the packages
 ```
 

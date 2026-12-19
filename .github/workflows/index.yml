@@ -104,6 +104,22 @@ jobs:
       - name: Check the index
         run: umodm index check . ${{ steps.last.outputs.args }}
 
+      # A published version's code is its tag's: another machine than CI's
+      # may build other bytes, so its sources are compared, not its build.
+      - name: Published versions are unchanged
+        run: |
+          umodm --json index check . ${{ steps.last.outputs.args }} \
+            | jq -r '.report.packages[] | select(.new | not) | "\(.id)@\(.version)"' \
+            | while read -r tag; do
+                id="${tag%@*}"
+                if ! git diff --quiet "refs/tags/$tag" HEAD -- "packages/$id" \
+                  ":(exclude)packages/$id/fixtures"; then
+                  echo "::error::packages/$id changed since $tag: raise its version"
+                  git diff --stat "refs/tags/$tag" HEAD -- "packages/$id"
+                  exit 1
+                fi
+              done
+
       - name: Check the corpus against the index
         run: python3 umodm/tools/check.py --index .
 
