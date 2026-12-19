@@ -1,0 +1,27 @@
+schema = 1
+game = "minecraft"
+
+[tree]
+dirs = ["mods", "config", "libraries"]
+
+[[hook]]
+id = "fabric-loader"
+present = false
+
+[[mod]]
+id = "fabric_api"
+name = "Fabric API"
+files = ["fabric-api-0.115.0.jar"]
+provides = "fabric-api@0.115"
+
+[[mod]]
+id = "create"
+name = "Create"
+files = ["create-6.0.0.jar", "config/create-server.toml"]
+depends = "fabric-api@>=0.110"
+
+[[mod]]
+id = "create_beta"
+name = "Create (beta)"
+files = ["create-6.1.0-beta.jar"]
+depends = "cloth-config@>=15"

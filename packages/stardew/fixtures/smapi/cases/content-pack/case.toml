@@ -1,0 +1,73 @@
+schema = 1
+
+# The profile asks for a content pack; the plan adds the framework it needs,
+# installs SMAPI, and seeds the pack's config.json, which is the user's from
+# then on.
+
+[profile]
+name = "content-pack"
+mods = ["seasonal_outfits"]
+
+[expect]
+status = "ready"
+verification = "runtime_log"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "smapi"
+files = ["game:StardewModdingAPI.exe", "game:StardewModdingAPI.dll"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "content_patcher:ContentPatcher/manifest.json"
+target = "game:Mods/ContentPatcher/manifest.json"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "content_patcher:ContentPatcher/ContentPatcher.dll"
+target = "game:Mods/ContentPatcher/ContentPatcher.dll"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "seasonal_outfits:SeasonalOutfits/manifest.json"
+target = "game:Mods/SeasonalOutfits/manifest.json"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "seasonal_outfits:SeasonalOutfits/content.json"
+target = "game:Mods/SeasonalOutfits/content.json"
+
+[[expect.effect]]
+seq = 5
+kind = "seed_config"
+src = "seasonal_outfits:SeasonalOutfits/config.json"
+target = "game:Mods/SeasonalOutfits/config.json"
+
+# The added dependency enters the manager's order just before its dependent.
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["content_patcher", "seasonal_outfits"]
+
+[[expect.finding]]
+status = "dependency_added"
+severity = "info"
+mod = "content_patcher"
+note = "pulled in by seasonal_outfits: Pathoschild.ContentPatcher@>=2.0"
+
+[[expect.file]]
+path = "game:StardewModdingAPI.exe"
+text = "hook smapi StardewModdingAPI.exe\n"
+
+[[expect.file]]
+path = "game:Mods/SeasonalOutfits/config.json"
+text = "seasonal_outfits:SeasonalOutfits/config.json\n"

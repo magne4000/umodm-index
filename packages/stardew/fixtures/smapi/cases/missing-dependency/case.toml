@@ -1,0 +1,18 @@
+schema = 1
+
+# Nothing in the library provides SpaceCore. SMAPI would skip the mod at
+# load; the plan refuses it first, and says why.
+
+[profile]
+name = "missing-dependency"
+mods = ["east_scarp"]
+
+[expect]
+status = "refused"
+reason = "unresolved dependency spacechase0.SpaceCore@>=1.20 required by east_scarp"
+
+[[expect.finding]]
+status = "missing_dependency"
+severity = "error"
+mod = "east_scarp"
+note = "no library mod provides spacechase0.SpaceCore"

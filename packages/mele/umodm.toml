@@ -1,0 +1,8 @@
+id = "mele"
+version = "0.1.0"
+api = "1.0"
+games = ["mele"]
+
+[[provides]]
+kind = "transform"
+name = "pcc_merge"

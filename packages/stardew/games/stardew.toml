@@ -1,0 +1,48 @@
+schema = 1
+
+# SMAPI loads every mod folder under Mods/, one folder per mod, and orders the
+# mods from the dependencies each manifest.json declares: no file records an
+# order. A mod's config.json belongs to the user once written, so mod content
+# never overwrites it: a clean update would reset the user's settings.
+
+[game]
+id = "stardew"
+title = "Stardew Valley"
+family = "unity_loader"
+
+[stores]
+steam = "413150"
+
+[roots]
+game = "%GAME%"
+
+# Each mod has a folder of its own, so two mods rarely ship one path; when
+# they do, the manager's order picks the winner.
+[[plane]]
+id = "mods"
+substance = "content"
+root = "game:Mods"
+collision = "override"
+install = ["raw_layout"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+route = [
+  { glob = "*/config.json", as = "copy_once" },
+  { glob = "**", as = "link" },
+]
+
+# SMAPI is an artifact the manager installs beside the game, not a dependency
+# it only checks.
+[[hook]]
+id = "smapi"
+kind = "smapi"
+files = ["StardewModdingAPI.exe", "StardewModdingAPI.dll"]
+
+# SMAPI's log says which mods loaded, and which it skipped and why.
+[verify]
+mode = "runtime_log"
+
+[undo]
+model = "reversible"

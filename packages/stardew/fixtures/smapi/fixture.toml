@@ -1,0 +1,33 @@
+schema = 1
+game = "stardew"
+
+[tree]
+dirs = ["Mods", "Content"]
+files = ["Stardew Valley.dll"]
+
+[[hook]]
+id = "smapi"
+present = false
+
+[[mod]]
+id = "content_patcher"
+name = "Content Patcher"
+files = ["ContentPatcher/manifest.json", "ContentPatcher/ContentPatcher.dll"]
+provides = "Pathoschild.ContentPatcher@2.4.0"
+
+# A content pack: data for Content Patcher, and a config.json the user edits.
+[[mod]]
+id = "seasonal_outfits"
+name = "Seasonal Outfits"
+files = [
+  "SeasonalOutfits/manifest.json",
+  "SeasonalOutfits/content.json",
+  "SeasonalOutfits/config.json",
+]
+depends = "Pathoschild.ContentPatcher@>=2.0"
+
+[[mod]]
+id = "east_scarp"
+name = "East Scarp"
+files = ["EastScarp/manifest.json"]
+depends = "spacechase0.SpaceCore@>=1.20"

@@ -1,0 +1,38 @@
+schema = 1
+game = "mele"
+
+[tree]
+dirs = ["BIOGame/DLC", "BIOGame/CookedPCConsole"]
+files = ["BIOGame/CookedPCConsole/BioGame.pcc"]
+
+# MountPriority lives inside each Mount.dlc. The plan never reads bytes, so the
+# format adapter compiles the value into the library when it stages the mod
+# (SPEC §4).
+[[mod]]
+id = "egm"
+name = "Expanded Galaxy Mod"
+metadata = { "DLC_MOD_EGM/Mount.dlc" = { MountPriority = 4500 } }
+[[mod.sub]]
+id = "DLC_MOD_EGM"
+files = ["Mount.dlc", "CookedPCConsole/BioP_EGM.pcc"]
+[[mod.merge]]
+target = "game:BIOGame/CookedPCConsole/BioGame.pcc"
+records = ["SFXGameContent.SFXPowerCustomAction_EGM"]
+
+[[mod]]
+id = "spectre"
+name = "Spectre Expansion"
+metadata = { "DLC_MOD_SPECTRE/Mount.dlc" = { MountPriority = 5200 } }
+[[mod.sub]]
+id = "DLC_MOD_SPECTRE"
+files = ["Mount.dlc", "CookedPCConsole/BioP_Spectre.pcc"]
+[[mod.merge]]
+target = "game:BIOGame/CookedPCConsole/BioGame.pcc"
+records = ["SFXGameContent.SFXPowerCustomAction_Spectre"]
+
+[[mod]]
+id = "egm_patch"
+name = "EGM Community Patch"
+[[mod.merge]]
+target = "game:BIOGame/CookedPCConsole/BioGame.pcc"
+records = ["SFXGameContent.SFXPowerCustomAction_EGM"]

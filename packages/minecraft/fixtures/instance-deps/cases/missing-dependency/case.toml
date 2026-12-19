@@ -1,0 +1,19 @@
+schema = 1
+
+# Nothing in the library provides cloth-config, so the plan is refused. The
+# alternative - deploy and let the loader crash - is the behaviour every
+# existing manager ships, and it is the single worst thing about them.
+
+[profile]
+name = "missing-dependency"
+mods = ["create_beta"]
+
+[expect]
+status = "refused"
+reason = "unresolved dependency cloth-config@>=15 required by create_beta"
+
+[[expect.finding]]
+status = "missing_dependency"
+severity = "error"
+mod = "create_beta"
+note = "no library mod provides cloth-config"

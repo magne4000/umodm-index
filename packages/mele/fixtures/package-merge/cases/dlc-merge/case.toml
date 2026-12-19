@@ -1,0 +1,67 @@
+schema = 1
+
+# Two mods, both merging into BioGame.pcc, different records: allowed, and the
+# plan carries two merge effects against the same target. Same container is
+# not a conflict; same record is.
+
+[profile]
+name = "dlc-merge"
+mods = ["egm", "spectre"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "egm:DLC_MOD_EGM/Mount.dlc"
+target = "game:BIOGame/DLC/DLC_MOD_EGM/Mount.dlc"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "egm:DLC_MOD_EGM/CookedPCConsole/BioP_EGM.pcc"
+target = "game:BIOGame/DLC/DLC_MOD_EGM/CookedPCConsole/BioP_EGM.pcc"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "spectre:DLC_MOD_SPECTRE/Mount.dlc"
+target = "game:BIOGame/DLC/DLC_MOD_SPECTRE/Mount.dlc"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "spectre:DLC_MOD_SPECTRE/CookedPCConsole/BioP_Spectre.pcc"
+target = "game:BIOGame/DLC/DLC_MOD_SPECTRE/CookedPCConsole/BioP_Spectre.pcc"
+
+[[expect.effect]]
+seq = 4
+kind = "merge_package"
+src = "egm"
+target = "game:BIOGame/CookedPCConsole/BioGame.pcc"
+records = ["SFXGameContent.SFXPowerCustomAction_EGM"]
+
+[[expect.effect]]
+seq = 5
+kind = "merge_package"
+src = "spectre"
+target = "game:BIOGame/CookedPCConsole/BioGame.pcc"
+records = ["SFXGameContent.SFXPowerCustomAction_Spectre"]
+
+# Derived from each DLC's Mount.dlc, so nothing is written; the order is still
+# resolved and reported.
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "dlc"
+carrier = "metadata:BIOGame/DLC/DLC_MOD_*/Mount.dlc#MountPriority"
+write = false
+entries = ["DLC_MOD_EGM", "DLC_MOD_SPECTRE"]
+
+# The transform appends each merge to the shipped package, in mod order.
+[[expect.file]]
+path = "game:BIOGame/CookedPCConsole/BioGame.pcc"
+text = "shipped BIOGame/CookedPCConsole/BioGame.pcc\n+egm: SFXGameContent.SFXPowerCustomAction_EGM\n+spectre: SFXGameContent.SFXPowerCustomAction_Spectre\n"

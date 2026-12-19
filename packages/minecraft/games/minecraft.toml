@@ -1,0 +1,54 @@
+schema = 1
+
+# The target is derived, not discovered: (game build x loader build) gives an
+# instance directory, and the loader is an artifact the manager installs into
+# it. Mods are jars in mods/, and the loader orders them from the
+# dependencies they declare: no game file records the list. A dependency is
+# resolved before the plan, and a missing one refuses the plan instead of
+# giving a game that crashes on startup.
+
+[game]
+id = "minecraft"
+title = "Minecraft Java Edition"
+family = "instance"
+
+[roots]
+instance = "%INSTANCE%"
+
+[instance]
+dir = "survival"
+base = { game = "1.21.1", loader = "fabric@0.16.9" }
+
+# The loader reads every jar in mods/; which one wins a clash is the manager's
+# own order, with a dependency before its dependents (SPEC §4).
+[[plane]]
+id = "mods"
+substance = "content"
+root = "instance:mods"
+collision = "override"
+install = ["jar"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Mods write their configs on first start: a config is the user's once
+# written, so mod content never overwrites it.
+[[plane]]
+id = "config"
+substance = "data"
+root = "instance:config"
+collision = "copy_once"
+
+[[hook]]
+id = "fabric-loader"
+kind = "preloader"
+files = [
+  "libraries/net/fabricmc/fabric-loader/0.16.9/fabric-loader-0.16.9.jar",
+]
+
+[verify]
+mode = "runtime_log"
+
+[undo]
+model = "reversible"

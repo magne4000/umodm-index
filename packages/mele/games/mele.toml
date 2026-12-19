@@ -1,0 +1,43 @@
+schema = 1
+
+# Install is not extraction. A mod here either lays down a DLC folder or merges
+# records into a cooked package, and "two mods write the same record" is an
+# error while "two mods write different records into the same package" is the
+# normal, expected case. Undo needs a journal and a backup, because the merge
+# mutates a shipped binary.
+
+[game]
+id = "mele"
+title = "Mass Effect Legendary Edition"
+family = "package_merge"
+
+[stores]
+steam = "1328670"
+
+[roots]
+game = "%GAME%"
+
+[[plane]]
+id = "dlc"
+substance = "content"
+root = "game:BIOGame/DLC"
+collision = "error"
+install = ["moddesc"]
+order = "metadata"
+carrier = "metadata:BIOGame/DLC/DLC_MOD_*/Mount.dlc#MountPriority"
+write = false
+semantics = "mount_priority_ascending"
+
+[[plane]]
+id = "cooked"
+substance = "binary"
+root = "game:BIOGame/CookedPCConsole"
+collision = "accumulate"
+install = ["moddesc"]
+transform = "mele/pcc_merge"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "journaled_backup"

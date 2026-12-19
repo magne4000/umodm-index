@@ -1,0 +1,19 @@
+schema = 1
+
+# Same record, two mods. A merge cannot express "both": the second write would
+# silently win inside the package, so the plan refuses and names the record.
+
+[profile]
+name = "record-collision"
+mods = ["egm", "egm_patch"]
+
+[expect]
+status = "refused"
+reason = "two mods merge the same record into the same package"
+
+[[expect.conflict]]
+target = "game:BIOGame/CookedPCConsole/BioGame.pcc"
+plane = "cooked"
+resolution = "error"
+contenders = ["egm", "egm_patch"]
+reason = "record SFXGameContent.SFXPowerCustomAction_EGM is claimed twice"

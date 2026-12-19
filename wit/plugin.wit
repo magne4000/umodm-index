@@ -1,0 +1,73 @@
+// The umodm plugin API (PLUGINS.md §7.3). The package version is the plugin
+// API version: `api = "1.0"` in a manifest is `@1.0.0` here. Adding a function
+// bumps MINOR; removing, renaming or changing one bumps MAJOR (PLUGINS.md §5).
+//
+// Structured values cross as JSON text, with SPEC's field names. Bytes cross
+// as `list<u8>`. `name` is the entry's `provides` name, so one component can
+// serve several.
+package umodm:plugin@1.0.0;
+
+/// The only import a component may have.
+interface log {
+  log: func(message: string);
+}
+
+/// A game's own mod format.
+interface format {
+  record file { path: string, bytes: list<u8> }
+  /// `paths`: every file of the unpacked artifact. `files`: the bytes of those
+  /// the manifest's `reads` matches. Returns the mod as JSON (SPEC §12
+  /// `[[mod]]`), or none when the artifact is not this format.
+  compile: func(name: string, paths: list<string>, files: list<file>)
+    -> result<option<string>, string>;
+}
+
+/// An order semantics (SPEC §4).
+interface order {
+  record resolved { entries: list<string>, last-wins: bool }
+  /// `input`: a JSON object. `plane`: the plane's id. `targets`: each
+  /// target of the plan's mods on the plane, `{"path", "mods"}`, with the
+  /// mods writing it in the plan's order. `installed`: the installation's
+  /// files under the plane root. `order`: the profile's order for the
+  /// plane, or null. `dependencies`: each of those mods' id to the ids of
+  /// the plan's mods it needs. `params`: `semantics_params`. Paths are game
+  /// paths, `game:Data/a.esp`. Each entry returned names a mod, one of its
+  /// subs or one of its files.
+  resolve: func(name: string, input: string) -> result<resolved, string>;
+}
+
+/// An order writer (SPEC §4).
+interface writer {
+  render: func(name: string, entries: list<string>, prior: option<list<u8>>,
+    params: string) -> result<list<u8>, string>;
+}
+
+/// Merges, repacks and compiles (SPEC §3, §7).
+interface transform {
+  record input { name: string, bytes: list<u8> }
+  /// `effect`: the effect as JSON (SPEC §7). `inputs`: the library files its
+  /// `src` names, every file of the mod for a whole mod, each named
+  /// `<mod id>:<member path>`; then the plane's `transform_inputs`, each
+  /// named by its game path.
+  apply: func(name: string, effect: string, prior: option<list<u8>>,
+    inputs: list<input>, params: string) -> result<list<u8>, string>;
+}
+
+/// A patch op (SPEC §7).
+interface patch {
+  /// What overlap detection compares.
+  selector: func(name: string, expr: string) -> result<string, string>;
+  apply: func(name: string, target: list<u8>, expr: string, patch: list<u8>)
+    -> result<list<u8>, string>;
+}
+
+/// Every interface. A package's crate declares its own world: it imports
+/// `log` at most, and exports the interfaces its `provides` entries need.
+world plugin {
+  import log;
+  export format;
+  export order;
+  export writer;
+  export transform;
+  export patch;
+}

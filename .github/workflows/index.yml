@@ -1,0 +1,186 @@
+# The index's CI (PLUGINS.md §9, §10). On a pull request: the checks of the
+# package it changes, the index's own checks, and the corpus lint. On main:
+# the same, then the next snapshot is built from the last one, signed,
+# checked as the app checks it, and published as the latest release, where
+# the app downloads it.
+name: index
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One run at a time on main, so two snapshots never take one serial.
+concurrency:
+  group: index-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  # Where the app downloads the snapshot from: the latest release.
+  UMODM_INDEX_URL: https://github.com/${{ github.repository }}/releases/latest/download
+  CARGO_TERM_COLOR: always
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  index:
+    runs-on: ubuntu-24.04
+    permissions:
+      # Tags and releases, on main only.
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # umodm is private: a read-only deploy key checks out the commit
+      # umodm.rev pins. Pull requests from forks get no secrets, so their
+      # CI cannot run until umodm is public.
+      - name: Read the pinned umodm
+        id: umodm
+        run: echo "rev=$(tr -d '[:space:]' < umodm.rev)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with:
+          repository: magne4000/umodm
+          ref: ${{ steps.umodm.outputs.rev }}
+          path: umodm
+          ssh-key: ${{ secrets.UMODM_DEPLOY_KEY }}
+          persist-credentials: false
+
+      - name: Install the pinned toolchains
+        run: |
+          rustup toolchain install
+          (cd umodm && rustup toolchain install)
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            umodm -> target
+            . -> target
+
+      # The build embeds the index's URL and public key, as a release does.
+      - name: Build umodm
+        working-directory: umodm
+        run: |
+          UMODM_INDEX_KEY="$(tail -n 1 ../minisign.pub)" cargo build --locked -p umodm-cli
+          echo "$PWD/target/debug" >> "$GITHUB_PATH"
+
+      - name: The WIT is the pinned umodm's
+        run: cmp wit/plugin.wit umodm/crates/plugin-host/wit/plugin.wit
+
+      - name: Download the last snapshot
+        id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 \
+            --exclude-drafts --exclude-pre-releases --json tagName --jq '.[0].tagName // ""')"
+          if [ -n "$tag" ]; then
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" \
+              --pattern 'snapshot.tar*' --dir "$RUNNER_TEMP/last"
+            echo "args=--last $RUNNER_TEMP/last" >> "$GITHUB_OUTPUT"
+          else
+            echo "No snapshot is published yet."
+          fi
+
+      - name: Check the package the pull request changes
+        if: github.event_name == 'pull_request'
+        run: |
+          changed="$(git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" -- packages/ \
+            | cut -d/ -f2 | sort -u)"
+          if [ "$(printf '%s' "$changed" | grep -c .)" -gt 1 ]; then
+            echo "::error::A pull request changes one package; this one changes:" $changed
+            exit 1
+          fi
+          for id in $changed; do
+            if [ -d "packages/$id" ]; then umodm package check "packages/$id"; fi
+          done
+
+      - name: Check the index
+        run: umodm index check . ${{ steps.last.outputs.args }}
+
+      - name: Check the corpus against the index
+        run: python3 umodm/tools/check.py --index .
+
+      - name: Build the next snapshot
+        id: build
+        if: github.event_name != 'pull_request'
+        run: |
+          out="$RUNNER_TEMP/out"
+          umodm --json index build . ${{ steps.last.outputs.args }} --out "$out" \
+            | tee "$RUNNER_TEMP/build.json"
+          serial="$(jq -r '.report.built // empty' "$RUNNER_TEMP/build.json")"
+          if [ -z "$serial" ]; then
+            echo "No version is new: nothing to publish."
+            exit 0
+          fi
+          jq -r '.report.packages[] | select(.new) | "\(.id)@\(.version)"' \
+            "$RUNNER_TEMP/build.json" > "$RUNNER_TEMP/tags"
+          echo "serial=$serial" >> "$GITHUB_OUTPUT"
+          echo "out=$out" >> "$GITHUB_OUTPUT"
+
+      - name: Install minisign
+        if: steps.build.outputs.serial
+        run: sudo apt-get install --yes --no-install-recommends minisign
+
+      # The secret key lives only in this step's environment and a file
+      # removed right after.
+      - name: Sign the snapshot
+        if: steps.build.outputs.serial
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+          OUT: ${{ steps.build.outputs.out }}
+          SERIAL: ${{ steps.build.outputs.serial }}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/minisign.key"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$MINISIGN_SECRET_KEY" > "$key"
+          minisign -S -s "$key" -m "$OUT/snapshot.tar" -t "umodm-index snapshot $SERIAL"
+
+      # The app's own checks: the signature against the embedded key, every
+      # hash, and every package as published.
+      - name: Check the signed snapshot as the app does
+        if: steps.build.outputs.serial
+        env:
+          OUT: ${{ steps.build.outputs.out }}
+        run: |
+          umodm --json index check . --last "$OUT" | tee "$RUNNER_TEMP/signed.json"
+          jq -e '.report.packages | all(.new | not)' "$RUNNER_TEMP/signed.json"
+
+      - name: Publish the snapshot
+        if: steps.build.outputs.serial
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUT: ${{ steps.build.outputs.out }}
+          SERIAL: ${{ steps.build.outputs.serial }}
+        run: |
+          while read -r tag; do
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "refs/tags/$tag"
+          done < "$RUNNER_TEMP/tags"
+          gh release create "snapshot-$SERIAL" "$OUT/snapshot.tar" "$OUT/snapshot.tar.minisig" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Snapshot $SERIAL" \
+            --notes "Adds $(paste -sd ' ' "$RUNNER_TEMP/tags")."
+
+      # The end-to-end proof: a fresh app downloads the latest release,
+      # verifies it, and loads every package's game.
+      - name: Refresh from the published snapshot
+        if: steps.build.outputs.serial
+        run: |
+          data="$RUNNER_TEMP/app"
+          umodm --data-dir "$data" package refresh
+          umodm --data-dir "$data" package list
+          umodm --data-dir "$data" --json package list > "$RUNNER_TEMP/list.json"
+          for dir in packages/*/; do
+            id="$(basename "$dir")"
+            jq -e --arg id "$id" '[.. | objects | select(has("game")) | .game] | index($id)' \
+              "$RUNNER_TEMP/list.json" > /dev/null \
+              || { echo "::error::The app does not list $id"; exit 1; }
+          done

@@ -1,0 +1,63 @@
+schema = 1
+
+# The profile asks for one mod; the plan installs two, and says why. The config
+# file is copy-once: it seeds a default that mod content never overwrites
+# afterwards, so it is a seed effect, not a linked file.
+
+[profile]
+name = "fabric-pack"
+mods = ["create"]
+
+[expect]
+status = "ready"
+verification = "runtime_log"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "fabric-loader"
+files = [
+  "instance:libraries/net/fabricmc/fabric-loader/0.16.9/fabric-loader-0.16.9.jar",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "fabric_api:fabric-api-0.115.0.jar"
+target = "instance:mods/fabric-api-0.115.0.jar"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "create:create-6.0.0.jar"
+target = "instance:mods/create-6.0.0.jar"
+
+[[expect.effect]]
+seq = 3
+kind = "seed_config"
+src = "create:config/create-server.toml"
+target = "instance:config/create-server.toml"
+
+# The added dependency enters the manager's order just before its dependent.
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["fabric_api", "create"]
+
+[[expect.finding]]
+status = "dependency_added"
+severity = "info"
+mod = "fabric_api"
+note = "pulled in by create: fabric-api@>=0.110"
+
+[[expect.file]]
+path = "instance:config/create-server.toml"
+text = "create:config/create-server.toml\n"
+
+[[expect.file]]
+path = "instance:mods/fabric-api-0.115.0.jar"
+sha256 = "4f5931dbb77e30124109522a93f095bf1a507eade6485f2f3c5c4873265a6ab2"

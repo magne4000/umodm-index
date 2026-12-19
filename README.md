@@ -1,0 +1,109 @@
+# umodm-index
+
+The package index of [umodm](https://github.com/magne4000/umodm): one plugin
+package per game. CI checks every pull request; on merge it builds the next
+snapshot of the index, signs it, and publishes it as this repo's latest
+release, where umodm downloads it (`PLUGINS.md` §8 to §10 in the umodm repo).
+
+```text
+packages/<id>/            one package (PLUGINS.md §3)
+  umodm.toml              its manifest: id, version, api, games, provides
+  games/<id>.toml         the game definition (SPEC.md §12)
+  fixtures/<name>/        conformance fixtures: fixture.toml, cases/<case>/case.toml
+  wasm/                   optional: the Rust crate built into package.wasm
+wit/plugin.wit            the plugin API's WIT, a copy of umodm's
+Cargo.toml                the workspace of every wasm/ crate; Cargo.lock pins it
+rust-toolchain.toml       the one toolchain package code builds with
+minisign.pub              the public key snapshots are signed with
+umodm.rev                 the umodm commit CI builds and checks with
+```
+
+| Package | Game | Code |
+|---|---|---|
+| `minecraft` | Minecraft Java Edition | none |
+| `stardew` | Stardew Valley | none |
+| `mele` | Mass Effect Legendary Edition | `pcc_merge`, a transform; a stand-in that appends one line per merge until a real merge of cooked packages exists |
+
+## Adding a game
+
+Most games need data only.
+
+1. Find a game that works like yours: a package here, or a game of the same
+   corpus family in umodm's `corpus/corpus.toml`, or one of umodm's
+   `fixtures/`.
+2. Create `packages/<game id>/umodm.toml`:
+
+   ```toml
+   id = "<game id>"
+   version = "0.1.0"
+   api = "1.0"
+   games = ["<game id>"]
+   ```
+
+3. Write `packages/<game id>/games/<game id>.toml`: roots, planes, hooks,
+   verification and undo (SPEC §2 to §12). Pick install contracts, order
+   semantics and writers from umodm's built-ins, by name (PLUGINS §6).
+4. Add a fixture, `fixtures/<name>/fixture.toml`, with `game = "<game id>"`,
+   a fake `[tree]`, which `[[hook]]`s are present, and a few fake `[[mod]]`s;
+   then at least one case, `fixtures/<name>/cases/<case>/case.toml`, with the
+   plan you expect (SPEC §13), and `[[expect.file]]` for what applying it
+   leaves. Fixture files are small and made up: never game files or mod
+   files.
+5. Check it:
+
+   ```sh
+   umodm package check packages/<game id>
+   ```
+
+6. Open a pull request that changes this one package. CI must pass, then a
+   maintainer reviews it.
+
+**Changing a package.** A published version never changes: a change to what
+it ships (`umodm.toml`, its game file, its built `package.wasm`) needs a
+higher version. Fixtures may change without one. Bump MAJOR when a change can
+break a user's profiles or journal, MINOR for additions, PATCH for fixes
+(PLUGINS §5).
+
+**Code.** When no built-in fits, open an issue first: a built-in two games
+can share is better than code one package owns. A package's own code is Rust,
+in `packages/<id>/wasm/`, a member of this workspace, built for
+`wasm32-unknown-unknown` with the toolchain `rust-toolchain.toml` pins, from
+the WIT in `wit/` (PLUGINS §7). `umodm package check` builds it and writes
+`package.wasm` at the package's root, with the same bytes CI gets. Its
+manifest lists what it exports in `[[provides]]`, and each export needs a
+fixture case that calls it.
+
+## CI
+
+`.github/workflows/index.yml` builds the umodm commit `umodm.rev` names, with
+this index's URL and key embedded, as a release does. On a pull request it
+runs:
+
+```sh
+umodm package check packages/<id>       # the package the pull request changes
+umodm index check . --last <last>       # unique ids; each version unchanged, or new and higher
+python3 umodm/tools/check.py --index .  # the corpus against the packages
+```
+
+`<last>` holds the latest release's `snapshot.tar` and `snapshot.tar.minisig`,
+which umodm verifies as the app does. On main, CI then runs `umodm index
+build`, which checks each new version and adds it to the last snapshot, signs
+the result with minisign, checks it as the app does, tags each new version
+`<id>@<version>`, and publishes the release `snapshot-<serial>`. A fresh
+umodm then refreshes from it and must list every package's game.
+
+umodm is private for now: CI checks it out with a read-only deploy key, the
+`UMODM_DEPLOY_KEY` secret, so pull requests from forks cannot run CI yet.
+
+## Signing
+
+Snapshots are signed with one minisign key, key id `AB42E4DE58FD6410`.
+`minisign.pub` holds its public half, which umodm embeds through
+`UMODM_INDEX_KEY`. Its secret half lives only in the `MINISIGN_SECRET_KEY`
+Actions secret. To rotate it, a umodm release embeds the new key next to the
+old one, and CI switches once every supported app has it (PLUGINS §10).
+
+## Licence
+
+Everything in this repo is under the MIT licence or the Apache License 2.0,
+at your option: `LICENSE-MIT`, `LICENSE-APACHE`.
