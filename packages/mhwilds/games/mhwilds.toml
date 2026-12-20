@@ -1,0 +1,88 @@
+schema = 1
+
+# Mods come in three shapes: pak files, loose files in natives/, and
+# REFramework scripts. All three need REFramework, which the manager installs.
+# https://steamcommunity.com/sharedfiles/filedetails?id=3454351115
+#
+# A pak goes in pak_mods/, where REFramework loads every .pak, of any name, as
+# a patch after the game's own: no file is renamed, and a title update leaves
+# the mods in place. REFramework reads the folder in name order, and a later
+# patch wins, so a pak's name is its priority. Two paks with one name break
+# the install. This needs a REFramework build with pak directory loading.
+# https://github.com/praydog/REFramework/blob/master/src/mods/IntegrityCheckBypass.cpp
+# https://github.com/praydog/REFramework/issues/1704
+#
+# A file in natives/ wins over the paks once REFramework's loose file loader
+# is on, in REFramework's menu.
+
+[game]
+id = "mhwilds"
+title = "Monster Hunter Wilds"
+family = "archive_stack"
+exe = "MonsterHunterWilds.exe"
+
+[stores]
+steam = "2246340"
+
+[sources]
+nexus = "monsterhunterwilds"
+
+[roots]
+game = "%GAME%"
+
+# A pak at the mod's top level goes in pak_mods/; natives/ and reframework/
+# are laid out from the game folder.
+[[install]]
+id = "pak_or_natives"
+place = [
+  { glob = "*.pak", at = "plane" },
+  { glob = "natives/**", at = "primary" },
+  { glob = "reframework/**", at = "primary" },
+]
+
+[[plane]]
+id = "pak_mods"
+substance = "archive"
+root = "game:pak_mods"
+collision = "error"
+install = ["pak_or_natives"]
+order = "name"
+carrier = "derived:filename"
+write = false
+semantics = "chunk_prefix_ascending"
+
+# No game file records which mod owns a loose file, so the manager's order
+# picks the winner.
+[[plane]]
+id = "natives"
+substance = "content"
+root = "game:natives"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "reframework"
+substance = "script"
+root = "game:reframework"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# REFramework is dinput8.dll beside the game's executable. Its version is tied
+# to the game build: an update can break it until it is replaced.
+[[hook]]
+id = "reframework"
+kind = "reframework"
+class = "managed"
+files = ["dinput8.dll"]
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

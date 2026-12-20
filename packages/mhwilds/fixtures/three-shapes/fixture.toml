@@ -1,0 +1,37 @@
+schema = 1
+game = "mhwilds"
+
+# A Steam installation with one title update, and no REFramework yet.
+[tree]
+files = [
+  "MonsterHunterWilds.exe",
+  "re_chunk_000.pak",
+  "re_chunk_000.pak.sub_000.pak",
+  "re_chunk_000.pak.sub_000.pak.patch_001.pak",
+]
+
+[[hook]]
+id = "reframework"
+present = false
+
+[[mod]]
+id = "layered_armor"
+name = "Layered Armor"
+files = ["x0001-LayeredArmor.pak"]
+
+# A pak and the script that drives it.
+[[mod]]
+id = "hunter_hud"
+name = "Hunter HUD"
+files = ["x0000-HunterHud.pak", "reframework/autorun/hunter_hud.lua"]
+
+[[mod]]
+id = "palico_skin"
+name = "Palico Skin"
+files = ["natives/STM/Art/Model/Character/ot/ot000/ot000.mesh.241111606"]
+
+# An older build of Layered Armor, with the same pak name.
+[[mod]]
+id = "layered_armor_old"
+name = "Layered Armor (old build)"
+files = ["x0001-LayeredArmor.pak"]

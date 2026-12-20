@@ -1,0 +1,19 @@
+schema = 1
+
+# Two builds of one mod ship a pak with one name. One would overwrite the
+# other, so the plan refuses and names the pak.
+
+[profile]
+name = "pak-name-collision"
+mods = ["layered_armor", "layered_armor_old"]
+
+[expect]
+status = "refused"
+reason = "two mods ship the same pak"
+
+[[expect.conflict]]
+target = "game:pak_mods/x0001-LayeredArmor.pak"
+plane = "pak_mods"
+resolution = "error"
+contenders = ["layered_armor", "layered_armor_old"]
+reason = "game:pak_mods/x0001-LayeredArmor.pak is claimed by layered_armor and layered_armor_old on plane pak_mods, whose collision is error"

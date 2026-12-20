@@ -1,0 +1,76 @@
+schema = 1
+
+# One mod of each shape. Paks land in pak_mods/ under their own names, which
+# order them; loose files and scripts are laid out from the game folder.
+
+[profile]
+name = "three-shapes"
+mods = ["layered_armor", "hunter_hud", "palico_skin"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "reframework"
+files = ["game:dinput8.dll"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "hunter_hud:x0000-HunterHud.pak"
+target = "game:pak_mods/x0000-HunterHud.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "hunter_hud:reframework/autorun/hunter_hud.lua"
+target = "game:reframework/autorun/hunter_hud.lua"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "layered_armor:x0001-LayeredArmor.pak"
+target = "game:pak_mods/x0001-LayeredArmor.pak"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "palico_skin:natives/STM/Art/Model/Character/ot/ot000/ot000.mesh.241111606"
+target = "game:natives/STM/Art/Model/Character/ot/ot000/ot000.mesh.241111606"
+
+# REFramework loads the paks in name order, so nothing is written.
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "pak_mods"
+carrier = "derived:filename"
+write = false
+entries = ["x0000-HunterHud.pak", "x0001-LayeredArmor.pak"]
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "natives"
+carrier = "profile"
+write = false
+entries = ["palico_skin"]
+
+[[expect.effect]]
+seq = 7
+kind = "write_order"
+plane = "reframework"
+carrier = "profile"
+write = false
+entries = ["hunter_hud"]
+
+[[expect.file]]
+path = "game:pak_mods/x0001-LayeredArmor.pak"
+text = "layered_armor:x0001-LayeredArmor.pak\n"
+
+[[expect.file]]
+path = "game:natives/STM/Art/Model/Character/ot/ot000/ot000.mesh.241111606"
+text = "palico_skin:natives/STM/Art/Model/Character/ot/ot000/ot000.mesh.241111606\n"
