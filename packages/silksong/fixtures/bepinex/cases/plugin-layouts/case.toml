@@ -1,0 +1,82 @@
+schema = 1
+
+# A bare plugin folder lands in BepInEx/plugins; a mod packed from the game
+# root keeps its paths. The plan installs BepInEx first, and seeds the
+# plugin's config, which is the user's from then on.
+
+[profile]
+name = "plugin-layouts"
+mods = ["map_markers", "silk_speed"]
+
+[expect]
+status = "ready"
+verification = "runtime_log"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "bepinex"
+files = [
+  "game:winhttp.dll",
+  "game:doorstop_config.ini",
+  "game:BepInEx/core/BepInEx.Preloader.dll",
+  "game:BepInEx/core/BepInEx.dll",
+  "game:BepInEx/core/0Harmony.dll",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "map_markers:MapMarkers/MapMarkers.dll"
+target = "game:BepInEx/plugins/MapMarkers/MapMarkers.dll"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "silk_speed:BepInEx/plugins/SilkSpeed/SilkSpeed.dll"
+target = "game:BepInEx/plugins/SilkSpeed/SilkSpeed.dll"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "silk_speed:BepInEx/patchers/SilkSpeedPatcher.dll"
+target = "game:BepInEx/patchers/SilkSpeedPatcher.dll"
+
+[[expect.effect]]
+seq = 4
+kind = "seed_config"
+src = "silk_speed:BepInEx/config/com.example.silkspeed.cfg"
+target = "game:BepInEx/config/com.example.silkspeed.cfg"
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "plugins"
+carrier = "profile"
+write = false
+entries = ["map_markers", "silk_speed"]
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "patchers"
+carrier = "profile"
+write = false
+entries = ["silk_speed"]
+
+[[expect.file]]
+path = "game:winhttp.dll"
+text = "hook bepinex winhttp.dll\n"
+
+[[expect.file]]
+path = "game:BepInEx/core/BepInEx.dll"
+text = "hook bepinex BepInEx/core/BepInEx.dll\n"
+
+[[expect.file]]
+path = "game:BepInEx/plugins/MapMarkers/MapMarkers.dll"
+text = "map_markers:MapMarkers/MapMarkers.dll\n"
+
+[[expect.file]]
+path = "game:BepInEx/config/com.example.silkspeed.cfg"
+text = "silk_speed:BepInEx/config/com.example.silkspeed.cfg\n"

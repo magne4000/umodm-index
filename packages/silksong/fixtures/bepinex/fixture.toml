@@ -1,0 +1,40 @@
+schema = 1
+game = "silksong"
+
+[tree]
+dirs = ["Hollow Knight Silksong_Data/Managed"]
+files = ["Hollow Knight Silksong.exe", "Hollow Knight Silksong_Data/Managed/Assembly-CSharp.dll"]
+
+# The loader's artifact: the files its globs select from a BepInEx release.
+[[hook]]
+id = "bepinex"
+present = false
+artifact = [
+  "winhttp.dll",
+  "doorstop_config.ini",
+  "BepInEx/core/BepInEx.Preloader.dll",
+  "BepInEx/core/BepInEx.dll",
+  "BepInEx/core/0Harmony.dll",
+]
+
+# A bare plugin folder.
+[[mod]]
+id = "map_markers"
+name = "Map Markers"
+files = ["MapMarkers/MapMarkers.dll"]
+
+# Packed from the game root, with a config and a preloader patcher.
+[[mod]]
+id = "silk_speed"
+name = "Silk Speed"
+files = [
+  "BepInEx/plugins/SilkSpeed/SilkSpeed.dll",
+  "BepInEx/config/com.example.silkspeed.cfg",
+  "BepInEx/patchers/SilkSpeedPatcher.dll",
+]
+
+# Another build of the same plugin: it ships the same file.
+[[mod]]
+id = "map_markers_fork"
+name = "Map Markers (fork)"
+files = ["MapMarkers/MapMarkers.dll"]
