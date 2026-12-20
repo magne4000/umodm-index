@@ -1,0 +1,43 @@
+schema = 1
+game = "7dtd"
+
+[tree]
+dirs = ["Mods", "Data/Config"]
+files = ["Data/Config/items.xml"]
+
+# Each mod is one folder, a sub, whose Config/XPath files hold its patches.
+[[mod]]
+id = "score"
+name = "SCore"
+[[mod.sub]]
+id = "0-SCore"
+files = ["Config/XPath/items.xml"]
+[[mod.patch]]
+member = "0-SCore/Config/XPath/items.xml"
+target = "game:Data/Config/items.xml"
+op = "xpath"
+expr = "set /items/item[@name='resourceWood']/property[@name='Stacknumber']/@value 6000"
+
+[[mod]]
+id = "fancy_home"
+name = "Fancy Home Deco"
+[[mod.sub]]
+id = "LittleRedFancyHomeDeco"
+files = ["Config/XPath/items.xml"]
+[[mod.patch]]
+member = "LittleRedFancyHomeDeco/Config/XPath/items.xml"
+target = "game:Data/Config/items.xml"
+op = "xpath"
+expr = "set /items/item[@name='resourceWood']/property[@name='Stacknumber']/@value 9000"
+
+[[mod]]
+id = "final_tweaks"
+name = "Final Tweaks"
+[[mod.sub]]
+id = "Z-Final"
+files = ["Config/XPath/blocks.xml"]
+[[mod.patch]]
+member = "Z-Final/Config/XPath/blocks.xml"
+target = "game:Data/Config/blocks.xml"
+op = "xpath"
+expr = "append /blocks/block[@name='terrain'] <property name='Friction' value='0.8'/>"

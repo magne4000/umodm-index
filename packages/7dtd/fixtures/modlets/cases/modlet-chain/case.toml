@@ -1,0 +1,78 @@
+schema = 1
+
+# Three modlets, three patches, applied in prefix order. Two of them target the
+# same node: that is legal (accumulate) and reported as a warning, because the
+# result depends on order and no file diff will ever show it.
+
+[profile]
+name = "modlet-chain"
+mods = ["score", "fancy_home", "final_tweaks"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "score:0-SCore/Config/XPath/items.xml"
+target = "game:Mods/0-SCore/Config/XPath/items.xml"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "fancy_home:LittleRedFancyHomeDeco/Config/XPath/items.xml"
+target = "game:Mods/LittleRedFancyHomeDeco/Config/XPath/items.xml"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "final_tweaks:Z-Final/Config/XPath/blocks.xml"
+target = "game:Mods/Z-Final/Config/XPath/blocks.xml"
+
+[[expect.effect]]
+seq = 3
+kind = "patch_data"
+src = "score:0-SCore/Config/XPath/items.xml"
+target = "game:Data/Config/items.xml"
+op = "xpath"
+expr = "set /items/item[@name='resourceWood']/property[@name='Stacknumber']/@value 6000"
+
+[[expect.effect]]
+seq = 4
+kind = "patch_data"
+src = "fancy_home:LittleRedFancyHomeDeco/Config/XPath/items.xml"
+target = "game:Data/Config/items.xml"
+op = "xpath"
+expr = "set /items/item[@name='resourceWood']/property[@name='Stacknumber']/@value 9000"
+
+[[expect.effect]]
+seq = 5
+kind = "patch_data"
+src = "final_tweaks:Z-Final/Config/XPath/blocks.xml"
+target = "game:Data/Config/blocks.xml"
+op = "xpath"
+expr = "append /blocks/block[@name='terrain'] <property name='Friction' value='0.8'/>"
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "mods"
+carrier = "derived:folder_name"
+write = false
+entries = ["0-SCore", "LittleRedFancyHomeDeco", "Z-Final"]
+
+# The game patches its config itself: umodm never writes it.
+[[expect.file]]
+path = "game:Data/Config/items.xml"
+text = "shipped Data/Config/items.xml\n"
+
+[[expect.file]]
+path = "game:Mods/0-SCore/Config/XPath/items.xml"
+text = "score:0-SCore/Config/XPath/items.xml\n"
+
+[[expect.finding]]
+status = "patch_overlap"
+severity = "warning"
+note = "items.xml Stacknumber is set by 0-SCore and again by LittleRedFancyHomeDeco; last wins"

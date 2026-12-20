@@ -1,0 +1,48 @@
+schema = 1
+
+# A mod is a folder under Mods, and its Config holds XPath patches to the
+# game's own config. The game loads the folders in name order, which is why
+# framework mods are named 0-SCore, and applies every patch at load in that
+# order: two mods patching one node both apply, and the later one wins.
+# Nothing collides at the file level, so the only honest conflict report is
+# a comparison of the patches' selectors.
+
+[game]
+id = "7dtd"
+title = "7 Days to Die"
+family = "xml_patch"
+
+[stores]
+steam = "251570"
+
+[sources]
+nexus = "7daystodie"
+
+[roots]
+game = "%GAME%"
+
+[[plane]]
+id = "mods"
+substance = "content"
+root = "game:Mods"
+collision = "accumulate"
+install = ["raw_layout"]
+order = "name"
+carrier = "derived:folder_name"
+write = false
+semantics = "folder_prefix_ascending"
+
+# The game applies every mod's XPath to its own config at load and never
+# edits Data/Config, so a plan states the patches and nothing writes them.
+[[plane]]
+id = "config"
+substance = "data"
+root = "game:Data/Config"
+collision = "accumulate"
+patched_by = "game"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"
