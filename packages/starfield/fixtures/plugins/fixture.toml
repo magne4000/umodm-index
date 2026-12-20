@@ -1,0 +1,27 @@
+schema = 1
+game = "starfield"
+
+# A Steam installation with the game's own masters, and no SFSE.
+[tree]
+files = [
+  "Starfield.exe",
+  "Data/Starfield.esm",
+  "Data/Constellation.esm",
+  "Data/OldMars.esm",
+  "Data/SFBGS003.esm",
+  "Data/Starfield - Textures01.ba2",
+]
+
+[[hook]]
+id = "sfse"
+present = false
+
+[[mod]]
+id = "outpost_tweaks"
+name = "Outpost Tweaks"
+files = ["Data/OutpostTweaks.esp"]
+
+[[mod]]
+id = "ship_parts"
+name = "Ship Parts"
+files = ["Data/ShipParts.esm", "Data/ShipParts - Main.ba2"]

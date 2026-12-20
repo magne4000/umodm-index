@@ -1,0 +1,66 @@
+schema = 1
+
+# The profile lists the master last; it loads before the .esp all the same.
+# The game's own masters come first in the plan and stay out of the file,
+# which lives under LocalAppData.
+
+[profile]
+name = "masters-first"
+mods = ["outpost_tweaks", "ship_parts"]
+order = { plugins = ["OutpostTweaks.esp", "ShipParts.esm"] }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "outpost_tweaks:Data/OutpostTweaks.esp"
+target = "game:Data/OutpostTweaks.esp"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "ship_parts:Data/ShipParts.esm"
+target = "game:Data/ShipParts.esm"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "ship_parts:Data/ShipParts - Main.ba2"
+target = "game:Data/ShipParts - Main.ba2"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["outpost_tweaks", "ship_parts"]
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "plugins"
+carrier = "userdata:Plugins.txt"
+write = true
+entries = [
+  "Starfield.esm",
+  "Constellation.esm",
+  "OldMars.esm",
+  "SFBGS003.esm",
+  "ShipParts.esm",
+  "OutpostTweaks.esp",
+]
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "warning"
+hook = "sfse"
+note = "game:sfse_loader.exe not found"
+
+[[expect.file]]
+path = "userdata:Plugins.txt"
+text = "*ShipParts.esm\n*OutpostTweaks.esp\n"

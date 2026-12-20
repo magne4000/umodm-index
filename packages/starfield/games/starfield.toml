@@ -1,0 +1,74 @@
+schema = 1
+
+# The family's two orders, with the plugin list under LocalAppData. The plugin
+# load order is Plugins.txt; archives are .ba2, and a loose file in Data/
+# outranks every archive; which loose file wins is in no game file: the
+# manager holds that priority. An overlay plugin is a flag in the plugin's
+# header, not an extension, so it is ordered like any other plugin. SFSE is a
+# loader the game starts through: the manager checks it, never deploys it.
+
+[game]
+id = "starfield"
+title = "Starfield"
+family = "gamebryo"
+
+[stores]
+steam = "1716740"
+
+[sources]
+nexus = "starfield"
+
+[roots]
+game = "%GAME%"
+userdata = "%LOCALAPPDATA%/Starfield"
+
+[[plane]]
+id = "content"
+substance = "content"
+root = "game:Data"
+collision = "override"
+install = ["fomod"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# A master loads before its dependants. The game loads its own masters
+# without listing them, and reads a plugin as active when its line starts
+# with `*`. Its own masters, as LOOT's libloadorder lists them:
+# https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs
+[[plane]]
+id = "plugins"
+substance = "data"
+root = "userdata:"
+collision = "override"
+order = "file"
+carrier = "userdata:Plugins.txt"
+write = true
+semantics = "masters_first"
+semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"] }
+writer_params = { prefix = "*", skip = [
+  "Starfield.esm",
+  "Constellation.esm",
+  "OldMars.esm",
+  "ShatteredSpace.esm",
+  "SFBGS003.esm",
+  "SFBGS004.esm",
+  "SFBGS006.esm",
+  "SFBGS007.esm",
+  "SFBGS008.esm",
+  "SFBGS00D.esm",
+  "SFBGS047.esm",
+  "SFBGS050.esm",
+] }
+
+[[hook]]
+id = "sfse"
+kind = "script_extender"
+requires = "sfse_loader.exe"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"
