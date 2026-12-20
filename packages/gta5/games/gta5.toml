@@ -1,0 +1,53 @@
+schema = 1
+
+# The shadow case: mods/ mirrors the game's own layout, and OpenIV.ASI makes
+# the game read a file there instead of the shipped one with the same path.
+# The shipped files never change, so taking mods/ away gives back the
+# unmodded game. The ASI loader and OpenIV.ASI come from OpenIV's ASI
+# Manager: the manager checks them, never deploys them. Rockstar's mod
+# guidelines keep modding out of GTA Online: a modified installation must
+# stay in story mode, and this package only describes files.
+
+[game]
+id = "gta5"
+title = "Grand Theft Auto V Enhanced"
+family = "shadow"
+risk = "ban"
+
+[stores]
+steam = "3240220"
+
+[roots]
+game = "%GAME%"
+
+# A mod ships whole archives, edited copies of the shipped ones. No file
+# records an order: when two mods ship one archive, the manager's order picks
+# the copy the game reads, and the other mod's edits are lost.
+[[plane]]
+id = "mods"
+substance = "archive"
+root = "game:mods"
+collision = "override"
+install = ["raw_layout"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[hook]]
+id = "asi_loader"
+kind = "asi"
+class = "verified"
+requires = "dinput8.dll"
+
+[[hook]]
+id = "openiv_asi"
+kind = "asi"
+class = "verified"
+requires = "OpenIV.asi"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

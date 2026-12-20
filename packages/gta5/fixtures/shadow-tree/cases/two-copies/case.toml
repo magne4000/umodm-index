@@ -1,0 +1,58 @@
+schema = 1
+
+# Both mods ship their own edited copy of update.rpf. The game reads one copy
+# from mods/, so the later mod in the manager's order wins and the car pack's
+# dlclist.xml entry is lost: the plan says so. OpenIV.ASI is missing, so
+# nothing in mods/ would load yet: a warning, never a refusal.
+
+[profile]
+name = "two-copies"
+mods = ["car_pack", "realistic_handling"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "car_pack:update/x64/dlcpacks/carpack/dlc.rpf"
+target = "game:mods/update/x64/dlcpacks/carpack/dlc.rpf"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "realistic_handling:update/update.rpf"
+target = "game:mods/update/update.rpf"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["car_pack", "realistic_handling"]
+
+[[expect.conflict]]
+target = "game:mods/update/update.rpf"
+plane = "mods"
+resolution = "override"
+contenders = ["car_pack", "realistic_handling"]
+winner = "realistic_handling"
+reason = "priority_asc: car_pack < realistic_handling"
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "warning"
+hook = "openiv_asi"
+note = "game:OpenIV.asi not found"
+
+# The shadow copy, beside the shipped archive, which stays untouched.
+[[expect.file]]
+path = "game:mods/update/update.rpf"
+text = "realistic_handling:update/update.rpf\n"
+
+[[expect.file]]
+path = "game:update/update.rpf"
+text = "shipped update/update.rpf\n"

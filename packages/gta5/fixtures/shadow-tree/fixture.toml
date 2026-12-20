@@ -1,0 +1,27 @@
+schema = 1
+game = "gta5"
+
+[tree]
+dirs = ["mods", "update/x64/dlcpacks"]
+files = ["GTA5_Enhanced.exe", "update/update.rpf", "x64a.rpf"]
+
+[[hook]]
+id = "asi_loader"
+present = true
+
+[[hook]]
+id = "openiv_asi"
+present = false
+
+# An add-on car: its own DLC pack, plus update.rpf with the pack added to
+# dlclist.xml.
+[[mod]]
+id = "car_pack"
+name = "Car Pack"
+files = ["update/x64/dlcpacks/carpack/dlc.rpf", "update/update.rpf"]
+
+# A handling mod: update.rpf with handling.meta edited.
+[[mod]]
+id = "realistic_handling"
+name = "Realistic Handling"
+files = ["update/update.rpf"]

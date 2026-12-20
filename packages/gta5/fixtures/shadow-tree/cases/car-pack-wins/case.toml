@@ -1,0 +1,52 @@
+schema = 1
+
+# The same two mods, with the profile's order reversed: now the car pack's
+# copy of update.rpf is the one the game reads.
+
+[profile]
+name = "car-pack-wins"
+mods = ["car_pack", "realistic_handling"]
+order = { mods = ["realistic_handling", "car_pack"] }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "car_pack:update/x64/dlcpacks/carpack/dlc.rpf"
+target = "game:mods/update/x64/dlcpacks/carpack/dlc.rpf"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "car_pack:update/update.rpf"
+target = "game:mods/update/update.rpf"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["realistic_handling", "car_pack"]
+
+[[expect.conflict]]
+target = "game:mods/update/update.rpf"
+plane = "mods"
+resolution = "override"
+contenders = ["realistic_handling", "car_pack"]
+winner = "car_pack"
+reason = "priority_asc: realistic_handling < car_pack"
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "warning"
+hook = "openiv_asi"
+note = "game:OpenIV.asi not found"
+
+[[expect.file]]
+path = "game:mods/update/update.rpf"
+text = "car_pack:update/update.rpf\n"
