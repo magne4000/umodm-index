@@ -1,0 +1,31 @@
+schema = 1
+game = "rdr2"
+
+[tree]
+dirs = ["x64"]
+files = ["RDR2.exe", "x64/data.rpf"]
+
+[[hook]]
+id = "asi_loader"
+present = true
+
+[[hook]]
+id = "lml"
+present = false
+
+# A mod LML's manager lists: a folder with an install.xml.
+[[mod]]
+id = "better_horses"
+name = "Better Horses"
+files = ["BetterHorses/install.xml", "BetterHorses/replace/horse_tuning.ymt"]
+
+# Two older mods that ship one streamed file.
+[[mod]]
+id = "clear_weather"
+name = "Clear Weather"
+files = ["stream/weather.xml"]
+
+[[mod]]
+id = "stormy_weather"
+name = "Stormy Weather"
+files = ["stream/weather.xml"]

@@ -1,0 +1,47 @@
+schema = 1
+
+# One mod: the plan installs LML first, since the ASI loader is already
+# there, then the mod's folder under lml/.
+
+[profile]
+name = "install-loader"
+mods = ["better_horses"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "lml"
+files = ["game:vfs.asi", "game:lml.ini"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "better_horses:BetterHorses/install.xml"
+target = "game:lml/BetterHorses/install.xml"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "better_horses:BetterHorses/replace/horse_tuning.ymt"
+target = "game:lml/BetterHorses/replace/horse_tuning.ymt"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "lml"
+carrier = "profile"
+write = false
+entries = ["better_horses"]
+
+[[expect.file]]
+path = "game:vfs.asi"
+text = "hook lml vfs.asi\n"
+
+[[expect.file]]
+path = "game:lml/BetterHorses/install.xml"
+text = "better_horses:BetterHorses/install.xml\n"

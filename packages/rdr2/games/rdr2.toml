@@ -1,0 +1,50 @@
+schema = 1
+
+# A second shadow tree: Lenny's Mod Loader reads lml/ beside RDR2.exe and
+# swaps game files at runtime, so the shipped files never change. A mod is a
+# folder under lml/, and one with an install.xml shows in LML's own manager;
+# an older mod ships files in lml/stream or lml/replace instead. LML is an
+# ASI plugin that an ASI loader, dinput8.dll, loads: both are artifacts the
+# manager deploys. Rockstar bans modified installations from Red Dead
+# Online: this package only describes files.
+
+[game]
+id = "rdr2"
+title = "Red Dead Redemption 2"
+family = "shadow"
+risk = "ban"
+
+[stores]
+steam = "1174180"
+
+[roots]
+game = "%GAME%"
+
+# No file records an order: when two mods ship one path, the manager's order
+# picks the file LML serves.
+[[plane]]
+id = "lml"
+substance = "content"
+root = "game:lml"
+collision = "override"
+install = ["raw_layout"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[hook]]
+id = "asi_loader"
+kind = "asi"
+files = ["dinput8.dll"]
+
+[[hook]]
+id = "lml"
+kind = "asi"
+files = ["vfs.asi", "lml.ini"]
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

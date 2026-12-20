@@ -1,0 +1,45 @@
+schema = 1
+
+# Two older mods ship one streamed file: LML serves one of them, and the
+# later in the manager's order wins.
+
+[profile]
+name = "stream-collision"
+mods = ["clear_weather", "stormy_weather"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "lml"
+files = ["game:vfs.asi", "game:lml.ini"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "stormy_weather:stream/weather.xml"
+target = "game:lml/stream/weather.xml"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "lml"
+carrier = "profile"
+write = false
+entries = ["clear_weather", "stormy_weather"]
+
+[[expect.conflict]]
+target = "game:lml/stream/weather.xml"
+plane = "lml"
+resolution = "override"
+contenders = ["clear_weather", "stormy_weather"]
+winner = "stormy_weather"
+reason = "priority_asc: clear_weather < stormy_weather"
+
+[[expect.file]]
+path = "game:lml/stream/weather.xml"
+text = "stormy_weather:stream/weather.xml\n"
