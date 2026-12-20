@@ -1,0 +1,70 @@
+schema = 1
+
+# Skyrim's two orders with another archive format. The plugin load order is
+# Plugins.txt, in the user data folder. A plugin loads up to four .ba2
+# archives named after it (MyMod - Main.ba2, MyMod - Textures.ba2), and a
+# loose file in Data/ still outranks every archive; which loose file wins is
+# in no game file: the manager holds that priority. F4SE is a loader the game
+# starts through: the manager checks it, never deploys it.
+
+[game]
+id = "fallout4"
+title = "Fallout 4"
+family = "gamebryo"
+
+[stores]
+steam = "377160"
+
+[sources]
+nexus = "fallout4"
+
+[roots]
+game = "%GAME%"
+userdata = "%USERDATA%"
+
+[[plane]]
+id = "content"
+substance = "content"
+root = "game:Data"
+collision = "override"
+install = ["fomod"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# A master loads before its dependants. The game loads its own masters
+# without listing them, and reads a plugin as active when its line starts
+# with `*`. Its own masters, as LOOT's libloadorder lists them:
+# https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs
+[[plane]]
+id = "plugins"
+substance = "data"
+root = "userdata:"
+collision = "override"
+order = "file"
+carrier = "userdata:Plugins.txt"
+write = true
+semantics = "masters_first"
+semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"] }
+writer_params = { prefix = "*", skip = [
+  "Fallout4.esm",
+  "DLCRobot.esm",
+  "DLCworkshop01.esm",
+  "DLCCoast.esm",
+  "DLCworkshop02.esm",
+  "DLCworkshop03.esm",
+  "DLCNukaWorld.esm",
+  "DLCUltraHighResolution.esm",
+] }
+
+[[hook]]
+id = "f4se"
+kind = "script_extender"
+requires = "f4se_loader.exe"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

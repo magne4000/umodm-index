@@ -1,0 +1,31 @@
+schema = 1
+game = "fallout4"
+
+# A Steam installation with two DLCs, and no F4SE.
+[tree]
+files = [
+  "Fallout4.exe",
+  "Data/Fallout4.esm",
+  "Data/DLCRobot.esm",
+  "Data/DLCCoast.esm",
+  "Data/Fallout4 - Textures1.ba2",
+]
+
+[[hook]]
+id = "f4se"
+present = false
+
+[[mod]]
+id = "armorsmith"
+name = "Armorsmith Extended"
+files = ["Data/ArmorsmithExtended.esp", "Data/ArmorsmithExtended - Main.ba2"]
+
+# A master with two archives named after it.
+[[mod]]
+id = "settlements"
+name = "Settlements"
+files = [
+  "Data/Settlements.esm",
+  "Data/Settlements - Main.ba2",
+  "Data/Settlements - Textures.ba2",
+]

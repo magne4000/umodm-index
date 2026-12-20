@@ -1,0 +1,82 @@
+schema = 1
+
+# The profile lists the master last; it loads before the .esp all the same.
+# The archives are plain files: the game loads each with the plugin it is
+# named after. The game's own masters come first in the plan and stay out of
+# the file.
+
+[profile]
+name = "masters-first"
+mods = ["armorsmith", "settlements"]
+order = { plugins = ["ArmorsmithExtended.esp", "Settlements.esm"] }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "armorsmith:Data/ArmorsmithExtended.esp"
+target = "game:Data/ArmorsmithExtended.esp"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "armorsmith:Data/ArmorsmithExtended - Main.ba2"
+target = "game:Data/ArmorsmithExtended - Main.ba2"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "settlements:Data/Settlements.esm"
+target = "game:Data/Settlements.esm"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "settlements:Data/Settlements - Main.ba2"
+target = "game:Data/Settlements - Main.ba2"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "settlements:Data/Settlements - Textures.ba2"
+target = "game:Data/Settlements - Textures.ba2"
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["armorsmith", "settlements"]
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "plugins"
+carrier = "userdata:Plugins.txt"
+write = true
+entries = [
+  "Fallout4.esm",
+  "DLCRobot.esm",
+  "DLCCoast.esm",
+  "Settlements.esm",
+  "ArmorsmithExtended.esp",
+]
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "warning"
+hook = "f4se"
+note = "game:f4se_loader.exe not found"
+
+[[expect.file]]
+path = "userdata:Plugins.txt"
+text = "*Settlements.esm\n*ArmorsmithExtended.esp\n"
+
+[[expect.file]]
+path = "game:Data/Settlements - Main.ba2"
+text = "settlements:Data/Settlements - Main.ba2\n"
