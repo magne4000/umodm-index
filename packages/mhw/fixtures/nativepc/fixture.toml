@@ -24,3 +24,9 @@ files = ["nativePC/pl/f_equip/pl001_0000/body/mod/f_body001_0000_BML.tex"]
 id = "clean_hud"
 name = "Clean HUD"
 files = ["nativePC/ui/hud/hud_main.gui"]
+
+# A ReShade preset, beside the game's executable.
+[[mod]]
+id = "vivid_preset"
+name = "Vivid ReShade Preset"
+files = ["Vivid.ini"]

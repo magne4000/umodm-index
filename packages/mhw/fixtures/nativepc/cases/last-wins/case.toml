@@ -2,11 +2,11 @@ schema = 1
 
 # Two recolors of one armor: the later mod in the profile wins the file. The
 # plan installs Stracker's Loader first, since nothing in nativePC loads
-# without it.
+# without it. A ReShade preset lands beside the game's executable.
 
 [profile]
 name = "last-wins"
-mods = ["red_armor", "clean_hud", "blue_armor"]
+mods = ["red_armor", "clean_hud", "blue_armor", "vivid_preset"]
 
 [expect]
 status = "ready"
@@ -28,16 +28,30 @@ target = "game:nativePC/ui/hud/hud_main.gui"
 [[expect.effect]]
 seq = 2
 kind = "place_file"
+src = "vivid_preset:Vivid.ini"
+target = "game:Vivid.ini"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
 src = "blue_armor:nativePC/pl/f_equip/pl001_0000/body/mod/f_body001_0000_BML.tex"
 target = "game:nativePC/pl/f_equip/pl001_0000/body/mod/f_body001_0000_BML.tex"
 
 [[expect.effect]]
-seq = 3
+seq = 4
 kind = "write_order"
 plane = "nativepc"
 carrier = "profile"
 write = false
 entries = ["red_armor", "clean_hud", "blue_armor"]
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "game"
+carrier = "profile"
+write = false
+entries = ["vivid_preset"]
 
 [[expect.conflict]]
 target = "game:nativePC/pl/f_equip/pl001_0000/body/mod/f_body001_0000_BML.tex"
@@ -54,3 +68,7 @@ text = "hook stracker_loader loader.dll\n"
 [[expect.file]]
 path = "game:nativePC/pl/f_equip/pl001_0000/body/mod/f_body001_0000_BML.tex"
 text = "blue_armor:nativePC/pl/f_equip/pl001_0000/body/mod/f_body001_0000_BML.tex\n"
+
+[[expect.file]]
+path = "game:Vivid.ini"
+text = "vivid_preset:Vivid.ini\n"

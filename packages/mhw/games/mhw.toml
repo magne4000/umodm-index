@@ -4,6 +4,8 @@ schema = 1
 # folder. The game reads nativePC only through Stracker's Loader, which the
 # manager installs. No game file records which mod owns a file, so two mods
 # shipping one path is an overwrite, and the manager's order picks the winner.
+# Some mods also ship files beside the game's executable: SharpPluginLoader's
+# core, ReShade presets.
 # https://modding.wiki/en/monsterhunterworld/users
 
 [game]
@@ -21,17 +23,23 @@ nexus = "monsterhunterworld"
 [roots]
 game = "%GAME%"
 
-# Everything a mod ships lies under nativePC.
-[[install]]
-id = "nativepc"
-place = [{ glob = "nativePC/**", at = "primary" }]
-
+# A mod's files are laid out from the game folder.
 [[plane]]
 id = "nativepc"
 substance = "content"
 root = "game:nativePC"
 collision = "override"
-install = ["nativepc"]
+install = ["fomod"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "game"
+substance = "content"
+root = "game:"
+collision = "override"
 order = "manager"
 carrier = "profile"
 write = false
