@@ -1,0 +1,199 @@
+schema = 1
+
+# Two mods replace the Steam release's track aseri: Echo from 7th Heaven's
+# vgmstream/ folder, the soundtrack from music_ogg/. Both land on the shipped
+# track in data/music_ogg/, the profile's last mod winning; the journal keeps
+# the shipped bytes for undo.
+
+[profile]
+name = "steam-music"
+mods = ["echo", "ost"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+
+# FFNx's whole release goes in first.
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "ffnx"
+files = [
+  "game:AF3DN.P",
+  "game:FFNx.toml",
+  "game:AF4DN.P",
+  "game:COPYING.TXT",
+  "game:data/FFNx.multibyte.toml",
+  "game:hext/ff7/en/FFNx._GLOBALS.txt",
+  "game:shaders/glut_ntscj_to_srgb.png",
+  "game:time/config.toml",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "echo:Echo/sfx/1.ogg"
+target = "game:sfx/1.ogg"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "echo:Echo/time/config.toml"
+target = "game:time/config.toml"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "echo:Echo/movies/bike.avi"
+target = "game:override/movies/bike.avi"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "ost:music_ogg/oa.ogg"
+target = "game:data/music_ogg/oa.ogg"
+
+# The contested track, last.
+[[expect.effect]]
+seq = 5
+kind = "place_file"
+src = "ost:music_ogg/aseri.ogg"
+target = "game:data/music_ogg/aseri.ogg"
+
+# The folders FFNx reads each kind from, as umodm installs them.
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "direct_mode_path = \"direct\""
+
+[[expect.effect]]
+seq = 7
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "mod_path = \"mods/Textures\""
+
+[[expect.effect]]
+seq = 8
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "override_path = \"override\""
+
+[[expect.effect]]
+seq = 9
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "hext_patching_path = \"hext\""
+
+[[expect.effect]]
+seq = 10
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_music_path = \"data/music_ogg\""
+
+[[expect.effect]]
+seq = 11
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_sfx_path = \"sfx\""
+
+[[expect.effect]]
+seq = 12
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_voice_path = \"voice\""
+
+[[expect.effect]]
+seq = 13
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_ambient_path = \"ambient\""
+
+[[expect.effect]]
+seq = 14
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_time_cycle_path = \"time\""
+
+[[expect.effect]]
+seq = 15
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_lighting_path = \"lighting\""
+
+[[expect.effect]]
+seq = 16
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_mesh_path = \"mesh\""
+
+[[expect.effect]]
+seq = 17
+kind = "write_order"
+plane = "override"
+carrier = "profile"
+write = false
+entries = ["echo"]
+
+[[expect.effect]]
+seq = 18
+kind = "write_order"
+plane = "music_ogg"
+carrier = "profile"
+write = false
+entries = ["echo", "ost"]
+
+[[expect.effect]]
+seq = 19
+kind = "write_order"
+plane = "sfx"
+carrier = "profile"
+write = false
+entries = ["echo"]
+
+[[expect.effect]]
+seq = 20
+kind = "write_order"
+plane = "time"
+carrier = "profile"
+write = false
+entries = ["echo"]
+
+[[expect.conflict]]
+target = "game:data/music_ogg/aseri.ogg"
+plane = "music_ogg"
+resolution = "override"
+contenders = ["echo", "ost"]
+winner = "ost"
+reason = "priority_asc: echo < ost"
+
+[[expect.file]]
+path = "game:data/music_ogg/aseri.ogg"
+text = "ost:music_ogg/aseri.ogg\n"
+
+[[expect.file]]
+path = "game:data/music_ogg/oa.ogg"
+text = "ost:music_ogg/oa.ogg\n"

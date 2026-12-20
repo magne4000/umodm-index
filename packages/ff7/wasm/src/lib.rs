@@ -122,10 +122,11 @@ impl format::Guest for Package {
         let compiled = compile::compile(&paths, mod_xml.map(|file| file.bytes.as_slice()))
             .map_err(|error| error.to_string())?;
         log(&format!(
-            "seventh_heaven: {} files, {} options, {} choices, {} notes",
+            "seventh_heaven: {} files, {} options, {} choices, {} patches, {} notes",
             compiled.files.len(),
             compiled.options.len(),
             compiled.choices.len(),
+            compiled.patches.len(),
             compiled.notes.len()
         ));
         serde_json::to_string(&compiled)

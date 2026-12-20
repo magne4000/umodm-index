@@ -1,8 +1,9 @@
 schema = 1
 game = "ff7"
 
-# A Steam installation with the release's own driver and its English data,
-# and no FFNx yet. The mods are as the seventh_heaven format compiles them.
+# A Steam installation with the release's own driver, its English data and
+# a music track, and no FFNx yet. The mods are as the seventh_heaven format
+# compiles them.
 [tree]
 files = [
   "ff7_en.exe",
@@ -11,11 +12,24 @@ files = [
   "data/lang-en/kernel/kernel.bin",
   "data/lang-en/battle/scene.bin",
   "data/movies/bike.avi",
+  "data/music_ogg/aseri.ogg",
 ]
 
+# FFNx's Steam release, which goes beside the executable whole: its driver,
+# its settings, its Hext patches and the configs of its folders.
 [[hook]]
 id = "ffnx"
 present = false
+artifact = [
+  "AF3DN.P",
+  "AF4DN.P",
+  "COPYING.TXT",
+  "FFNx.toml",
+  "data/FFNx.multibyte.toml",
+  "hext/ff7/en/FFNx._GLOBALS.txt",
+  "shaders/glut_ntscj_to_srgb.png",
+  "time/config.toml",
+]
 
 # No folder in its mod.xml: the archive's root is the one layer, as in
 # Hardcore Gameplay. Battle archive members, the kernel, a battle scene file
@@ -33,13 +47,15 @@ files = [
 
 # Choices turn folders on, as in Enhanced Stock UI: a texture and a Hext
 # patch per folder. `Common` is always on but comes last, so a bar folder's
-# texture wins over its own.
+# texture wins over its own. Each folder's Hext patch is an option of its
+# own, in the order 7th Heaven applies them. Its FFNxConfig turns FFNx's
+# uncrop on: a patch of FFNx.toml that mod.xml holds.
 [[mod]]
 id = "stock_ui"
 name = "Stock UI"
 contract = "ff7/seventh_heaven"
+files = ["mod.xml"]
 strip = ["Bars/Thin", "Bars/Medium", "Common"]
-notes = ["sets the FFNx option enable_uncrop: umodm does not change FFNx.toml"]
 
 [[mod.choice]]
 id = "bars"
@@ -53,12 +69,12 @@ values = [
 
 [[mod.option]]
 id = "Bars/Thin"
-files = ["Bars/Thin/menu/btl_win_a_h.dds", "Bars/Thin/hext/bars.txt"]
+files = ["Bars/Thin/menu/btl_win_a_h.dds"]
 when = [{ bars = ["1"] }]
 
 [[mod.option]]
 id = "Bars/Medium"
-files = ["Bars/Medium/menu/btl_win_a_h.dds", "Bars/Medium/hext/bars.txt"]
+files = ["Bars/Medium/menu/btl_win_a_h.dds"]
 when = [{ bars = ["2"] }]
 
 [[mod.option]]
@@ -66,8 +82,24 @@ id = "Common"
 files = ["Common/menu/btl_win_a_h.dds", "Common/menu_us.lgp/usfont_a_h.tex"]
 when = [{}]
 
+[[mod.option]]
+id = "Bars/Thin/hext/bars.txt"
+files = ["Bars/Thin/hext/bars.txt"]
+when = [{ bars = ["1"] }]
+
+[[mod.option]]
+id = "Bars/Medium/hext/bars.txt"
+files = ["Bars/Medium/hext/bars.txt"]
+when = [{ bars = ["2"] }]
+
+[[mod.patch]]
+member = "mod.xml"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "enable_uncrop = true"
+
 # Sound, music, the time cycle and a movie, as in Echo-S: each lands in the
-# folder FFNx reads it from.
+# folder FFNx reads it from, the music track on the Steam release's.
 [[mod]]
 id = "echo"
 name = "Echo"
@@ -91,3 +123,10 @@ id = "tweak"
 name = "Tweak"
 contract = "ff7/seventh_heaven"
 files = ["hext/hardcore.txt"]
+
+# A soundtrack in the Steam release's own folder name.
+[[mod]]
+id = "ost"
+name = "Soundtrack"
+contract = "ff7/seventh_heaven"
+files = ["music_ogg/aseri.ogg", "music_ogg/oa.ogg"]

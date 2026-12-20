@@ -5,8 +5,9 @@ schema = 1
 # first: LGP archive members under direct/, textures under mods/Textures/,
 # loose data files under override/, audio and settings under FFNx's own
 # folders, and Hext patches under hext/ff7/en/, which FFNx applies at start.
-# No mod changes a shipped file. FFNx itself does: its AF3DN.P replaces the
-# release's, and the journal keeps the original.
+# Two kinds change shipped files, and the journal keeps the originals: FFNx's
+# own release replaces the game's AF3DN.P, and music replaces the Steam
+# release's tracks in data/music_ogg/, where FFNx plays them from.
 #
 # Language files follow the English release: 7th Heaven's Hext targets the
 # English 1.02 executable.
@@ -23,8 +24,8 @@ steam = "39140"
 [roots]
 game = "%GAME%"
 
-# Every plane but hext is ordered the same way: the profile's mod order, the
-# last mod winning, as the top of 7th Heaven's list wins.
+# Every plane but FFNx.toml's is ordered the same way: the profile's mod
+# order, the last mod winning, as the top of 7th Heaven's list wins.
 
 # LGP archive members: FFNx opens direct/<archive>/<file> before the archive.
 [[plane]]
@@ -32,7 +33,6 @@ id = "direct"
 substance = "content"
 root = "game:direct"
 collision = "override"
-install = ["ff7/seventh_heaven"]
 order = "manager"
 carrier = "profile"
 write = false
@@ -64,6 +64,18 @@ semantics = "priority_asc"
 id = "music"
 substance = "content"
 root = "game:music"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The Steam release's music, which FFNx plays from data/music_ogg/: a mod's
+# track replaces the shipped one of its name.
+[[plane]]
+id = "music_ogg"
+substance = "content"
+root = "game:data/music_ogg"
 collision = "override"
 order = "manager"
 carrier = "profile"
@@ -141,26 +153,49 @@ carrier = "profile"
 write = false
 semantics = "priority_asc"
 
-# Hext patches: FFNx applies every file of the folder, one file per name, so
-# a second file of one name would silently replace the first.
+# Hext patches: FFNx applies every file of the folder, in name order, each
+# name once. Each patch a mod ships takes the next number, in the profile's
+# order and then the mod's, so every one applies and the last mod's last, as
+# 7th Heaven applies the top of its list last. FFNx's own patches, named
+# FFNx.*, sort before umodm's.
 [[plane]]
 id = "hext"
 substance = "binary"
 root = "game:hext/ff7/en"
-collision = "error"
+collision = "override"
+install = ["ff7/seventh_heaven"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# FFNx's settings file. A mod's FFNxConfig sets its keys, by patches whose
+# file is the mod's mod.xml, which lands nowhere.
+[[plane]]
+id = "ffnx_toml"
+substance = "data"
+root = "game:FFNx.toml"
+collision = "accumulate"
+route = [{ glob = "mod.xml", as = "skip" }]
 
 # After a mod's folder is stripped, each file lands by its kind. The Steam
 # release keeps its language data in data/lang-en/, which FFNx overrides from
-# override/lang-en/. Everything else is an LGP archive member.
+# override/lang-en/. Its music is in data/music_ogg/: 7th Heaven serves a
+# mod's music_ogg/ there, and its own music folders, vgmstream/ and
+# music/vgmstream/, hold the same tracks by name. A mod's mod.xml holds its
+# FFNx settings and lands nowhere. Everything else is an LGP archive member.
 [[install]]
 id = "ff7/seventh_heaven"
 place = [
-  { glob = "hext/*", at = "game:hext/ff7/en", strip = 1 },
+  { glob = "mod.xml", at = "game:FFNx.toml" },
+  { glob = "hext/**", at = "numbered", name = "umodm-{n}.txt", digits = 4 },
   { glob = "direct/**", at = "primary" },
   { glob = "override/**", at = "primary" },
   { glob = "mods/Textures/**", at = "primary" },
+  { glob = "music_ogg/**", at = "game:data/music_ogg", strip = 1 },
+  { glob = "music/vgmstream/**", at = "game:data/music_ogg", strip = 2 },
+  { glob = "vgmstream/**", at = "game:data/music_ogg", strip = 1 },
   { glob = "music/**", at = "primary" },
-  { glob = "vgmstream/**", at = "game:music" },
   { glob = "sfx/**", at = "primary" },
   { glob = "voice/**", at = "primary" },
   { glob = "ambient/**", at = "primary" },
@@ -184,12 +219,29 @@ place = [
 ]
 
 # FFNx, the game's driver: direct mode, textures, audio and Hext all come
-# from it. Its FFNx.toml must keep direct_mode_path = "direct".
+# from it. Its Steam release is extracted whole beside the executable, as its
+# install guide says: its AF3DN.P, FFNx.toml, Hext patches and the configs of
+# its audio, lighting and time folders. The settings keep FFNx reading each
+# kind of file from the folder umodm installs it in, as 7th Heaven keeps them;
+# FFNx.toml stays the player's to edit.
 [[hook]]
 id = "ffnx"
 kind = "ffnx"
 class = "managed"
-files = ["AF3DN.P", "FFNx.toml"]
+files = ["AF3DN.P", "FFNx.toml", "**"]
+settings = [
+  { file = "FFNx.toml", op = "ini", expr = 'direct_mode_path = "direct"' },
+  { file = "FFNx.toml", op = "ini", expr = 'mod_path = "mods/Textures"' },
+  { file = "FFNx.toml", op = "ini", expr = 'override_path = "override"' },
+  { file = "FFNx.toml", op = "ini", expr = 'hext_patching_path = "hext"' },
+  { file = "FFNx.toml", op = "ini", expr = 'external_music_path = "data/music_ogg"' },
+  { file = "FFNx.toml", op = "ini", expr = 'external_sfx_path = "sfx"' },
+  { file = "FFNx.toml", op = "ini", expr = 'external_voice_path = "voice"' },
+  { file = "FFNx.toml", op = "ini", expr = 'external_ambient_path = "ambient"' },
+  { file = "FFNx.toml", op = "ini", expr = 'external_time_cycle_path = "time"' },
+  { file = "FFNx.toml", op = "ini", expr = 'external_lighting_path = "lighting"' },
+  { file = "FFNx.toml", op = "ini", expr = 'external_mesh_path = "mesh"' },
+]
 
 [verify]
 mode = "static"

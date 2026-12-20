@@ -1,19 +1,187 @@
 schema = 1
 
-# Two mods ship a Hext patch of one name. FFNx reads one file per name, so
-# one patch would silently drop the other: the plan refuses and names it.
+# Two mods ship a Hext patch of one name. FFNx applies every file of its
+# folder once per name, so each patch takes a number of its own, in the
+# profile's order: both apply, Tweak's last, as 7th Heaven applies the top of
+# its list last.
 
 [profile]
 name = "hext-collision"
 mods = ["hardcore", "tweak"]
 
 [expect]
-status = "refused"
-reason = "two mods ship hext/hardcore.txt"
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
 
-[[expect.conflict]]
-target = "game:hext/ff7/en/hardcore.txt"
+# FFNx's whole release goes in first.
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "ffnx"
+files = [
+  "game:AF3DN.P",
+  "game:FFNx.toml",
+  "game:AF4DN.P",
+  "game:COPYING.TXT",
+  "game:data/FFNx.multibyte.toml",
+  "game:hext/ff7/en/FFNx._GLOBALS.txt",
+  "game:shaders/glut_ntscj_to_srgb.png",
+  "game:time/config.toml",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "hardcore:battle.lgp/rtaa"
+target = "game:direct/battle.lgp/rtaa"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "hardcore:kernel/kernel.bin"
+target = "game:override/lang-en/kernel/kernel.bin"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "hardcore:battle/scene.bin"
+target = "game:override/lang-en/battle/scene.bin"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "hardcore:hext/hardcore.txt"
+target = "game:hext/ff7/en/umodm-0001.txt"
+
+[[expect.effect]]
+seq = 5
+kind = "place_file"
+src = "tweak:hext/hardcore.txt"
+target = "game:hext/ff7/en/umodm-0002.txt"
+
+# The folders FFNx reads each kind from, as umodm installs them.
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "direct_mode_path = \"direct\""
+
+[[expect.effect]]
+seq = 7
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "mod_path = \"mods/Textures\""
+
+[[expect.effect]]
+seq = 8
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "override_path = \"override\""
+
+[[expect.effect]]
+seq = 9
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "hext_patching_path = \"hext\""
+
+[[expect.effect]]
+seq = 10
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_music_path = \"data/music_ogg\""
+
+[[expect.effect]]
+seq = 11
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_sfx_path = \"sfx\""
+
+[[expect.effect]]
+seq = 12
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_voice_path = \"voice\""
+
+[[expect.effect]]
+seq = 13
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_ambient_path = \"ambient\""
+
+[[expect.effect]]
+seq = 14
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_time_cycle_path = \"time\""
+
+[[expect.effect]]
+seq = 15
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_lighting_path = \"lighting\""
+
+[[expect.effect]]
+seq = 16
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_mesh_path = \"mesh\""
+
+[[expect.effect]]
+seq = 17
+kind = "write_order"
+plane = "direct"
+carrier = "profile"
+write = false
+entries = ["hardcore"]
+
+[[expect.effect]]
+seq = 18
+kind = "write_order"
+plane = "override"
+carrier = "profile"
+write = false
+entries = ["hardcore"]
+
+[[expect.effect]]
+seq = 19
+kind = "write_order"
 plane = "hext"
-resolution = "error"
-contenders = ["hardcore", "tweak"]
-reason = "both mods write hext/ff7/en/hardcore.txt"
+carrier = "profile"
+write = false
+entries = ["hardcore", "tweak"]
+
+[[expect.file]]
+path = "game:hext/ff7/en/umodm-0001.txt"
+text = "hardcore:hext/hardcore.txt\n"
+
+[[expect.file]]
+path = "game:hext/ff7/en/umodm-0002.txt"
+text = "tweak:hext/hardcore.txt\n"
+
+# FFNx's own patch stays, and sorts before umodm's.
+[[expect.file]]
+path = "game:hext/ff7/en/FFNx._GLOBALS.txt"
+text = "hook ffnx hext/ff7/en/FFNx._GLOBALS.txt\n"

@@ -3,8 +3,9 @@ schema = 1
 # Three mods at their default choices. FFNx goes in first. Each file lands in
 # the folder FFNx reads its kind from: archive members under direct/, the
 # Steam release's language data under override/lang-en/, textures under
-# mods/Textures/, audio and settings under FFNx's own folders, Hext patches
-# under hext/ff7/en/.
+# mods/Textures/, music over the Steam release's tracks in data/music_ogg/,
+# other audio and settings under FFNx's own folders, Hext patches under
+# hext/ff7/en/, numbered in the profile's order.
 
 [profile]
 name = "three-mods"
@@ -15,11 +16,21 @@ status = "ready"
 verification = "static"
 undo = "journaled_backup"
 
+# FFNx's whole release goes in first.
 [[expect.effect]]
 seq = 0
 kind = "install_hook"
 hook = "ffnx"
-files = ["game:AF3DN.P", "game:FFNx.toml"]
+files = [
+  "game:AF3DN.P",
+  "game:FFNx.toml",
+  "game:AF4DN.P",
+  "game:COPYING.TXT",
+  "game:data/FFNx.multibyte.toml",
+  "game:hext/ff7/en/FFNx._GLOBALS.txt",
+  "game:shaders/glut_ntscj_to_srgb.png",
+  "game:time/config.toml",
+]
 
 [[expect.effect]]
 seq = 1
@@ -43,7 +54,7 @@ target = "game:override/lang-en/battle/scene.bin"
 seq = 4
 kind = "place_file"
 src = "hardcore:hext/hardcore.txt"
-target = "game:hext/ff7/en/hardcore.txt"
+target = "game:hext/ff7/en/umodm-0001.txt"
 
 # The Thin folder's texture; Common's copy of it is left out.
 [[expect.effect]]
@@ -55,14 +66,14 @@ target = "game:mods/Textures/menu/btl_win_a_h.dds"
 [[expect.effect]]
 seq = 6
 kind = "place_file"
-src = "stock_ui:Bars/Thin/hext/bars.txt"
-target = "game:hext/ff7/en/bars.txt"
+src = "stock_ui:Common/menu_us.lgp/usfont_a_h.tex"
+target = "game:direct/menu_us.lgp/usfont_a_h.tex"
 
 [[expect.effect]]
 seq = 7
 kind = "place_file"
-src = "stock_ui:Common/menu_us.lgp/usfont_a_h.tex"
-target = "game:direct/menu_us.lgp/usfont_a_h.tex"
+src = "stock_ui:Bars/Thin/hext/bars.txt"
+target = "game:hext/ff7/en/umodm-0002.txt"
 
 [[expect.effect]]
 seq = 8
@@ -74,7 +85,7 @@ target = "game:sfx/1.ogg"
 seq = 9
 kind = "place_file"
 src = "echo:Echo/vgmstream/aseri.ogg"
-target = "game:music/vgmstream/aseri.ogg"
+target = "game:data/music_ogg/aseri.ogg"
 
 [[expect.effect]]
 seq = 10
@@ -88,8 +99,105 @@ kind = "place_file"
 src = "echo:Echo/movies/bike.avi"
 target = "game:override/movies/bike.avi"
 
+# The folders FFNx reads each kind from, as umodm installs them.
 [[expect.effect]]
 seq = 12
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "direct_mode_path = \"direct\""
+
+[[expect.effect]]
+seq = 13
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "mod_path = \"mods/Textures\""
+
+[[expect.effect]]
+seq = 14
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "override_path = \"override\""
+
+[[expect.effect]]
+seq = 15
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "hext_patching_path = \"hext\""
+
+[[expect.effect]]
+seq = 16
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_music_path = \"data/music_ogg\""
+
+[[expect.effect]]
+seq = 17
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_sfx_path = \"sfx\""
+
+[[expect.effect]]
+seq = 18
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_voice_path = \"voice\""
+
+[[expect.effect]]
+seq = 19
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_ambient_path = \"ambient\""
+
+[[expect.effect]]
+seq = 20
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_time_cycle_path = \"time\""
+
+[[expect.effect]]
+seq = 21
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_lighting_path = \"lighting\""
+
+[[expect.effect]]
+seq = 22
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_mesh_path = \"mesh\""
+
+[[expect.effect]]
+seq = 23
+kind = "patch_data"
+src = "stock_ui:mod.xml"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "enable_uncrop = true"
+
+[[expect.effect]]
+seq = 24
 kind = "write_order"
 plane = "direct"
 carrier = "profile"
@@ -97,7 +205,7 @@ write = false
 entries = ["hardcore", "stock_ui"]
 
 [[expect.effect]]
-seq = 13
+seq = 25
 kind = "write_order"
 plane = "textures"
 carrier = "profile"
@@ -105,7 +213,7 @@ write = false
 entries = ["stock_ui"]
 
 [[expect.effect]]
-seq = 14
+seq = 26
 kind = "write_order"
 plane = "override"
 carrier = "profile"
@@ -113,15 +221,15 @@ write = false
 entries = ["hardcore", "echo"]
 
 [[expect.effect]]
-seq = 15
+seq = 27
 kind = "write_order"
-plane = "music"
+plane = "music_ogg"
 carrier = "profile"
 write = false
 entries = ["echo"]
 
 [[expect.effect]]
-seq = 16
+seq = 28
 kind = "write_order"
 plane = "sfx"
 carrier = "profile"
@@ -129,12 +237,20 @@ write = false
 entries = ["echo"]
 
 [[expect.effect]]
-seq = 17
+seq = 29
 kind = "write_order"
 plane = "time"
 carrier = "profile"
 write = false
 entries = ["echo"]
+
+[[expect.effect]]
+seq = 30
+kind = "write_order"
+plane = "hext"
+carrier = "profile"
+write = false
+entries = ["hardcore", "stock_ui"]
 
 # FFNx's driver replaces the release's; the journal keeps the original.
 [[expect.file]]
@@ -150,12 +266,22 @@ path = "game:mods/Textures/menu/btl_win_a_h.dds"
 text = "stock_ui:Bars/Thin/menu/btl_win_a_h.dds\n"
 
 [[expect.file]]
-path = "game:hext/ff7/en/bars.txt"
-text = "stock_ui:Bars/Thin/hext/bars.txt\n"
+path = "game:hext/ff7/en/umodm-0001.txt"
+text = "hardcore:hext/hardcore.txt\n"
 
 [[expect.file]]
-path = "game:music/vgmstream/aseri.ogg"
+path = "game:hext/ff7/en/umodm-0002.txt"
+text = "stock_ui:Bars/Thin/hext/bars.txt\n"
+
+# The mod's track replaces the shipped one; the journal keeps it.
+[[expect.file]]
+path = "game:data/music_ogg/aseri.ogg"
 text = "echo:Echo/vgmstream/aseri.ogg\n"
+
+# The mod's time cycle replaces the one FFNx ships.
+[[expect.file]]
+path = "game:time/config.toml"
+text = "echo:Echo/time/config.toml\n"
 
 # The shipped language data stays as it was.
 [[expect.file]]

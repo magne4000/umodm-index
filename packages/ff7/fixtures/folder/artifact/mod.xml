@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModInfo>
+  <ID>00000000-0000-0000-0000-0000000000f8</ID>
+  <Name>Folder Mod</Name>
+  <Author>umodm</Author>
+  <ConfigOption>
+    <Type>List</Type>
+    <Default>1</Default>
+    <ID>Bars</ID>
+    <Name>HP bars</Name>
+    <Option Value="0" Name="Stock" />
+    <Option Value="1" Name="Thin" />
+  </ConfigOption>
+  <ModFolder Folder="Thin" ActiveWhen="Bars = 1" />
+  <ModFolder Folder="Common" />
+  <Conditional Folder="Night" ActiveWhen="Bars = 1">
+    <RuntimeVar Var="FieldID" Values="1" />
+  </Conditional>
+  <FFNxConfig>
+    <enable_uncrop>True</enable_uncrop>
+    <external_music_volume>80</external_music_volume>
+    <speedhack_max>4.</speedhack_max>
+    <ffmpeg_video_ext>webm</ffmpeg_video_ext>
+    <mod_ext><Ext>dds</Ext><Ext>png</Ext></mod_ext>
+    <devtools_hotkey>0x7b</devtools_hotkey>
+    <enable_lighting Bars="1">true</enable_lighting>
+    <save_path>C:\Saves "1"</save_path>
+    <external_music_volume>90</external_music_volume>
+  </FFNxConfig>
+</ModInfo>

@@ -50,8 +50,33 @@ pub struct Manifest {
     pub options: Vec<ConfigOption>,
     /// Every `<ModFolder>` and `<Conditional>`, in manifest order.
     pub folders: Vec<Folder>,
+    /// Every `<FFNxConfig>` key, in manifest order.
+    pub ffnx: Vec<FfnxSetting>,
     /// What it asks for beyond files, one line each, in manifest order.
     pub notes: Vec<String>,
+}
+
+/// One child of `<FFNxConfig>`: an FFNx option 7th Heaven sets in
+/// `FFNx.toml` before the game starts (`GameLauncher`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FfnxSetting {
+    /// The element's name: the option's key.
+    pub key: String,
+    /// Its value.
+    pub value: FfnxValue,
+    /// Its attributes, trimmed: each a `ConfigOption` id and the value it
+    /// must have.
+    pub when: Vec<(String, String)>,
+}
+
+/// An [`FfnxSetting`]'s value.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FfnxValue {
+    /// One value: the element's text, trimmed.
+    One(String),
+    /// A list: each child element's text, which 7th Heaven writes as a list
+    /// of strings.
+    List(Vec<String>),
 }
 
 /// A `<ConfigOption>`: a choice the player makes.
@@ -170,11 +195,7 @@ pub fn parse(bytes: &[u8]) -> Result<Manifest, Error> {
                         .push(format!("LoadProgram {path}: programs are not run"));
                 }
             }
-            "FFNxConfig" => {
-                for setting in elements(node) {
-                    manifest.notes.push(ffnx_setting(setting));
-                }
-            }
+            "FFNxConfig" => manifest.ffnx.extend(elements(node).map(ffnx_setting)),
             "Variable" => manifest.notes.push(variable(node)),
             // 7th Heaven's own editor writes an empty `<Variables />`; its
             // reader takes `/ModInfo/Variable` alone.
@@ -344,32 +365,27 @@ fn config_option(node: Node<'_, '_>, previews: &mut Vec<String>) -> ConfigOption
     }
 }
 
-/// The note for one `<FFNxConfig>` child: the FFNx key it sets, to what, and
-/// under which options.
-fn ffnx_setting(setting: Node<'_, '_>) -> String {
+/// One `<FFNxConfig>` child, as `ModInfo` reads it: several child elements
+/// are a list, anything else one value.
+fn ffnx_setting(setting: Node<'_, '_>) -> FfnxSetting {
     let items: Vec<Node> = elements(setting).collect();
     let value = match items.len() {
-        0 | 1 => inner_text(setting).trim().to_string(),
-        _ => {
-            let items: Vec<String> = items
+        0 | 1 => FfnxValue::One(inner_text(setting).trim().to_string()),
+        _ => FfnxValue::List(
+            items
                 .iter()
                 .map(|n| inner_text(*n).trim().to_string())
-                .collect();
-            format!("[{}]", items.join(", "))
-        }
+                .collect(),
+        ),
     };
-    let when: Vec<String> = setting
-        .attributes()
-        .map(|a| format!("{} = {}", a.name(), a.value().trim()))
-        .collect();
-    let when = match when.is_empty() {
-        true => String::new(),
-        false => format!(" while {}", when.join(" and ")),
-    };
-    format!(
-        "FFNxConfig sets {} = {value}{when}: FFNx options are not set",
-        setting.tag_name().name()
-    )
+    FfnxSetting {
+        key: setting.tag_name().name().to_string(),
+        value,
+        when: setting
+            .attributes()
+            .map(|a| (a.name().to_string(), a.value().trim().to_string()))
+            .collect(),
+    }
 }
 
 /// The note for one `<Variable>`: a name for live game state.
@@ -484,9 +500,16 @@ mod tests {
         assert_eq!(icon.conditions.len(), 2);
         assert_eq!(icon.conditions[1].0, "A.TEX");
         assert_eq!(icon.conditions[0].1.live(), Some("Byte:0x914B1A"));
-        assert_eq!(manifest.notes.len(), 4, "{:#?}", manifest.notes);
-        assert!(manifest.notes[0].contains("enable_lighting = true while ui = 1"));
-        assert!(manifest.notes[3].contains("<GameLanguage>"));
+        assert_eq!(
+            manifest.ffnx,
+            [FfnxSetting {
+                key: "enable_lighting".into(),
+                value: FfnxValue::One("true".into()),
+                when: vec![("ui".into(), "1".into())],
+            }]
+        );
+        assert_eq!(manifest.notes.len(), 3, "{:#?}", manifest.notes);
+        assert!(manifest.notes[2].contains("<GameLanguage>"));
     }
 
     #[test]

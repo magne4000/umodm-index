@@ -1,7 +1,8 @@
 schema = 1
 
-# The profile picks the Medium bars: its folder replaces Thin's, and its
-# texture still wins over Common's.
+# The profile picks the Medium bars: its folder replaces Thin's, its texture
+# still wins over Common's, and its Hext patch takes the first number. The
+# mod's FFNxConfig sets FFNx's uncrop, after umodm's own settings.
 
 [profile]
 name = "medium-bars"
@@ -13,11 +14,21 @@ status = "ready"
 verification = "static"
 undo = "journaled_backup"
 
+# FFNx's whole release goes in first.
 [[expect.effect]]
 seq = 0
 kind = "install_hook"
 hook = "ffnx"
-files = ["game:AF3DN.P", "game:FFNx.toml"]
+files = [
+  "game:AF3DN.P",
+  "game:FFNx.toml",
+  "game:AF4DN.P",
+  "game:COPYING.TXT",
+  "game:data/FFNx.multibyte.toml",
+  "game:hext/ff7/en/FFNx._GLOBALS.txt",
+  "game:shaders/glut_ntscj_to_srgb.png",
+  "game:time/config.toml",
+]
 
 [[expect.effect]]
 seq = 1
@@ -28,17 +39,115 @@ target = "game:mods/Textures/menu/btl_win_a_h.dds"
 [[expect.effect]]
 seq = 2
 kind = "place_file"
-src = "stock_ui:Bars/Medium/hext/bars.txt"
-target = "game:hext/ff7/en/bars.txt"
-
-[[expect.effect]]
-seq = 3
-kind = "place_file"
 src = "stock_ui:Common/menu_us.lgp/usfont_a_h.tex"
 target = "game:direct/menu_us.lgp/usfont_a_h.tex"
 
 [[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "stock_ui:Bars/Medium/hext/bars.txt"
+target = "game:hext/ff7/en/umodm-0001.txt"
+
+# The folders FFNx reads each kind from, as umodm installs them.
+[[expect.effect]]
 seq = 4
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "direct_mode_path = \"direct\""
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "mod_path = \"mods/Textures\""
+
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "override_path = \"override\""
+
+[[expect.effect]]
+seq = 7
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "hext_patching_path = \"hext\""
+
+[[expect.effect]]
+seq = 8
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_music_path = \"data/music_ogg\""
+
+[[expect.effect]]
+seq = 9
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_sfx_path = \"sfx\""
+
+[[expect.effect]]
+seq = 10
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_voice_path = \"voice\""
+
+[[expect.effect]]
+seq = 11
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_ambient_path = \"ambient\""
+
+[[expect.effect]]
+seq = 12
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_time_cycle_path = \"time\""
+
+[[expect.effect]]
+seq = 13
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_lighting_path = \"lighting\""
+
+[[expect.effect]]
+seq = 14
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_mesh_path = \"mesh\""
+
+# FFNxConfig: mod.xml holds the patch, and lands nowhere.
+[[expect.effect]]
+seq = 15
+kind = "patch_data"
+src = "stock_ui:mod.xml"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "enable_uncrop = true"
+
+[[expect.effect]]
+seq = 16
 kind = "write_order"
 plane = "direct"
 carrier = "profile"
@@ -46,9 +155,17 @@ write = false
 entries = ["stock_ui"]
 
 [[expect.effect]]
-seq = 5
+seq = 17
 kind = "write_order"
 plane = "textures"
+carrier = "profile"
+write = false
+entries = ["stock_ui"]
+
+[[expect.effect]]
+seq = 18
+kind = "write_order"
+plane = "hext"
 carrier = "profile"
 write = false
 entries = ["stock_ui"]
@@ -58,5 +175,24 @@ path = "game:mods/Textures/menu/btl_win_a_h.dds"
 text = "stock_ui:Bars/Medium/menu/btl_win_a_h.dds\n"
 
 [[expect.file]]
-path = "game:hext/ff7/en/bars.txt"
+path = "game:hext/ff7/en/umodm-0001.txt"
 text = "stock_ui:Bars/Medium/hext/bars.txt\n"
+
+# FFNx's settings, umodm's first, then the mod's.
+[[expect.file]]
+path = "game:FFNx.toml"
+text = '''
+hook ffnx FFNx.toml
+direct_mode_path="direct"
+mod_path="mods/Textures"
+override_path="override"
+hext_patching_path="hext"
+external_music_path="data/music_ogg"
+external_sfx_path="sfx"
+external_voice_path="voice"
+external_ambient_path="ambient"
+external_time_cycle_path="time"
+external_lighting_path="lighting"
+external_mesh_path="mesh"
+enable_uncrop=true
+'''
