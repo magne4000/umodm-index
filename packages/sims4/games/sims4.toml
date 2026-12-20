@@ -1,0 +1,43 @@
+schema = 1
+
+# The floor of the model: no loader, no order file, no transform. Mods are
+# .package and .ts4script files in the Mods folder under the user's
+# documents, Electronic Arts/The Sims 4, and nothing records which mod owns
+# one. The game loads none of them until the player checks Enable Custom
+# Content and Mods in Game Options, Other, and relaunches.
+
+[game]
+id = "sims4"
+title = "The Sims 4"
+family = "overlay"
+
+# The EA app's id: the first contentID of the game's
+# __Installer/installerdata.xml.
+[stores]
+ea = "1011164"
+
+[sources]
+curseforge = "sims4"
+
+[roots]
+game = "%GAME%"
+userdata = "%USERDATA%"
+
+# The game records no priority, so the manager's order picks the winner when
+# two mods ship one path.
+[[plane]]
+id = "mods"
+substance = "content"
+root = "userdata:Mods"
+collision = "override"
+install = ["raw_layout"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

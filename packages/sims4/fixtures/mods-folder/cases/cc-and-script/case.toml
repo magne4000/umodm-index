@@ -1,0 +1,47 @@
+schema = 1
+
+# Custom content and a script mod: both are files in Mods, nothing else. The
+# plan still states the manager's order, which nothing contests here.
+
+[profile]
+name = "cc-and-script"
+mods = ["cozy_kitchen", "mccc"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "cozy_kitchen:CozyKitchen/CozyKitchen_Objects.package"
+target = "userdata:Mods/CozyKitchen/CozyKitchen_Objects.package"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "mccc:MCCC/mc_cmd_center.ts4script"
+target = "userdata:Mods/MCCC/mc_cmd_center.ts4script"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "mccc:MCCC/mc_cmd_center.package"
+target = "userdata:Mods/MCCC/mc_cmd_center.package"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["cozy_kitchen", "mccc"]
+
+[[expect.file]]
+path = "userdata:Mods/CozyKitchen/CozyKitchen_Objects.package"
+text = "cozy_kitchen:CozyKitchen/CozyKitchen_Objects.package\n"
+
+[[expect.file]]
+path = "userdata:Mods/MCCC/mc_cmd_center.ts4script"
+text = "mccc:MCCC/mc_cmd_center.ts4script\n"

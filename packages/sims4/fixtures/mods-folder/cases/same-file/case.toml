@@ -1,0 +1,41 @@
+schema = 1
+
+# Two mods ship one file. The game records no priority, so the profile's
+# order picks the winner, and the later entry wins: the losing copy never
+# becomes an effect.
+
+[profile]
+name = "same-file"
+mods = ["soft_hair_recolor", "soft_hair"]
+order = { mods = ["soft_hair", "soft_hair_recolor"] }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "soft_hair_recolor:Hair/SoftHair.package"
+target = "userdata:Mods/Hair/SoftHair.package"
+
+[[expect.effect]]
+seq = 1
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["soft_hair", "soft_hair_recolor"]
+
+[[expect.conflict]]
+target = "userdata:Mods/Hair/SoftHair.package"
+plane = "mods"
+resolution = "override"
+contenders = ["soft_hair", "soft_hair_recolor"]
+winner = "soft_hair_recolor"
+reason = "priority_asc: soft_hair < soft_hair_recolor"
+
+[[expect.file]]
+path = "userdata:Mods/Hair/SoftHair.package"
+text = "soft_hair_recolor:Hair/SoftHair.package\n"

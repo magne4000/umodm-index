@@ -1,0 +1,29 @@
+schema = 1
+game = "sims4"
+
+[tree]
+dirs = ["Data/Client", "Data/Simulation"]
+files = ["Game/Bin/TS4_x64.exe"]
+
+# Custom content: objects for build mode.
+[[mod]]
+id = "cozy_kitchen"
+name = "Cozy Kitchen"
+files = ["CozyKitchen/CozyKitchen_Objects.package"]
+
+# A game mod with script code.
+[[mod]]
+id = "mccc"
+name = "MC Command Center"
+files = ["MCCC/mc_cmd_center.ts4script", "MCCC/mc_cmd_center.package"]
+
+# Two hair sets that ship one file.
+[[mod]]
+id = "soft_hair"
+name = "Soft Hair"
+files = ["Hair/SoftHair.package"]
+
+[[mod]]
+id = "soft_hair_recolor"
+name = "Soft Hair recolours"
+files = ["Hair/SoftHair.package"]
