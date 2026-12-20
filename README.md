@@ -34,6 +34,11 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `gta5` | Grand Theft Auto V Enhanced | none |
 | `rdr2` | Red Dead Redemption 2 | none |
 | `helldivers2` | Helldivers 2 | none |
+| `mhw` | Monster Hunter: World | none |
+| `mhrise` | Monster Hunter Rise | none |
+| `mhwilds` | Monster Hunter Wilds | none |
+| `cp2077` | Cyberpunk 2077 | none |
+| `elden_ring` | Elden Ring | none |
 
 ## Adding a game
 
