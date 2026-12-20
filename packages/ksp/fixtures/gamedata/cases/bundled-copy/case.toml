@@ -1,0 +1,20 @@
+schema = 1
+
+# TweakScale's archive carries its own Module Manager: two mods ship one
+# file. CKAN would refuse the pair, and so does the plan, instead of letting
+# one copy silently replace the other.
+
+[profile]
+name = "bundled-copy"
+mods = ["module_manager", "tweakscale"]
+
+[expect]
+status = "refused"
+reason = "two mods ship GameData/ModuleManager.4.2.3.dll on a plane whose collision policy is error"
+
+[[expect.conflict]]
+target = "instance:GameData/ModuleManager.4.2.3.dll"
+plane = "gamedata"
+resolution = "error"
+contenders = ["module_manager", "tweakscale"]
+reason = "both mods ship ModuleManager.4.2.3.dll"

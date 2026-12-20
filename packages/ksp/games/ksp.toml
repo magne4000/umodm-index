@@ -1,0 +1,40 @@
+schema = 1
+
+# The target is derived, not discovered: a modded KSP is an installation
+# pinned to one game build, and each mod's metadata names the builds it
+# supports. The game has no loader. Mods are folders in GameData, and the
+# game loads every one of them: no file records an order. CKAN's install
+# stanzas and relationships live in its metadata index, not in the archive,
+# so they reach a mod through its source, as its files, depends and provides.
+# A dependency is resolved before the plan, and a missing one refuses it.
+
+[game]
+id = "ksp"
+title = "Kerbal Space Program"
+family = "instance"
+
+[stores]
+steam = "220200"
+
+[roots]
+instance = "%INSTANCE%"
+
+[instance]
+dir = "Kerbal Space Program"
+base = { game = "1.12.5", loader = "none" }
+
+# Two mods that ship one path are a conflict CKAN refuses to install, such as
+# a mod that bundles its own copy of a shared library: the plan refuses it
+# too.
+[[plane]]
+id = "gamedata"
+substance = "content"
+root = "instance:GameData"
+collision = "error"
+install = ["raw_layout"]
+
+[verify]
+mode = "solver"
+
+[undo]
+model = "reversible"

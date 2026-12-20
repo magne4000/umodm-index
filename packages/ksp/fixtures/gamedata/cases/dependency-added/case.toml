@@ -1,0 +1,45 @@
+schema = 1
+
+# The profile asks for one mod; the plan adds the library it needs, before
+# it. Nothing records an order: the game loads every folder in GameData.
+
+[profile]
+name = "dependency-added"
+mods = ["b9_part_switch"]
+
+[expect]
+status = "ready"
+verification = "solver"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "module_manager:ModuleManager.4.2.3.dll"
+target = "instance:GameData/ModuleManager.4.2.3.dll"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "b9_part_switch:B9PartSwitch/Plugins/B9PartSwitch.dll"
+target = "instance:GameData/B9PartSwitch/Plugins/B9PartSwitch.dll"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "b9_part_switch:B9PartSwitch/B9PartSwitch.version"
+target = "instance:GameData/B9PartSwitch/B9PartSwitch.version"
+
+[[expect.finding]]
+status = "dependency_added"
+severity = "info"
+mod = "module_manager"
+note = "pulled in by b9_part_switch: ModuleManager@>=4.1"
+
+[[expect.file]]
+path = "instance:GameData/ModuleManager.4.2.3.dll"
+text = "module_manager:ModuleManager.4.2.3.dll\n"
+
+[[expect.file]]
+path = "instance:GameData/B9PartSwitch/Plugins/B9PartSwitch.dll"
+text = "b9_part_switch:B9PartSwitch/Plugins/B9PartSwitch.dll\n"

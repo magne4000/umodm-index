@@ -1,0 +1,25 @@
+schema = 1
+game = "ksp"
+
+[tree]
+dirs = ["GameData/Squad", "saves"]
+files = ["KSP_x64.exe", "buildID64.txt"]
+
+[[mod]]
+id = "module_manager"
+name = "Module Manager"
+files = ["ModuleManager.4.2.3.dll"]
+provides = "ModuleManager@4.2.3"
+
+[[mod]]
+id = "b9_part_switch"
+name = "B9 Part Switch"
+files = ["B9PartSwitch/Plugins/B9PartSwitch.dll", "B9PartSwitch/B9PartSwitch.version"]
+provides = "B9PartSwitch@2.20.0"
+depends = "ModuleManager@>=4.1"
+
+# A mod that ships its own copy of Module Manager, as some archives do.
+[[mod]]
+id = "tweakscale"
+name = "TweakScale"
+files = ["ModuleManager.4.2.3.dll", "TweakScale/Plugins/Scale.dll"]
