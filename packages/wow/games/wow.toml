@@ -1,0 +1,40 @@
+schema = 1
+
+# The client is also the addon runtime. One installation holds a folder per
+# flavour, and the instance is the retail one, _retail_. An addon is a folder
+# in Interface/AddOns with a .toc manifest; the client loads an addon after
+# the ones its ## Dependencies name, and writes no order anywhere. A
+# dependency is resolved before the plan, and a missing one refuses it.
+
+[game]
+id = "wow"
+title = "World of Warcraft"
+family = "instance"
+
+[stores]
+battlenet = "wow"
+
+[sources]
+curseforge = "wow"
+
+[roots]
+instance = "%INSTANCE%"
+
+[instance]
+dir = "_retail_"
+base = { game = "retail", loader = "none" }
+
+# Two addons that ship one path are two versions of one addon: the plan
+# refuses the pair instead of letting one overwrite the other.
+[[plane]]
+id = "addons"
+substance = "script"
+root = "instance:Interface/AddOns"
+collision = "error"
+install = ["raw_layout"]
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

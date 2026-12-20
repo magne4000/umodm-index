@@ -1,0 +1,28 @@
+schema = 1
+game = "wow"
+
+[tree]
+dirs = ["Interface/AddOns", "WTF"]
+files = ["Wow.exe"]
+
+[[mod]]
+id = "dbm_core"
+name = "Deadly Boss Mods"
+files = ["DBM-Core/DBM-Core.toc", "DBM-Core/DBM-Core.lua"]
+provides = "DBM-Core@11.0.30"
+
+[[mod]]
+id = "dbm_raids"
+name = "Deadly Boss Mods: raids"
+files = ["DBM-Raids-WarWithin/DBM-Raids-WarWithin.toc", "DBM-Raids-WarWithin/Raids.lua"]
+depends = "DBM-Core"
+
+[[mod]]
+id = "details"
+name = "Details! Damage Meter"
+files = ["Details/Details.toc", "Details/boot.lua"]
+
+[[mod]]
+id = "details_alpha"
+name = "Details! Damage Meter (alpha)"
+files = ["Details/Details.toc", "Details/boot.lua"]

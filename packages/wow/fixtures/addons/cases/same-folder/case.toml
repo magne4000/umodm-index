@@ -1,0 +1,26 @@
+schema = 1
+
+# The release and the alpha of one addon claim the same folder: the client
+# would load whichever files were written last, so the plan refuses the pair.
+
+[profile]
+name = "same-folder"
+mods = ["details", "details_alpha"]
+
+[expect]
+status = "refused"
+reason = "two addons ship the same files on a plane whose collision policy is error"
+
+[[expect.conflict]]
+target = "instance:Interface/AddOns/Details/Details.toc"
+plane = "addons"
+resolution = "error"
+contenders = ["details", "details_alpha"]
+reason = "both addons ship Details/Details.toc"
+
+[[expect.conflict]]
+target = "instance:Interface/AddOns/Details/boot.lua"
+plane = "addons"
+resolution = "error"
+contenders = ["details", "details_alpha"]
+reason = "both addons ship Details/boot.lua"

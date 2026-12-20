@@ -1,0 +1,51 @@
+schema = 1
+
+# The raid module's .toc names DBM-Core in ## Dependencies: the plan adds it,
+# before its dependent.
+
+[profile]
+name = "addon-dependency"
+mods = ["dbm_raids"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "dbm_core:DBM-Core/DBM-Core.toc"
+target = "instance:Interface/AddOns/DBM-Core/DBM-Core.toc"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "dbm_core:DBM-Core/DBM-Core.lua"
+target = "instance:Interface/AddOns/DBM-Core/DBM-Core.lua"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "dbm_raids:DBM-Raids-WarWithin/DBM-Raids-WarWithin.toc"
+target = "instance:Interface/AddOns/DBM-Raids-WarWithin/DBM-Raids-WarWithin.toc"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "dbm_raids:DBM-Raids-WarWithin/Raids.lua"
+target = "instance:Interface/AddOns/DBM-Raids-WarWithin/Raids.lua"
+
+[[expect.finding]]
+status = "dependency_added"
+severity = "info"
+mod = "dbm_core"
+note = "pulled in by dbm_raids: DBM-Core"
+
+[[expect.file]]
+path = "instance:Interface/AddOns/DBM-Core/DBM-Core.toc"
+text = "dbm_core:DBM-Core/DBM-Core.toc\n"
+
+[[expect.file]]
+path = "instance:Interface/AddOns/DBM-Raids-WarWithin/DBM-Raids-WarWithin.toc"
+text = "dbm_raids:DBM-Raids-WarWithin/DBM-Raids-WarWithin.toc\n"
