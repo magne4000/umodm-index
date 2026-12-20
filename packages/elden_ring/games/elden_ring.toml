@@ -9,10 +9,17 @@ schema = 1
 # manager's order picks the winner. ModEngine2 loads mods only when its
 # launcher starts the game, as launchmod_eldenring.bat does: `umodm launch`
 # runs it with the same arguments, through the game's Proton on Linux.
-# ModEngine2 merges no params: two mods shipping regulation.bin is an
-# overwrite like any other.
 # https://github.com/soulsmods/ModEngine2/blob/main/installer/dist/config_eldenring.toml
 # https://github.com/soulsmods/ModEngine2/blob/main/launcher/launcher.cpp
+#
+# Params merge. ModEngine2 serves one regulation.bin, the mod folder's, and
+# merges nothing itself, so the package's `mod` format reads which param rows
+# each mod's regulation.bin changes against the installation's
+# Game/regulation.bin, and its `param_merge` transform writes the mods' rows
+# into Game/mod/regulation.bin, one mod after another, over the
+# installation's regulation. Two mods changing different rows both apply; two
+# changing one row refuse the plan, naming it. The shipped Game/regulation.bin
+# is never touched. A game update changes it: umodm then reads each mod again.
 
 [game]
 id = "elden_ring"
@@ -34,11 +41,28 @@ id = "mod"
 substance = "content"
 root = "game:Game/mod"
 collision = "override"
-install = ["raw_layout"]
+install = ["raw_layout", "elden_ring/mod"]
 order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
+
+# The mod folder's regulation.bin: the param_merge transform writes it from
+# the mods' merges, over the installation's regulation. A mod's own
+# regulation.bin is never placed there; its rows are merged.
+[[plane]]
+id = "regulation"
+substance = "binary"
+root = "game:Game/mod/regulation.bin"
+collision = "merge"
+route = [{ glob = "**", as = "skip" }]
+transform = "elden_ring/param_merge"
+transform_inputs = ["game:Game/regulation.bin"]
+
+# A ModEngine2 mod folder lays out in Game/mod/, less its wrapper folder.
+[[install]]
+id = "elden_ring/mod"
+place = [{ glob = "**", at = "plane" }]
 
 # ModEngine2's launcher, its default config, the script that starts the game
 # through it, and the DLLs it injects: an artifact the manager installs.

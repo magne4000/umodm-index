@@ -1,0 +1,32 @@
+[package]
+name = "umodm-package-elden_ring"
+description = "The code of the elden_ring package: the mod format, which reads ModEngine2 mod folders, and the param_merge transform, which merges regulation.bin param rows."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+# zlib for DCX DFLT (MIT OR Zlib OR Apache-2.0).
+miniz_oxide = "0.9.1"
+# Zstandard for DCX ZSTD (MIT), pure Rust. Without the default `hash`
+# feature the frames carry no content checksum, as SoulsFormats writes them.
+ruzstd = { version = "0.9.1", default-features = false, features = ["std"] }
+serde.workspace = true
+serde_json.workspace = true
+wit-bindgen.workspace = true
+
+[dev-dependencies]
+# RustCrypto's AES-256-CBC (MIT OR Apache-2.0): the tests check the crate's
+# own table-based AES against it.
+aes = "0.8.4"
+cbc = "0.1.2"
+
+# wit-bindgen's macros emit unsafe code: this crate denies it, and allows it
+# only in the generated bindings.
+[lints.rust]
+unsafe_code = "deny"

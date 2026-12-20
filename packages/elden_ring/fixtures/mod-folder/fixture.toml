@@ -9,21 +9,55 @@ files = ["Game/eldenring.exe", "Game/regulation.bin", "Game/Data0.bdt"]
 id = "modengine2"
 present = false
 
+# The regulations are made up by the package's generator (wasm/src/fixture.rs):
+# the installation's has EquipParamWeapon rows 1000, 2000 and 3000 and
+# SpEffectParam rows 10, 20 and a second 20; each mod's changes rows of it.
+[bytes]
+"tree:Game/regulation.bin" = "base.bin"
+"randomizer:regulation.bin" = "randomizer.bin"
+"overhaul:regulation.bin" = "overhaul.bin"
+"rebalance:regulation.bin" = "rebalance.bin"
+
 [[mod]]
 id = "sharper_armor"
 name = "Sharper Armor"
 files = ["parts/am_m_1000.partsbnd.dcx"]
 
-# Two mods that each change the game's params.
+# Three mods that each change the game's params, compiled by the package's
+# mod format: each regulation.bin is a merge of the rows it changes.
 [[mod]]
 id = "randomizer"
 name = "Item Randomizer"
+contract = "elden_ring/mod"
 files = ["regulation.bin"]
+
+[[mod.merge]]
+target = "game:Game/mod/regulation.bin"
+records = ["EquipParamWeapon:1000"]
+members = ["regulation.bin"]
 
 [[mod]]
 id = "overhaul"
 name = "Overhaul"
-files = ["regulation.bin", "msg/engus/item_dlc01.msgbnd.dcx"]
+contract = "elden_ring/mod"
+files = ["msg/engus/item_dlc01.msgbnd.dcx", "regulation.bin"]
+
+[[mod.merge]]
+target = "game:Game/mod/regulation.bin"
+records = ["EquipParamWeapon:3000", "SpEffectParam:10"]
+members = ["regulation.bin"]
+
+# Changes the row the randomizer changes.
+[[mod]]
+id = "rebalance"
+name = "Weapon Rebalance"
+contract = "elden_ring/mod"
+files = ["regulation.bin"]
+
+[[mod.merge]]
+target = "game:Game/mod/regulation.bin"
+records = ["EquipParamWeapon:1000"]
+members = ["regulation.bin"]
 
 # A DLL mod ModEngine2 loads through its config.
 [[mod]]

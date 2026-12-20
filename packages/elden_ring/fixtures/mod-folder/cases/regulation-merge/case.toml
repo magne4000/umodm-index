@@ -1,12 +1,14 @@
 schema = 1
 
 # The plan installs ModEngine2 beside the game, then lays the mods out in its
-# mod folder. Both param mods ship regulation.bin: ModEngine2 merges nothing,
-# so the later mod in the profile wins the file. The shipped regulation.bin
-# is never touched.
+# mod folder. Two mods ship regulation.bin, changing different param rows:
+# neither file is placed, both merge their rows into Game/mod/regulation.bin,
+# over the installation's regulation. The randomizer places nothing else, so
+# no entry of the mod plane's order names it and it merges last. The shipped
+# regulation.bin is never touched.
 
 [profile]
-name = "regulation-override"
+name = "regulation-merge"
 mods = ["randomizer", "sharper_armor", "overhaul"]
 
 [expect]
@@ -40,15 +42,9 @@ kind = "place_file"
 src = "overhaul:msg/engus/item_dlc01.msgbnd.dcx"
 target = "game:Game/mod/msg/engus/item_dlc01.msgbnd.dcx"
 
-[[expect.effect]]
-seq = 3
-kind = "place_file"
-src = "overhaul:regulation.bin"
-target = "game:Game/mod/regulation.bin"
-
 # No mod places a DLL: ModEngine2's config lists none.
 [[expect.effect]]
-seq = 4
+seq = 3
 kind = "set_setting"
 hook = "modengine2"
 target = "game:Game/config_eldenring.toml"
@@ -56,36 +52,47 @@ op = "ini"
 expr = '[modengine] external_dlls = []'
 
 [[expect.effect]]
+seq = 4
+kind = "merge_package"
+src = "overhaul"
+target = "game:Game/mod/regulation.bin"
+records = ["EquipParamWeapon:3000", "SpEffectParam:10"]
+members = ["regulation.bin"]
+
+[[expect.effect]]
 seq = 5
+kind = "merge_package"
+src = "randomizer"
+target = "game:Game/mod/regulation.bin"
+records = ["EquipParamWeapon:1000"]
+members = ["regulation.bin"]
+
+[[expect.effect]]
+seq = 6
 kind = "write_order"
 plane = "mod"
 carrier = "profile"
 write = false
-entries = ["randomizer", "sharper_armor", "overhaul"]
+entries = ["sharper_armor", "overhaul"]
 
 # ModEngine2 loads the mods only when its launcher starts the game.
 [[expect.effect]]
-seq = 6
+seq = 7
 kind = "set_launch"
 exe = "game:Game/modengine2_launcher.exe"
 args = ["-t", "er", "-c", "config_eldenring.toml"]
-
-[[expect.conflict]]
-target = "game:Game/mod/regulation.bin"
-plane = "mod"
-resolution = "override"
-contenders = ["randomizer", "overhaul"]
-winner = "overhaul"
-reason = "priority_asc: randomizer < sharper_armor < overhaul"
 
 [[expect.file]]
 path = "game:Game/config_eldenring.toml"
 text = "hook modengine2 Game/config_eldenring.toml\n[modengine]\nexternal_dlls=[]\n"
 
+# The installation's regulation with the randomizer's EquipParamWeapon 1000,
+# the overhaul's EquipParamWeapon 3000 and SpEffectParam 10, re-encrypted
+# with the installation's IV (the generator's merged_bytes).
 [[expect.file]]
 path = "game:Game/mod/regulation.bin"
-text = "overhaul:regulation.bin\n"
+sha256 = "62f5c8b50befb2f2201c5eaa2b2e9a54ede6280e46ef20843123a0498392386b"
 
 [[expect.file]]
 path = "game:Game/regulation.bin"
-text = "shipped Game/regulation.bin\n"
+sha256 = "6bab3cb90e6b0790a58d060882ee3d672edf31adb3e966eb0c0a6a8a81e3c7e5"

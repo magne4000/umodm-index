@@ -1,0 +1,24 @@
+schema = 1
+
+# A made-up mod archive with a bundled ModEngine2 launcher and a readme beside
+# its mod/ folder. The mod folder is mod/: its files are members, landing in
+# Game/mod/ less the wrapper; the files outside it are left out, noted.
+#
+# Its regulation.bin changes two rows of the installation's: EquipParamWeapon
+# 2000, and the second SpEffectParam row of id 20. Those are its records; the
+# rows it leaves as the installation has them are not.
+[[mod]]
+id = "artifact"
+name = "artifact"
+contract = "elden_ring/mod"
+files = ["mod/parts/am_m_1000.partsbnd.dcx", "mod/regulation.bin"]
+strip = ["mod"]
+notes = [
+  "left out modengine2_launcher.exe: it lies outside the mod folder mod/, the only one ModEngine2 reads",
+  "left out readme.txt: it lies outside the mod folder mod/, the only one ModEngine2 reads",
+]
+
+[[mod.merge]]
+target = "game:Game/mod/regulation.bin"
+records = ["EquipParamWeapon:2000", "SpEffectParam:20#1"]
+members = ["mod/regulation.bin"]

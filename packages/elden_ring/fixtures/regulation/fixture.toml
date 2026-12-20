@@ -1,0 +1,7 @@
+schema = 1
+game = "elden_ring"
+
+# The installation's Game/regulation.bin, made up by the package's generator
+# (wasm/src/fixture.rs): EquipParamWeapon rows 1000, 2000 and 3000,
+# SpEffectParam rows 10, 20 and a second 20.
+inputs = { "game:Game/regulation.bin" = "base.bin" }

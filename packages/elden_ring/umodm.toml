@@ -1,4 +1,27 @@
 id = "elden_ring"
-version = "0.3.0"
+version = "0.4.0"
 api = "1.1"
 games = ["elden_ring"]
+
+# A ModEngine2 mod folder: its files, laid out in Game/mod/, and the param
+# rows its regulation.bin changes against the installation's, merged rather
+# than overwritten. It reads the mod folder's regulation.bin, at the root,
+# under mod/ or Game/mod/, each maybe under one folder named after the mod.
+[[provides]]
+kind = "format"
+name = "mod"
+reads = [
+  "regulation.bin",
+  "mod/regulation.bin",
+  "Game/mod/regulation.bin",
+  "*/regulation.bin",
+  "*/mod/regulation.bin",
+  "*/Game/mod/regulation.bin",
+]
+inputs = ["game:Game/regulation.bin"]
+
+# Merges each mod's changed param rows into Game/mod/regulation.bin, the
+# regulation ModEngine2 serves the game.
+[[provides]]
+kind = "transform"
+name = "param_merge"
