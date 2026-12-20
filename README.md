@@ -23,6 +23,10 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `minecraft` | Minecraft Java Edition | none |
 | `stardew` | Stardew Valley | none |
 | `mele` | Mass Effect Legendary Edition | `pcc_merge`, a transform; a stand-in that appends one line per merge until a real merge of cooked packages exists |
+| `skyrimse` | Skyrim Special Edition | none |
+| `fallout4` | Fallout 4 | none |
+| `starfield` | Starfield | none |
+| `bannerlord` | Mount & Blade II: Bannerlord | none |
 
 ## Adding a game
 
