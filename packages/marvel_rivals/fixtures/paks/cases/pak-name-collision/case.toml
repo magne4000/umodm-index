@@ -1,0 +1,33 @@
+schema = 1
+
+# Two builds of one mod ship the same pak name. Neither can win: one would
+# overwrite the other's files, so the plan is refused.
+
+[profile]
+name = "pak-name-collision"
+mods = ["clean_hud", "clean_hud_old"]
+
+[expect]
+status = "refused"
+reason = "pak name collision on a plane whose collision policy is error"
+
+[[expect.conflict]]
+target = "game:MarvelRivals/Content/Paks/~mods/CleanHUD_P.pak"
+plane = "paks"
+resolution = "error"
+contenders = ["clean_hud", "clean_hud_old"]
+reason = "both mods ship ~mods/CleanHUD_P.pak"
+
+[[expect.conflict]]
+target = "game:MarvelRivals/Content/Paks/~mods/CleanHUD_P.utoc"
+plane = "paks"
+resolution = "error"
+contenders = ["clean_hud", "clean_hud_old"]
+reason = "both mods ship ~mods/CleanHUD_P.utoc"
+
+[[expect.conflict]]
+target = "game:MarvelRivals/Content/Paks/~mods/CleanHUD_P.ucas"
+plane = "paks"
+resolution = "error"
+contenders = ["clean_hud", "clean_hud_old"]
+reason = "both mods ship ~mods/CleanHUD_P.ucas"

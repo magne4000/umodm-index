@@ -1,0 +1,4 @@
+id = "marvel_rivals"
+version = "0.1.0"
+api = "1.0"
+games = ["marvel_rivals"]

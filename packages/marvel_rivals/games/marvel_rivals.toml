@@ -1,0 +1,43 @@
+schema = 1
+
+# Unreal mounts every pak under Paks in filename order, and the last mount
+# wins a contested asset: priority is the pak's name, so ordering is a
+# rename, and no file records an order. ~mods keeps mod paks apart from the
+# game's own. Two mods shipping one pak name break the install, so the plan
+# refuses them.
+#
+# The publisher forbids mods that touch the client, and its anti-cheat
+# treats them as cheats: the app states the ban risk and asks the player to
+# confirm it before the first write.
+
+[game]
+id = "marvel_rivals"
+title = "Marvel Rivals"
+family = "ue_pak"
+risk = "ban"
+
+[stores]
+steam = "2767030"
+
+[roots]
+game = "%GAME%"
+
+# An Unreal 5 pak comes with the .utoc and .ucas that share its name; the
+# pak alone carries the priority.
+[[plane]]
+id = "paks"
+substance = "archive"
+root = "game:MarvelRivals/Content/Paks"
+collision = "error"
+install = ["raw_layout"]
+order = "name"
+carrier = "derived:filename"
+write = false
+semantics = "chunk_prefix_ascending"
+order_glob = "~mods/*.pak"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

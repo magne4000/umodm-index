@@ -1,0 +1,65 @@
+schema = 1
+
+# The paks go to ~mods as they are. The plan states the order their names
+# give, which nothing writes: the engine reads it from the filenames.
+
+[profile]
+name = "pak-order"
+mods = ["hd_maps", "clean_hud"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "clean_hud:~mods/CleanHUD_P.pak"
+target = "game:MarvelRivals/Content/Paks/~mods/CleanHUD_P.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "clean_hud:~mods/CleanHUD_P.utoc"
+target = "game:MarvelRivals/Content/Paks/~mods/CleanHUD_P.utoc"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "clean_hud:~mods/CleanHUD_P.ucas"
+target = "game:MarvelRivals/Content/Paks/~mods/CleanHUD_P.ucas"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "hd_maps:~mods/zz_HDMaps_P.pak"
+target = "game:MarvelRivals/Content/Paks/~mods/zz_HDMaps_P.pak"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "hd_maps:~mods/zz_HDMaps_P.utoc"
+target = "game:MarvelRivals/Content/Paks/~mods/zz_HDMaps_P.utoc"
+
+[[expect.effect]]
+seq = 5
+kind = "place_file"
+src = "hd_maps:~mods/zz_HDMaps_P.ucas"
+target = "game:MarvelRivals/Content/Paks/~mods/zz_HDMaps_P.ucas"
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "paks"
+carrier = "derived:filename"
+write = false
+entries = ["CleanHUD_P.pak", "zz_HDMaps_P.pak"]
+
+[[expect.file]]
+path = "game:MarvelRivals/Content/Paks/~mods/CleanHUD_P.pak"
+text = "clean_hud:~mods/CleanHUD_P.pak\n"
+
+[[expect.file]]
+path = "game:MarvelRivals/Content/Paks/~mods/zz_HDMaps_P.ucas"
+text = "hd_maps:~mods/zz_HDMaps_P.ucas\n"
