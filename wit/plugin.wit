@@ -16,7 +16,9 @@ interface log {
 interface format {
   record file { path: string, bytes: list<u8> }
   /// `paths`: every file of the unpacked artifact. `files`: the bytes of those
-  /// the manifest's `reads` matches. Returns the mod as JSON (SPEC §12
+  /// the manifest's `reads` matches, then those of the installation's files
+  /// its `inputs` names that exist, each `path` the game path as declared
+  /// (`game:Game/regulation.bin`). Returns the mod as JSON (SPEC §12
   /// `[[mod]]`), or none when the artifact is not this format.
   compile: func(name: string, paths: list<string>, files: list<file>)
     -> result<option<string>, string>;
@@ -66,8 +68,12 @@ interface order {
 
 /// An order writer (SPEC §4).
 interface writer {
+  /// `params`: `writer_params` as JSON. `metadata`: a JSON array, one
+  /// element per entry: the library's `metadata` of the mod the entry names,
+  /// for the members the profile selects, member path -> field -> value
+  /// (SPEC §4), `{}` when it has none.
   render: func(name: string, entries: list<string>, prior: option<list<u8>>,
-    params: string) -> result<list<u8>, string>;
+    params: string, metadata: string) -> result<list<u8>, string>;
 }
 
 /// Merges, repacks and compiles (SPEC §3, §7).
