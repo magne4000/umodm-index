@@ -27,6 +27,13 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `fallout4` | Fallout 4 | none |
 | `starfield` | Starfield | none |
 | `bannerlord` | Mount & Blade II: Bannerlord | none |
+| `ksp` | Kerbal Space Program | none |
+| `terraria` | Terraria | none |
+| `wow` | World of Warcraft | none |
+| `sims4` | The Sims 4 | none |
+| `gta5` | Grand Theft Auto V Enhanced | none |
+| `rdr2` | Red Dead Redemption 2 | none |
+| `helldivers2` | Helldivers 2 | none |
 
 ## Adding a game
 
