@@ -6,9 +6,11 @@ schema = 1
 # to eldenring.exe, where the launcher finds the game, and lays every mod out
 # in Game/mod/, in FromSoftware's asset structure (parts/, chr/,
 # regulation.bin). No game file records which mod owns a file, so the
-# manager's order picks the winner. The user starts the game through
-# launchmod_eldenring.bat. ModEngine2 merges no params: two mods shipping
-# regulation.bin is an overwrite like any other.
+# manager's order picks the winner. ModEngine2 loads mods only when its
+# launcher starts the game, as launchmod_eldenring.bat does: `umodm launch`
+# runs it with the same arguments, through the game's Proton on Linux.
+# ModEngine2 merges no params: two mods shipping regulation.bin is an
+# overwrite like any other.
 # https://github.com/soulsmods/ModEngine2/blob/main/installer/dist/config_eldenring.toml
 # https://github.com/soulsmods/ModEngine2/blob/main/launcher/launcher.cpp
 
@@ -53,6 +55,7 @@ files = [
   "Game/modengine2/crashpad/crashpad_handler.exe",
   "Game/modengine2/crashpad/zlib1.dll",
 ]
+launch = { exe = "Game/modengine2_launcher.exe", args = ["-t", "er", "-c", "config_eldenring.toml"] }
 
 [verify]
 mode = "static"

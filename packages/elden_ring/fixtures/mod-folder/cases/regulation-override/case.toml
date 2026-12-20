@@ -54,6 +54,13 @@ carrier = "profile"
 write = false
 entries = ["randomizer", "sharper_armor", "overhaul"]
 
+# ModEngine2 loads the mods only when its launcher starts the game.
+[[expect.effect]]
+seq = 5
+kind = "set_launch"
+exe = "game:Game/modengine2_launcher.exe"
+args = ["-t", "er", "-c", "config_eldenring.toml"]
+
 [[expect.conflict]]
 target = "game:Game/mod/regulation.bin"
 plane = "mod"
