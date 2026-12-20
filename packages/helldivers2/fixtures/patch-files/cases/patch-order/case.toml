@@ -1,0 +1,59 @@
+schema = 1
+
+# Two mods on one archive, with different patch numbers: the names are the
+# order, whatever the profile's. Every file is new, so undo removes them and
+# the shipped archives never change.
+
+[profile]
+name = "patch-order"
+mods = ["louder_guns", "armor_recolor"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "armor_recolor:9ba626afa44a3aa3.patch_0"
+target = "game:data/9ba626afa44a3aa3.patch_0"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "armor_recolor:9ba626afa44a3aa3.patch_0.gpu_resources"
+target = "game:data/9ba626afa44a3aa3.patch_0.gpu_resources"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "louder_guns:9ba626afa44a3aa3.patch_1"
+target = "game:data/9ba626afa44a3aa3.patch_1"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "louder_guns:9ba626afa44a3aa3.patch_1.stream"
+target = "game:data/9ba626afa44a3aa3.patch_1.stream"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "data"
+carrier = "derived:filename"
+write = false
+entries = [
+  "9ba626afa44a3aa3.patch_0",
+  "9ba626afa44a3aa3.patch_0.gpu_resources",
+  "9ba626afa44a3aa3.patch_1",
+  "9ba626afa44a3aa3.patch_1.stream",
+]
+
+[[expect.file]]
+path = "game:data/9ba626afa44a3aa3.patch_0"
+text = "armor_recolor:9ba626afa44a3aa3.patch_0\n"
+
+[[expect.file]]
+path = "game:data/9ba626afa44a3aa3.patch_1"
+text = "louder_guns:9ba626afa44a3aa3.patch_1\n"

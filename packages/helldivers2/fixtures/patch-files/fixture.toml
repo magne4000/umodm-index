@@ -1,0 +1,29 @@
+schema = 1
+game = "helldivers2"
+
+[tree]
+files = [
+  "bin/helldivers2.exe",
+  "data/9ba626afa44a3aa3",
+  "data/9ba626afa44a3aa3.gpu_resources",
+  "data/9ba626afa44a3aa3.stream",
+]
+
+[[mod]]
+id = "armor_recolor"
+name = "Armor Recolor"
+files = [
+  "9ba626afa44a3aa3.patch_0",
+  "9ba626afa44a3aa3.patch_0.gpu_resources",
+]
+
+[[mod]]
+id = "louder_guns"
+name = "Louder Guns"
+files = ["9ba626afa44a3aa3.patch_1", "9ba626afa44a3aa3.patch_1.stream"]
+
+# Built against the same archive with the same first patch number.
+[[mod]]
+id = "quiet_hellpods"
+name = "Quiet Hellpods"
+files = ["9ba626afa44a3aa3.patch_0", "9ba626afa44a3aa3.patch_0.stream"]

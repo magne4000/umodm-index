@@ -1,0 +1,43 @@
+schema = 1
+
+# The online case. A mod is a set of files named <archive>.patch_<n> in the
+# game's data folder, beside the archives they patch, and the game reads a
+# higher patch number after a lower one: the names are the order. The
+# developer does not support mods, and the anti-cheat judges every change:
+# any apply risks a ban, and the app says so before the first write. This
+# package only places files; it never starts the game.
+
+[game]
+id = "helldivers2"
+title = "Helldivers 2"
+family = "online"
+risk = "ban"
+
+[stores]
+steam = "553850"
+
+[sources]
+nexus = "helldivers2"
+
+[roots]
+game = "%GAME%"
+
+# Two mods that ship one patch name are one file twice: the plan refuses the
+# pair, and one of them needs the next free number. The plan states the
+# order the names give.
+[[plane]]
+id = "data"
+substance = "archive"
+root = "game:data"
+collision = "error"
+install = ["raw_layout"]
+order = "name"
+carrier = "derived:filename"
+write = false
+semantics = "chunk_prefix_ascending"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

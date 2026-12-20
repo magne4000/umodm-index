@@ -1,0 +1,19 @@
+schema = 1
+
+# Two mods ship 9ba626afa44a3aa3.patch_0: one would overwrite the other in
+# data/. The plan refuses the pair rather than pick one.
+
+[profile]
+name = "same-patch-name"
+mods = ["armor_recolor", "quiet_hellpods"]
+
+[expect]
+status = "refused"
+reason = "two mods ship data/9ba626afa44a3aa3.patch_0 on a plane whose collision policy is error"
+
+[[expect.conflict]]
+target = "game:data/9ba626afa44a3aa3.patch_0"
+plane = "data"
+resolution = "error"
+contenders = ["armor_recolor", "quiet_hellpods"]
+reason = "both mods ship 9ba626afa44a3aa3.patch_0"
