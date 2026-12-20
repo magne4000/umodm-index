@@ -1,0 +1,44 @@
+schema = 1
+
+# A module is a folder under Modules/ with a SubModule.xml at its root, which
+# declares the module's id and the modules it depends on. The game's launcher
+# activates modules and sorts them so a dependency loads before its
+# dependants, and keeps that in its own state: this package does not write
+# it, so the user ticks a new module in the launcher. A dependency is
+# resolved before the plan, and a missing one refuses the plan.
+
+[game]
+id = "bannerlord"
+title = "Mount & Blade II: Bannerlord"
+family = "module_order"
+
+[stores]
+steam = "261550"
+
+[sources]
+nexus = "mountandblade2bannerlord"
+steam_workshop = "261550"
+
+[roots]
+game = "%GAME%"
+
+# Each module has a folder of its own, so two modules rarely ship one path;
+# when they do, the manager's order picks the winner, with a dependency
+# before its dependants (SPEC §4).
+[[plane]]
+id = "modules"
+substance = "content"
+root = "game:Modules"
+collision = "override"
+install = ["raw_layout"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The launcher's order must satisfy the dependencies the modules declare.
+[verify]
+mode = "constraint"
+
+[undo]
+model = "reversible"

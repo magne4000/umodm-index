@@ -1,0 +1,43 @@
+schema = 1
+game = "bannerlord"
+
+# A Steam installation with the game's own modules.
+[tree]
+files = [
+  "bin/Win64_Shipping_Client/Bannerlord.exe",
+  "Modules/Native/SubModule.xml",
+  "Modules/SandBoxCore/SubModule.xml",
+  "Modules/Sandbox/SubModule.xml",
+  "Modules/StoryMode/SubModule.xml",
+]
+
+[[mod]]
+id = "harmony"
+name = "Harmony"
+files = [
+  "Bannerlord.Harmony/SubModule.xml",
+  "Bannerlord.Harmony/bin/Win64_Shipping_Client/Bannerlord.Harmony.dll",
+  "Bannerlord.Harmony/bin/Win64_Shipping_Client/0Harmony.dll",
+]
+provides = "Bannerlord.Harmony@2.3.3"
+
+[[mod]]
+id = "player_settlement"
+name = "Player Settlement"
+files = [
+  "PlayerSettlement/SubModule.xml",
+  "PlayerSettlement/bin/Win64_Shipping_Client/PlayerSettlement.dll",
+  "PlayerSettlement/ModuleData/settlement_templates.xml",
+]
+provides = "PlayerSettlement@6.0.2"
+depends = "Bannerlord.Harmony"
+
+[[mod]]
+id = "better_menus"
+name = "Better Menus"
+files = [
+  "BetterMenus/SubModule.xml",
+  "BetterMenus/bin/Win64_Shipping_Client/BetterMenus.dll",
+]
+provides = "BetterMenus@1.4.0"
+depends = "Bannerlord.UIExtenderEx"

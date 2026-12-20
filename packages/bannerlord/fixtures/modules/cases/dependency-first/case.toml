@@ -1,0 +1,67 @@
+schema = 1
+
+# The profile asks for one module; the plan adds the module it depends on,
+# just before it, and places each module's folder under Modules/.
+
+[profile]
+name = "dependency-first"
+mods = ["player_settlement"]
+
+[expect]
+status = "ready"
+verification = "constraint"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "harmony:Bannerlord.Harmony/SubModule.xml"
+target = "game:Modules/Bannerlord.Harmony/SubModule.xml"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "harmony:Bannerlord.Harmony/bin/Win64_Shipping_Client/Bannerlord.Harmony.dll"
+target = "game:Modules/Bannerlord.Harmony/bin/Win64_Shipping_Client/Bannerlord.Harmony.dll"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "harmony:Bannerlord.Harmony/bin/Win64_Shipping_Client/0Harmony.dll"
+target = "game:Modules/Bannerlord.Harmony/bin/Win64_Shipping_Client/0Harmony.dll"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "player_settlement:PlayerSettlement/SubModule.xml"
+target = "game:Modules/PlayerSettlement/SubModule.xml"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "player_settlement:PlayerSettlement/bin/Win64_Shipping_Client/PlayerSettlement.dll"
+target = "game:Modules/PlayerSettlement/bin/Win64_Shipping_Client/PlayerSettlement.dll"
+
+[[expect.effect]]
+seq = 5
+kind = "place_file"
+src = "player_settlement:PlayerSettlement/ModuleData/settlement_templates.xml"
+target = "game:Modules/PlayerSettlement/ModuleData/settlement_templates.xml"
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "modules"
+carrier = "profile"
+write = false
+entries = ["harmony", "player_settlement"]
+
+[[expect.finding]]
+status = "dependency_added"
+severity = "info"
+mod = "harmony"
+note = "pulled in by player_settlement: Bannerlord.Harmony"
+
+[[expect.file]]
+path = "game:Modules/PlayerSettlement/SubModule.xml"
+text = "player_settlement:PlayerSettlement/SubModule.xml\n"

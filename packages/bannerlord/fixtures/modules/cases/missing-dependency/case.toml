@@ -1,0 +1,18 @@
+schema = 1
+
+# Nothing in the library provides UIExtenderEx. The launcher would refuse to
+# load the module; the plan refuses it first, and says why.
+
+[profile]
+name = "missing-dependency"
+mods = ["better_menus"]
+
+[expect]
+status = "refused"
+reason = "unresolved dependency Bannerlord.UIExtenderEx required by better_menus"
+
+[[expect.finding]]
+status = "missing_dependency"
+severity = "error"
+mod = "better_menus"
+note = "no library mod provides Bannerlord.UIExtenderEx"
