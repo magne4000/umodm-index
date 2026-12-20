@@ -1,0 +1,26 @@
+schema = 1
+game = "mhw"
+
+# A Steam installation with no mod and no loader yet.
+[tree]
+files = ["MonsterHunterWorld.exe", "chunk/chunkG0.bin"]
+
+[[hook]]
+id = "stracker_loader"
+present = false
+
+[[mod]]
+id = "red_armor"
+name = "Red Leather Armor"
+files = ["nativePC/pl/f_equip/pl001_0000/body/mod/f_body001_0000_BML.tex"]
+
+# Another recolor of the same armor.
+[[mod]]
+id = "blue_armor"
+name = "Blue Leather Armor"
+files = ["nativePC/pl/f_equip/pl001_0000/body/mod/f_body001_0000_BML.tex"]
+
+[[mod]]
+id = "clean_hud"
+name = "Clean HUD"
+files = ["nativePC/ui/hud/hud_main.gui"]
