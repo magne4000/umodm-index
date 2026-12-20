@@ -6,10 +6,12 @@ schema = 1
 # on every apply.
 # https://github.com/praydog/REFramework/blob/master/src/mods/LooseFileLoader.cpp
 #
-# A pak mod is a numbered patch, and must be renamed to the next number the
-# installation leaves free. The plan cannot rename a target, so this package
-# takes no pak: its install contract places natives/ and reframework/ only,
-# and refuses any other file.
+# A pak mod is a numbered patch: the game reads re_chunk_000.pak.patch_<n>.pak
+# while each number exists, so each mod pak takes the next number the
+# installation leaves free, in the profile's order, and a later pak wins. A
+# title update writes its own next patch over the mod pak there: umodm reports
+# it as drift; releasing that path gives it to the game, and the next apply
+# numbers the mod paks after it.
 # https://raw.githubusercontent.com/wiki/mhvuze/MonsterHunterRiseModding/How-Modded-Files-are-Loaded,-Title-Updates,-and-You.md
 
 [game]
@@ -27,12 +29,27 @@ nexus = "monsterhunterrise"
 [roots]
 game = "%GAME%"
 
+# A pak at the mod's top level takes the next free patch number; natives/ and
+# reframework/ are laid out from the game folder.
 [[install]]
-id = "natives"
+id = "natives_or_pak"
 place = [
   { glob = "natives/**", at = "primary" },
   { glob = "reframework/**", at = "primary" },
+  { glob = "*.pak", at = "numbered", name = "re_chunk_000.pak.patch_{n}.pak", digits = 3 },
 ]
+
+# The mod paks, beside the game's own: their numbers are their order.
+[[plane]]
+id = "paks"
+substance = "archive"
+root = "game:"
+collision = "error"
+install = ["natives_or_pak"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
 
 # Loose files that replace what the paks hold. No game file records which mod
 # owns one, so the manager's order picks the winner.
@@ -41,7 +58,6 @@ id = "natives"
 substance = "content"
 root = "game:natives"
 collision = "override"
-install = ["natives"]
 order = "manager"
 carrier = "profile"
 write = false

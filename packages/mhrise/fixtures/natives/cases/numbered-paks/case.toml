@@ -1,0 +1,70 @@
+schema = 1
+
+# The installation holds two title updates, patches 1 and 2. Each mod pak
+# takes the next free number in the profile's order: the later one loads
+# last and wins.
+
+[profile]
+name = "numbered-paks"
+mods = ["armor_pak", "long_sword_skin", "palico_pak"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "reframework"
+files = ["game:dinput8.dll"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "armor_pak:re_chunk_000.pak.patch_XXX.pak"
+target = "game:re_chunk_000.pak.patch_003.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "palico_pak:palico.pak"
+target = "game:re_chunk_000.pak.patch_004.pak"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "long_sword_skin:natives/STM/player/mod/weapon/wp03/wp03_000.mesh.2109148288"
+target = "game:natives/STM/player/mod/weapon/wp03/wp03_000.mesh.2109148288"
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "reframework"
+target = "game:re2_fw_config.txt"
+op = "ini"
+expr = "LooseFileLoader_Enabled=true"
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "paks"
+carrier = "profile"
+write = false
+entries = ["armor_pak", "palico_pak"]
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "natives"
+carrier = "profile"
+write = false
+entries = ["long_sword_skin"]
+
+[[expect.file]]
+path = "game:re_chunk_000.pak.patch_004.pak"
+text = "palico_pak:palico.pak\n"
+
+[[expect.file]]
+path = "game:re_chunk_000.pak.patch_002.pak"
+text = "shipped re_chunk_000.pak.patch_002.pak\n"

@@ -28,3 +28,14 @@ files = ["natives/STM/player/mod/weapon/wp03/wp03_000.mesh.2109148288"]
 id = "damage_meter"
 name = "Damage Meter"
 files = ["reframework/autorun/damage_meter.lua"]
+
+# A pak mod, named for Fluffy Mod Manager to number.
+[[mod]]
+id = "armor_pak"
+name = "Armor Pak"
+files = ["re_chunk_000.pak.patch_XXX.pak"]
+
+[[mod]]
+id = "palico_pak"
+name = "Palico Pak"
+files = ["palico.pak"]
