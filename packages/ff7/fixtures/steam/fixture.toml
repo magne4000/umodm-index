@@ -130,3 +130,32 @@ id = "ost"
 name = "Soundtrack"
 contract = "ff7/seventh_heaven"
 files = ["music_ogg/aseri.ogg", "music_ogg/oa.ogg"]
+
+# Three mods that name each other by their 7th Heaven IDs, as the format
+# compiles them. Kernel Fix's mod.xml orders it After Rebalance: 7th Heaven
+# keeps it below Rebalance in its list, so Rebalance wins, and Kernel Fix
+# loads before it.
+[[mod]]
+id = "rebalance"
+name = "Rebalance"
+contract = "ff7/seventh_heaven"
+provides = ["11111111-1111-1111-1111-111111111111@1.2"]
+files = ["kernel/kernel.bin"]
+
+[[mod]]
+id = "kernel_fix"
+name = "Kernel Fix"
+contract = "ff7/seventh_heaven"
+provides = ["22222222-2222-2222-2222-222222222222@1"]
+load_before = ["11111111-1111-1111-1111-111111111111"]
+files = ["kernel/kernel.bin"]
+
+# Requires Rebalance at version 1.2 and forbids Kernel Fix.
+[[mod]]
+id = "kernel_patch"
+name = "Kernel Patch"
+contract = "ff7/seventh_heaven"
+provides = ["33333333-3333-3333-3333-333333333333@1"]
+depends = ["11111111-1111-1111-1111-111111111111@1.2"]
+conflicts = ["22222222-2222-2222-2222-222222222222"]
+files = ["battle/scene.bin"]

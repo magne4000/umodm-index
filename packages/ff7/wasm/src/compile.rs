@@ -13,7 +13,13 @@
 //! file numbers them in member order, and the format orders them by making
 //! each folder's Hext files options of their own ([`hext_options`]).
 //!
-//! `<FFNxConfig>` becomes patches of `FFNx.toml`, held by `mod.xml`.
+//! `<FFNxConfig>` becomes patches of `FFNx.toml`, held by `mod.xml`, each
+//! applying under the choices its attributes name.
+//!
+//! The mod provides its `<ID>` at its `<Version>` ([`relations`]), so the
+//! mods that name it in `<Compatibility>` or `<OrderConstraints>` find it:
+//! a `<Require>` becomes `depends`, a `<Forbid>` `conflicts`, and an order
+//! constraint `load_before` or `load_after`.
 //!
 //! A folder that waits on the running game, or on anything else that is not
 //! the player's choices, is left out and named in `notes`.
@@ -22,8 +28,10 @@ use std::collections::BTreeMap;
 
 use serde::Serialize;
 
-use crate::manifest::{self, Condition, ConfigOption, FfnxSetting, FfnxValue, Folder, Manifest};
-use crate::when::{self, Comparison, Expr, MOST_COMBINATIONS, Term};
+use crate::manifest::{
+    self, CompatEntry, Condition, ConfigOption, FfnxSetting, FfnxValue, Folder, Manifest,
+};
+use crate::when::{self, Comparison, Expr, MOST_COMBINATIONS, Op, Term};
 
 /// What `<FFNxConfig>` patches.
 const FFNX_TOML: &str = "game:FFNx.toml";
@@ -41,6 +49,21 @@ pub struct Mod {
     /// The declared folders, which placement takes off a member's path.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub strip: Vec<String>,
+    /// Its `<ID>` at its `<Version>`, for other mods to name.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub provides: Vec<String>,
+    /// The mods each `<Require>` names.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub depends: Vec<String>,
+    /// The mods each `<Forbid>` names.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub conflicts: Vec<String>,
+    /// The mods it sits above in 7th Heaven's list, which it wins over.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub load_after: Vec<String>,
+    /// The mods it sits below in 7th Heaven's list, which win over it.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub load_before: Vec<String>,
     /// One choice per `<ConfigOption>`.
     #[serde(rename = "choice", skip_serializing_if = "Vec::is_empty")]
     pub choices: Vec<Choice>,
@@ -67,6 +90,10 @@ pub struct Patch {
     pub op: String,
     /// What it sets.
     pub expr: String,
+    /// The terms under which it applies, any one of which is enough; none
+    /// when it always does.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub when: Option<Vec<BTreeMap<String, Vec<String>>>>,
 }
 
 /// A choice: a `<ConfigOption>`.
@@ -658,6 +685,7 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
     if !patches.is_empty() {
         files.push(mod_xml.to_string());
     }
+    let relations = relations(manifest, &mut notes);
     notes.extend(manifest.notes.iter().cloned());
     let mut seen = Vec::new();
     notes.retain(|note| {
@@ -676,6 +704,11 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
         name: manifest.name.clone(),
         files,
         strip: folders.into_iter().map(|(path, _)| path).collect(),
+        provides: relations.provides,
+        depends: relations.depends,
+        conflicts: relations.conflicts,
+        load_after: relations.load_after,
+        load_before: relations.load_before,
         choices: choices.json,
         options,
         patches,
@@ -750,20 +783,23 @@ fn hext_options(layers: &[HextLayer<'_>], files: &mut Vec<String>) -> Vec<ModOpt
 /// The patches of `FFNx.toml` that `settings` ask for, each held by the
 /// member `mod_xml`; what cannot be set is noted in `notes`.
 ///
-/// 7th Heaven sets a key unless one of its attributes names a choice at
-/// another value (`GameLauncher`), the last setting of a key winning. A key
-/// that waits on a choice the profile may change is left out: a patch
-/// applies whatever the choices.
+/// 7th Heaven sets a key unless one of its attributes names a setting at
+/// another value (`GameLauncher`), the last setting of a key winning. Each
+/// patch applies under the terms where its setting is the last of its key
+/// whose attributes hold, so at most one sets a key, whatever the choices.
+/// 7th Heaven compares an attribute with the setting of that id, with case,
+/// of every active mod; an id that names none of this mod's choices reads
+/// another mod's, which this format cannot, and is noted.
 fn ffnx_patches(
     settings: &[FfnxSetting],
     choices: &Choices,
     mod_xml: &str,
     notes: &mut Vec<String>,
 ) -> Vec<Patch> {
-    let mut patches: Vec<(&str, Patch)> = Vec::new();
+    // Each setting 7th Heaven can apply, and when its attributes hold.
+    let mut read: Vec<(&FfnxSetting, Expr)> = Vec::new();
     'settings: for setting in settings {
-        let value = toml_value(&setting.value);
-        let mut waits = false;
+        let mut tests = Vec::new();
         for (id, wanted) in &setting.when {
             let Ok(wanted) = wanted.parse::<i32>() else {
                 notes.push(format!(
@@ -772,42 +808,247 @@ fn ffnx_patches(
                 ));
                 continue 'settings;
             };
-            // 7th Heaven compares the ids with case.
-            let Some(choice) = choices.ids.iter().position(|known| known == id) else {
-                continue;
-            };
-            match choices.offered[choice].as_slice() {
-                [only] if *only == i64::from(wanted) => {}
-                offered if !offered.contains(&i64::from(wanted)) => continue 'settings,
-                _ => waits = true,
+            match choices.ids.iter().position(|known| known == id) {
+                Some(choice) => tests.push(Expr::Cmp {
+                    choice,
+                    op: Op::Eq,
+                    number: i64::from(wanted),
+                }),
+                None => notes.push(format!(
+                    "FFNxConfig {}'s condition {id} = {wanted} names no choice of this mod: \
+                     set whatever other mods' settings of that id",
+                    setting.key
+                )),
             }
         }
-        if waits {
-            let when: Vec<String> = setting
-                .when
-                .iter()
-                .map(|(id, wanted)| format!("{id} = {wanted}"))
-                .collect();
-            notes.push(format!(
-                "FFNxConfig sets {} = {value} while {}: left out, as umodm sets FFNx options \
-                 whatever the choices",
-                setting.key,
-                when.join(" and ")
-            ));
-            continue;
-        }
-        patches.retain(|(key, _)| *key != setting.key);
-        patches.push((
-            setting.key.as_str(),
-            Patch {
-                member: mod_xml.to_string(),
-                target: FFNX_TOML.to_string(),
-                op: "ini".to_string(),
-                expr: format!("{} = {value}", setting.key),
-            },
-        ));
+        read.push((setting, Expr::All(tests)));
     }
-    patches.into_iter().map(|(_, patch)| patch).collect()
+    let mut patches = Vec::new();
+    for (at, (setting, holds)) in read.iter().enumerate() {
+        let later = read[at + 1..]
+            .iter()
+            .filter(|(other, _)| other.key == setting.key)
+            .map(|(_, holds)| holds.clone())
+            .collect();
+        let last = Expr::All(vec![holds.clone(), Expr::Not(Box::new(Expr::Any(later)))]);
+        let terms = match when::terms(&last, &choices.offered) {
+            Ok(terms) if terms.is_empty() => continue,
+            Ok(terms) => terms,
+            Err(combinations) => {
+                notes.push(format!(
+                    "FFNxConfig {} depends on {combinations} combinations of choices, more than \
+                     {MOST_COMBINATIONS}: left out",
+                    setting.key
+                ));
+                continue;
+            }
+        };
+        let when = (!terms.iter().any(Vec::is_empty))
+            .then(|| when::json(&terms, &choices.ids, &choices.values));
+        patches.push(Patch {
+            member: mod_xml.to_string(),
+            target: FFNX_TOML.to_string(),
+            op: "ini".to_string(),
+            expr: format!("{} = {}", setting.key, toml_value(&setting.value)),
+            when,
+        });
+    }
+    patches
+}
+
+/// What a mod is to the others: what it provides, needs, forbids, and the
+/// order it asks for.
+#[derive(Default)]
+struct Relations {
+    /// [`Mod::provides`].
+    provides: Vec<String>,
+    /// [`Mod::depends`].
+    depends: Vec<String>,
+    /// [`Mod::conflicts`].
+    conflicts: Vec<String>,
+    /// [`Mod::load_after`].
+    load_after: Vec<String>,
+    /// [`Mod::load_before`].
+    load_before: Vec<String>,
+}
+
+/// What `manifest` says of the other mods, as umodm's dependencies,
+/// conflicts and order hints; what cannot be said is noted in `notes`.
+///
+/// Each mod provides its `<ID>`, the GUID read as [`guid`] reads it, at its
+/// `<Version>` read as [`version`] reads it (0 without one, as 7th Heaven
+/// reads it), and names others by theirs. A mod that names itself names
+/// nothing.
+fn relations(manifest: &Manifest, notes: &mut Vec<String>) -> Relations {
+    let mut relations = Relations::default();
+    let own = guid(&manifest.id);
+    match &own {
+        Some(id) => {
+            let text = manifest.version.as_deref().unwrap_or("0");
+            let at = version(text).unwrap_or_else(|| {
+                notes.push(format!(
+                    "Version {text:?} is not a decimal: provided as 0, as 7th Heaven reads it"
+                ));
+                "0".into()
+            });
+            relations.provides.push(format!("{id}@{at}"));
+        }
+        None if manifest.id.is_empty() => {}
+        None => notes.push(format!(
+            "ID {:?} is not a GUID: no other mod can name this one",
+            manifest.id
+        )),
+    }
+    let other = |entry: &CompatEntry| guid(&entry.mod_id).filter(|id| Some(id) != own.as_ref());
+    let push = |list: &mut Vec<String>, item: String| {
+        if !list.contains(&item) {
+            list.push(item);
+        }
+    };
+
+    // `GameLauncher` refuses to start while a required mod is inactive, or
+    // at a version `Versions` does not list.
+    let mut required = Vec::new();
+    for entry in &manifest.requires {
+        let Some(id) = other(entry) else {
+            if guid(&entry.mod_id).is_none() {
+                notes.push(format!(
+                    "requires mod {:?} ({}): not a GUID, not checked",
+                    entry.mod_id, entry.description
+                ));
+            }
+            continue;
+        };
+        required.push(id.clone());
+        // Each version, as umodm reads it and as written.
+        let mut versions: Vec<(String, &str)> = Vec::new();
+        for text in entry.versions.iter().flatten() {
+            // `CompatEntry` reads a version it cannot parse as 0.
+            let at = version(text).unwrap_or_else(|| "0".into());
+            if !versions.iter().any(|(known, _)| *known == at) {
+                versions.push((at, text.as_str()));
+            }
+        }
+        match versions.as_slice() {
+            [] => push(&mut relations.depends, id),
+            [(only, _)] => push(&mut relations.depends, format!("{id}@{only}")),
+            // A requirement holds one comparison, not a list of versions. The
+            // least of them is the closest bound that keeps every one.
+            several => {
+                let Some((least, written)) = several.iter().min_by_key(|(at, _)| dotted(at))
+                else {
+                    continue;
+                };
+                let listed: Vec<&str> = several.iter().map(|(_, text)| *text).collect();
+                notes.push(format!(
+                    "requires mod {id} ({}) at version {}: umodm checks only that it is \
+                     {written} or later",
+                    entry.description,
+                    listed.join(" or ")
+                ));
+                push(&mut relations.depends, format!("{id}@>={least}"));
+            }
+        }
+    }
+    // `GameLauncher` refuses to start beside a forbidden mod whatever its
+    // version: `Versions` only picks the message it shows.
+    for entry in &manifest.forbids {
+        match other(entry) {
+            Some(id) => push(&mut relations.conflicts, id),
+            None if guid(&entry.mod_id).is_none() => notes.push(format!(
+                "forbids mod {:?} ({}): not a GUID, not checked",
+                entry.mod_id, entry.description
+            )),
+            None => {}
+        }
+    }
+    // 7th Heaven's list wins from its top: `<After>X</After>` keeps this mod
+    // below X (`AutoSortBasedOnCategory`, `VerifyOrdering`), so X wins over
+    // it, and `<Before>X</Before>` keeps it above X, winning over X. A
+    // manager order makes its last mod win: the mods providing a `load_after`
+    // name come before this one and lose to it, those providing a
+    // `load_before` name after it, and win. So `<Before>` becomes
+    // `load_after` and `<After>` `load_before`, and the same mod wins.
+    // umodm loads a dependency before its dependent whatever the hints, so
+    // an `<After>` a mod it requires is noted and left out.
+    for (texts, list, word) in [
+        (&manifest.before, &mut relations.load_after, "before"),
+        (&manifest.after, &mut relations.load_before, "after"),
+    ] {
+        for text in texts {
+            match guid(text) {
+                Some(id) if Some(&id) == own.as_ref() => {}
+                Some(id) if word == "after" && required.contains(&id) => notes.push(format!(
+                    "loads after mod {id}: order not enforced, as it requires that mod, which \
+                     umodm loads before it, so this mod wins over it"
+                )),
+                Some(id) => push(list, id),
+                None => notes.push(format!(
+                    "loads {word} mod {text:?}: not a GUID, order not enforced"
+                )),
+            }
+        }
+    }
+    relations
+}
+
+/// A mod's ID as .NET's `Guid.Parse` reads it, in its `D`, `N`, `B` or `P`
+/// form, written lowercase in the `D` form: `xxxxxxxx-xxxx-xxxx-xxxx-
+/// xxxxxxxxxxxx`. None when it is not one.
+fn guid(text: &str) -> Option<String> {
+    let text = text.trim();
+    let bare = text
+        .strip_prefix('{')
+        .and_then(|t| t.strip_suffix('}'))
+        .or_else(|| text.strip_prefix('(').and_then(|t| t.strip_suffix(')')))
+        .unwrap_or(text);
+    let groups: Vec<&str> = bare.split('-').collect();
+    let well_formed = match groups.as_slice() {
+        [only] => only.len() == 32 && bare.len() == text.len(),
+        groups => groups.iter().map(|g| g.len()).eq([8, 4, 4, 4, 12]),
+    };
+    let hex: String = groups.concat();
+    if !well_formed || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let hex = hex.to_ascii_lowercase();
+    Some(format!(
+        "{}-{}-{}-{}-{}",
+        &hex[..8],
+        &hex[8..12],
+        &hex[12..16],
+        &hex[16..20],
+        &hex[20..]
+    ))
+}
+
+/// A 7th Heaven version, a decimal (`1.25`), as an umodm version that
+/// compares as the decimal does: its whole part, then one part per digit of
+/// its fraction, trailing zeros dropped (`1.2.5`). Written as it is, `1.07`
+/// would equal `1.7` and `1.25` follow `1.3`. None when it is not a decimal,
+/// digits around at most one point.
+fn version(text: &str) -> Option<String> {
+    let (whole, fraction) = text.split_once('.').unwrap_or((text, ""));
+    let digits = |part: &str| part.bytes().all(|b| b.is_ascii_digit());
+    if whole.len() + fraction.len() == 0 || !digits(whole) || !digits(fraction) {
+        return None;
+    }
+    let whole = match whole.trim_start_matches('0') {
+        "" => "0",
+        whole if whole.len() > 19 => return None,
+        whole => whole,
+    };
+    let mut out = whole.to_string();
+    for digit in fraction.trim_end_matches('0').chars() {
+        out.push('.');
+        out.push(digit);
+    }
+    Some(out)
+}
+
+/// The parts of a version [`version`] wrote, to compare.
+fn dotted(text: &str) -> Vec<u64> {
+    text.split('.').filter_map(|part| part.parse().ok()).collect()
 }
 
 /// An `<FFNxConfig>` value as `FFNx.toml` writes it. 7th Heaven converts the

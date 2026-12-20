@@ -1,0 +1,145 @@
+schema = 1
+
+# Kernel Fix comes last in the profile, but its mod.xml orders it After
+# Rebalance: below it in 7th Heaven's list, so Rebalance's kernel wins there.
+# The plan puts Kernel Fix first on the plane, and Rebalance wins here too.
+
+[profile]
+name = "order-hint"
+mods = ["rebalance", "kernel_fix"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+
+# FFNx's whole release goes in first.
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "ffnx"
+files = [
+  "game:AF3DN.P",
+  "game:FFNx.toml",
+  "game:AF4DN.P",
+  "game:COPYING.TXT",
+  "game:data/FFNx.multibyte.toml",
+  "game:hext/ff7/en/FFNx._GLOBALS.txt",
+  "game:shaders/glut_ntscj_to_srgb.png",
+  "game:time/config.toml",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "rebalance:kernel/kernel.bin"
+target = "game:override/lang-en/kernel/kernel.bin"
+
+# The folders FFNx reads each kind from, as umodm installs them.
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "direct_mode_path = \"direct\""
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "mod_path = \"mods/Textures\""
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "override_path = \"override\""
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "hext_patching_path = \"hext\""
+
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_music_path = \"data/music_ogg\""
+
+[[expect.effect]]
+seq = 7
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_sfx_path = \"sfx\""
+
+[[expect.effect]]
+seq = 8
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_voice_path = \"voice\""
+
+[[expect.effect]]
+seq = 9
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_ambient_path = \"ambient\""
+
+[[expect.effect]]
+seq = 10
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_time_cycle_path = \"time\""
+
+[[expect.effect]]
+seq = 11
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_lighting_path = \"lighting\""
+
+[[expect.effect]]
+seq = 12
+kind = "set_setting"
+hook = "ffnx"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "external_mesh_path = \"mesh\""
+
+[[expect.effect]]
+seq = 13
+kind = "write_order"
+plane = "override"
+carrier = "profile"
+write = false
+entries = ["kernel_fix", "rebalance"]
+
+[[expect.conflict]]
+target = "game:override/lang-en/kernel/kernel.bin"
+plane = "override"
+resolution = "override"
+contenders = ["kernel_fix", "rebalance"]
+winner = "rebalance"
+reason = "priority_asc: kernel_fix < rebalance"
+
+[[expect.file]]
+path = "game:override/lang-en/kernel/kernel.bin"
+text = "rebalance:kernel/kernel.bin\n"

@@ -1,0 +1,99 @@
+schema = 1
+
+# A made-up mod that names others and sets FFNx keys under its choices.
+#
+# It provides its ID, as a lowercase GUID, at its version: 7th Heaven's
+# decimal 1.25 as 1.2.5, one part per digit of the fraction, so versions
+# compare as 7th Heaven's decimals do.
+#
+# Each Require is a dependency: Base Mod at any version, Engine Mod at 1.10
+# alone, Tools Mod at 1.5 or 1.07, which no one requirement can say, so at
+# 1.07 or later, and noted. The Forbid is a conflict at any version, as 7th
+# Heaven refuses to start beside it whatever its version. The Setting stays a
+# note.
+#
+# 7th Heaven's list wins from the top. After the seventh mod keeps this mod
+# below it, so that mod wins: it loads after this one (load_before). Before
+# the sixth mod keeps it above, winning: that mod loads before it
+# (load_after). After Base Mod, which it requires, is noted and left out:
+# umodm loads a dependency first. An order constraint that names no GUID is
+# noted, and so is one inside Compatibility, which 7th Heaven does not read.
+#
+# Each FFNxConfig key applies while its attributes hold, the last setting of
+# a key that holds winning: speedhack_max is 8.0 at speed 4 and 2.0 otherwise.
+# An attribute that names no choice of the mod reads another mod's setting:
+# noted, and set.
+[[mod]]
+id = "compat-mod"
+name = "Compat Mod"
+contract = "ff7/seventh_heaven"
+files = ["mod.xml"]
+strip = ["base"]
+provides = ["aaaaaaaa-0000-0000-0000-000000000001@1.2.5"]
+depends = [
+  "bbbbbbbb-0000-0000-0000-000000000002",
+  "cccccccc-0000-0000-0000-000000000003@1.1",
+  "dddddddd-0000-0000-0000-000000000004@>=1.0.7",
+]
+conflicts = ["eeeeeeee-0000-0000-0000-000000000005"]
+load_after = ["ffffffff-0000-0000-0000-000000000006"]
+load_before = ["77777777-0000-0000-0000-000000000007"]
+notes = [
+  "FFNxConfig enable_bilinear's condition Shadows = 1 names no choice of this mod: set whatever other mods' settings of that id",
+  "requires mod dddddddd-0000-0000-0000-000000000004 (Tools Mod) at version 1.5 or 1.07: umodm checks only that it is 1.07 or later",
+  "loads after mod bbbbbbbb-0000-0000-0000-000000000002: order not enforced, as it requires that mod, which umodm loads before it, so this mod wins over it",
+  "loads after mod \"Base Mod\": not a GUID, order not enforced",
+  "Compatibility Setting: while Light = 1, mod bbbbbbbb-0000-0000-0000-000000000002's Shadows must be 0: not checked",
+  "Compatibility OrderConstraints <Before> 99999999-0000-0000-0000-000000000009: not read, as 7th Heaven reads order constraints only under ModInfo",
+]
+
+[[mod.choice]]
+id = "Light"
+name = "Lighting"
+default = "0"
+values = [{ id = "0", name = "off" }, { id = "1", name = "on" }]
+
+[[mod.choice]]
+id = "Speed"
+name = "Speed"
+default = "1"
+values = [{ id = "1", name = "x1" }, { id = "2", name = "x2" }, { id = "4", name = "x4" }]
+
+[[mod.option]]
+id = "base"
+when = [{}]
+files = ["base/field/made-up.bin"]
+
+[[mod.patch]]
+member = "mod.xml"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "enable_lighting = true"
+when = [{ Light = ["1"] }]
+
+[[mod.patch]]
+member = "mod.xml"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "speedhack_max = 2.0"
+when = [{ Speed = ["1", "2"] }]
+
+[[mod.patch]]
+member = "mod.xml"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "speedhack_max = 8.0"
+when = [{ Speed = ["4"] }]
+
+[[mod.patch]]
+member = "mod.xml"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "enable_uncrop = true"
+when = [{ Light = ["1"], Speed = ["2"] }]
+
+[[mod.patch]]
+member = "mod.xml"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "enable_bilinear = true"

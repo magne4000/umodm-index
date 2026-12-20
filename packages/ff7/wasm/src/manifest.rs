@@ -44,6 +44,9 @@ pub struct Manifest {
     pub id: String,
     /// `<Name>`, trimmed.
     pub name: String,
+    /// `<Version>`, trimmed, `,` read as `.` as 7th Heaven reads it; none
+    /// when there is no `<Version>`.
+    pub version: Option<String>,
     /// The preview files it names, as written.
     pub previews: Vec<String>,
     /// Every `<ConfigOption>`, in manifest order.
@@ -52,6 +55,16 @@ pub struct Manifest {
     pub folders: Vec<Folder>,
     /// Every `<FFNxConfig>` key, in manifest order.
     pub ffnx: Vec<FfnxSetting>,
+    /// Every `<Compatibility><Require>`: the mods it needs active.
+    pub requires: Vec<CompatEntry>,
+    /// Every `<Compatibility><Forbid>`: the mods it cannot run beside.
+    pub forbids: Vec<CompatEntry>,
+    /// Every `<OrderConstraints><Before>`'s text, trimmed: the mods it sits
+    /// above in 7th Heaven's list.
+    pub before: Vec<String>,
+    /// Every `<OrderConstraints><After>`'s text, trimmed: the mods it sits
+    /// below.
+    pub after: Vec<String>,
     /// What it asks for beyond files, one line each, in manifest order.
     pub notes: Vec<String>,
 }
@@ -67,6 +80,18 @@ pub struct FfnxSetting {
     /// Its attributes, trimmed: each a `ConfigOption` id and the value it
     /// must have.
     pub when: Vec<(String, String)>,
+}
+
+/// A `<Require>` or `<Forbid>`, as `CompatEntry` reads one.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CompatEntry {
+    /// The `ModID` attribute, trimmed: the other mod's `<ID>`.
+    pub mod_id: String,
+    /// The element's text, trimmed: the other mod, for people.
+    pub description: String,
+    /// The `Versions` attribute split on `,`, each trimmed; none when it is
+    /// absent, which accepts any version.
+    pub versions: Option<Vec<String>>,
 }
 
 /// An [`FfnxSetting`]'s value.
@@ -169,8 +194,13 @@ pub fn parse(bytes: &[u8]) -> Result<Manifest, Error> {
             "PreviewFile" => {
                 preview.get_or_insert_with(|| inner_text(node).trim().to_string());
             }
-            "Author" | "Version" | "Category" | "Description" | "ReleaseNotes" | "ReleaseDate"
-            | "Link" | "DonationLink" => {}
+            "Version" => {
+                manifest
+                    .version
+                    .get_or_insert_with(|| inner_text(node).trim().replace(',', "."));
+            }
+            "Author" | "Category" | "Description" | "ReleaseNotes" | "ReleaseDate" | "Link"
+            | "DonationLink" => {}
             "ModFolder" | "Conditional" => manifest.folders.push(folder(node)),
             "ConfigOption" => manifest
                 .options
@@ -204,8 +234,8 @@ pub fn parse(bytes: &[u8]) -> Result<Manifest, Error> {
                     manifest.notes.push(variable(child));
                 }
             }
-            "Compatibility" => compatibility(node, &mut manifest.notes),
-            "OrderConstraints" => order_constraints(node, &mut manifest.notes),
+            "Compatibility" => compatibility(node, &mut manifest),
+            "OrderConstraints" => order_constraints(node, &mut manifest),
             other => manifest
                 .notes
                 .push(format!("manifest element <{other}> is not read")),
@@ -397,17 +427,40 @@ fn variable(node: Node<'_, '_>) -> String {
     )
 }
 
-/// The notes for `<Compatibility>`: what it requires, forbids and sets.
-fn compatibility(node: Node<'_, '_>, notes: &mut Vec<String>) {
+/// What `<Compatibility>` requires and forbids, and the notes for the
+/// settings it constrains, which no install contract can say, and for its
+/// order constraints, which 7th Heaven reads only under `<ModInfo>`.
+fn compatibility(node: Node<'_, '_>, manifest: &mut Manifest) {
     for rule in elements(node) {
-        let other = || format!("mod {} ({})", attr(rule, "ModID"), inner_text(rule).trim());
         match rule.tag_name().name() {
-            "Require" => notes.push(format!("requires {}: not checked", other())),
-            "Forbid" => notes.push(format!("forbids {}: not checked", other())),
-            "Setting" => notes.push(setting(rule)),
-            "OrderConstraints" => order_constraints(rule, notes),
-            name => notes.push(format!("Compatibility element <{name}> is not read")),
+            "Require" => manifest.requires.push(compat_entry(rule)),
+            "Forbid" => manifest.forbids.push(compat_entry(rule)),
+            "Setting" => manifest.notes.push(setting(rule)),
+            "OrderConstraints" => {
+                for hint in elements(rule) {
+                    manifest.notes.push(format!(
+                        "Compatibility OrderConstraints <{}> {}: not read, as 7th Heaven reads \
+                         order constraints only under ModInfo",
+                        hint.tag_name().name(),
+                        inner_text(hint).trim()
+                    ));
+                }
+            }
+            name => manifest
+                .notes
+                .push(format!("Compatibility element <{name}> is not read")),
         }
+    }
+}
+
+/// One `<Require>` or `<Forbid>`.
+fn compat_entry(node: Node<'_, '_>) -> CompatEntry {
+    CompatEntry {
+        mod_id: attr(node, "ModID").trim().to_string(),
+        description: inner_text(node).trim().to_string(),
+        versions: node
+            .attribute("Versions")
+            .map(|list| list.split(',').map(|v| v.trim().to_string()).collect()),
     }
 }
 
@@ -438,14 +491,16 @@ fn setting(node: Node<'_, '_>) -> String {
     rule
 }
 
-/// The notes for `<OrderConstraints>`: which mods load before or after.
-fn order_constraints(node: Node<'_, '_>, notes: &mut Vec<String>) {
+/// What `<OrderConstraints>` says: the mods it sits above or below.
+fn order_constraints(node: Node<'_, '_>, manifest: &mut Manifest) {
     for rule in elements(node) {
         let id = inner_text(rule).trim().to_string();
         match rule.tag_name().name() {
-            "Before" => notes.push(format!("loads before mod {id}: order not enforced")),
-            "After" => notes.push(format!("loads after mod {id}: order not enforced")),
-            name => notes.push(format!("OrderConstraints element <{name}> is not read")),
+            "Before" => manifest.before.push(id),
+            "After" => manifest.after.push(id),
+            name => manifest
+                .notes
+                .push(format!("OrderConstraints element <{name}> is not read")),
         }
     }
 }
@@ -473,8 +528,10 @@ mod tests {
     <Option Value=" 1" Name="On"/>
   </ConfigOption>
   <FFNxConfig><enable_lighting ui="1">true</enable_lighting></FFNxConfig>
+  <Version>1,5</Version>
   <Compatibility>
-    <Forbid ModID="00000000-0000-0000-0000-000000000002">Other</Forbid>
+    <Forbid ModID=" 00000000-0000-0000-0000-000000000002">Other</Forbid>
+    <Require ModID="00000000-0000-0000-0000-000000000004" Versions="1.2, 1.30"> Base </Require>
     <OrderConstraints><After>00000000-0000-0000-0000-000000000003</After></OrderConstraints>
   </Compatibility>
   <Variables />
@@ -508,8 +565,21 @@ mod tests {
                 when: vec![("ui".into(), "1".into())],
             }]
         );
-        assert_eq!(manifest.notes.len(), 3, "{:#?}", manifest.notes);
-        assert!(manifest.notes[2].contains("<GameLanguage>"));
+        assert_eq!(manifest.version.as_deref(), Some("1.5"));
+        assert_eq!(
+            manifest.requires,
+            [CompatEntry {
+                mod_id: "00000000-0000-0000-0000-000000000004".into(),
+                description: "Base".into(),
+                versions: Some(vec!["1.2".into(), "1.30".into()]),
+            }]
+        );
+        assert_eq!(manifest.forbids[0].versions, None);
+        // 7th Heaven reads order constraints only under `<ModInfo>`.
+        assert!(manifest.after.is_empty());
+        assert_eq!(manifest.notes.len(), 2, "{:#?}", manifest.notes);
+        assert!(manifest.notes[0].contains("<After> 00000000-0000-0000-0000-000000000003"));
+        assert!(manifest.notes[1].contains("<GameLanguage>"));
     }
 
     #[test]

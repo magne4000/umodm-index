@@ -9,6 +9,7 @@ name = "Fixture Mod"
 contract = "ff7/seventh_heaven"
 files = ["hext/fixture.txt"]
 strip = ["base", "styles/neat", "night"]
+provides = ["00000000-0000-0000-0000-0000000000f7@0"]
 notes = ["Conditional folder night turns on by live game state (FieldID): left out"]
 
 [[mod.choice]]

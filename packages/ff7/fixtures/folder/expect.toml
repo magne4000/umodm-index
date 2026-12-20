@@ -16,16 +16,19 @@ schema = 1
 #
 # Each FFNxConfig key is a patch of FFNx.toml, held by mod.xml, its value
 # written as TOML; a key set twice keeps its last value; a key that waits on
-# a choice is noted.
+# a choice applies under it.
+#
+# The mod provides its ID at version 0, as 7th Heaven reads a mod.xml with
+# no Version.
 [[mod]]
 id = "folder-mod"
 name = "Folder Mod"
 contract = "ff7/seventh_heaven"
 files = ["hext/root.txt", "mod.xml"]
 strip = ["Thin", "Common", "Night"]
+provides = ["00000000-0000-0000-0000-0000000000f8@0"]
 notes = [
   "Conditional folder Night turns on by live game state (FieldID): left out but for its Hext, which 7th Heaven applies whatever the game's state",
-  "FFNxConfig sets enable_lighting = true while Bars = 1: left out, as umodm sets FFNx options whatever the choices",
 ]
 
 [[mod.choice]]
@@ -98,6 +101,13 @@ member = "mod.xml"
 target = "game:FFNx.toml"
 op = "ini"
 expr = "devtools_hotkey = 0x7B"
+
+[[mod.patch]]
+member = "mod.xml"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "enable_lighting = true"
+when = [{ Bars = ["1"] }]
 
 [[mod.patch]]
 member = "mod.xml"

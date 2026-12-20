@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModInfo>
+  <ID>{AAAAAAAA-0000-0000-0000-000000000001}</ID>
+  <Name>Compat Mod</Name>
+  <Author>umodm</Author>
+  <Version>1.25</Version>
+  <ConfigOption>
+    <Type>Bool</Type>
+    <Default>0</Default>
+    <ID>Light</ID>
+    <Name>Lighting</Name>
+  </ConfigOption>
+  <ConfigOption>
+    <Type>List</Type>
+    <Default>1</Default>
+    <ID>Speed</ID>
+    <Name>Speed</Name>
+    <Option Value="1" Name="x1" />
+    <Option Value="2" Name="x2" />
+    <Option Value="4" Name="x4" />
+  </ConfigOption>
+  <ModFolder Folder="base" />
+  <FFNxConfig>
+    <enable_lighting Light="1">true</enable_lighting>
+    <speedhack_max>2.0</speedhack_max>
+    <speedhack_max Speed="4">8.0</speedhack_max>
+    <enable_uncrop Light="1" Speed="2">true</enable_uncrop>
+    <enable_bilinear Shadows="1">true</enable_bilinear>
+  </FFNxConfig>
+  <Compatibility>
+    <Require ModID="bbbbbbbb-0000-0000-0000-000000000002">Base Mod</Require>
+    <Require ModID="CCCCCCCC000000000000000000000003" Versions="1.10">Engine Mod</Require>
+    <Require ModID="dddddddd-0000-0000-0000-000000000004" Versions="1.5,1.07">Tools Mod</Require>
+    <Forbid ModID="eeeeeeee-0000-0000-0000-000000000005" Versions="2.0">Old Mod</Forbid>
+    <Setting>
+      <MyID>Light</MyID>
+      <MyValue>1</MyValue>
+      <ModID>bbbbbbbb-0000-0000-0000-000000000002</ModID>
+      <TheirID>Shadows</TheirID>
+      <Require>0</Require>
+    </Setting>
+    <OrderConstraints>
+      <Before>99999999-0000-0000-0000-000000000009</Before>
+    </OrderConstraints>
+  </Compatibility>
+  <OrderConstraints>
+    <Before>ffffffff-0000-0000-0000-000000000006</Before>
+    <After>77777777-0000-0000-0000-000000000007</After>
+    <After>bbbbbbbb-0000-0000-0000-000000000002</After>
+    <After>Base Mod</After>
+  </OrderConstraints>
+</ModInfo>

@@ -1,0 +1,34 @@
+schema = 1
+
+# Kernel Patch requires Rebalance, which the plan adds, and forbids Kernel
+# Fix: 7th Heaven refuses to start the two together, and so does the plan.
+
+[profile]
+name = "forbid"
+mods = ["kernel_fix", "kernel_patch"]
+
+[expect]
+status = "refused"
+reason = "kernel_patch conflicts with kernel_fix"
+
+[[expect.finding]]
+status = "dependency_added"
+severity = "info"
+mod = "rebalance"
+note = "pulled in by kernel_patch"
+
+[[expect.finding]]
+status = "incompatible"
+severity = "error"
+mod = "kernel_patch"
+note = "cannot load beside kernel_fix"
+
+# The plan still states who would win the kernel: Rebalance, as Kernel Fix
+# orders itself below it.
+[[expect.conflict]]
+target = "game:override/lang-en/kernel/kernel.bin"
+plane = "override"
+resolution = "override"
+contenders = ["kernel_fix", "rebalance"]
+winner = "rebalance"
+reason = "priority_asc: kernel_fix < rebalance"
