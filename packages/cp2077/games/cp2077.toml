@@ -1,11 +1,12 @@
 schema = 1
 
 # Archive mods (.archive, and ArchiveXL's .xl) go in archive/pc/mod. The game
-# loads the archives in ASCII order of their names, and the archive loaded
-# first wins what two archives change: authors prefix a name with "#" or "!"
-# to load it early. The package keeps that order and writes no modlist.txt,
-# so reordering means renaming.
+# loads the archives modlist.txt lists first, in its order, then the others
+# in ASCII order of their names (capitals before small letters), and the
+# archive loaded first wins what two archives change: authors prefix a name
+# with "#" or "!" to load it early.
 # https://wiki.redmodding.org/cyberpunk-2077-modding/for-mod-users/users-modding-cyberpunk-2077/load-order
+# https://github.com/ModOrganizer2/modorganizer-basic_games/wiki/Game:-Cyberpunk-2077
 #
 # Everything else a mod ships lies at a path relative to the game folder:
 # Cyber Engine Tweaks and its mods under bin/x64, RED4ext plugins, redscript
@@ -27,18 +28,21 @@ nexus = "cyberpunk2077"
 [roots]
 game = "%GAME%"
 
-# Two mods shipping one archive name break the install.
+# modlist.txt lists every archive in the folder: those the profile places
+# first, in its order, then the others in ASCII order, as the game would load
+# them without the file. Reordering never renames a file. Two mods shipping
+# one archive name break the install.
 [[plane]]
 id = "archives"
 substance = "archive"
 root = "game:archive/pc/mod"
 collision = "error"
 install = ["fomod"]
-order = "name"
-carrier = "derived:filename"
-write = false
-semantics = "chunk_prefix_ascending"
-order_glob = "*.archive"
+order = "file"
+carrier = "game:archive/pc/mod/modlist.txt"
+write = true
+semantics = "filename_ascending"
+semantics_params = { dir = "archive/pc/mod", extensions = ["archive"] }
 
 # Which loose file wins is in no game file: the manager holds that priority.
 [[plane]]

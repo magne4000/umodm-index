@@ -1,9 +1,8 @@
 schema = 1
 
-# The profile lists the patch last, yet its archive loads first: the game
-# orders archives by name, and "#" sorts before letters. The plan reports
-# that order and writes nothing; the .xl file is placed but is not an archive
-# the order holds.
+# The profile places no archive, so modlist.txt keeps the game's own order:
+# the patch loads first, since "#" sorts before letters, though the profile
+# lists it last. The .xl file is placed but is not an archive the list holds.
 
 [profile]
 name = "archive-order"
@@ -36,9 +35,13 @@ target = "game:archive/pc/mod/BetterVehicles.archive"
 seq = 3
 kind = "write_order"
 plane = "archives"
-carrier = "derived:filename"
-write = false
+carrier = "game:archive/pc/mod/modlist.txt"
+write = true
 entries = ["#BetterVehiclesPatch.archive", "BetterVehicles.archive"]
+
+[[expect.file]]
+path = "game:archive/pc/mod/modlist.txt"
+text = "#BetterVehiclesPatch.archive\nBetterVehicles.archive\n"
 
 [[expect.file]]
 path = "game:archive/pc/mod/#BetterVehiclesPatch.xl"

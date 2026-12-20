@@ -1,0 +1,44 @@
+schema = 1
+
+# The user moves Better Vehicles' archive first: modlist.txt loads it before
+# the patch, so it wins what both change, and no file is renamed.
+
+[profile]
+name = "profile-order"
+mods = ["better_vehicles", "vehicles_patch"]
+order = { archives = ["BetterVehicles.archive"] }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "better_vehicles:archive/pc/mod/BetterVehicles.archive"
+target = "game:archive/pc/mod/BetterVehicles.archive"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "vehicles_patch:archive/pc/mod/#BetterVehiclesPatch.archive"
+target = "game:archive/pc/mod/#BetterVehiclesPatch.archive"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "vehicles_patch:archive/pc/mod/#BetterVehiclesPatch.xl"
+target = "game:archive/pc/mod/#BetterVehiclesPatch.xl"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "archives"
+carrier = "game:archive/pc/mod/modlist.txt"
+write = true
+entries = ["BetterVehicles.archive", "#BetterVehiclesPatch.archive"]
+
+[[expect.file]]
+path = "game:archive/pc/mod/modlist.txt"
+text = "BetterVehicles.archive\n#BetterVehiclesPatch.archive\n"
