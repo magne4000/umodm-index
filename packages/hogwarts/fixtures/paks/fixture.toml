@@ -1,0 +1,22 @@
+schema = 1
+game = "hogwarts"
+
+[tree]
+dirs = ["Phoenix/Content/Paks/~mods"]
+files = ["Phoenix/Content/Paks/pakchunk0-WindowsNoEditor.pak"]
+
+[[mod]]
+id = "wand_glow"
+name = "Wand Glow"
+files = ["~mods/WandGlow_P.pak"]
+
+# A z prefix mounts last, so it wins every asset it shares.
+[[mod]]
+id = "castle_lights"
+name = "Castle Lights"
+files = ["~mods/zz_CastleLights_P.pak"]
+
+[[mod]]
+id = "wand_glow_old"
+name = "Wand Glow (old build)"
+files = ["~mods/WandGlow_P.pak"]

@@ -1,0 +1,37 @@
+schema = 1
+
+# The paks go to ~mods as they are. The plan states the order their names
+# give, which nothing writes: the engine reads it from the filenames.
+
+[profile]
+name = "pak-order"
+mods = ["castle_lights", "wand_glow"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "wand_glow:~mods/WandGlow_P.pak"
+target = "game:Phoenix/Content/Paks/~mods/WandGlow_P.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "castle_lights:~mods/zz_CastleLights_P.pak"
+target = "game:Phoenix/Content/Paks/~mods/zz_CastleLights_P.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "paks"
+carrier = "derived:filename"
+write = false
+entries = ["WandGlow_P.pak", "zz_CastleLights_P.pak"]
+
+[[expect.file]]
+path = "game:Phoenix/Content/Paks/~mods/WandGlow_P.pak"
+text = "wand_glow:~mods/WandGlow_P.pak\n"

@@ -1,0 +1,19 @@
+schema = 1
+
+# Two builds of one mod ship the same pak name. Neither can win: one would
+# overwrite the other's pak, so the plan is refused.
+
+[profile]
+name = "pak-name-collision"
+mods = ["wand_glow", "wand_glow_old"]
+
+[expect]
+status = "refused"
+reason = "pak name collision on a plane whose collision policy is error"
+
+[[expect.conflict]]
+target = "game:Phoenix/Content/Paks/~mods/WandGlow_P.pak"
+plane = "paks"
+resolution = "error"
+contenders = ["wand_glow", "wand_glow_old"]
+reason = "both mods ship ~mods/WandGlow_P.pak"
