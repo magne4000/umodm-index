@@ -24,3 +24,9 @@ files = ["regulation.bin"]
 id = "overhaul"
 name = "Overhaul"
 files = ["regulation.bin", "msg/engus/item_dlc01.msgbnd.dcx"]
+
+# A DLL mod ModEngine2 loads through its config.
+[[mod]]
+id = "seamless_coop"
+name = "Seamless Co-op"
+files = ["SeamlessCoop/ersc.dll", "SeamlessCoop/ersc_settings.ini"]

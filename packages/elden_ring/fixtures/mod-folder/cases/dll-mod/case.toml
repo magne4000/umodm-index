@@ -1,0 +1,74 @@
+schema = 1
+
+# A DLL mod beside an asset mod: ModEngine2's config lists the DLL, by its
+# path from the config's folder, so ModEngine2 loads it.
+
+[profile]
+name = "dll-mod"
+mods = ["seamless_coop", "sharper_armor"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "modengine2"
+files = [
+  "game:Game/modengine2_launcher.exe",
+  "game:Game/config_eldenring.toml",
+  "game:Game/launchmod_eldenring.bat",
+  "game:Game/modengine2/bin/modengine2.dll",
+  "game:Game/modengine2/bin/lua.dll",
+  "game:Game/modengine2/crashpad/crashpad_handler.exe",
+  "game:Game/modengine2/crashpad/zlib1.dll",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "seamless_coop:SeamlessCoop/ersc.dll"
+target = "game:Game/mod/SeamlessCoop/ersc.dll"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "seamless_coop:SeamlessCoop/ersc_settings.ini"
+target = "game:Game/mod/SeamlessCoop/ersc_settings.ini"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "sharper_armor:parts/am_m_1000.partsbnd.dcx"
+target = "game:Game/mod/parts/am_m_1000.partsbnd.dcx"
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "modengine2"
+target = "game:Game/config_eldenring.toml"
+op = "ini"
+expr = '[modengine] external_dlls = ["mod/SeamlessCoop/ersc.dll"]'
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "mod"
+carrier = "profile"
+write = false
+entries = ["seamless_coop", "sharper_armor"]
+
+[[expect.effect]]
+seq = 6
+kind = "set_launch"
+exe = "game:Game/modengine2_launcher.exe"
+args = ["-t", "er", "-c", "config_eldenring.toml"]
+
+[[expect.file]]
+path = "game:Game/config_eldenring.toml"
+text = """hook modengine2 Game/config_eldenring.toml
+[modengine]
+external_dlls=["mod/SeamlessCoop/ersc.dll"]
+"""

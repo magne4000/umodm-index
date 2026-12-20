@@ -46,8 +46,17 @@ kind = "place_file"
 src = "overhaul:regulation.bin"
 target = "game:Game/mod/regulation.bin"
 
+# No mod places a DLL: ModEngine2's config lists none.
 [[expect.effect]]
 seq = 4
+kind = "set_setting"
+hook = "modengine2"
+target = "game:Game/config_eldenring.toml"
+op = "ini"
+expr = '[modengine] external_dlls = []'
+
+[[expect.effect]]
+seq = 5
 kind = "write_order"
 plane = "mod"
 carrier = "profile"
@@ -56,7 +65,7 @@ entries = ["randomizer", "sharper_armor", "overhaul"]
 
 # ModEngine2 loads the mods only when its launcher starts the game.
 [[expect.effect]]
-seq = 5
+seq = 6
 kind = "set_launch"
 exe = "game:Game/modengine2_launcher.exe"
 args = ["-t", "er", "-c", "config_eldenring.toml"]
@@ -71,7 +80,7 @@ reason = "priority_asc: randomizer < sharper_armor < overhaul"
 
 [[expect.file]]
 path = "game:Game/config_eldenring.toml"
-text = "hook modengine2 Game/config_eldenring.toml\n"
+text = "hook modengine2 Game/config_eldenring.toml\n[modengine]\nexternal_dlls=[]\n"
 
 [[expect.file]]
 path = "game:Game/mod/regulation.bin"
