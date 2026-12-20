@@ -1,0 +1,61 @@
+schema = 1
+
+# The game reads no mod list. ModEngine2 mounts mod folders at run time, in
+# the order its config_eldenring.toml lists them; its default config mounts
+# one folder, mod/, beside its launcher. The manager installs ModEngine2 next
+# to eldenring.exe, where the launcher finds the game, and lays every mod out
+# in Game/mod/, in FromSoftware's asset structure (parts/, chr/,
+# regulation.bin). No game file records which mod owns a file, so the
+# manager's order picks the winner. The user starts the game through
+# launchmod_eldenring.bat. ModEngine2 merges no params: two mods shipping
+# regulation.bin is an overwrite like any other.
+# https://github.com/soulsmods/ModEngine2/blob/main/installer/dist/config_eldenring.toml
+# https://github.com/soulsmods/ModEngine2/blob/main/launcher/launcher.cpp
+
+[game]
+id = "elden_ring"
+title = "Elden Ring"
+family = "package_merge"
+exe = "Game/eldenring.exe"
+
+[stores]
+steam = "1245620"
+
+[sources]
+nexus = "eldenring"
+
+[roots]
+game = "%GAME%"
+
+[[plane]]
+id = "mod"
+substance = "content"
+root = "game:Game/mod"
+collision = "override"
+install = ["raw_layout"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# ModEngine2's launcher, its default config, the script that starts the game
+# through it, and the DLLs it injects: an artifact the manager installs.
+[[hook]]
+id = "modengine2"
+kind = "modengine2"
+class = "managed"
+files = [
+  "Game/modengine2_launcher.exe",
+  "Game/config_eldenring.toml",
+  "Game/launchmod_eldenring.bat",
+  "Game/modengine2/bin/modengine2.dll",
+  "Game/modengine2/bin/lua.dll",
+  "Game/modengine2/crashpad/crashpad_handler.exe",
+  "Game/modengine2/crashpad/zlib1.dll",
+]
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

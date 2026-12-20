@@ -1,0 +1,26 @@
+schema = 1
+game = "elden_ring"
+
+# A Steam installation with no ModEngine2 yet.
+[tree]
+files = ["Game/eldenring.exe", "Game/regulation.bin", "Game/Data0.bdt"]
+
+[[hook]]
+id = "modengine2"
+present = false
+
+[[mod]]
+id = "sharper_armor"
+name = "Sharper Armor"
+files = ["parts/am_m_1000.partsbnd.dcx"]
+
+# Two mods that each change the game's params.
+[[mod]]
+id = "randomizer"
+name = "Item Randomizer"
+files = ["regulation.bin"]
+
+[[mod]]
+id = "overhaul"
+name = "Overhaul"
+files = ["regulation.bin", "msg/engus/item_dlc01.msgbnd.dcx"]
