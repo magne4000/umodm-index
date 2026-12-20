@@ -8,8 +8,9 @@
 //! ER_FIXTURE_WRITE=1 cargo test --manifest-path packages/elden_ring/wasm/Cargo.toml fixture
 //! ```
 //!
-//! It also writes the regulation the `regulation-merge` case leaves,
-//! `elden_ring-merged.bin` in the system's temporary folder: that case's
+//! It also writes the regulations the `regulation-merge` and
+//! `regulation-same-row` cases leave, `elden_ring-merged.bin` and
+//! `elden_ring-same-row.bin` in the system's temporary folder: each case's
 //! `sha256` is its SHA-256. Then update the expectations: the format
 //! fixture's records in `fixtures/regulation/expect.toml`, the mods' in
 //! `fixtures/mod-folder/fixture.toml`.
@@ -97,6 +98,26 @@ pub fn merged_bytes() -> Vec<u8> {
     regulation::encode(&merged.regulation).expect("encodes")
 }
 
+/// What `regulation-same-row` leaves: `randomizer` then `rebalance`, which
+/// change one row, over the base, as the transform applies them: the later
+/// one's row wins.
+pub fn same_row_bytes() -> Vec<u8> {
+    let records = ["EquipParamWeapon:1000".to_owned()];
+    let mut target = base();
+    for changes in [RANDOMIZER, REBALANCE] {
+        regulation::apply_records(&mut target, &modded(changes), &records).expect("applies");
+    }
+    assert_eq!(
+        target
+            .param("EquipParamWeapon")
+            .expect("a fixture param")
+            .rows[0]
+            .data,
+        [0xD1; 8]
+    );
+    regulation::encode(&target).expect("encodes")
+}
+
 fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../fixtures")
 }
@@ -113,8 +134,11 @@ fn the_fixture_regulations_are_what_this_generator_builds() {
     ];
     let write = std::env::var_os("ER_FIXTURE_WRITE").is_some();
     if write {
-        let merged = std::env::temp_dir().join("elden_ring-merged.bin");
-        std::fs::write(&merged, merged_bytes()).expect("writes the merged regulation");
+        let temp = std::env::temp_dir();
+        std::fs::write(temp.join("elden_ring-merged.bin"), merged_bytes())
+            .expect("writes the merged regulation");
+        std::fs::write(temp.join("elden_ring-same-row.bin"), same_row_bytes())
+            .expect("writes the same-row regulation");
     }
     for (path, built) in files {
         let path = fixtures().join(path);

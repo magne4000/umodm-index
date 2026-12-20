@@ -3,9 +3,8 @@ schema = 1
 # The plan installs ModEngine2 beside the game, then lays the mods out in its
 # mod folder. Two mods ship regulation.bin, changing different param rows:
 # neither file is placed, both merge their rows into Game/mod/regulation.bin,
-# over the installation's regulation. The randomizer places nothing else, so
-# no entry of the mod plane's order names it and it merges last. The shipped
-# regulation.bin is never touched.
+# over the installation's regulation, in the regulation plane's order. The
+# shipped regulation.bin is never touched.
 
 [profile]
 name = "regulation-merge"
@@ -33,14 +32,14 @@ files = [
 [[expect.effect]]
 seq = 1
 kind = "place_file"
-src = "sharper_armor:parts/am_m_1000.partsbnd.dcx"
-target = "game:Game/mod/parts/am_m_1000.partsbnd.dcx"
+src = "overhaul:msg/engus/item_dlc01.msgbnd.dcx"
+target = "game:Game/mod/msg/engus/item_dlc01.msgbnd.dcx"
 
 [[expect.effect]]
 seq = 2
 kind = "place_file"
-src = "overhaul:msg/engus/item_dlc01.msgbnd.dcx"
-target = "game:Game/mod/msg/engus/item_dlc01.msgbnd.dcx"
+src = "sharper_armor:parts/am_m_1000.partsbnd.dcx"
+target = "game:Game/mod/parts/am_m_1000.partsbnd.dcx"
 
 # No mod places a DLL: ModEngine2's config lists none.
 [[expect.effect]]
@@ -54,21 +53,29 @@ expr = '[modengine] external_dlls = []'
 [[expect.effect]]
 seq = 4
 kind = "merge_package"
-src = "overhaul"
-target = "game:Game/mod/regulation.bin"
-records = ["EquipParamWeapon:3000", "SpEffectParam:10"]
-members = ["regulation.bin"]
-
-[[expect.effect]]
-seq = 5
-kind = "merge_package"
 src = "randomizer"
 target = "game:Game/mod/regulation.bin"
 records = ["EquipParamWeapon:1000"]
 members = ["regulation.bin"]
 
 [[expect.effect]]
+seq = 5
+kind = "merge_package"
+src = "overhaul"
+target = "game:Game/mod/regulation.bin"
+records = ["EquipParamWeapon:3000", "SpEffectParam:10"]
+members = ["regulation.bin"]
+
+[[expect.effect]]
 seq = 6
+kind = "write_order"
+plane = "regulation"
+carrier = "profile"
+write = false
+entries = ["randomizer", "overhaul"]
+
+[[expect.effect]]
+seq = 7
 kind = "write_order"
 plane = "mod"
 carrier = "profile"
@@ -77,7 +84,7 @@ entries = ["sharper_armor", "overhaul"]
 
 # ModEngine2 loads the mods only when its launcher starts the game.
 [[expect.effect]]
-seq = 7
+seq = 8
 kind = "set_launch"
 exe = "game:Game/modengine2_launcher.exe"
 args = ["-t", "er", "-c", "config_eldenring.toml"]

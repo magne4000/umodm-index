@@ -7,8 +7,9 @@
 //! (the plane's `transform_inputs`). The records are the rows the mod adds,
 //! changes or removes against the installation's regulation, which the format
 //! read when it staged the mod, and reads again when a game update changes
-//! that regulation; the plan refuses two mods merging one row, so the rows of
-//! one merge never touch another's. A row is keyed by its param, id and
+//! that regulation. When two mods change one row, the plan orders their
+//! merges so the winner comes last: its row replaces the earlier one's
+//! (the plane's `record_collision`). A row is keyed by its param, id and
 //! occurrence among the rows of that id. The result keeps the installation's
 //! encryption IV, compression and binder header.
 //!

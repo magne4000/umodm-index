@@ -17,9 +17,11 @@ schema = 1
 # each mod's regulation.bin changes against the installation's
 # Game/regulation.bin, and its `param_merge` transform writes the mods' rows
 # into Game/mod/regulation.bin, one mod after another, over the
-# installation's regulation. Two mods changing different rows both apply; two
-# changing one row refuse the plan, naming it. The shipped Game/regulation.bin
-# is never touched. A game update changes it: umodm then reads each mod again.
+# installation's regulation. Two mods changing different rows both apply.
+# When two change one row, the later in the profile's order for the
+# regulation plane wins it, as when merging by hand, and the plan shows the
+# conflict, naming the row. The shipped Game/regulation.bin is never touched.
+# A game update changes it: umodm then reads each mod again.
 
 [game]
 id = "elden_ring"
@@ -36,6 +38,25 @@ nexus = "eldenring"
 [roots]
 game = "%GAME%"
 
+# The mod folder's regulation.bin: the param_merge transform writes it from
+# the mods' merges, over the installation's regulation. A mod's own
+# regulation.bin is never placed there; its rows are merged, in the plane's
+# order, the last winning a row two mods change. Declared first, so that
+# order is the mods' merge order (SPEC §7).
+[[plane]]
+id = "regulation"
+substance = "binary"
+root = "game:Game/mod/regulation.bin"
+collision = "merge"
+route = [{ glob = "**", as = "skip" }]
+transform = "elden_ring/param_merge"
+transform_inputs = ["game:Game/regulation.bin"]
+record_collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
 [[plane]]
 id = "mod"
 substance = "content"
@@ -46,18 +67,6 @@ order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
-
-# The mod folder's regulation.bin: the param_merge transform writes it from
-# the mods' merges, over the installation's regulation. A mod's own
-# regulation.bin is never placed there; its rows are merged.
-[[plane]]
-id = "regulation"
-substance = "binary"
-root = "game:Game/mod/regulation.bin"
-collision = "merge"
-route = [{ glob = "**", as = "skip" }]
-transform = "elden_ring/param_merge"
-transform_inputs = ["game:Game/regulation.bin"]
 
 # A ModEngine2 mod folder lays out in Game/mod/, less its wrapper folder.
 [[install]]

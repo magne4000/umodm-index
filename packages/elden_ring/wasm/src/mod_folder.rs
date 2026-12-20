@@ -25,8 +25,8 @@
 //! `Game/mod/regulation.bin`: its records are the param rows it adds,
 //! changes or removes against the installation's `Game/regulation.bin`,
 //! named `<Param>:<id>` (`#<n>` for the n-th further row of one id), so two
-//! mods changing different rows both apply and two changing one row refuse
-//! the plan.
+//! mods changing different rows both apply, and of two changing one row the
+//! later in the regulation plane's order wins it.
 
 use serde::Serialize;
 
