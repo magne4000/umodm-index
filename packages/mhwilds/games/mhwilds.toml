@@ -13,7 +13,8 @@ schema = 1
 # https://github.com/praydog/REFramework/issues/1704
 #
 # A file in natives/ wins over the paks once REFramework's loose file loader
-# is on, in REFramework's menu.
+# is on: the manager turns it on in REFramework's config on every apply.
+# https://github.com/praydog/REFramework/blob/master/src/mods/LooseFileLoader.cpp
 
 [game]
 id = "mhwilds"
@@ -74,12 +75,18 @@ write = false
 semantics = "priority_asc"
 
 # REFramework is dinput8.dll beside the game's executable. Its version is tied
-# to the game build: an update can break it until it is replaced.
+# to the game build: an update can break it until it is replaced. It keeps its
+# settings in re2_fw_config.txt beside the executable, and rewrites the file
+# as it runs.
+# https://github.com/praydog/REFramework/blob/master/src/mods/REFrameworkConfig.hpp
 [[hook]]
 id = "reframework"
 kind = "reframework"
 class = "managed"
 files = ["dinput8.dll"]
+settings = [
+  { file = "re2_fw_config.txt", op = "ini", expr = "LooseFileLoader_Enabled=true" },
+]
 
 [verify]
 mode = "static"

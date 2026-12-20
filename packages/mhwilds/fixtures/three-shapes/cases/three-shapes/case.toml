@@ -42,9 +42,18 @@ kind = "place_file"
 src = "palico_skin:natives/STM/Art/Model/Character/ot/ot000/ot000.mesh.241111606"
 target = "game:natives/STM/Art/Model/Character/ot/ot000/ot000.mesh.241111606"
 
-# REFramework loads the paks in name order, so nothing is written.
+# REFramework's loose file loader, so natives/ wins over the paks.
 [[expect.effect]]
 seq = 5
+kind = "set_setting"
+hook = "reframework"
+target = "game:re2_fw_config.txt"
+op = "ini"
+expr = "LooseFileLoader_Enabled=true"
+
+# REFramework loads the paks in name order, so nothing is written.
+[[expect.effect]]
+seq = 6
 kind = "write_order"
 plane = "pak_mods"
 carrier = "derived:filename"
@@ -52,7 +61,7 @@ write = false
 entries = ["x0000-HunterHud.pak", "x0001-LayeredArmor.pak"]
 
 [[expect.effect]]
-seq = 6
+seq = 7
 kind = "write_order"
 plane = "natives"
 carrier = "profile"
@@ -60,7 +69,7 @@ write = false
 entries = ["palico_skin"]
 
 [[expect.effect]]
-seq = 7
+seq = 8
 kind = "write_order"
 plane = "reframework"
 carrier = "profile"
@@ -70,6 +79,10 @@ entries = ["hunter_hud"]
 [[expect.file]]
 path = "game:pak_mods/x0001-LayeredArmor.pak"
 text = "layered_armor:x0001-LayeredArmor.pak\n"
+
+[[expect.file]]
+path = "game:re2_fw_config.txt"
+text = "LooseFileLoader_Enabled=true\n"
 
 [[expect.file]]
 path = "game:natives/STM/Art/Model/Character/ot/ot000/ot000.mesh.241111606"
