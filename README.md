@@ -49,6 +49,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `ready_or_not` | Ready or Not | none |
 | `marvel_rivals` | Marvel Rivals | none |
 | `7dtd` | 7 Days to Die | none |
+| `ff7` | Final Fantasy VII (1998) | `iro`, a container that unpacks 7th Heaven archives; `seventh_heaven`, a format that reads their `mod.xml` |
 
 ## Adding a game
 
