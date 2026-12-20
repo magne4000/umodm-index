@@ -102,10 +102,13 @@ impl container::Guest for Package {
 impl format::Guest for Package {
     fn compile(
         name: String,
-        paths: Vec<String>,
+        paths: Vec<format::ArtifactFile>,
         files: Vec<format::File>,
-    ) -> Result<Option<String>, String> {
+        _pieces: Vec<format::Piece>,
+    ) -> Result<Option<format::Compiled>, String> {
         log_panics();
+        // The files it needs come whole (`reads`): it asks for no range.
+        let paths: Vec<String> = paths.into_iter().map(|file| file.path).collect();
         if name != "seventh_heaven" {
             return Err(format!("no format named {name}"));
         }
@@ -130,7 +133,7 @@ impl format::Guest for Package {
             compiled.notes.len()
         ));
         serde_json::to_string(&compiled)
-            .map(Some)
+            .map(|json| Some(format::Compiled::Done(json)))
             .map_err(|error| error.to_string())
     }
 }
