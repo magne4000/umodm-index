@@ -1,0 +1,33 @@
+schema = 1
+game = "schedule1"
+
+[tree]
+dirs = ["Schedule I_Data"]
+files = ["Schedule I.exe", "GameAssembly.dll"]
+
+# The loader's artifact: the files its globs select from a MelonLoader
+# release.
+[[hook]]
+id = "melonloader"
+present = false
+artifact = [
+  "winhttp.dll",
+  "MelonLoader/net6/MelonLoader.dll",
+  "MelonLoader/net6/0Harmony.dll",
+]
+
+# A bare assembly.
+[[mod]]
+id = "fast_trash"
+name = "Fast Trash"
+files = ["FastTrash.dll"]
+
+# Packed from the game root: the mod, a library it shares, and its settings.
+[[mod]]
+id = "bigger_stacks"
+name = "Bigger Stacks"
+files = [
+  "Mods/BiggerStacks.dll",
+  "UserLibs/StackLib.dll",
+  "UserData/BiggerStacks.cfg",
+]

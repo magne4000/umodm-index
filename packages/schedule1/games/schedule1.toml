@@ -1,0 +1,88 @@
+schema = 1
+
+# An IL2CPP build, which BepInEx cannot load: MelonLoader goes into the game
+# root and loads every mod under Mods and every plugin under Plugins, with the
+# libraries they share in UserLibs. Nothing registers a mod with the game, and
+# no file records an order. Mods write their settings into UserData on first
+# run, so those files are the user's once written: mod content never
+# overwrites them.
+
+[game]
+id = "schedule1"
+title = "Schedule I"
+family = "unity_loader"
+
+[stores]
+steam = "3164500"
+
+[sources]
+thunderstore = "schedule-i"
+
+[roots]
+game = "%GAME%"
+
+# A mod ships either bare assemblies or the game root's layout: its paths
+# under MelonLoader's folders land from the game root, the rest in Mods.
+[[install]]
+id = "melonloader"
+place = [
+  { glob = "Mods/**", at = "primary" },
+  { glob = "Plugins/**", at = "primary" },
+  { glob = "UserLibs/**", at = "primary" },
+  { glob = "UserData/**", at = "primary" },
+  { glob = "**", at = "plane" },
+]
+
+# Two mods rarely ship one file; when they do, the manager's order picks the
+# winner.
+[[plane]]
+id = "mods"
+substance = "content"
+root = "game:Mods"
+collision = "override"
+install = ["melonloader"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "plugins"
+substance = "content"
+root = "game:Plugins"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "userlibs"
+substance = "content"
+root = "game:UserLibs"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "userdata"
+substance = "data"
+root = "game:UserData"
+collision = "copy_once"
+
+# MelonLoader is an artifact the manager installs into the game root, whole:
+# a MelonLoader release or its Thunderstore package. Its Windows entry point
+# serves Proton too.
+[[hook]]
+id = "melonloader"
+kind = "melonloader"
+files = ["winhttp.dll", "MelonLoader/**"]
+
+# MelonLoader's log says which mods loaded.
+[verify]
+mode = "runtime_log"
+
+[undo]
+model = "reversible"

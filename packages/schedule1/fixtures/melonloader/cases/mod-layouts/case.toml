@@ -1,0 +1,80 @@
+schema = 1
+
+# A bare assembly lands in Mods; a mod packed from the game root keeps its
+# paths. The plan installs MelonLoader first, and seeds the mod's settings,
+# which are the user's from then on.
+
+[profile]
+name = "mod-layouts"
+mods = ["fast_trash", "bigger_stacks"]
+
+[expect]
+status = "ready"
+verification = "runtime_log"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "melonloader"
+files = [
+  "game:winhttp.dll",
+  "game:MelonLoader/net6/MelonLoader.dll",
+  "game:MelonLoader/net6/0Harmony.dll",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "fast_trash:FastTrash.dll"
+target = "game:Mods/FastTrash.dll"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "bigger_stacks:Mods/BiggerStacks.dll"
+target = "game:Mods/BiggerStacks.dll"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "bigger_stacks:UserLibs/StackLib.dll"
+target = "game:UserLibs/StackLib.dll"
+
+[[expect.effect]]
+seq = 4
+kind = "seed_config"
+src = "bigger_stacks:UserData/BiggerStacks.cfg"
+target = "game:UserData/BiggerStacks.cfg"
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["fast_trash", "bigger_stacks"]
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "userlibs"
+carrier = "profile"
+write = false
+entries = ["bigger_stacks"]
+
+[[expect.file]]
+path = "game:winhttp.dll"
+text = "hook melonloader winhttp.dll\n"
+
+[[expect.file]]
+path = "game:MelonLoader/net6/MelonLoader.dll"
+text = "hook melonloader MelonLoader/net6/MelonLoader.dll\n"
+
+[[expect.file]]
+path = "game:Mods/FastTrash.dll"
+text = "fast_trash:FastTrash.dll\n"
+
+[[expect.file]]
+path = "game:UserData/BiggerStacks.cfg"
+text = "bigger_stacks:UserData/BiggerStacks.cfg\n"
