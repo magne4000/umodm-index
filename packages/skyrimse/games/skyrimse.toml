@@ -1,0 +1,61 @@
+schema = 1
+
+# Two orders, and only one of them lives in a game file. The plugin load order
+# is Plugins.txt, in the user data folder. Assets stack archives first and
+# loose files last, so a loose file in Data/ outranks every archive, and which
+# loose file wins is in no game file: the manager holds that priority. SKSE64
+# is a loader the game starts through: the manager checks it, never deploys
+# it.
+
+[game]
+id = "skyrimse"
+title = "Skyrim Special Edition"
+family = "gamebryo"
+
+[stores]
+steam = "489830"
+
+[sources]
+nexus = "skyrimspecialedition"
+
+[roots]
+game = "%GAME%"
+userdata = "%USERDATA%"
+
+[[plane]]
+id = "content"
+substance = "content"
+root = "game:Data"
+collision = "override"
+install = ["fomod"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# A master loads before its dependants. The game loads its own masters
+# without listing them, and reads a plugin as active when its line starts
+# with `*`. Its own masters, as LOOT's libloadorder lists them:
+# https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs
+[[plane]]
+id = "plugins"
+substance = "data"
+root = "userdata:"
+collision = "override"
+order = "file"
+carrier = "userdata:Plugins.txt"
+write = true
+semantics = "masters_first"
+semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"] }
+writer_params = { prefix = "*", skip = ["Skyrim.esm", "Update.esm", "Dawnguard.esm", "HearthFires.esm", "Dragonborn.esm"] }
+
+[[hook]]
+id = "skse64"
+kind = "script_extender"
+requires = "skse64_loader.exe"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

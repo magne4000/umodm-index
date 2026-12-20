@@ -1,0 +1,71 @@
+schema = 1
+
+# Two mods ship one loose file. No game file says which wins: the manager's
+# order does, and the later mod wins. With no mod plugin, the plan still
+# states the game's masters, and the file lists none of them.
+
+[profile]
+name = "loose-files"
+mods = ["noble_wood", "whiterun_hd"]
+order = { content = ["whiterun_hd", "noble_wood"] }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "whiterun_hd:Data/Textures/architecture/whiterun/wrstonewall01.dds"
+target = "game:Data/Textures/architecture/whiterun/wrstonewall01.dds"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "noble_wood:Data/Textures/architecture/whiterun/wrwoodplank01.dds"
+target = "game:Data/Textures/architecture/whiterun/wrwoodplank01.dds"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["whiterun_hd", "noble_wood"]
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "plugins"
+carrier = "userdata:Plugins.txt"
+write = true
+entries = [
+  "Skyrim.esm",
+  "Update.esm",
+  "Dawnguard.esm",
+  "HearthFires.esm",
+  "Dragonborn.esm",
+]
+
+[[expect.conflict]]
+target = "game:Data/Textures/architecture/whiterun/wrwoodplank01.dds"
+plane = "content"
+resolution = "override"
+contenders = ["whiterun_hd", "noble_wood"]
+winner = "noble_wood"
+reason = "priority_asc: whiterun_hd < noble_wood"
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "warning"
+hook = "skse64"
+note = "game:skse64_loader.exe not found"
+
+[[expect.file]]
+path = "game:Data/Textures/architecture/whiterun/wrwoodplank01.dds"
+text = "noble_wood:Data/Textures/architecture/whiterun/wrwoodplank01.dds\n"
+
+[[expect.file]]
+path = "userdata:Plugins.txt"
+text = ""

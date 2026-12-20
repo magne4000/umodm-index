@@ -1,0 +1,58 @@
+schema = 1
+game = "skyrimse"
+
+# A Steam installation with the game's own masters and archive, and no SKSE64.
+[tree]
+files = [
+  "SkyrimSE.exe",
+  "Data/Skyrim.esm",
+  "Data/Update.esm",
+  "Data/Dawnguard.esm",
+  "Data/HearthFires.esm",
+  "Data/Dragonborn.esm",
+  "Data/Skyrim - Textures0.bsa",
+]
+
+[[hook]]
+id = "skse64"
+present = false
+
+# A FOMOD: its options compile to a conditional payload.
+[[mod]]
+id = "skyui"
+name = "SkyUI"
+files = ["Data/SkyUI.esp"]
+default_option = "full"
+
+[[mod.option]]
+id = "full"
+files = ["Data/Interface/SkyUI.swf", "Data/Scripts/SkyUI.pex"]
+
+[[mod.option]]
+id = "minimal"
+files = []
+
+[[mod]]
+id = "alternate_start"
+name = "Alternate Start"
+files = ["Data/AlternateStart.esp", "Data/Scripts/AlternateStart.pex"]
+
+# A light master: a master by its extension, wherever the profile lists it.
+[[mod]]
+id = "lantern_fix"
+name = "Lantern Fix"
+files = ["Data/LanternFix.esl"]
+
+# Two texture mods that ship the same loose file.
+[[mod]]
+id = "noble_wood"
+name = "Noble Wood"
+files = ["Data/Textures/architecture/whiterun/wrwoodplank01.dds"]
+
+[[mod]]
+id = "whiterun_hd"
+name = "Whiterun HD"
+files = [
+  "Data/Textures/architecture/whiterun/wrwoodplank01.dds",
+  "Data/Textures/architecture/whiterun/wrstonewall01.dds",
+]

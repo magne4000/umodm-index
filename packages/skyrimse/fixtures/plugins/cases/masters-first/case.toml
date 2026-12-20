@@ -1,0 +1,80 @@
+schema = 1
+
+# The profile lists the light master last; it loads before every .esp all the
+# same. The game's own masters come first in the plan and stay out of the
+# file. The missing script extender is a finding, not a refusal: the game
+# runs, unmodded.
+
+[profile]
+name = "masters-first"
+mods = ["skyui", "alternate_start", "lantern_fix"]
+order = { plugins = ["SkyUI.esp", "AlternateStart.esp", "LanternFix.esl"] }
+options = { skyui = "minimal" }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "skyui:Data/SkyUI.esp"
+target = "game:Data/SkyUI.esp"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "alternate_start:Data/AlternateStart.esp"
+target = "game:Data/AlternateStart.esp"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "alternate_start:Data/Scripts/AlternateStart.pex"
+target = "game:Data/Scripts/AlternateStart.pex"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "lantern_fix:Data/LanternFix.esl"
+target = "game:Data/LanternFix.esl"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["skyui", "alternate_start", "lantern_fix"]
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "plugins"
+carrier = "userdata:Plugins.txt"
+write = true
+entries = [
+  "Skyrim.esm",
+  "Update.esm",
+  "Dawnguard.esm",
+  "HearthFires.esm",
+  "Dragonborn.esm",
+  "LanternFix.esl",
+  "SkyUI.esp",
+  "AlternateStart.esp",
+]
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "warning"
+hook = "skse64"
+note = "game:skse64_loader.exe not found"
+
+[[expect.file]]
+path = "userdata:Plugins.txt"
+text = "*LanternFix.esl\n*SkyUI.esp\n*AlternateStart.esp\n"
+
+[[expect.file]]
+path = "game:Data/LanternFix.esl"
+text = "lantern_fix:Data/LanternFix.esl\n"
