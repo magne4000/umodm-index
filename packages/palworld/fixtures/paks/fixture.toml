@@ -1,0 +1,34 @@
+schema = 1
+game = "palworld"
+
+[tree]
+dirs = ["Pal/Content/Paks/~mods"]
+files = ["Pal/Content/Paks/Pal-Windows.pak"]
+
+[[mod]]
+id = "better_pals"
+name = "Better Pals"
+files = [
+  "~mods/BetterPals_P.pak",
+  "~mods/BetterPals_P.utoc",
+  "~mods/BetterPals_P.ucas",
+]
+
+# A z prefix mounts last, so it wins every asset it shares.
+[[mod]]
+id = "hd_skies"
+name = "HD Skies"
+files = [
+  "~mods/zz_HDSkies_P.pak",
+  "~mods/zz_HDSkies_P.utoc",
+  "~mods/zz_HDSkies_P.ucas",
+]
+
+[[mod]]
+id = "better_pals_old"
+name = "Better Pals (old build)"
+files = [
+  "~mods/BetterPals_P.pak",
+  "~mods/BetterPals_P.utoc",
+  "~mods/BetterPals_P.ucas",
+]

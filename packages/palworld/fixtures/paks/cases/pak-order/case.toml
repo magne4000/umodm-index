@@ -1,0 +1,65 @@
+schema = 1
+
+# The paks go to ~mods as they are. The plan states the order their names
+# give, which nothing writes: the engine reads it from the filenames.
+
+[profile]
+name = "pak-order"
+mods = ["hd_skies", "better_pals"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "better_pals:~mods/BetterPals_P.pak"
+target = "game:Pal/Content/Paks/~mods/BetterPals_P.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "better_pals:~mods/BetterPals_P.utoc"
+target = "game:Pal/Content/Paks/~mods/BetterPals_P.utoc"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "better_pals:~mods/BetterPals_P.ucas"
+target = "game:Pal/Content/Paks/~mods/BetterPals_P.ucas"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "hd_skies:~mods/zz_HDSkies_P.pak"
+target = "game:Pal/Content/Paks/~mods/zz_HDSkies_P.pak"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "hd_skies:~mods/zz_HDSkies_P.utoc"
+target = "game:Pal/Content/Paks/~mods/zz_HDSkies_P.utoc"
+
+[[expect.effect]]
+seq = 5
+kind = "place_file"
+src = "hd_skies:~mods/zz_HDSkies_P.ucas"
+target = "game:Pal/Content/Paks/~mods/zz_HDSkies_P.ucas"
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "paks"
+carrier = "derived:filename"
+write = false
+entries = ["BetterPals_P.pak", "zz_HDSkies_P.pak"]
+
+[[expect.file]]
+path = "game:Pal/Content/Paks/~mods/BetterPals_P.pak"
+text = "better_pals:~mods/BetterPals_P.pak\n"
+
+[[expect.file]]
+path = "game:Pal/Content/Paks/~mods/zz_HDSkies_P.ucas"
+text = "hd_skies:~mods/zz_HDSkies_P.ucas\n"
