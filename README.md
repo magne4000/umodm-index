@@ -39,6 +39,16 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `mhwilds` | Monster Hunter Wilds | none |
 | `cp2077` | Cyberpunk 2077 | none |
 | `elden_ring` | Elden Ring | none |
+| `valheim` | Valheim | none |
+| `lethal_company` | Lethal Company | none |
+| `repo` | R.E.P.O. | none |
+| `silksong` | Hollow Knight: Silksong | none |
+| `schedule1` | Schedule I | none |
+| `palworld` | Palworld | none |
+| `hogwarts` | Hogwarts Legacy | none |
+| `ready_or_not` | Ready or Not | none |
+| `marvel_rivals` | Marvel Rivals | none |
+| `7dtd` | 7 Days to Die | none |
 
 ## Adding a game
 
@@ -60,7 +70,9 @@ Most games need data only.
    verification and undo (SPEC §2 to §12). Pick install contracts, order
    semantics and writers from umodm's built-ins, by name (PLUGINS §6).
 4. Add a fixture, `fixtures/<name>/fixture.toml`, with `game = "<game id>"`,
-   a fake `[tree]`, which `[[hook]]`s are present, and a few fake `[[mod]]`s;
+   a fake `[tree]`, which `[[hook]]`s are present, the files of a hook's
+   artifact when its `files` hold a glob (`artifact`), and a few fake
+   `[[mod]]`s;
    then at least one case, `fixtures/<name>/cases/<case>/case.toml`, with the
    plan you expect (SPEC §13), and `[[expect.file]]` for what applying it
    leaves. Fixture files are small and made up: never game files or mod
