@@ -7,7 +7,7 @@ schema = 1
 
 [game]
 id = "stardew"
-title = "Stardew Valley"
+title = "Stardew Valley!"
 family = "unity_loader"
 
 [stores]
