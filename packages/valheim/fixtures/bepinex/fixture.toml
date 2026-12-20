@@ -1,0 +1,40 @@
+schema = 1
+game = "valheim"
+
+[tree]
+dirs = ["valheim_Data/Managed"]
+files = ["valheim.exe", "valheim_Data/Managed/assembly_valheim.dll"]
+
+# The loader's artifact: the files its globs select from a BepInEx release.
+[[hook]]
+id = "bepinex"
+present = false
+artifact = [
+  "winhttp.dll",
+  "doorstop_config.ini",
+  "BepInEx/core/BepInEx.Preloader.dll",
+  "BepInEx/core/BepInEx.dll",
+  "BepInEx/core/0Harmony.dll",
+]
+
+# A bare plugin folder.
+[[mod]]
+id = "build_camera"
+name = "Build Camera"
+files = ["BuildCamera/BuildCamera.dll"]
+
+# Packed from the game root, with a config and a preloader patcher.
+[[mod]]
+id = "sturdy_ships"
+name = "Sturdy Ships"
+files = [
+  "BepInEx/plugins/SturdyShips/SturdyShips.dll",
+  "BepInEx/config/com.example.sturdyships.cfg",
+  "BepInEx/patchers/SturdyShipsPatcher.dll",
+]
+
+# Another build of the same plugin: it ships the same file.
+[[mod]]
+id = "build_camera_fork"
+name = "Build Camera (fork)"
+files = ["BuildCamera/BuildCamera.dll"]
