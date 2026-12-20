@@ -25,6 +25,14 @@ target = "game:natives/STM/player/mod/weapon/wp03/wp03_000.mesh.2109148288"
 
 [[expect.effect]]
 seq = 2
+kind = "set_setting"
+hook = "reframework"
+target = "game:re2_fw_config.txt"
+op = "ini"
+expr = "LooseFileLoader_Enabled=true"
+
+[[expect.effect]]
+seq = 3
 kind = "write_order"
 plane = "natives"
 carrier = "profile"

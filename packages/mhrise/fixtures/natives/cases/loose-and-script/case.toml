@@ -1,7 +1,7 @@
 schema = 1
 
-# A loose-file mod and a script. The plan installs REFramework first; each
-# plane states its own order.
+# A loose-file mod and a script. The plan installs REFramework first, turns
+# its loose file loader on, and each plane states its own order.
 
 [profile]
 name = "loose-and-script"
@@ -32,6 +32,14 @@ target = "game:reframework/autorun/damage_meter.lua"
 
 [[expect.effect]]
 seq = 3
+kind = "set_setting"
+hook = "reframework"
+target = "game:re2_fw_config.txt"
+op = "ini"
+expr = "LooseFileLoader_Enabled=true"
+
+[[expect.effect]]
+seq = 4
 kind = "write_order"
 plane = "natives"
 carrier = "profile"
@@ -39,7 +47,7 @@ write = false
 entries = ["long_sword_skin"]
 
 [[expect.effect]]
-seq = 4
+seq = 5
 kind = "write_order"
 plane = "reframework"
 carrier = "profile"
@@ -49,6 +57,10 @@ entries = ["damage_meter"]
 [[expect.file]]
 path = "game:dinput8.dll"
 text = "hook reframework dinput8.dll\n"
+
+[[expect.file]]
+path = "game:re2_fw_config.txt"
+text = "LooseFileLoader_Enabled=true\n"
 
 [[expect.file]]
 path = "game:reframework/autorun/damage_meter.lua"

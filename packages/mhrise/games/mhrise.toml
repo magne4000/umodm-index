@@ -2,7 +2,8 @@ schema = 1
 
 # The game reads its paks in numerical order, patches included, and reads a
 # file from natives/ only when no pak holds it. REFramework's loose file
-# loader makes natives/ win: the user turns it on in REFramework's menu.
+# loader makes natives/ win: the manager turns it on in REFramework's config
+# on every apply.
 # https://github.com/praydog/REFramework/blob/master/src/mods/LooseFileLoader.cpp
 #
 # A pak mod is a numbered patch, and must be renamed to the next number the
@@ -58,13 +59,19 @@ write = false
 semantics = "priority_asc"
 
 # REFramework is dinput8.dll beside the game's executable: an artifact the
-# manager installs. A game update can break it until it is replaced.
+# manager installs. A game update can break it until it is replaced. It keeps
+# its settings in re2_fw_config.txt beside the executable, and rewrites the
+# file as it runs.
 # https://github.com/praydog/REFramework
+# https://github.com/praydog/REFramework/blob/master/src/mods/REFrameworkConfig.hpp
 [[hook]]
 id = "reframework"
 kind = "reframework"
 class = "managed"
 files = ["dinput8.dll"]
+settings = [
+  { file = "re2_fw_config.txt", op = "ini", expr = "LooseFileLoader_Enabled=true" },
+]
 
 [verify]
 mode = "static"
