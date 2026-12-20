@@ -1,0 +1,70 @@
+schema = 1
+
+# A loose texture replacer and a Native Mod Loader plugin, no pak: the
+# texture lands in the game's Data folder, the plugin's DLL in
+# bin/NativeMods, and its config beside it is seeded once, the player's to
+# edit from then on. No pak mod, so modsettings.lsx stays as the game keeps
+# it. The loaders go in first, as for any profile with a mod.
+
+[profile]
+name = "loose-and-native"
+mods = ["torches", "camera"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "bg3se"
+files = ["game:bin/DWrite.dll"]
+
+[[expect.effect]]
+seq = 1
+kind = "install_hook"
+hook = "native_mod_loader"
+files = ["game:bin/bink2w64.dll", "game:bin/bink2w64_original.dll"]
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "torches:Data/Generated/Public/Shared/Assets/Torch.dds"
+target = "game:Data/Generated/Public/Shared/Assets/Torch.dds"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "camera:NativeCamera.dll"
+target = "game:bin/NativeMods/NativeCamera.dll"
+
+[[expect.effect]]
+seq = 4
+kind = "seed_config"
+src = "camera:NativeCamera.toml"
+target = "game:bin/NativeMods/NativeCamera.toml"
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "data"
+carrier = "profile"
+write = false
+entries = ["torches"]
+
+[[expect.file]]
+path = "game:Data/Generated/Public/Shared/Assets/Torch.dds"
+text = "torches:Data/Generated/Public/Shared/Assets/Torch.dds\n"
+
+[[expect.file]]
+path = "game:bin/NativeMods/NativeCamera.dll"
+text = "camera:NativeCamera.dll\n"
+
+[[expect.file]]
+path = "game:bin/NativeMods/NativeCamera.toml"
+text = "camera:NativeCamera.toml\n"
+
+[[expect.file]]
+path = "game:bin/DWrite.dll"
+text = "hook bg3se bin/DWrite.dll\n"

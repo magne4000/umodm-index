@@ -1,0 +1,18 @@
+id = "bg3"
+version = "0.1.0"
+api = "1.1"
+games = ["bg3"]
+
+# A Baldur's Gate 3 mod, from an archive or a folder: its paks and their
+# meta.lsx modules and dependencies, loose data and Native Mod Loader
+# plugins. The bytes of its paks and of BG3 Modder's Multitool's info.json.
+[[provides]]
+kind = "format"
+name = "pak"
+reads = ["**.pak", "info.json", "**/info.json"]
+
+# PlayerProfiles/Public/modsettings.lsx, from the pak plane's order and each
+# mod's modules.
+[[provides]]
+kind = "writer"
+name = "modsettings"

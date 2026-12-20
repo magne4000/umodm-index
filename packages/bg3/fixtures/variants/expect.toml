@@ -1,0 +1,47 @@
+schema = 1
+
+# A made-up mod offering two variants of one module, each in a folder of its
+# own, as "pick one" archives do. Both paks land on Mods/Torches.pak and hold
+# one module, so the folders are a choice: each folder an option, whole (the
+# Bright one with a loose file too), the first in path order the default.
+# The paks are generated (wasm/src/fixture.rs).
+#
+# The mod provides the module at the version both variants have, Bright's
+# 1.0, and conflicts with any other mod that ships it. Each pak keeps its
+# metadata; the writer gets only the chosen one's.
+[[mod]]
+id = "torches"
+name = "Torches"
+contract = "bg3/pak"
+files = []
+strip = ["Bright", "Dim"]
+provides = ["f1c7a2e0-0000-4000-8000-0000000007c4@1.0.0.0"]
+conflicts = ["f1c7a2e0-0000-4000-8000-0000000007c4"]
+
+[[mod.choice]]
+id = "variant"
+name = "Which Torches.pak"
+default = "Bright"
+values = [{ id = "Bright" }, { id = "Dim" }]
+
+[[mod.option]]
+id = "Bright"
+files = ["Bright/Data/Generated/Public/Torches/glow.txt", "Bright/Torches.pak"]
+when = [{ variant = ["Bright"] }]
+
+[[mod.option]]
+id = "Dim"
+files = ["Dim/Torches.pak"]
+when = [{ variant = ["Dim"] }]
+
+[mod.metadata."Bright/Torches.pak"]
+UUID = "f1c7a2e0-0000-4000-8000-0000000007c4"
+Folder = "Torches"
+Name = "Torches"
+Version64 = "36028797018963968"
+
+[mod.metadata."Dim/Torches.pak"]
+UUID = "f1c7a2e0-0000-4000-8000-0000000007c4"
+Folder = "Torches"
+Name = "Torches"
+Version64 = "36169534507319296"

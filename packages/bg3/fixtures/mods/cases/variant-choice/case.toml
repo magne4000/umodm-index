@@ -1,0 +1,83 @@
+schema = 1
+
+# The profile picks Lanterns' Dim variant over its default: Dim's pak lands
+# in Mods, and modsettings.lsx lists Dim's module, at 1.1, Bright's metadata
+# left out with its option.
+
+[profile]
+name = "variant-choice"
+mods = ["lanterns"]
+choices = { lanterns = { variant = "Dim" } }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "bg3se"
+files = ["game:bin/DWrite.dll"]
+
+[[expect.effect]]
+seq = 1
+kind = "install_hook"
+hook = "native_mod_loader"
+files = ["game:bin/bink2w64.dll", "game:bin/bink2w64_original.dll"]
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "lanterns:Dim/Lanterns.pak"
+target = "userdata:Mods/Lanterns.pak"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "mods"
+carrier = "userdata:PlayerProfiles/Public/modsettings.lsx"
+write = true
+entries = ["lanterns"]
+metadata = [
+  { "Dim/Lanterns.pak" = { UUID = "f1c7a2e0-0000-4000-8000-0000000007c5", Folder = "Lanterns", Name = "Lanterns", Version64 = "36169534507319296" } },
+]
+
+[[expect.file]]
+path = "userdata:Mods/Lanterns.pak"
+text = "lanterns:Dim/Lanterns.pak\n"
+
+[[expect.file]]
+path = "userdata:PlayerProfiles/Public/modsettings.lsx"
+text = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+    <version major="4" minor="8" revision="0" build="100"/>
+    <region id="ModuleSettings">
+        <node id="root">
+            <children>
+                <node id="Mods">
+                    <children>
+                        <node id="ModuleShortDesc">
+                            <attribute id="Folder" type="LSString" value="GustavX"/>
+                            <attribute id="MD5" type="LSString" value=""/>
+                            <attribute id="Name" type="LSString" value="GustavX"/>
+                            <attribute id="PublishHandle" type="uint64" value="0"/>
+                            <attribute id="UUID" type="guid" value="cb555efe-2d9e-131f-8195-a89329d218ea"/>
+                            <attribute id="Version64" type="int64" value="145241946983074840"/>
+                        </node>
+                        <node id="ModuleShortDesc">
+                            <attribute id="Folder" type="LSString" value="Lanterns"/>
+                            <attribute id="MD5" type="LSString" value=""/>
+                            <attribute id="Name" type="LSString" value="Lanterns"/>
+                            <attribute id="PublishHandle" type="uint64" value="0"/>
+                            <attribute id="UUID" type="guid" value="f1c7a2e0-0000-4000-8000-0000000007c5"/>
+                            <attribute id="Version64" type="int64" value="36169534507319296"/>
+                        </node>
+                    </children>
+                </node>
+            </children>
+        </node>
+    </region>
+</save>
+'''

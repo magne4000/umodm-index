@@ -1,0 +1,146 @@
+schema = 1
+
+# Baldur's Gate 3 reads mods from three places. Paks go in Mods/ under the
+# user's local app data and load in the order of modsettings.lsx, the last
+# winning; loose files in the game's Data/ override the game's own data; and
+# the Native Mod Loader loads the DLLs in bin/NativeMods/. The Nexus Mods
+# App's notes on the game describe all three:
+# https://github.com/Nexus-Mods/NexusMods.App/blob/932d125f14eef2883863483a1c427e37dd3f8899/docs/developers/games/0003-BaldursGate3.md
+#
+# The package's `pak` format reads each pak's meta.lsx into the mod's
+# metadata, so the plane's order file lists every module from the library
+# alone, and turns the meta.lsx dependencies into the mod's: a dependency
+# loads before its dependents. Two loaders hook the game, and both replace or
+# add DLLs beside its executable: the journal keeps what they replace.
+
+[game]
+id = "bg3"
+title = "Baldur's Gate 3"
+family = "archive_stack"
+# The Vulkan executable; bin/bg3_dx11.exe is the DirectX 11 one. On Steam
+# either starts the game through Steam, which runs Larian's launcher (the
+# Nexus Mods App's notes above).
+exe = "bin/bg3.exe"
+
+# https://store.steampowered.com/app/1086940/ and
+# https://www.gogdb.org/product/1456460669
+[stores]
+steam = "1086940"
+gog = "1456460669"
+
+# https://www.nexusmods.com/games/baldursgate3 and
+# https://mod.io/g/baldursgate3, the in-game mod manager's source since
+# Patch 7.
+[sources]
+nexus = "baldursgate3"
+modio = "baldursgate3"
+
+# The user data folder holds Mods/ and PlayerProfiles/ (the Nexus Mods App's
+# notes; bg3.wiki, https://bg3.wiki/wiki/Modding:Installing_mods).
+[roots]
+game = "%GAME%"
+userdata = "%LOCALAPPDATA%/Larian Studios/Baldur's Gate 3"
+
+# Mod paks. Two paks of one name cannot both be in the folder. The game
+# loads the modules modsettings.lsx lists, in its order, after its base
+# module (GustavX since Patch 8, GustavDev before): the package's writer
+# renders that file from the profile's order, each mod's modules from its
+# metadata, and keeps the rest of what the game wrote there. A dependency
+# loads before its dependents, as the game needs. Since Patch 7 the file
+# holds only the `Mods` list; the writer still writes `ModOrder` for an
+# older file. Sources: wasm/NOTES.md.
+[[plane]]
+id = "mods"
+substance = "archive"
+root = "userdata:Mods"
+collision = "error"
+install = ["bg3/pak"]
+order = "file"
+carrier = "userdata:PlayerProfiles/Public/modsettings.lsx"
+write = true
+semantics = "priority_asc"
+writer = "bg3/modsettings"
+
+# Loose files, "mostly texture replacers", which "have the potential to have
+# file conflicts, as they all install in the Data folder" (the Nexus Mods
+# App's notes). Nothing records which wins, so the manager's order does, the
+# last winning.
+[[plane]]
+id = "data"
+substance = "content"
+root = "game:Data"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Native Mod Loader plugins: "used to load any native dll plugins within
+# bin\NativeMods\ folder" (https://www.nexusmods.com/baldursgate3/mods/944).
+# A plugin's config beside its DLL is the player's to edit, as Native Camera
+# Tweaks' .toml is (https://www.nexusmods.com/baldursgate3/mods/945): it is
+# seeded once, and a mod update never overwrites it.
+[[plane]]
+id = "native_mods"
+substance = "binary"
+root = "game:bin/NativeMods"
+collision = "error"
+route = [
+  { glob = "*.toml", as = "copy_once" },
+  { glob = "*.ini", as = "copy_once" },
+  { glob = "*.json", as = "copy_once" },
+  { glob = "**", as = "link" },
+]
+
+# Where the `pak` format's members land, once the folders wrapping them are
+# stripped: a pak in Mods; loose data under Data/, as shipped (`Data/...`)
+# or as a pak's own tree starts (Public/, Generated/, Localization/, Mods/:
+# https://bg3.wiki/wiki/Modding:Folder_Structure); Native Mod Loader plugins
+# under bin/NativeMods/, as shipped or as a bare DLL and its config. The
+# format places nothing else, and mirrors these rules (wasm/src/compile.rs,
+# `place`).
+[[install]]
+id = "bg3/pak"
+place = [
+  { glob = "*.pak", at = "userdata:Mods" },
+  { glob = "Data/**", at = "primary" },
+  { glob = "bin/NativeMods/**", at = "primary" },
+  { glob = "NativeMods/**", at = "game:bin" },
+  { glob = "Public/**", at = "game:Data" },
+  { glob = "Generated/**", at = "game:Data" },
+  { glob = "Localization/**", at = "game:Data" },
+  { glob = "Mods/**", at = "game:Data" },
+  { glob = "*", at = "game:bin/NativeMods" },
+]
+
+# Norbyte's Script Extender. Its release is an updater, DWrite.dll, which the
+# game loads from bin/ and which fetches the extender itself into the user's
+# local app data, outside what umodm manages: "Extract DWrite.dll to the
+# Baldurs Gate 3\bin directory"
+# (https://github.com/Norbyte/bg3se/releases/tag/v33; the Nexus Mods App's
+# notes). Its artifact is staged as the game folder holds it,
+# bin/DWrite.dll.
+[[hook]]
+id = "bg3se"
+kind = "script_extender"
+class = "managed"
+files = ["bin/DWrite.dll"]
+
+# The Native Mod Loader, which loads bin/NativeMods/: "Extract both
+# bink2w64.dll and bink2w64_original.dll from archive file into your game's
+# bin folder ... Confirm replacement/overwrite when prompted"; the second is
+# the game's own bink2w64.dll, which the first replaces and forwards to
+# (https://www.nexusmods.com/baldursgate3/mods/944; source
+# https://github.com/gottyduke/NativeModLoader, whose exports are Bink's).
+# The journal keeps the game's bink2w64.dll and puts it back on undo.
+[[hook]]
+id = "native_mod_loader"
+kind = "native_mod_loader"
+class = "managed"
+files = ["bin/bink2w64.dll", "bin/bink2w64_original.dll"]
+
+[verify]
+mode = "static"
+
+[undo]
+model = "journaled_backup"

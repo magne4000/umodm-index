@@ -1,0 +1,28 @@
+[package]
+name = "umodm-package-bg3"
+description = "The code of the bg3 package: the pak format and the modsettings writer."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+# LZ4 blocks (a pak's file list and entries) and frames (solid paks). MIT,
+# pure Rust.
+lz4_flex = "0.14.2"
+# zlib pak entries. MIT OR Zlib OR Apache-2.0, pure Rust.
+miniz_oxide = "0.9.1"
+# zstd pak entries. MIT, pure Rust; its encoder only builds the tests' paks.
+ruzstd = "0.9.1"
+serde.workspace = true
+serde_json.workspace = true
+wit-bindgen.workspace = true
+
+# wit-bindgen's macros emit unsafe code: this crate denies it, and allows it
+# only in the generated bindings.
+[lints.rust]
+unsafe_code = "deny"

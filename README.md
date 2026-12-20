@@ -50,6 +50,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `marvel_rivals` | Marvel Rivals | none |
 | `7dtd` | 7 Days to Die | none |
 | `ff7` | Final Fantasy VII (1998) | `iro`, a container that unpacks 7th Heaven archives; `seventh_heaven`, a format that reads their `mod.xml` |
+| `bg3` | Baldur's Gate 3 | `pak`, a format that reads mod paks' `meta.lsx`, loose data and Native Mod Loader plugins; `modsettings`, a writer of the game's `modsettings.lsx` load order |
 
 ## Adding a game
 

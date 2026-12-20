@@ -1,0 +1,109 @@
+schema = 1
+game = "bg3"
+
+# A Steam installation with the game's own paks, its executables and its
+# Bink library, which the Native Mod Loader replaces; neither loader yet. The
+# mods are as the `pak` format compiles them.
+[tree]
+files = [
+  "bin/bg3.exe",
+  "bin/bg3_dx11.exe",
+  "bin/bink2w64.dll",
+  "Data/Gustav.pak",
+  "Data/Shared.pak",
+]
+
+# Both loaders name their files without a glob: those are their artifacts.
+[[hook]]
+id = "bg3se"
+present = false
+
+[[hook]]
+id = "native_mod_loader"
+present = false
+
+# A library mod: one module, which other mods name in their meta.lsx.
+[[mod]]
+id = "fixture-lib"
+name = "Fixture Lib"
+contract = "bg3/pak"
+files = ["FixtureLib.pak"]
+provides = ["f1c7a2e0-0000-4000-8000-00000000011b@1.0.0.0"]
+conflicts = ["f1c7a2e0-0000-4000-8000-00000000011b"]
+
+[mod.metadata."FixtureLib.pak"]
+UUID = "f1c7a2e0-0000-4000-8000-00000000011b"
+Folder = "FixtureLib"
+Name = "Fixture Lib"
+Version64 = "36028797018963968"
+
+# A mod whose meta.lsx needs Fixture Lib at 1.0.0.0 or later.
+[[mod]]
+id = "fixture-mod"
+name = "Fixture Mod"
+contract = "bg3/pak"
+files = ["FixtureMod.pak"]
+provides = ["f1c7a2e0-0000-4000-8000-0000000000b3@1.2.3.4"]
+depends = ["f1c7a2e0-0000-4000-8000-00000000011b@>=1.0.0.0"]
+conflicts = ["f1c7a2e0-0000-4000-8000-0000000000b3"]
+
+[mod.metadata."FixtureMod.pak"]
+UUID = "f1c7a2e0-0000-4000-8000-0000000000b3"
+Folder = "FixtureMod"
+Name = "Fixture Mod"
+Version64 = "36310278438125572"
+
+# A texture replacer of loose files, shipped as the game's Data folder.
+[[mod]]
+id = "torches"
+name = "Torches"
+contract = "bg3/pak"
+files = ["Data/Generated/Public/Shared/Assets/Torch.dds"]
+
+# A Native Mod Loader plugin, its DLL and its config side by side, as Native
+# Camera Tweaks ships them.
+[[mod]]
+id = "camera"
+name = "Camera"
+contract = "bg3/pak"
+files = ["NativeCamera.dll", "NativeCamera.toml"]
+
+# Two variants of one module in folders of their own, as the `pak` format
+# compiles them: a choice between the folders, Bright at 1.0 the default,
+# Dim at 1.1.
+[[mod]]
+id = "lanterns"
+name = "Lanterns"
+contract = "bg3/pak"
+files = []
+strip = ["Bright", "Dim"]
+provides = ["f1c7a2e0-0000-4000-8000-0000000007c5@1.0.0.0"]
+conflicts = ["f1c7a2e0-0000-4000-8000-0000000007c5"]
+
+[[mod.choice]]
+id = "variant"
+name = "Which Lanterns.pak"
+default = "Bright"
+values = [{ id = "Bright" }, { id = "Dim" }]
+
+[[mod.option]]
+id = "Bright"
+files = ["Bright/Lanterns.pak"]
+when = [{ variant = ["Bright"] }]
+
+[[mod.option]]
+id = "Dim"
+files = ["Dim/Lanterns.pak"]
+when = [{ variant = ["Dim"] }]
+
+[mod.metadata."Bright/Lanterns.pak"]
+UUID = "f1c7a2e0-0000-4000-8000-0000000007c5"
+Folder = "Lanterns"
+Name = "Lanterns"
+Version64 = "36028797018963968"
+
+[mod.metadata."Dim/Lanterns.pak"]
+UUID = "f1c7a2e0-0000-4000-8000-0000000007c5"
+Folder = "Lanterns"
+Name = "Lanterns"
+Version64 = "36169534507319296"
