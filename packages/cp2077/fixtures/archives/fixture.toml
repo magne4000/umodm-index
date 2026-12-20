@@ -7,6 +7,8 @@ dirs = ["archive/pc/mod"]
 files = [
   "bin/x64/Cyberpunk2077.exe",
   "archive/pc/content/basegame_1_engine.archive",
+  "tools/redmod/bin/redMod.exe",
+  "tools/redmod/metadata.json",
 ]
 
 [[mod]]
@@ -39,3 +41,16 @@ files = ["r6/scripts/QuestFix/fix.reds"]
 id = "quest_fix_alt"
 name = "Quest Fix (alternative)"
 files = ["r6/scripts/QuestFix/fix.reds"]
+
+# A REDmod and a REDmod patch for it.
+[[mod]]
+id = "weather"
+name = "Weather Overhaul"
+files = ["mods/WeatherOverhaul/info.json", "mods/WeatherOverhaul/tweaks/weather.tweak"]
+provides = "weather@1.0"
+
+[[mod]]
+id = "weather_patch"
+name = "Weather Overhaul Patch"
+files = ["mods/WeatherPatch/info.json", "mods/WeatherPatch/tweaks/weather.tweak"]
+depends = "weather@>=1"

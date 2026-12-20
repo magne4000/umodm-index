@@ -1,0 +1,66 @@
+schema = 1
+
+# A REDmod and its patch. The patch depends on the mod, so it comes first in
+# the list REDmod's deploy reads and wins what both change, though the
+# profile lists it first anyway. Deploy runs after the list is written, and
+# the game starts with -modded. A stand-in for redMod.exe writes nothing
+# here.
+
+[profile]
+name = "redmod"
+mods = ["weather_patch", "weather"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "weather:mods/WeatherOverhaul/info.json"
+target = "game:mods/WeatherOverhaul/info.json"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "weather:mods/WeatherOverhaul/tweaks/weather.tweak"
+target = "game:mods/WeatherOverhaul/tweaks/weather.tweak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "weather_patch:mods/WeatherPatch/info.json"
+target = "game:mods/WeatherPatch/info.json"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "weather_patch:mods/WeatherPatch/tweaks/weather.tweak"
+target = "game:mods/WeatherPatch/tweaks/weather.tweak"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "redmod"
+carrier = "game:tools/redmod/modlist.txt"
+write = true
+entries = ["WeatherPatch", "WeatherOverhaul"]
+
+[[expect.effect]]
+seq = 5
+kind = "run_tool"
+plane = "redmod"
+exe = "game:tools/redmod/bin/redMod.exe"
+args = ["deploy", "-reportProgress", "-root", "{game}", "-rttiSchemaPath={game}/tools/redmod/metadata.json", "-modlist={game}/tools/redmod/modlist.txt"]
+outputs = ["game:r6/cache/modded"]
+
+[[expect.effect]]
+seq = 6
+kind = "set_launch"
+exe = "game:bin/x64/Cyberpunk2077.exe"
+args = ["-modded"]
+
+[[expect.file]]
+path = "game:tools/redmod/modlist.txt"
+text = "WeatherPatch\r\nWeatherOverhaul\r\n"

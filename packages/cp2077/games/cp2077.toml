@@ -8,10 +8,16 @@ schema = 1
 # https://wiki.redmodding.org/cyberpunk-2077-modding/for-mod-users/users-modding-cyberpunk-2077/load-order
 # https://github.com/ModOrganizer2/modorganizer-basic_games/wiki/Game:-Cyberpunk-2077
 #
+# REDmod mods are folders under mods/. The game loads them only once REDmod's
+# deploy (the free REDmod DLC, tools/redmod/bin/redMod.exe) has compiled them
+# into r6/cache/modded, and only when started with -modded. umodm writes the
+# list deploy reads, runs deploy at each apply, journals what it writes, and
+# starts the game with -modded (`umodm launch`).
+# https://wiki.redmodding.org/cyberpunk-2077-modding/for-mod-users/users-modding-cyberpunk-2077/redmod/commands/deploy
+#
 # Everything else a mod ships lies at a path relative to the game folder:
 # Cyber Engine Tweaks and its mods under bin/x64, RED4ext plugins, redscript
-# and TweakXL under r6, REDmod folders under mods. Those frameworks are mods
-# themselves, not hooks.
+# and TweakXL under r6. Those frameworks are mods themselves, not hooks.
 
 [game]
 id = "cp2077"
@@ -43,6 +49,23 @@ carrier = "game:archive/pc/mod/modlist.txt"
 write = true
 semantics = "filename_ascending"
 semantics_params = { dir = "archive/pc/mod", extensions = ["archive"] }
+
+# deploy reads the list from -modlist, one folder name per line with Windows
+# line endings, the first winning what two folders change. The root is its
+# own argument; every other flag takes "=". Vortex's Cyberpunk extension runs
+# it the same way (src/redmod.deploy.ts in E1337Kat/cyberpunk2077_ext_redux).
+[[plane]]
+id = "redmod"
+substance = "content"
+root = "game:mods"
+collision = "error"
+order = "file"
+carrier = "game:tools/redmod/modlist.txt"
+write = true
+writer_params = { line_ending = "crlf" }
+semantics = "folder_priority_desc"
+launch_args = ["-modded"]
+tool = { exe = "tools/redmod/bin/redMod.exe", args = ["deploy", "-reportProgress", "-root", "{game}", "-rttiSchemaPath={game}/tools/redmod/metadata.json", "-modlist={game}/tools/redmod/modlist.txt"], outputs = ["r6/cache/modded"] }
 
 # Which loose file wins is in no game file: the manager holds that priority.
 [[plane]]
