@@ -1,0 +1,40 @@
+schema = 1
+game = "lethal_company"
+
+[tree]
+dirs = ["Lethal Company_Data/Managed"]
+files = ["Lethal Company.exe", "Lethal Company_Data/Managed/Assembly-CSharp.dll"]
+
+# The loader's artifact: the files its globs select from a BepInEx release.
+[[hook]]
+id = "bepinex"
+present = false
+artifact = [
+  "winhttp.dll",
+  "doorstop_config.ini",
+  "BepInEx/core/BepInEx.Preloader.dll",
+  "BepInEx/core/BepInEx.dll",
+  "BepInEx/core/0Harmony.dll",
+]
+
+# A bare plugin folder.
+[[mod]]
+id = "ship_lights"
+name = "Ship Lights"
+files = ["ShipLights/ShipLights.dll"]
+
+# Packed from the game root, with a config and a preloader patcher.
+[[mod]]
+id = "bigger_lobby"
+name = "Bigger Lobby"
+files = [
+  "BepInEx/plugins/BiggerLobby/BiggerLobby.dll",
+  "BepInEx/config/com.example.biggerlobby.cfg",
+  "BepInEx/patchers/BiggerLobbyPatcher.dll",
+]
+
+# Another build of the same plugin: it ships the same file.
+[[mod]]
+id = "ship_lights_fork"
+name = "Ship Lights (fork)"
+files = ["ShipLights/ShipLights.dll"]

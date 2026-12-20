@@ -1,0 +1,4 @@
+id = "lethal_company"
+version = "0.1.0"
+api = "1.0"
+games = ["lethal_company"]

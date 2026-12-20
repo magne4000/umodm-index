@@ -1,0 +1,82 @@
+schema = 1
+
+# A bare plugin folder lands in BepInEx/plugins; a mod packed from the game
+# root keeps its paths. The plan installs BepInEx first, and seeds the
+# plugin's config, which is the user's from then on.
+
+[profile]
+name = "plugin-layouts"
+mods = ["ship_lights", "bigger_lobby"]
+
+[expect]
+status = "ready"
+verification = "runtime_log"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "bepinex"
+files = [
+  "game:winhttp.dll",
+  "game:doorstop_config.ini",
+  "game:BepInEx/core/BepInEx.Preloader.dll",
+  "game:BepInEx/core/BepInEx.dll",
+  "game:BepInEx/core/0Harmony.dll",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "ship_lights:ShipLights/ShipLights.dll"
+target = "game:BepInEx/plugins/ShipLights/ShipLights.dll"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "bigger_lobby:BepInEx/plugins/BiggerLobby/BiggerLobby.dll"
+target = "game:BepInEx/plugins/BiggerLobby/BiggerLobby.dll"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "bigger_lobby:BepInEx/patchers/BiggerLobbyPatcher.dll"
+target = "game:BepInEx/patchers/BiggerLobbyPatcher.dll"
+
+[[expect.effect]]
+seq = 4
+kind = "seed_config"
+src = "bigger_lobby:BepInEx/config/com.example.biggerlobby.cfg"
+target = "game:BepInEx/config/com.example.biggerlobby.cfg"
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "plugins"
+carrier = "profile"
+write = false
+entries = ["ship_lights", "bigger_lobby"]
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "patchers"
+carrier = "profile"
+write = false
+entries = ["bigger_lobby"]
+
+[[expect.file]]
+path = "game:winhttp.dll"
+text = "hook bepinex winhttp.dll\n"
+
+[[expect.file]]
+path = "game:BepInEx/core/BepInEx.dll"
+text = "hook bepinex BepInEx/core/BepInEx.dll\n"
+
+[[expect.file]]
+path = "game:BepInEx/plugins/ShipLights/ShipLights.dll"
+text = "ship_lights:ShipLights/ShipLights.dll\n"
+
+[[expect.file]]
+path = "game:BepInEx/config/com.example.biggerlobby.cfg"
+text = "bigger_lobby:BepInEx/config/com.example.biggerlobby.cfg\n"
