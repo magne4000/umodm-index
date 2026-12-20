@@ -1,0 +1,73 @@
+schema = 1
+
+# The game reads its paks in numerical order, patches included, and reads a
+# file from natives/ only when no pak holds it. REFramework's loose file
+# loader makes natives/ win: the user turns it on in REFramework's menu.
+# https://github.com/praydog/REFramework/blob/master/src/mods/LooseFileLoader.cpp
+#
+# A pak mod is a numbered patch, and must be renamed to the next number the
+# installation leaves free. The plan cannot rename a target, so this package
+# takes no pak: its install contract places natives/ and reframework/ only,
+# and refuses any other file.
+# https://raw.githubusercontent.com/wiki/mhvuze/MonsterHunterRiseModding/How-Modded-Files-are-Loaded,-Title-Updates,-and-You.md
+
+[game]
+id = "mhrise"
+title = "Monster Hunter Rise"
+family = "archive_stack"
+exe = "MonsterHunterRise.exe"
+
+[stores]
+steam = "1446780"
+
+[sources]
+nexus = "monsterhunterrise"
+
+[roots]
+game = "%GAME%"
+
+[[install]]
+id = "natives"
+place = [
+  { glob = "natives/**", at = "primary" },
+  { glob = "reframework/**", at = "primary" },
+]
+
+# Loose files that replace what the paks hold. No game file records which mod
+# owns one, so the manager's order picks the winner.
+[[plane]]
+id = "natives"
+substance = "content"
+root = "game:natives"
+collision = "override"
+install = ["natives"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# REFramework's Lua scripts and plugins.
+[[plane]]
+id = "reframework"
+substance = "script"
+root = "game:reframework"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# REFramework is dinput8.dll beside the game's executable: an artifact the
+# manager installs. A game update can break it until it is replaced.
+# https://github.com/praydog/REFramework
+[[hook]]
+id = "reframework"
+kind = "reframework"
+class = "managed"
+files = ["dinput8.dll"]
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

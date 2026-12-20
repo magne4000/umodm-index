@@ -1,0 +1,30 @@
+schema = 1
+game = "mhrise"
+
+# A Steam installation with two title updates, and no REFramework yet.
+[tree]
+files = [
+  "MonsterHunterRise.exe",
+  "re_chunk_000.pak",
+  "re_chunk_000.pak.patch_001.pak",
+  "re_chunk_000.pak.patch_002.pak",
+]
+
+[[hook]]
+id = "reframework"
+present = false
+
+[[mod]]
+id = "long_sword_skin"
+name = "Long Sword Skin"
+files = ["natives/STM/player/mod/weapon/wp03/wp03_000.mesh.2109148288"]
+
+[[mod]]
+id = "long_sword_skin_v2"
+name = "Long Sword Skin v2"
+files = ["natives/STM/player/mod/weapon/wp03/wp03_000.mesh.2109148288"]
+
+[[mod]]
+id = "damage_meter"
+name = "Damage Meter"
+files = ["reframework/autorun/damage_meter.lua"]

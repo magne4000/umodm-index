@@ -1,0 +1,55 @@
+schema = 1
+
+# A loose-file mod and a script. The plan installs REFramework first; each
+# plane states its own order.
+
+[profile]
+name = "loose-and-script"
+mods = ["long_sword_skin", "damage_meter"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "reframework"
+files = ["game:dinput8.dll"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "long_sword_skin:natives/STM/player/mod/weapon/wp03/wp03_000.mesh.2109148288"
+target = "game:natives/STM/player/mod/weapon/wp03/wp03_000.mesh.2109148288"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "damage_meter:reframework/autorun/damage_meter.lua"
+target = "game:reframework/autorun/damage_meter.lua"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "natives"
+carrier = "profile"
+write = false
+entries = ["long_sword_skin"]
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "reframework"
+carrier = "profile"
+write = false
+entries = ["damage_meter"]
+
+[[expect.file]]
+path = "game:dinput8.dll"
+text = "hook reframework dinput8.dll\n"
+
+[[expect.file]]
+path = "game:reframework/autorun/damage_meter.lua"
+text = "damage_meter:reframework/autorun/damage_meter.lua\n"
