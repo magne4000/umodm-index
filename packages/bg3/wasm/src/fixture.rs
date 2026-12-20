@@ -188,7 +188,7 @@ fn compile_fixture(name: &str) -> compile::Mod {
             .find(|(p, _)| p == path)
             .map(|(_, b)| b.as_slice())
     };
-    compile::compile(&paths, &bytes)
+    compile::compile(&paths, &bytes, &compile::whole_range(&files))
         .expect("compiles")
         .expect("a mod")
 }

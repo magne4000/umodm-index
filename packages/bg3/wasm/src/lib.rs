@@ -6,6 +6,7 @@
 //! The pak and LSX reading is [`bg3pak`], ported from the bg3-pak scratch
 //! crate; its sources are in `NOTES.md` beside this crate's manifest.
 
+use std::cell::RefCell;
 use std::sync::Once;
 
 #[allow(unsafe_code)]
@@ -53,9 +54,10 @@ fn log_panics() {
 impl format::Guest for Package {
     fn compile(
         name: String,
-        paths: Vec<String>,
+        paths: Vec<format::ArtifactFile>,
         files: Vec<format::File>,
-    ) -> Result<Option<String>, String> {
+        pieces: Vec<format::Piece>,
+    ) -> Result<Option<format::Compiled>, String> {
         log_panics();
         if name != "pak" {
             return Err(format!("no format named {name}"));
@@ -71,7 +73,57 @@ impl format::Guest for Package {
                 })
                 .map(|file| file.bytes.as_slice())
         };
-        let Some(compiled) = compile::compile(&paths, &bytes)? else {
+        // A pak is read by range, never whole: its header, its file list,
+        // then its meta.lsx. A range not read yet is asked for, every pak's
+        // at once, so a mod of any number of paks takes three rounds.
+        let pending: RefCell<Vec<format::Extent>> = RefCell::new(Vec::new());
+        let range = |path: &str, offset: u64, len: u64| -> Result<Vec<u8>, String> {
+            let file = paths
+                .iter()
+                .find(|file| file.path == path)
+                .or_else(|| {
+                    paths
+                        .iter()
+                        .find(|file| file.path.eq_ignore_ascii_case(path))
+                })
+                .ok_or_else(|| format!("{path} is not in the archive"))?;
+            let offset = offset.min(file.size);
+            let len = len.min(file.size - offset);
+            if let Some(piece) = pieces.iter().find(|piece| {
+                piece.path == file.path
+                    && piece.offset <= offset
+                    && offset + len <= piece.offset + piece.bytes.len() as u64
+            }) {
+                let start = usize::try_from(offset - piece.offset).map_err(|e| e.to_string())?;
+                let end = start + usize::try_from(len).map_err(|e| e.to_string())?;
+                return Ok(piece.bytes[start..end].to_vec());
+            }
+            let extent = format::Extent {
+                path: file.path.clone(),
+                offset,
+                length: len,
+            };
+            let mut pending = pending.borrow_mut();
+            if !pending.iter().any(|known| {
+                known.path == extent.path
+                    && known.offset == extent.offset
+                    && known.length == extent.length
+            }) {
+                pending.push(extent);
+            }
+            Err(format!("{path}: bytes {offset}+{len} are not read yet"))
+        };
+        let names: Vec<String> = paths.iter().map(|file| file.path.clone()).collect();
+        for pak in compile::module_paks(&names) {
+            // Its error, if any, comes again from `compile` below.
+            let _ = compile::read_module(pak, &range);
+        }
+        let pending = pending.take();
+        if !pending.is_empty() {
+            log(&format!("pak: reading {} ranges of paks", pending.len()));
+            return Ok(Some(format::Compiled::Need(pending)));
+        }
+        let Some(compiled) = compile::compile(&names, &bytes, &range)? else {
             log("pak: no pak, loose data or native plugin");
             return Ok(None);
         };
@@ -83,7 +135,7 @@ impl format::Guest for Package {
             compiled.notes.len()
         ));
         serde_json::to_string(&compiled)
-            .map(Some)
+            .map(|json| Some(format::Compiled::Done(json)))
             .map_err(|error| error.to_string())
     }
 }

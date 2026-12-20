@@ -150,6 +150,10 @@ const DOC_EXTENSIONS: [&str; 15] = [
 /// The bytes of the artifact files `reads` matched, by path.
 pub type Bytes<'a> = dyn Fn(&str) -> Option<&'a [u8]> + 'a;
 
+/// `len` bytes at `offset` of an artifact file, fewer only where the file
+/// ends: the paks, which a mod may ship by the GB, are read by range.
+pub type Range<'a> = dyn Fn(&str, u64, u64) -> Result<Vec<u8>, String> + 'a;
+
 /// Where a member lands: a path under a root, `userdata:Mods/...` or
 /// `game:...`.
 type Target = String;
@@ -174,9 +178,13 @@ struct Member {
 }
 
 /// Compiles the artifact whose files are `paths`; `bytes` gives those its
-/// `reads` matched (its paks and `info.json`). `None`: nothing in it is a
-/// BG3 mod.
-pub fn compile(paths: &[String], bytes: &Bytes<'_>) -> Result<Option<Mod>, String> {
+/// `reads` matched (`info.json`), `range` the bytes of its paks. `None`:
+/// nothing in it is a BG3 mod.
+pub fn compile(
+    paths: &[String],
+    bytes: &Bytes<'_>,
+    range: &Range<'_>,
+) -> Result<Option<Mod>, String> {
     let mut members = Vec::new();
     let mut notes = Vec::new();
     let mut hooks: Vec<(&str, &str)> = Vec::new();
@@ -262,7 +270,7 @@ pub fn compile(paths: &[String], bytes: &Bytes<'_>) -> Result<Option<Mod>, Strin
         if part_of(&pak.path, &paks).is_some() {
             continue;
         }
-        match read_module(&pak.path, bytes) {
+        match read_module(&pak.path, range) {
             Ok(Some(meta)) if !is_larian_module(&meta.uuid) => {
                 modules.push((pak.path.clone(), meta));
             }
@@ -651,32 +659,69 @@ pub fn version(v64: i64) -> String {
 }
 
 /// The module of the pak at `path`, its other parts (`<name>_<n>.pak`)
-/// read from beside it.
-fn read_module(path: &str, bytes: &Bytes<'_>) -> Result<Option<ModMeta>, String> {
-    let pak = bytes(path).ok_or("its bytes were not given")?;
+/// read from beside it: three ranges, its header, its file list and its
+/// meta.lsx.
+pub fn read_module(path: &str, range: &Range<'_>) -> Result<Option<ModMeta>, String> {
     let (dir, stem) = split_stem(path);
     let file = path.rsplit('/').next().unwrap_or(path);
     bg3pak::read_meta_from(Some(file), |part, offset, len| {
-        let data = if part == 0 {
-            pak
+        if part == 0 {
+            return range(path, offset, len);
+        }
+        let name = format!("{stem}_{part}.pak");
+        let other = if dir.is_empty() {
+            name
         } else {
-            let name = format!("{stem}_{part}.pak");
-            let other = if dir.is_empty() {
-                name
-            } else {
-                format!("{dir}/{name}")
-            };
-            bytes(&other).ok_or_else(|| format!("archive part {other} is missing"))?
+            format!("{dir}/{name}")
         };
+        range(&other, offset, len)
+    })
+    .map_err(|error| error.to_string())
+}
+
+/// The artifact's paks that may hold a module: every pak but the later
+/// parts of another (`<name>_<n>.pak`).
+pub fn module_paks(paths: &[String]) -> impl Iterator<Item = &String> {
+    let paks: Vec<(String, String)> = paths
+        .iter()
+        .filter(|p| extension(p).eq_ignore_ascii_case("pak"))
+        .map(|p| split_stem(p))
+        .collect();
+    paths.iter().filter(move |path| {
+        if !extension(path).eq_ignore_ascii_case("pak") {
+            return false;
+        }
+        let (dir, stem) = split_stem(path);
+        !stem.rsplit_once('_').is_some_and(|(base, number)| {
+            !number.is_empty()
+                && number.bytes().all(|b| b.is_ascii_digit())
+                && paks
+                    .iter()
+                    .any(|(d, s)| d.eq_ignore_ascii_case(&dir) && s.eq_ignore_ascii_case(base))
+        })
+    })
+}
+
+/// A [`Range`] over files held whole, by path: the tests' and the
+/// generator's.
+#[cfg(test)]
+pub fn whole_range<'a>(
+    files: &'a [(String, Vec<u8>)],
+) -> impl Fn(&str, u64, u64) -> Result<Vec<u8>, String> + 'a {
+    move |path, offset, len| {
+        let data = files
+            .iter()
+            .find(|(p, _)| p.eq_ignore_ascii_case(path))
+            .map(|(_, b)| b.as_slice())
+            .ok_or_else(|| format!("{path} is missing"))?;
         let start = data
             .len()
             .min(usize::try_from(offset).unwrap_or(usize::MAX));
         let end = data
             .len()
             .min(start.saturating_add(usize::try_from(len).unwrap_or(usize::MAX)));
-        Ok::<_, String>(data[start..end].to_vec())
-    })
-    .map_err(|error| error.to_string())
+        Ok(data[start..end].to_vec())
+    }
 }
 
 /// The pak `path` is a later part of (`<name>_<n>.pak` beside `<name>.pak`,
@@ -839,7 +884,11 @@ mod tests {
                 .find(|(p, _)| *p == path)
                 .map(|(_, b)| b.as_slice())
         };
-        compile(&paths, &bytes)
+        let owned: Vec<(String, Vec<u8>)> = files
+            .iter()
+            .map(|(p, b)| ((*p).to_owned(), b.clone()))
+            .collect();
+        compile(&paths, &bytes, &whole_range(&owned))
     }
 
     fn compiled(files: &[(&str, Vec<u8>)]) -> Mod {
