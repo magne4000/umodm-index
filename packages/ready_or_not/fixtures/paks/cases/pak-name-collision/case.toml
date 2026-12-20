@@ -1,0 +1,19 @@
+schema = 1
+
+# Two builds of one mod ship the same pak name. Neither can win: one would
+# overwrite the other's pak, so the plan is refused.
+
+[profile]
+name = "pak-name-collision"
+mods = ["swat_gear", "swat_gear_old"]
+
+[expect]
+status = "refused"
+reason = "pak name collision on a plane whose collision policy is error"
+
+[[expect.conflict]]
+target = "game:ReadyOrNot/Content/Paks/~mods/SwatGear_P.pak"
+plane = "paks"
+resolution = "error"
+contenders = ["swat_gear", "swat_gear_old"]
+reason = "both mods ship ~mods/SwatGear_P.pak"

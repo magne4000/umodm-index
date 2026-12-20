@@ -1,0 +1,22 @@
+schema = 1
+game = "ready_or_not"
+
+[tree]
+dirs = ["ReadyOrNot/Content/Paks/~mods"]
+files = ["ReadyOrNot/Content/Paks/pakchunk0-WindowsNoEditor.pak"]
+
+[[mod]]
+id = "swat_gear"
+name = "SWAT Gear"
+files = ["~mods/SwatGear_P.pak"]
+
+# A z prefix mounts last, so it wins every asset it shares.
+[[mod]]
+id = "night_maps"
+name = "Night Maps"
+files = ["~mods/zz_NightMaps_P.pak"]
+
+[[mod]]
+id = "swat_gear_old"
+name = "SWAT Gear (old build)"
+files = ["~mods/SwatGear_P.pak"]

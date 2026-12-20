@@ -1,0 +1,39 @@
+schema = 1
+
+# Unreal mounts every pak under Paks in filename order, and the last mount
+# wins a contested asset: priority is the pak's name, so ordering is a
+# rename, and no file records an order. ~mods keeps mod paks apart from the
+# game's own. Two mods shipping one pak name break the install, so the plan
+# refuses them.
+
+[game]
+id = "ready_or_not"
+title = "Ready or Not"
+family = "ue_pak"
+
+[stores]
+steam = "1144200"
+
+[sources]
+nexus = "readyornot"
+
+[roots]
+game = "%GAME%"
+
+[[plane]]
+id = "paks"
+substance = "archive"
+root = "game:ReadyOrNot/Content/Paks"
+collision = "error"
+install = ["raw_layout"]
+order = "name"
+carrier = "derived:filename"
+write = false
+semantics = "chunk_prefix_ascending"
+order_glob = "~mods/*.pak"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

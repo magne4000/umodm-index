@@ -1,0 +1,37 @@
+schema = 1
+
+# The paks go to ~mods as they are. The plan states the order their names
+# give, which nothing writes: the engine reads it from the filenames.
+
+[profile]
+name = "pak-order"
+mods = ["night_maps", "swat_gear"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "swat_gear:~mods/SwatGear_P.pak"
+target = "game:ReadyOrNot/Content/Paks/~mods/SwatGear_P.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "night_maps:~mods/zz_NightMaps_P.pak"
+target = "game:ReadyOrNot/Content/Paks/~mods/zz_NightMaps_P.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "paks"
+carrier = "derived:filename"
+write = false
+entries = ["SwatGear_P.pak", "zz_NightMaps_P.pak"]
+
+[[expect.file]]
+path = "game:ReadyOrNot/Content/Paks/~mods/SwatGear_P.pak"
+text = "swat_gear:~mods/SwatGear_P.pak\n"

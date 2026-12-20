@@ -1,0 +1,4 @@
+id = "ready_or_not"
+version = "0.1.0"
+api = "1.0"
+games = ["ready_or_not"]
