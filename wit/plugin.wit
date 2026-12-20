@@ -15,13 +15,28 @@ interface log {
 /// A game's own mod format.
 interface format {
   record file { path: string, bytes: list<u8> }
+  /// A file of the artifact: its path, `/`-separated, and its length.
+  record artifact-file { path: string, size: u64 }
+  /// A range of a file of the artifact.
+  record extent { path: string, offset: u64, length: u64 }
+  /// Bytes of a file of the artifact, from `offset`.
+  record piece { path: string, offset: u64, bytes: list<u8> }
+  /// What `compile` found.
+  variant compiled {
+    /// These ranges of the artifact's files: umodm reads them and calls
+    /// `compile` again with them added to `pieces`.
+    need(list<extent>),
+    /// The mod, as JSON (SPEC §12 `[[mod]]`).
+    done(string),
+  }
   /// `paths`: every file of the unpacked artifact. `files`: the bytes of those
   /// the manifest's `reads` matches, then those of the installation's files
   /// its `inputs` names that exist, each `path` the game path as declared
-  /// (`game:Game/regulation.bin`). Returns the mod as JSON (SPEC §12
-  /// `[[mod]]`), or none when the artifact is not this format.
-  compile: func(name: string, paths: list<string>, files: list<file>)
-    -> result<option<string>, string>;
+  /// (`game:Game/regulation.bin`). `pieces`: every range asked for so far,
+  /// in the order asked, so a format reads a large file without holding it
+  /// whole. Returns none when the artifact is not this format.
+  compile: func(name: string, paths: list<artifact-file>, files: list<file>,
+    pieces: list<piece>) -> result<option<compiled>, string>;
 }
 
 /// A game's own container: an archive umodm unpacks one entry at a time, so
