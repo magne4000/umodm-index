@@ -1,0 +1,4 @@
+id = "cp2077"
+version = "0.1.0"
+api = "1.0"
+games = ["cp2077"]

@@ -1,0 +1,45 @@
+schema = 1
+
+# The profile lists the patch last, yet its archive loads first: the game
+# orders archives by name, and "#" sorts before letters. The plan reports
+# that order and writes nothing; the .xl file is placed but is not an archive
+# the order holds.
+
+[profile]
+name = "archive-order"
+mods = ["better_vehicles", "vehicles_patch"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "vehicles_patch:archive/pc/mod/#BetterVehiclesPatch.archive"
+target = "game:archive/pc/mod/#BetterVehiclesPatch.archive"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "vehicles_patch:archive/pc/mod/#BetterVehiclesPatch.xl"
+target = "game:archive/pc/mod/#BetterVehiclesPatch.xl"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "better_vehicles:archive/pc/mod/BetterVehicles.archive"
+target = "game:archive/pc/mod/BetterVehicles.archive"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "archives"
+carrier = "derived:filename"
+write = false
+entries = ["#BetterVehiclesPatch.archive", "BetterVehicles.archive"]
+
+[[expect.file]]
+path = "game:archive/pc/mod/#BetterVehiclesPatch.xl"
+text = "vehicles_patch:archive/pc/mod/#BetterVehiclesPatch.xl\n"

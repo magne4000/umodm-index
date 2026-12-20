@@ -1,0 +1,58 @@
+schema = 1
+
+# Archive mods (.archive, and ArchiveXL's .xl) go in archive/pc/mod. The game
+# loads the archives in ASCII order of their names, and the archive loaded
+# first wins what two archives change: authors prefix a name with "#" or "!"
+# to load it early. The package keeps that order and writes no modlist.txt,
+# so reordering means renaming.
+# https://wiki.redmodding.org/cyberpunk-2077-modding/for-mod-users/users-modding-cyberpunk-2077/load-order
+#
+# Everything else a mod ships lies at a path relative to the game folder:
+# Cyber Engine Tweaks and its mods under bin/x64, RED4ext plugins, redscript
+# and TweakXL under r6, REDmod folders under mods. Those frameworks are mods
+# themselves, not hooks.
+
+[game]
+id = "cp2077"
+title = "Cyberpunk 2077"
+family = "archive_stack"
+exe = "bin/x64/Cyberpunk2077.exe"
+
+[stores]
+steam = "1091500"
+
+[sources]
+nexus = "cyberpunk2077"
+
+[roots]
+game = "%GAME%"
+
+# Two mods shipping one archive name break the install.
+[[plane]]
+id = "archives"
+substance = "archive"
+root = "game:archive/pc/mod"
+collision = "error"
+install = ["fomod"]
+order = "name"
+carrier = "derived:filename"
+write = false
+semantics = "chunk_prefix_ascending"
+order_glob = "*.archive"
+
+# Which loose file wins is in no game file: the manager holds that priority.
+[[plane]]
+id = "game"
+substance = "content"
+root = "game:"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

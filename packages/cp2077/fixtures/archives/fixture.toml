@@ -1,0 +1,41 @@
+schema = 1
+game = "cp2077"
+
+# A Steam installation with no mod yet.
+[tree]
+dirs = ["archive/pc/mod"]
+files = [
+  "bin/x64/Cyberpunk2077.exe",
+  "archive/pc/content/basegame_1_engine.archive",
+]
+
+[[mod]]
+id = "better_vehicles"
+name = "Better Vehicles"
+files = ["archive/pc/mod/BetterVehicles.archive"]
+
+# A patch whose archive name starts with "#", so it loads before the mod it
+# patches and wins; with the ArchiveXL file that registers it.
+[[mod]]
+id = "vehicles_patch"
+name = "Better Vehicles Patch"
+files = [
+  "archive/pc/mod/#BetterVehiclesPatch.archive",
+  "archive/pc/mod/#BetterVehiclesPatch.xl",
+]
+
+[[mod]]
+id = "cet"
+name = "Cyber Engine Tweaks"
+files = ["bin/x64/version.dll", "bin/x64/plugins/cyber_engine_tweaks.asi"]
+
+# Two redscript fixes for one quest.
+[[mod]]
+id = "quest_fix"
+name = "Quest Fix"
+files = ["r6/scripts/QuestFix/fix.reds"]
+
+[[mod]]
+id = "quest_fix_alt"
+name = "Quest Fix (alternative)"
+files = ["r6/scripts/QuestFix/fix.reds"]

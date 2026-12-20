@@ -1,0 +1,55 @@
+schema = 1
+
+# Two fixes ship one script: the later mod in the profile wins it. Cyber
+# Engine Tweaks is a mod like any other.
+
+[profile]
+name = "last-wins"
+mods = ["quest_fix", "cet", "quest_fix_alt"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "cet:bin/x64/version.dll"
+target = "game:bin/x64/version.dll"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "cet:bin/x64/plugins/cyber_engine_tweaks.asi"
+target = "game:bin/x64/plugins/cyber_engine_tweaks.asi"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "quest_fix_alt:r6/scripts/QuestFix/fix.reds"
+target = "game:r6/scripts/QuestFix/fix.reds"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "game"
+carrier = "profile"
+write = false
+entries = ["quest_fix", "cet", "quest_fix_alt"]
+
+[[expect.conflict]]
+target = "game:r6/scripts/QuestFix/fix.reds"
+plane = "game"
+resolution = "override"
+contenders = ["quest_fix", "quest_fix_alt"]
+winner = "quest_fix_alt"
+reason = "priority_asc: quest_fix < cet < quest_fix_alt"
+
+[[expect.file]]
+path = "game:r6/scripts/QuestFix/fix.reds"
+text = "quest_fix_alt:r6/scripts/QuestFix/fix.reds\n"
+
+[[expect.file]]
+path = "game:bin/x64/version.dll"
+text = "cet:bin/x64/version.dll\n"
