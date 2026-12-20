@@ -1,0 +1,62 @@
+schema = 1
+
+# The profile picks the Medium bars: its folder replaces Thin's, and its
+# texture still wins over Common's.
+
+[profile]
+name = "medium-bars"
+mods = ["stock_ui"]
+choices = { stock_ui = { bars = "2" } }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "ffnx"
+files = ["game:AF3DN.P", "game:FFNx.toml"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "stock_ui:Bars/Medium/menu/btl_win_a_h.dds"
+target = "game:mods/Textures/menu/btl_win_a_h.dds"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "stock_ui:Bars/Medium/hext/bars.txt"
+target = "game:hext/ff7/en/bars.txt"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "stock_ui:Common/menu_us.lgp/usfont_a_h.tex"
+target = "game:direct/menu_us.lgp/usfont_a_h.tex"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "direct"
+carrier = "profile"
+write = false
+entries = ["stock_ui"]
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "textures"
+carrier = "profile"
+write = false
+entries = ["stock_ui"]
+
+[[expect.file]]
+path = "game:mods/Textures/menu/btl_win_a_h.dds"
+text = "stock_ui:Bars/Medium/menu/btl_win_a_h.dds\n"
+
+[[expect.file]]
+path = "game:hext/ff7/en/bars.txt"
+text = "stock_ui:Bars/Medium/hext/bars.txt\n"

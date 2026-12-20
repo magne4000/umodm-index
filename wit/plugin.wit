@@ -22,6 +22,34 @@ interface format {
     -> result<option<string>, string>;
 }
 
+/// A game's own container: an archive umodm unpacks one entry at a time, so
+/// no call ever holds the whole archive.
+interface container {
+  /// Bytes of the archive, from `offset`.
+  record chunk { offset: u64, bytes: list<u8> }
+  /// A range of the archive's bytes.
+  record span { offset: u64, length: u64 }
+  /// One file of the archive: its path, `/`-separated, where its stored
+  /// bytes lie, and whether `decode` turns them into the file's bytes; when
+  /// not, they are the file's bytes.
+  record entry { path: string, offset: u64, length: u64, encoded: bool }
+  /// What `read-table` needs next.
+  variant table {
+    /// These ranges: umodm reads them and calls `read-table` again with
+    /// them added to `chunks`.
+    need(list<span>),
+    /// The archive's files, in its order.
+    entries(list<entry>),
+  }
+  /// Reads the archive's table of files. `size`: the archive's length.
+  /// `chunks`: every range read so far, in the order they were asked for.
+  read-table: func(name: string, size: u64, chunks: list<chunk>)
+    -> result<table, string>;
+  /// The bytes of an entry marked `encoded`, from its stored bytes.
+  decode: func(name: string, path: string, stored: list<u8>)
+    -> result<list<u8>, string>;
+}
+
 /// An order semantics (SPEC §4).
 interface order {
   record resolved { entries: list<string>, last-wins: bool }
@@ -66,6 +94,7 @@ interface patch {
 world plugin {
   import log;
   export format;
+  export container;
   export order;
   export writer;
   export transform;

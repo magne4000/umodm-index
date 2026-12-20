@@ -1,0 +1,163 @@
+schema = 1
+
+# Three mods at their default choices. FFNx goes in first. Each file lands in
+# the folder FFNx reads its kind from: archive members under direct/, the
+# Steam release's language data under override/lang-en/, textures under
+# mods/Textures/, audio and settings under FFNx's own folders, Hext patches
+# under hext/ff7/en/.
+
+[profile]
+name = "three-mods"
+mods = ["hardcore", "stock_ui", "echo"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "ffnx"
+files = ["game:AF3DN.P", "game:FFNx.toml"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "hardcore:battle.lgp/rtaa"
+target = "game:direct/battle.lgp/rtaa"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "hardcore:kernel/kernel.bin"
+target = "game:override/lang-en/kernel/kernel.bin"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "hardcore:battle/scene.bin"
+target = "game:override/lang-en/battle/scene.bin"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "hardcore:hext/hardcore.txt"
+target = "game:hext/ff7/en/hardcore.txt"
+
+# The Thin folder's texture; Common's copy of it is left out.
+[[expect.effect]]
+seq = 5
+kind = "place_file"
+src = "stock_ui:Bars/Thin/menu/btl_win_a_h.dds"
+target = "game:mods/Textures/menu/btl_win_a_h.dds"
+
+[[expect.effect]]
+seq = 6
+kind = "place_file"
+src = "stock_ui:Bars/Thin/hext/bars.txt"
+target = "game:hext/ff7/en/bars.txt"
+
+[[expect.effect]]
+seq = 7
+kind = "place_file"
+src = "stock_ui:Common/menu_us.lgp/usfont_a_h.tex"
+target = "game:direct/menu_us.lgp/usfont_a_h.tex"
+
+[[expect.effect]]
+seq = 8
+kind = "place_file"
+src = "echo:Echo/sfx/1.ogg"
+target = "game:sfx/1.ogg"
+
+[[expect.effect]]
+seq = 9
+kind = "place_file"
+src = "echo:Echo/vgmstream/aseri.ogg"
+target = "game:music/vgmstream/aseri.ogg"
+
+[[expect.effect]]
+seq = 10
+kind = "place_file"
+src = "echo:Echo/time/config.toml"
+target = "game:time/config.toml"
+
+[[expect.effect]]
+seq = 11
+kind = "place_file"
+src = "echo:Echo/movies/bike.avi"
+target = "game:override/movies/bike.avi"
+
+[[expect.effect]]
+seq = 12
+kind = "write_order"
+plane = "direct"
+carrier = "profile"
+write = false
+entries = ["hardcore", "stock_ui"]
+
+[[expect.effect]]
+seq = 13
+kind = "write_order"
+plane = "textures"
+carrier = "profile"
+write = false
+entries = ["stock_ui"]
+
+[[expect.effect]]
+seq = 14
+kind = "write_order"
+plane = "override"
+carrier = "profile"
+write = false
+entries = ["hardcore", "echo"]
+
+[[expect.effect]]
+seq = 15
+kind = "write_order"
+plane = "music"
+carrier = "profile"
+write = false
+entries = ["echo"]
+
+[[expect.effect]]
+seq = 16
+kind = "write_order"
+plane = "sfx"
+carrier = "profile"
+write = false
+entries = ["echo"]
+
+[[expect.effect]]
+seq = 17
+kind = "write_order"
+plane = "time"
+carrier = "profile"
+write = false
+entries = ["echo"]
+
+# FFNx's driver replaces the release's; the journal keeps the original.
+[[expect.file]]
+path = "game:AF3DN.P"
+text = "hook ffnx AF3DN.P\n"
+
+[[expect.file]]
+path = "game:override/lang-en/kernel/kernel.bin"
+text = "hardcore:kernel/kernel.bin\n"
+
+[[expect.file]]
+path = "game:mods/Textures/menu/btl_win_a_h.dds"
+text = "stock_ui:Bars/Thin/menu/btl_win_a_h.dds\n"
+
+[[expect.file]]
+path = "game:hext/ff7/en/bars.txt"
+text = "stock_ui:Bars/Thin/hext/bars.txt\n"
+
+[[expect.file]]
+path = "game:music/vgmstream/aseri.ogg"
+text = "echo:Echo/vgmstream/aseri.ogg\n"
+
+# The shipped language data stays as it was.
+[[expect.file]]
+path = "game:data/lang-en/kernel/kernel.bin"
+text = "shipped data/lang-en/kernel/kernel.bin\n"

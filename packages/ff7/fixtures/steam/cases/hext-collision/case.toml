@@ -1,0 +1,19 @@
+schema = 1
+
+# Two mods ship a Hext patch of one name. FFNx reads one file per name, so
+# one patch would silently drop the other: the plan refuses and names it.
+
+[profile]
+name = "hext-collision"
+mods = ["hardcore", "tweak"]
+
+[expect]
+status = "refused"
+reason = "two mods ship hext/hardcore.txt"
+
+[[expect.conflict]]
+target = "game:hext/ff7/en/hardcore.txt"
+plane = "hext"
+resolution = "error"
+contenders = ["hardcore", "tweak"]
+reason = "both mods write hext/ff7/en/hardcore.txt"

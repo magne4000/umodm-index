@@ -1,0 +1,17 @@
+id = "ff7"
+version = "0.1.0"
+api = "1.1"
+games = ["ff7"]
+
+# A 7th Heaven `.iro` archive, unpacked one entry at a time.
+[[provides]]
+kind = "container"
+name = "iro"
+opens = ["*.iro"]
+
+# A 7th Heaven mod, from an `.iro` or a folder: its `mod.xml` folders,
+# choices, and what umodm cannot honour.
+[[provides]]
+kind = "format"
+name = "seventh_heaven"
+reads = ["mod.xml"]

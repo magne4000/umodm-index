@@ -1,0 +1,198 @@
+schema = 1
+
+# 7th Heaven answers the game's file requests from the active mods' archives.
+# umodm installs the same files where FFNx, the game's driver, reads each kind
+# first: LGP archive members under direct/, textures under mods/Textures/,
+# loose data files under override/, audio and settings under FFNx's own
+# folders, and Hext patches under hext/ff7/en/, which FFNx applies at start.
+# No mod changes a shipped file. FFNx itself does: its AF3DN.P replaces the
+# release's, and the journal keeps the original.
+#
+# Language files follow the English release: 7th Heaven's Hext targets the
+# English 1.02 executable.
+
+[game]
+id = "ff7"
+title = "Final Fantasy VII (1998)"
+family = "package_merge"
+exe = "ff7_en.exe"
+
+[stores]
+steam = "39140"
+
+[roots]
+game = "%GAME%"
+
+# Every plane but hext is ordered the same way: the profile's mod order, the
+# last mod winning, as the top of 7th Heaven's list wins.
+
+# LGP archive members: FFNx opens direct/<archive>/<file> before the archive.
+[[plane]]
+id = "direct"
+substance = "content"
+root = "game:direct"
+collision = "override"
+install = ["ff7/seventh_heaven"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Textures: FFNx's mod_path.
+[[plane]]
+id = "textures"
+substance = "content"
+root = "game:mods/Textures"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Loose data files the game opens from data/: FFNx's override_path.
+[[plane]]
+id = "override"
+substance = "data"
+root = "game:override"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "music"
+substance = "content"
+root = "game:music"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "sfx"
+substance = "content"
+root = "game:sfx"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "voice"
+substance = "content"
+root = "game:voice"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "ambient"
+substance = "content"
+root = "game:ambient"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# FFNx's settings for its time cycle, lighting, meshes and widescreen.
+[[plane]]
+id = "time"
+substance = "data"
+root = "game:time"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "lighting"
+substance = "data"
+root = "game:lighting"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "mesh"
+substance = "content"
+root = "game:mesh"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "widescreen"
+substance = "data"
+root = "game:widescreen"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Hext patches: FFNx applies every file of the folder, one file per name, so
+# a second file of one name would silently replace the first.
+[[plane]]
+id = "hext"
+substance = "binary"
+root = "game:hext/ff7/en"
+collision = "error"
+
+# After a mod's folder is stripped, each file lands by its kind. The Steam
+# release keeps its language data in data/lang-en/, which FFNx overrides from
+# override/lang-en/. Everything else is an LGP archive member.
+[[install]]
+id = "ff7/seventh_heaven"
+place = [
+  { glob = "hext/*", at = "game:hext/ff7/en", strip = 1 },
+  { glob = "direct/**", at = "primary" },
+  { glob = "override/**", at = "primary" },
+  { glob = "mods/Textures/**", at = "primary" },
+  { glob = "music/**", at = "primary" },
+  { glob = "vgmstream/**", at = "game:music" },
+  { glob = "sfx/**", at = "primary" },
+  { glob = "voice/**", at = "primary" },
+  { glob = "ambient/**", at = "primary" },
+  { glob = "time/**", at = "primary" },
+  { glob = "lighting/**", at = "primary" },
+  { glob = "mesh/**", at = "primary" },
+  { glob = "widescreen/**", at = "primary" },
+  { glob = "**.dds", at = "game:mods/Textures" },
+  { glob = "**.png", at = "game:mods/Textures" },
+  { glob = "kernel/*.bin", at = "game:override/lang-en" },
+  { glob = "battle/scene.bin", at = "game:override/lang-en" },
+  { glob = "battle/camdat0.bin", at = "game:override/lang-en" },
+  { glob = "battle/camdat1.bin", at = "game:override/lang-en" },
+  { glob = "battle/camdat2.bin", at = "game:override/lang-en" },
+  { glob = "battle/co.bin", at = "game:override/lang-en" },
+  { glob = "movies/ending2.avi", at = "game:override/lang-en" },
+  { glob = "movies/jenova_e.avi", at = "game:override/lang-en" },
+  { glob = "movies/**", at = "game:override" },
+  { glob = "lang-*/**", at = "game:override" },
+  { glob = "**", at = "game:direct" },
+]
+
+# FFNx, the game's driver: direct mode, textures, audio and Hext all come
+# from it. Its FFNx.toml must keep direct_mode_path = "direct".
+[[hook]]
+id = "ffnx"
+kind = "ffnx"
+class = "managed"
+files = ["AF3DN.P", "FFNx.toml"]
+
+[verify]
+mode = "static"
+
+[undo]
+model = "journaled_backup"

@@ -1,0 +1,34 @@
+schema = 1
+
+# A made-up archive: two choices, an always-on folder, a folder one choice
+# turns on, a Conditional on live game state, a root Hext file, a nested
+# layer folder and an LZMA entry. The generator is wasm/src/fixture.rs.
+[[mod]]
+id = "fixture-mod"
+name = "Fixture Mod"
+contract = "ff7/seventh_heaven"
+files = ["hext/fixture.txt"]
+strip = ["base", "styles/neat", "night"]
+notes = ["Conditional folder night turns on by live game state (FieldID): left out"]
+
+[[mod.choice]]
+id = "Night"
+name = "Night scenes"
+default = "1"
+values = [{ id = "0", name = "off" }, { id = "1", name = "on" }]
+
+[[mod.choice]]
+id = "Style"
+name = "Menu style"
+default = "0"
+values = [{ id = "0", name = "Plain" }, { id = "1", name = "Neat" }]
+
+[[mod.option]]
+id = "base"
+when = [{}]
+files = ["base/battle/made-up.txt", "base/kernel/made-up.bin"]
+
+[[mod.option]]
+id = "styles/neat"
+when = [{ Style = ["1"] }]
+files = ["styles/neat/menu/made-up.tex"]

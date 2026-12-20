@@ -1,0 +1,93 @@
+schema = 1
+game = "ff7"
+
+# A Steam installation with the release's own driver and its English data,
+# and no FFNx yet. The mods are as the seventh_heaven format compiles them.
+[tree]
+files = [
+  "ff7_en.exe",
+  "AF3DN.P",
+  "data/battle/battle.lgp",
+  "data/lang-en/kernel/kernel.bin",
+  "data/lang-en/battle/scene.bin",
+  "data/movies/bike.avi",
+]
+
+[[hook]]
+id = "ffnx"
+present = false
+
+# No folder in its mod.xml: the archive's root is the one layer, as in
+# Hardcore Gameplay. Battle archive members, the kernel, a battle scene file
+# and a Hext patch.
+[[mod]]
+id = "hardcore"
+name = "Hardcore Gameplay"
+contract = "ff7/seventh_heaven"
+files = [
+  "battle.lgp/rtaa",
+  "kernel/kernel.bin",
+  "battle/scene.bin",
+  "hext/hardcore.txt",
+]
+
+# Choices turn folders on, as in Enhanced Stock UI: a texture and a Hext
+# patch per folder. `Common` is always on but comes last, so a bar folder's
+# texture wins over its own.
+[[mod]]
+id = "stock_ui"
+name = "Stock UI"
+contract = "ff7/seventh_heaven"
+strip = ["Bars/Thin", "Bars/Medium", "Common"]
+notes = ["sets the FFNx option enable_uncrop: umodm does not change FFNx.toml"]
+
+[[mod.choice]]
+id = "bars"
+name = "HP bars"
+default = "1"
+values = [
+  { id = "0", name = "Stock" },
+  { id = "1", name = "Thin" },
+  { id = "2", name = "Medium" },
+]
+
+[[mod.option]]
+id = "Bars/Thin"
+files = ["Bars/Thin/menu/btl_win_a_h.dds", "Bars/Thin/hext/bars.txt"]
+when = [{ bars = ["1"] }]
+
+[[mod.option]]
+id = "Bars/Medium"
+files = ["Bars/Medium/menu/btl_win_a_h.dds", "Bars/Medium/hext/bars.txt"]
+when = [{ bars = ["2"] }]
+
+[[mod.option]]
+id = "Common"
+files = ["Common/menu/btl_win_a_h.dds", "Common/menu_us.lgp/usfont_a_h.tex"]
+when = [{}]
+
+# Sound, music, the time cycle and a movie, as in Echo-S: each lands in the
+# folder FFNx reads it from.
+[[mod]]
+id = "echo"
+name = "Echo"
+contract = "ff7/seventh_heaven"
+strip = ["Echo"]
+notes = ["Conditional folder Echo/Night turns on by live game state (PPV): left out"]
+
+[[mod.option]]
+id = "Echo"
+files = [
+  "Echo/sfx/1.ogg",
+  "Echo/vgmstream/aseri.ogg",
+  "Echo/time/config.toml",
+  "Echo/movies/bike.avi",
+]
+when = [{}]
+
+# Another gameplay mod with a Hext patch of the same name as Hardcore's.
+[[mod]]
+id = "tweak"
+name = "Tweak"
+contract = "ff7/seventh_heaven"
+files = ["hext/hardcore.txt"]
