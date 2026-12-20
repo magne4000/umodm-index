@@ -1,0 +1,43 @@
+schema = 1
+
+# tModLoader is its own Steam application beside the game, with its own saves
+# folder: that folder is the instance, and a profile owns it. Mods are .tmod
+# files in its Mods folder, and tModLoader resolves their dependencies at
+# load. It loads the mods Mods/enabled.json lists, and a file placed by hand
+# starts disabled: the player ticks it in the in-game Mods menu. This package
+# places the files and does not write enabled.json yet.
+
+[game]
+id = "terraria"
+title = "Terraria"
+family = "instance"
+
+[stores]
+steam = "105600"
+
+# Mods come from tModLoader's own Workshop.
+[sources]
+steam_workshop = "1281930"
+
+[roots]
+instance = "%INSTANCE%"
+
+[instance]
+dir = "tModLoader"
+base = { game = "1.4.4", loader = "tmodloader" }
+
+# A mod is one file named after it: two mods that ship one name are one mod
+# twice, and the plan refuses the pair.
+[[plane]]
+id = "mods"
+substance = "archive"
+root = "instance:Mods"
+collision = "error"
+install = ["raw_layout"]
+
+# tModLoader's client.log says which mods loaded, and why one did not.
+[verify]
+mode = "runtime_log"
+
+[undo]
+model = "reversible"

@@ -1,0 +1,39 @@
+schema = 1
+
+# The music pack needs the mod it adds music to: the plan adds it, before
+# its dependent.
+
+[profile]
+name = "music-pack"
+mods = ["calamity_music"]
+
+[expect]
+status = "ready"
+verification = "runtime_log"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "calamity:CalamityMod.tmod"
+target = "instance:Mods/CalamityMod.tmod"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "calamity_music:CalamityModMusic.tmod"
+target = "instance:Mods/CalamityModMusic.tmod"
+
+[[expect.finding]]
+status = "dependency_added"
+severity = "info"
+mod = "calamity"
+note = "pulled in by calamity_music: CalamityMod"
+
+[[expect.file]]
+path = "instance:Mods/CalamityMod.tmod"
+text = "calamity:CalamityMod.tmod\n"
+
+[[expect.file]]
+path = "instance:Mods/CalamityModMusic.tmod"
+text = "calamity_music:CalamityModMusic.tmod\n"

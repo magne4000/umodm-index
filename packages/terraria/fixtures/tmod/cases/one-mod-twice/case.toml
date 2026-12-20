@@ -1,0 +1,19 @@
+schema = 1
+
+# Two builds of one mod ship one file name: tModLoader would load only one of
+# them, so the plan refuses the pair.
+
+[profile]
+name = "one-mod-twice"
+mods = ["magic_storage", "magic_storage_preview"]
+
+[expect]
+status = "refused"
+reason = "two mods ship Mods/MagicStorage.tmod on a plane whose collision policy is error"
+
+[[expect.conflict]]
+target = "instance:Mods/MagicStorage.tmod"
+plane = "mods"
+resolution = "error"
+contenders = ["magic_storage", "magic_storage_preview"]
+reason = "both mods ship MagicStorage.tmod"

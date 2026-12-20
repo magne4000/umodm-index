@@ -1,0 +1,27 @@
+schema = 1
+game = "terraria"
+
+[tree]
+dirs = ["Mods", "Players", "Worlds"]
+
+[[mod]]
+id = "calamity"
+name = "Calamity Mod"
+files = ["CalamityMod.tmod"]
+provides = "CalamityMod@2.0.4"
+
+[[mod]]
+id = "calamity_music"
+name = "Calamity Mod Music"
+files = ["CalamityModMusic.tmod"]
+depends = "CalamityMod"
+
+[[mod]]
+id = "magic_storage"
+name = "Magic Storage"
+files = ["MagicStorage.tmod"]
+
+[[mod]]
+id = "magic_storage_preview"
+name = "Magic Storage (preview build)"
+files = ["MagicStorage.tmod"]
