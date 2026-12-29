@@ -20,7 +20,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 
 | Package | Game | Code |
 |---|---|---|
-| `minecraft` | Minecraft Java Edition | none |
+| `minecraft` | Minecraft Java Edition, on Fabric or Quilt, from the Minecraft Launcher | none |
 | `stardew` | Stardew Valley | none |
 | `mele` | Mass Effect Legendary Edition | `pcc_merge`, a transform; a stand-in that appends one line per merge until a real merge of cooked packages exists |
 | `skyrimse` | Skyrim Special Edition | none |

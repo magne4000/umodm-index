@@ -1,0 +1,18 @@
+schema = 1
+
+# The NeoForge build of a mod never loads on Fabric.
+
+[profile]
+name = "another-loader"
+mods = ["create_neoforge"]
+base = { game = "1.21.1", loader = "fabric@0.16.9" }
+
+[expect]
+status = "refused"
+reason = "create_neoforge runs on neoforge, not on fabric"
+
+[[expect.finding]]
+status = "incompatible"
+severity = "error"
+mod = "create_neoforge"
+note = "runs on neoforge, not on fabric"

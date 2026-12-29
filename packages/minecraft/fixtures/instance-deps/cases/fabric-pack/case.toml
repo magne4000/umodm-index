@@ -15,38 +15,38 @@ undo = "reversible"
 
 [[expect.effect]]
 seq = 0
-kind = "install_hook"
-hook = "fabric-loader"
-files = [
-  "instance:libraries/net/fabricmc/fabric-loader/0.16.9/fabric-loader-0.16.9.jar",
-]
-
-[[expect.effect]]
-seq = 1
 kind = "place_file"
 src = "fabric_api:fabric-api-0.115.0.jar"
 target = "instance:mods/fabric-api-0.115.0.jar"
 
 [[expect.effect]]
-seq = 2
+seq = 1
 kind = "place_file"
 src = "create:create-6.0.0.jar"
 target = "instance:mods/create-6.0.0.jar"
 
 [[expect.effect]]
-seq = 3
+seq = 2
 kind = "seed_config"
 src = "create:config/create-server.toml"
 target = "instance:config/create-server.toml"
 
 # The added dependency enters the manager's order just before its dependent.
 [[expect.effect]]
-seq = 4
+seq = 3
 kind = "write_order"
 plane = "mods"
 carrier = "profile"
 write = false
 entries = ["fabric_api", "create"]
+
+# What the launcher starts: the definition's base, for a profile that names
+# none.
+[[expect.effect]]
+seq = 4
+kind = "set_base"
+game = "1.21.1"
+loader = "fabric@0.16.9"
 
 [[expect.finding]]
 status = "dependency_added"
