@@ -1,0 +1,10 @@
+schema = 1
+
+# A .tmod in a wrapper folder goes to Mods. The readme is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/MadeUpMod.tmod", to = "instance:Mods/MadeUpMod.tmod" },
+]
+notes = ["not installed: Made Up/readme.txt"]

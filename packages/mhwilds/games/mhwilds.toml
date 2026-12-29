@@ -41,6 +41,20 @@ place = [
   { glob = "reframework/**", at = "primary" },
 ]
 
+# REFramework's folders without reframework/ above them, and loose scripts,
+# which it runs from reframework/autorun.
+# https://github.com/praydog/REFramework/blob/master/src/mods/ScriptRunner.cpp
+# https://github.com/praydog/REFramework/blob/master/src/mods/PluginLoader.cpp
+[[layout]]
+find = ["autorun/**", "plugins/*.dll"]
+take = ["autorun/**", "plugins/**", "data/**"]
+at = "game:reframework"
+
+[[layout]]
+find = ["*.lua"]
+take = ["**.lua"]
+at = "game:reframework/autorun"
+
 [[plane]]
 id = "pak_mods"
 substance = "archive"

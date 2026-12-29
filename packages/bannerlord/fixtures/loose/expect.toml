@@ -1,0 +1,12 @@
+schema = 1
+
+# A module in a wrapper folder: it installs under its own folder's name,
+# assemblies included. The readme beside it is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp 1.2/MadeUpModule/SubModule.xml", to = "game:Modules/MadeUpModule/SubModule.xml" },
+  { file = "MadeUp 1.2/MadeUpModule/bin/Win64_Shipping_Client/MadeUp.dll", to = "game:Modules/MadeUpModule/bin/Win64_Shipping_Client/MadeUp.dll" },
+]
+notes = ["not installed: MadeUp 1.2/readme.txt"]

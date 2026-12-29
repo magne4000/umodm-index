@@ -1,0 +1,85 @@
+schema = 1
+game = "skyrimse"
+
+# A Steam installation with the game's own masters, and SKSE64.
+[tree]
+files = [
+  "SkyrimSE.exe",
+  "skse64_loader.exe",
+  "Data/Skyrim.esm",
+  "Data/Update.esm",
+  "Data/Dawnguard.esm",
+  "Data/HearthFires.esm",
+  "Data/Dragonborn.esm",
+]
+
+[[hook]]
+id = "skse64"
+present = true
+
+# The mod the patch is for.
+[[mod]]
+id = "lanterns"
+name = "Made Up Lanterns"
+files = [{ file = "MadeUpLanterns.esp", to = "game:Data/MadeUpLanterns.esp" }]
+
+# The FOMOD of fixtures/fomod, as its expect.toml has it.
+[[mod]]
+id = "lights"
+name = "Made Up Lights"
+
+[[mod.group]]
+id = "patches"
+name = "Patches"
+
+[[mod.choice]]
+id = "colour"
+name = "Colour"
+values = [
+  { id = "warm", name = "Warm", about = "A yellow glow.", image = "fomod/images/warm.png" },
+  { id = "cold", name = "Cold", about = "A blue glow." },
+]
+
+[[mod.choice]]
+id = "patches/made-up-lanterns"
+name = "Made Up Lanterns"
+group = "patches"
+about = "Makes the lanterns glow too."
+default = "no"
+values = [
+  { id = "yes", when = [{ "type/made-up-lanterns" = ["Recommended"] }], default_when = [{ "type/made-up-lanterns" = ["Recommended"] }] },
+  { id = "no" },
+]
+
+[[mod.fact]]
+id = "file/MadeUpLanterns.esp"
+file = "game:Data/MadeUpLanterns.esp"
+
+[[mod.fact]]
+id = "type/made-up-lanterns"
+cases = [
+  { is = "Recommended", when = [{ "file/MadeUpLanterns.esp" = ["present"] }] },
+  { is = "NotUsable", when = [{}] },
+]
+
+[[mod.option]]
+id = "required"
+when = [{}]
+files = [{ file = "core/MadeUpLights.esp", to = "game:Data/MadeUpLights.esp" }]
+
+[[mod.option]]
+id = "colour=warm"
+when = [{ colour = ["warm"] }]
+files = [{ file = "warm/textures/madeup/glow.dds", to = "game:Data/textures/madeup/glow.dds" }]
+
+[[mod.option]]
+id = "colour=cold"
+when = [{ colour = ["cold"] }]
+files = [{ file = "cold/textures/madeup/glow.dds", to = "game:Data/textures/madeup/glow.dds" }]
+
+[[mod.option]]
+id = "patches/made-up-lanterns"
+when = [{ "patches/made-up-lanterns" = ["yes"] }]
+files = [
+  { file = "patches/MadeUpLights - Lanterns.esp", to = "game:Data/MadeUpLights - Lanterns.esp" },
+]

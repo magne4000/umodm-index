@@ -16,6 +16,13 @@ steam = "413150"
 [roots]
 game = "%GAME%"
 
+# A mod is the folder that holds its manifest.json. An archive may hold
+# several.
+# https://github.com/Pathoschild/SMAPI/blob/develop/src/SMAPI.Toolkit/Framework/ModScanning/ModScanner.cs
+[[layout]]
+find = ["manifest.json"]
+at = "game:Mods/{folder}"
+
 # Each mod has a folder of its own, so two mods rarely ship one path; when
 # they do, the manager's order picks the winner.
 [[plane]]

@@ -1,0 +1,13 @@
+schema = 1
+
+# Folders of Data at the archive's top, with the .csg of precombined meshes
+# beside them. The picture is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp - Geometry.csg", to = "game:Data/MadeUp - Geometry.csg" },
+  { file = "Textures/madeup/a.dds", to = "game:Data/Textures/madeup/a.dds" },
+  { file = "lodsettings/madeup.lod", to = "game:Data/lodsettings/madeup.lod" },
+]
+notes = ["not installed: preview.jpg"]

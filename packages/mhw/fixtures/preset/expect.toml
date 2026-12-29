@@ -1,0 +1,11 @@
+schema = 1
+
+# A ReShade preset goes beside the game's executable. The readme is left
+# out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp Preset.ini", to = "game:MadeUp Preset.ini" },
+]
+notes = ["not installed: readme.txt"]

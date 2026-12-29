@@ -1,0 +1,10 @@
+schema = 1
+
+# A loose pak goes to ~mods. The picture is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/pakchunk99-MadeUpVest_P.pak", to = "game:ReadyOrNot/Content/Paks/~mods/pakchunk99-MadeUpVest_P.pak" },
+]
+notes = ["not installed: Made Up/preview.png"]

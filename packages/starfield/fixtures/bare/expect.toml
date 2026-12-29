@@ -1,0 +1,11 @@
+schema = 1
+
+# Folders of Data at the archive's top. The picture is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "PlanetData/madeup.biom", to = "game:Data/PlanetData/madeup.biom" },
+  { file = "SFSE/Plugins/MadeUp.dll", to = "game:Data/SFSE/Plugins/MadeUp.dll" },
+]
+notes = ["not installed: preview.jpg"]

@@ -1,0 +1,12 @@
+schema = 1
+
+# A loose script and the module it loads go to REFramework's autorun folder.
+# The readme is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/madeup.lua", to = "game:reframework/autorun/madeup.lua" },
+  { file = "Made Up/madeup/util.lua", to = "game:reframework/autorun/madeup/util.lua" },
+]
+notes = ["not installed: Made Up/readme.txt"]

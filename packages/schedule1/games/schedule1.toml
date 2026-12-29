@@ -33,6 +33,18 @@ place = [
   { glob = "**", at = "plane" },
 ]
 
+# A loose assembly is a mod, and a loose config its settings.
+# https://github.com/ModOrganizer2/modorganizer-basic_games/blob/master/games/game_schedule1.py
+[[layout]]
+find = ["*.dll"]
+take = ["*.dll"]
+at = "game:Mods"
+
+[[layout]]
+find = ["*.cfg", "*.ini"]
+take = ["*.cfg", "*.ini"]
+at = "game:UserData"
+
 # Two mods rarely ship one file; when they do, the manager's order picks the
 # winner.
 [[plane]]

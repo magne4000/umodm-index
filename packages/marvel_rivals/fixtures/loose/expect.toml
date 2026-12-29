@@ -1,0 +1,12 @@
+schema = 1
+
+# A loose pak and its sidecars go to ~mods. The picture is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/MadeUpSuit_9999999_P.pak", to = "game:MarvelGame/Marvel/Content/Paks/~mods/MadeUpSuit_9999999_P.pak" },
+  { file = "Made Up/MadeUpSuit_9999999_P.ucas", to = "game:MarvelGame/Marvel/Content/Paks/~mods/MadeUpSuit_9999999_P.ucas" },
+  { file = "Made Up/MadeUpSuit_9999999_P.utoc", to = "game:MarvelGame/Marvel/Content/Paks/~mods/MadeUpSuit_9999999_P.utoc" },
+]
+notes = ["not installed: Made Up/preview.png"]

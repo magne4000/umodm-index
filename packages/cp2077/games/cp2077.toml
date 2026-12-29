@@ -34,6 +34,46 @@ nexus = "cyberpunk2077"
 [roots]
 game = "%GAME%"
 
+# Most mods ship the game's own folders. archive/ is not listed: mods for
+# old game versions ship archive/pc/patch, which the *.archive rule below
+# moves to archive/pc/mod.
+# https://github.com/ModOrganizer2/modorganizer-basic_games/blob/master/games/game_cyberpunk2077.py
+# https://github.com/E1337Kat/cyberpunk2077_ext_redux/blob/main/src/installers.layouts.ts
+[[layout]]
+find = ["bin/**", "engine/**", "r6/**", "red4ext/**"]
+at = "game:"
+
+# A REDmod mod is the folder that holds its info.json.
+[[layout]]
+find = ["info.json"]
+at = "game:mods/{folder}"
+
+# A Cyber Engine Tweaks mod is the folder that holds its init.lua.
+[[layout]]
+find = ["init.lua"]
+at = "game:bin/x64/plugins/cyber_engine_tweaks/mods/{folder}"
+
+# Loose archives, redscript files and input settings.
+[[layout]]
+find = ["*.archive", "*.xl"]
+take = ["*.archive", "*.xl"]
+at = "game:archive/pc/mod"
+
+[[layout]]
+find = ["*.reds"]
+take = ["**.reds"]
+at = "game:r6/scripts/{folder}"
+
+[[layout]]
+find = ["inputContexts.xml", "inputDeadzones.xml", "inputUserMappings.xml", "uiInputActions.xml"]
+take = ["inputContexts.xml", "inputDeadzones.xml", "inputUserMappings.xml", "uiInputActions.xml"]
+at = "game:r6/config"
+
+# A RED4ext plugin is a folder with its DLL.
+[[layout]]
+find = ["*.dll"]
+at = "game:red4ext/plugins/{folder}"
+
 # modlist.txt lists every archive in the folder: those the profile places
 # first, in its order, then the others in ASCII order, as the game would load
 # them without the file. Reordering never renames a file. Two mods shipping

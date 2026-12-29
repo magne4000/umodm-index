@@ -20,6 +20,26 @@ nexus = "hogwartslegacy"
 [roots]
 game = "%GAME%"
 
+# ~mods/ and LogicMods/ as they lie under Paks. A pak beside one of UE4SS's
+# marker files is a blueprint mod, which UE4SS loads from LogicMods; any other
+# loose pak goes to ~mods.
+# https://github.com/Nexus-Mods/game-hogwartslegacy/blob/main/src/common.ts
+# https://github.com/Nexus-Mods/game-hogwartslegacy/blob/main/src/installers/hogwarts-installer-bp-lua.ts
+[[layout]]
+find = ["~mods/**", "LogicMods/**"]
+take = ["~mods/**", "LogicMods/**"]
+at = "game:Phoenix/Content/Paks"
+
+[[layout]]
+find = ["ue4sslogicmod.info", ".ue4sslogicmod", ".logicmod"]
+take = ["*.pak", "*.ucas", "*.utoc"]
+at = "game:Phoenix/Content/Paks/LogicMods"
+
+[[layout]]
+find = ["*.pak"]
+take = ["*.pak", "*.ucas", "*.utoc"]
+at = "game:Phoenix/Content/Paks/~mods"
+
 [[plane]]
 id = "paks"
 substance = "archive"

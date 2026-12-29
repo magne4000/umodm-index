@@ -1,0 +1,12 @@
+schema = 1
+
+# The folders of Paks without the path above them. The Lua script, which UE4SS
+# would load, is left out: no plane takes it.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "LogicMods/MadeUpMenu.pak", to = "game:Pal/Content/Paks/LogicMods/MadeUpMenu.pak" },
+  { file = "~mods/MadeUpPal_P.pak", to = "game:Pal/Content/Paks/~mods/MadeUpPal_P.pak" },
+]
+notes = ["not installed: Scripts/"]

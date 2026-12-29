@@ -2,8 +2,8 @@ schema = 1
 game = "marvel_rivals"
 
 [tree]
-dirs = ["MarvelRivals/Content/Paks/~mods"]
-files = ["MarvelRivals/Content/Paks/pakchunk0-Windows.pak"]
+dirs = ["MarvelGame/Marvel/Content/Paks/~mods"]
+files = ["MarvelGame/Marvel/Content/Paks/pakchunk0-Windows.pak"]
 
 [[mod]]
 id = "clean_hud"

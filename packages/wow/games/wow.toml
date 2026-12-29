@@ -24,6 +24,13 @@ instance = "%INSTANCE%"
 dir = "_retail_"
 base = { game = "retail", loader = "none" }
 
+# An addon is the folder that holds its .toc, which must have the folder's
+# name. An archive may hold several.
+# https://warcraft.wiki.gg/wiki/TOC_format
+[[layout]]
+find = ["*.toc"]
+at = "instance:Interface/AddOns/{folder}"
+
 # Two addons that ship one path are two versions of one addon: the plan
 # refuses the pair instead of letting one overwrite the other.
 [[plane]]

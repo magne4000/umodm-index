@@ -20,6 +20,29 @@ steam = "1174180"
 [roots]
 game = "%GAME%"
 
+# A mod is the folder that holds its install.xml. Without one, LML reads the
+# stream/ and replace/ folders every mod shares: a folder of the game's
+# archives (update_1/x64) goes in replace/, and loose assets in stream/.
+# https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-reddeadredemption2/index.js
+[[layout]]
+find = ["install.xml"]
+at = "game:lml/{folder}"
+
+[[layout]]
+find = ["stream/**", "replace/**"]
+take = ["stream/**", "replace/**"]
+at = "game:lml"
+
+[[layout]]
+find = ["update/x64/**", "update_?/x64/**", "update.rpf/x64/**", "update_?.rpf/x64/**"]
+take = ["update/**", "update_?/**", "update.rpf/**", "update_?.rpf/**"]
+at = "game:lml/replace"
+
+[[layout]]
+find = ["*.ytd", "*.ydd", "*.yft", "*.ydr", "*.ymt", "*.ybn", "*.ycd"]
+take = ["*.ytd", "*.ydd", "*.yft", "*.ydr", "*.ymt", "*.ybn", "*.ycd"]
+at = "game:lml/stream"
+
 # No file records an order: when two mods ship one path, the manager's order
 # picks the file LML serves.
 [[plane]]

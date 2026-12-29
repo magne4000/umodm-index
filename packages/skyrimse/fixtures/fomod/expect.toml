@@ -1,0 +1,71 @@
+schema = 1
+
+# A FOMOD installer, compiled and not run. Its destinations count from Data,
+# with or without Data/ written out.
+#
+# The colour must be picked and the author recommends none, so the choice has
+# no default. The patch is offered, and taken, only while MadeUpLanterns.esp
+# is there: a fact of the plan, not of this archive. The options keep the
+# installer's order, so the patch loads after the plugin it patches. The
+# credits its core folder ships are left out of Data; the readme is none of
+# the installer's files, so nothing is said of it.
+[[mod]]
+id = "artifact"
+name = "Made Up Lights"
+notes = ["not installed: credits.txt"]
+
+[[mod.group]]
+id = "patches"
+name = "Patches"
+
+[[mod.choice]]
+id = "colour"
+name = "Colour"
+values = [
+  { id = "warm", name = "Warm", about = "A yellow glow.", image = "fomod/images/warm.png" },
+  { id = "cold", name = "Cold", about = "A blue glow." },
+]
+
+[[mod.choice]]
+id = "patches/made-up-lanterns"
+name = "Made Up Lanterns"
+group = "patches"
+about = "Makes the lanterns glow too."
+default = "no"
+values = [
+  { id = "yes", when = [{ "type/made-up-lanterns" = ["Recommended"] }], default_when = [{ "type/made-up-lanterns" = ["Recommended"] }] },
+  { id = "no" },
+]
+
+[[mod.fact]]
+id = "file/MadeUpLanterns.esp"
+file = "game:Data/MadeUpLanterns.esp"
+
+[[mod.fact]]
+id = "type/made-up-lanterns"
+cases = [
+  { is = "Recommended", when = [{ "file/MadeUpLanterns.esp" = ["present"] }] },
+  { is = "NotUsable", when = [{}] },
+]
+
+[[mod.option]]
+id = "required"
+when = [{}]
+files = [{ file = "core/MadeUpLights.esp", to = "game:Data/MadeUpLights.esp" }]
+
+[[mod.option]]
+id = "colour=warm"
+when = [{ colour = ["warm"] }]
+files = [{ file = "warm/textures/madeup/glow.dds", to = "game:Data/textures/madeup/glow.dds" }]
+
+[[mod.option]]
+id = "colour=cold"
+when = [{ colour = ["cold"] }]
+files = [{ file = "cold/textures/madeup/glow.dds", to = "game:Data/textures/madeup/glow.dds" }]
+
+[[mod.option]]
+id = "patches/made-up-lanterns"
+when = [{ "patches/made-up-lanterns" = ["yes"] }]
+files = [
+  { file = "patches/MadeUpLights - Lanterns.esp", to = "game:Data/MadeUpLights - Lanterns.esp" },
+]

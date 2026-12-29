@@ -1,0 +1,41 @@
+schema = 1
+
+# Two colours of one suit, a pak each: the user picks. The readme is left
+# out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+notes = ["not installed: readme.txt"]
+
+[[mod.group]]
+id = "folders"
+name = "Folders to install"
+at_least_one = "yes"
+
+[[mod.choice]]
+id = "blue"
+name = "Blue"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.choice]]
+id = "red"
+name = "Red"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.option]]
+id = "red"
+when = [{ red = ["yes"] }]
+files = [
+  { file = "Red/MadeUpSuit_9999999_P.pak", to = "game:MarvelGame/Marvel/Content/Paks/~mods/MadeUpSuit_9999999_P.pak" },
+]
+
+[[mod.option]]
+id = "blue"
+when = [{ blue = ["yes"] }]
+files = [
+  { file = "Blue/MadeUpSuit_9999999_P.pak", to = "game:MarvelGame/Marvel/Content/Paks/~mods/MadeUpSuit_9999999_P.pak" },
+]

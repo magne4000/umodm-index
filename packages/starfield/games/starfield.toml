@@ -11,6 +11,7 @@ schema = 1
 id = "starfield"
 title = "Starfield"
 family = "gamebryo"
+exe = "Starfield.exe"
 
 [stores]
 steam = "1716740"
@@ -21,6 +22,35 @@ nexus = "starfield"
 [roots]
 game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Starfield"
+
+# What a mod's files look like: a plugin, an archive, or a folder of Data/.
+# Mod Organizer 2 looks for the names up to aaf/, Vortex for those after it
+# too ("terrian" is its spelling), and Nexus Mod Manager for the last three.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/starfield/starfieldmoddatachecker.h
+# https://github.com/Nexus-Mods/game-starfield/blob/master/src/common.ts
+# https://github.com/Nexus-Mods/Nexus-Mod-Manager/blob/master/Game%20Modes/Definitions/Starfield/game.json
+[[layout]]
+find = [
+  "*.esp", "*.esm", "*.esl", "*.ba2", "*.csg", "*.cdx",
+  "interface/**", "meshes/**", "geometries/**", "music/**", "scripts/**",
+  "sound/**", "strings/**", "textures/**", "trees/**", "video/**",
+  "materials/**", "sfse/**", "distantlod/**", "asi/**", "Tools/**",
+  "MCM/**", "distantland/**", "mits/**", "dllplugins/**",
+  "CalienteTools/**", "shadersfx/**", "aaf/**",
+  "facegen/**", "sounds/**", "maxheights/**", "vis/**", "grass/**",
+  "lodsettings/**", "misc/**", "planetdata/**", "space/**", "terrian/**",
+  "geoexporter/**", "noise/**", "particles/**", "lod/**",
+  "terrain/**", "programs/**", "shaders/**",
+]
+at = "game:Data"
+
+# These settings files are mods on their own too, but say nothing of what
+# lies beside them: a ReShade preset, for one, has .ini files and goes in the
+# game folder.
+[[layout]]
+find = ["*.ini", "*.modgroups"]
+take = ["*.ini", "*.modgroups"]
+at = "game:Data"
 
 [[plane]]
 id = "content"

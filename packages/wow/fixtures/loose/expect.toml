@@ -1,0 +1,13 @@
+schema = 1
+
+# An addon and its options addon, a folder each: both install under their own
+# names. The readme beside them is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp/MadeUp.lua", to = "instance:Interface/AddOns/MadeUp/MadeUp.lua" },
+  { file = "MadeUp/MadeUp.toc", to = "instance:Interface/AddOns/MadeUp/MadeUp.toc" },
+  { file = "MadeUp_Options/MadeUp_Options.toc", to = "instance:Interface/AddOns/MadeUp_Options/MadeUp_Options.toc" },
+]
+notes = ["not installed: readme.txt"]

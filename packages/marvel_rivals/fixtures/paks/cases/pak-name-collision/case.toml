@@ -12,21 +12,21 @@ status = "refused"
 reason = "pak name collision on a plane whose collision policy is error"
 
 [[expect.conflict]]
-target = "game:MarvelRivals/Content/Paks/~mods/CleanHUD_P.pak"
+target = "game:MarvelGame/Marvel/Content/Paks/~mods/CleanHUD_P.pak"
 plane = "paks"
 resolution = "error"
 contenders = ["clean_hud", "clean_hud_old"]
 reason = "both mods ship ~mods/CleanHUD_P.pak"
 
 [[expect.conflict]]
-target = "game:MarvelRivals/Content/Paks/~mods/CleanHUD_P.utoc"
+target = "game:MarvelGame/Marvel/Content/Paks/~mods/CleanHUD_P.utoc"
 plane = "paks"
 resolution = "error"
 contenders = ["clean_hud", "clean_hud_old"]
 reason = "both mods ship ~mods/CleanHUD_P.utoc"
 
 [[expect.conflict]]
-target = "game:MarvelRivals/Content/Paks/~mods/CleanHUD_P.ucas"
+target = "game:MarvelGame/Marvel/Content/Paks/~mods/CleanHUD_P.ucas"
 plane = "paks"
 resolution = "error"
 contenders = ["clean_hud", "clean_hud_old"]

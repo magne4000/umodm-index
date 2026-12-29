@@ -1,0 +1,14 @@
+schema = 1
+
+# A script and its package go to Mods, a folder of packages with them. The
+# household file goes in the Tray folder, not in Mods, and the second script
+# is too deep for the game to load: both are left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/CC/hair/madeup_hair.package", to = "userdata:Mods/CC/hair/madeup_hair.package" },
+  { file = "Made Up/madeup.package", to = "userdata:Mods/madeup.package" },
+  { file = "Made Up/madeup.ts4script", to = "userdata:Mods/madeup.ts4script" },
+]
+notes = ["not installed: Made Up/CC/old/, Made Up/madeup.trayitem"]

@@ -1,0 +1,15 @@
+schema = 1
+
+# A mod and its content pack in one archive, inside a wrapper folder: both
+# install, each under its own folder's name. The readme beside them is left
+# out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp Farm/[CP] MadeUp Farm/assets/barn.png", to = "game:Mods/[CP] MadeUp Farm/assets/barn.png" },
+  { file = "MadeUp Farm/[CP] MadeUp Farm/manifest.json", to = "game:Mods/[CP] MadeUp Farm/manifest.json" },
+  { file = "MadeUp Farm/MadeUpFarm/MadeUpFarm.dll", to = "game:Mods/MadeUpFarm/MadeUpFarm.dll" },
+  { file = "MadeUp Farm/MadeUpFarm/manifest.json", to = "game:Mods/MadeUpFarm/manifest.json" },
+]
+notes = ["not installed: MadeUp Farm/readme.txt"]

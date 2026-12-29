@@ -1,0 +1,15 @@
+schema = 1
+
+# A plugin with its translation, its config and a texture for the Custom
+# Textures plugin: each goes to the folder that reads it. The readme beside
+# the wrapper folder is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp/CustomTextures/object_madeup.png", to = "game:BepInEx/plugins/CustomTextures/object_madeup.png" },
+  { file = "MadeUp/MadeUp.dll", to = "game:BepInEx/plugins/MadeUp/MadeUp.dll" },
+  { file = "MadeUp/Translations/English/madeup.json", to = "game:BepInEx/plugins/MadeUp/Translations/English/madeup.json" },
+  { file = "MadeUp/author.madeup.cfg", to = "game:BepInEx/config/author.madeup.cfg" },
+]
+notes = ["not installed: README.md"]

@@ -28,6 +28,20 @@ place = [
   { glob = "**", at = "plane" },
 ]
 
+# A Thunderstore package holds BepInEx's folders without BepInEx/ above them,
+# or the plugin itself, which gets a folder of its own. LethalLevelLoader
+# loads any .lethalbundle under plugins/, so a mod may be one alone.
+# https://github.com/ebkr/r2modmanPlus/wiki/Structuring-your-Thunderstore-package
+# https://github.com/IAmBatby/LethalLevelLoader/blob/main/README.md
+[[layout]]
+find = ["plugins/**", "patchers/**", "config/**"]
+take = ["plugins/**", "patchers/**", "config/**"]
+at = "game:BepInEx"
+
+[[layout]]
+find = ["*.dll", "*.lethalbundle"]
+at = "game:BepInEx/plugins/{folder}"
+
 # Each plugin has a folder of its own, so two mods rarely ship one path; when
 # they do, the manager's order picks the winner.
 [[plane]]

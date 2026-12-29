@@ -1,0 +1,42 @@
+schema = 1
+
+# Two mod folders side by side, which the package's format does not claim:
+# the user picks. The regulation.bin of one is left out, as no format merges
+# it here.
+[[mod]]
+id = "artifact"
+name = "artifact"
+notes = ["not installed: Red Cape/regulation.bin"]
+
+[[mod.group]]
+id = "folders"
+name = "Folders to install"
+at_least_one = "yes"
+
+[[mod.choice]]
+id = "blue-cape"
+name = "Blue Cape"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.choice]]
+id = "red-cape"
+name = "Red Cape"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.option]]
+id = "red-cape"
+when = [{ red-cape = ["yes"] }]
+files = [
+  { file = "Red Cape/parts/am_m_1000.partsbnd.dcx", to = "game:Game/mod/parts/am_m_1000.partsbnd.dcx" },
+]
+
+[[mod.option]]
+id = "blue-cape"
+when = [{ blue-cape = ["yes"] }]
+files = [
+  { file = "Blue Cape/parts/am_m_1000.partsbnd.dcx", to = "game:Game/mod/parts/am_m_1000.partsbnd.dcx" },
+]

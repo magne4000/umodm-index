@@ -23,6 +23,24 @@ instance = "%INSTANCE%"
 dir = "Kerbal Space Program"
 base = { game = "1.12.5", loader = "none" }
 
+# Module Manager is one DLL, placed in GameData itself.
+# https://github.com/KSP-CKAN/NetKAN/blob/master/NetKAN/ModuleManager.netkan
+[[layout]]
+find = ["ModuleManager*.dll"]
+take = ["ModuleManager*.dll"]
+at = "instance:GameData"
+
+# An archive without GameData/ holds the mod's own folder, which has the
+# folders and files the game loads, or a .version file.
+# https://github.com/KSP-CKAN/CKAN/blob/master/Spec.md
+[[layout]]
+find = [
+  "*.version", "*.cfg", "*.dll",
+  "Plugins/**", "Parts/**", "Assets/**", "Flags/**", "Patches/**",
+  "Localization/**",
+]
+at = "instance:GameData/{folder}"
+
 # Two mods that ship one path are a conflict CKAN refuses to install, such as
 # a mod that bundles its own copy of a shared library: the plan refuses it
 # too.

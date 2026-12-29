@@ -1,0 +1,12 @@
+schema = 1
+
+# A loose pak and its sidecars go to ~mods. The picture is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/MadeUpPal_P.pak", to = "game:Pal/Content/Paks/~mods/MadeUpPal_P.pak" },
+  { file = "Made Up/MadeUpPal_P.ucas", to = "game:Pal/Content/Paks/~mods/MadeUpPal_P.ucas" },
+  { file = "Made Up/MadeUpPal_P.utoc", to = "game:Pal/Content/Paks/~mods/MadeUpPal_P.utoc" },
+]
+notes = ["not installed: Made Up/preview.png"]

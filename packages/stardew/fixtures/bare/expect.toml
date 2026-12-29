@@ -1,0 +1,11 @@
+schema = 1
+
+# A mod whose files lie at the archive's top: its folder takes the mod's
+# name, which here is the fixture folder's.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp.dll", to = "game:Mods/artifact/MadeUp.dll" },
+  { file = "manifest.json", to = "game:Mods/artifact/manifest.json" },
+]

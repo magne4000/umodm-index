@@ -1,0 +1,12 @@
+schema = 1
+
+# REFramework's folders without reframework/ above them. The picture is left
+# out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "autorun/madeup.lua", to = "game:reframework/autorun/madeup.lua" },
+  { file = "data/madeup.json", to = "game:reframework/data/madeup.json" },
+]
+notes = ["not installed: preview.png"]

@@ -1,0 +1,11 @@
+schema = 1
+
+# A blueprint mod: the marker beside the pak sends it to LogicMods, and is
+# left out itself.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUpSpell.pak", to = "game:Phoenix/Content/Paks/LogicMods/MadeUpSpell.pak" },
+]
+notes = ["not installed: ue4sslogicmod.info"]

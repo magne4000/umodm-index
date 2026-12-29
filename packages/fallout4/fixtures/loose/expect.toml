@@ -1,0 +1,13 @@
+schema = 1
+
+# A plugin, its archive and an F4SE plugin in a wrapper folder: they go to
+# Data. The readme and the pictures are left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/F4SE/Plugins/MadeUp.dll", to = "game:Data/F4SE/Plugins/MadeUp.dll" },
+  { file = "Made Up/MadeUp - Main.ba2", to = "game:Data/MadeUp - Main.ba2" },
+  { file = "Made Up/MadeUp.esp", to = "game:Data/MadeUp.esp" },
+]
+notes = ["not installed: Made Up/readme.txt, Screens/"]

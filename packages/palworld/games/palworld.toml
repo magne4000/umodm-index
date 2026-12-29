@@ -20,6 +20,19 @@ nexus = "palworld"
 [roots]
 game = "%GAME%"
 
+# ~mods/ and LogicMods/ as they lie under Paks: UE4SS loads blueprint mods
+# from LogicMods. A loose pak goes to ~mods.
+# https://github.com/Nexus-Mods/game-palworld/blob/main/src/common.ts
+[[layout]]
+find = ["~mods/**", "LogicMods/**"]
+take = ["~mods/**", "LogicMods/**"]
+at = "game:Pal/Content/Paks"
+
+[[layout]]
+find = ["*.pak"]
+take = ["*.pak", "*.ucas", "*.utoc"]
+at = "game:Pal/Content/Paks/~mods"
+
 # An Unreal 5 pak comes with the .utoc and .ucas that share its name; the
 # pak alone carries the priority.
 [[plane]]

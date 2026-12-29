@@ -1,0 +1,71 @@
+schema = 1
+
+# With Made Up Lanterns in the profile, the patch for it installs without
+# being asked for, and loads after the plugin it patches.
+
+[profile]
+name = "patch-with-lanterns"
+mods = ["lanterns", "lights"]
+choices = { lights = { colour = "warm" } }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "lanterns:MadeUpLanterns.esp"
+target = "game:Data/MadeUpLanterns.esp"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "lights:core/MadeUpLights.esp"
+target = "game:Data/MadeUpLights.esp"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "lights:warm/textures/madeup/glow.dds"
+target = "game:Data/textures/madeup/glow.dds"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "lights:patches/MadeUpLights - Lanterns.esp"
+target = "game:Data/MadeUpLights - Lanterns.esp"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["lanterns", "lights"]
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "plugins"
+carrier = "userdata:Plugins.txt"
+write = true
+entries = [
+  "Skyrim.esm",
+  "Update.esm",
+  "Dawnguard.esm",
+  "HearthFires.esm",
+  "Dragonborn.esm",
+  "MadeUpLanterns.esp",
+  "MadeUpLights.esp",
+  "MadeUpLights - Lanterns.esp",
+]
+
+[[expect.file]]
+path = "game:Data/textures/madeup/glow.dds"
+text = "lights:warm/textures/madeup/glow.dds\n"
+
+[[expect.file]]
+path = "userdata:Plugins.txt"
+text = "*MadeUpLanterns.esp\n*MadeUpLights.esp\n*MadeUpLights - Lanterns.esp\n"

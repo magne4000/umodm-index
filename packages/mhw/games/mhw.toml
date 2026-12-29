@@ -23,6 +23,21 @@ nexus = "monsterhunterworld"
 [roots]
 game = "%GAME%"
 
+# The folders of nativePC, shipped without it: the game's own data folders,
+# and the plugins Stracker's Loader loads. Vortex's installers write from
+# nativePC/ too. A loose .ini is a ReShade preset, for the game folder.
+# https://github.com/Ezekial711/MonsterHunterWorldModding/wiki/Basics-of-Using-Custom-Files-Using-the-nativePC-folder
+# https://github.com/Ezekial711/MonsterHunterWorldModding/wiki/Fundamentals-of-Plugin-Writing
+# https://github.com/Nexus-Mods/vortex-games/blob/master/game-monster-hunter-world/index.js
+[[layout]]
+find = ["common/**", "em/**", "npc/**", "pl/**", "sound/**", "wp/**", "plugins/*.dll"]
+at = "game:nativePC"
+
+[[layout]]
+find = ["*.ini"]
+take = ["*.ini"]
+at = "game:"
+
 # A mod's files are laid out from the game folder.
 [[plane]]
 id = "nativepc"

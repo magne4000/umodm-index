@@ -22,6 +22,13 @@ steam_workshop = "261550"
 [roots]
 game = "%GAME%"
 
+# A module is the folder that holds its SubModule.xml. An archive may hold
+# several.
+# https://github.com/BUTR/Bannerlord.LauncherManager/blob/master/src/Bannerlord.LauncherManager/LauncherManagerHandler.Installer.cs
+[[layout]]
+find = ["SubModule.xml"]
+at = "game:Modules/{folder}"
+
 # Each module has a folder of its own, so two modules rarely ship one path;
 # when they do, the manager's order picks the winner, with a dependency
 # before its dependants (SPEC §4).

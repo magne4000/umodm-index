@@ -1,0 +1,52 @@
+schema = 1
+
+# Without Made Up Lanterns, its patch is not offered and does not install.
+
+[profile]
+name = "no-patch-without-lanterns"
+mods = ["lights"]
+choices = { lights = { colour = "cold" } }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "lights:core/MadeUpLights.esp"
+target = "game:Data/MadeUpLights.esp"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "lights:cold/textures/madeup/glow.dds"
+target = "game:Data/textures/madeup/glow.dds"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["lights"]
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "plugins"
+carrier = "userdata:Plugins.txt"
+write = true
+entries = [
+  "Skyrim.esm",
+  "Update.esm",
+  "Dawnguard.esm",
+  "HearthFires.esm",
+  "Dragonborn.esm",
+  "MadeUpLights.esp",
+]
+
+[[expect.file]]
+path = "userdata:Plugins.txt"
+text = "*MadeUpLights.esp\n"

@@ -1,0 +1,11 @@
+schema = 1
+
+# Folders of nativePC without nativePC/ above them. The picture is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/pl/f_equip/pl999_0000/body/mod/madeup.mrl3", to = "game:nativePC/pl/f_equip/pl999_0000/body/mod/madeup.mrl3" },
+  { file = "Made Up/wp/swo/swo999/mod/madeup.mod3", to = "game:nativePC/wp/swo/swo999/mod/madeup.mod3" },
+]
+notes = ["not installed: Made Up/preview.png"]

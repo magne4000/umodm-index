@@ -23,6 +23,15 @@ curseforge = "sims4"
 game = "%GAME%"
 userdata = "%USERDATA%"
 
+# The game loads the .package files of Mods, in folders too, and a .ts4script
+# at most one folder deep: a deeper one is left out. So are the household and
+# lot files some archives ship, which go in the Tray folder, not in Mods.
+# https://github.com/ModOrganizer2/modorganizer-basic_games/blob/master/games/game_sims4.py
+[[layout]]
+find = ["*.package", "*.ts4script"]
+take = ["**.package", "*.ts4script", "*/*.ts4script"]
+at = "userdata:Mods"
+
 # The game records no priority, so the manager's order picks the winner when
 # two mods ship one path.
 [[plane]]

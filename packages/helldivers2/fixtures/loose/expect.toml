@@ -1,0 +1,13 @@
+schema = 1
+
+# A patch and its two sidecars in a wrapper folder. The mod manager's
+# manifest and the picture are left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/0123456789abcdef.patch_0", to = "game:data/0123456789abcdef.patch_0" },
+  { file = "Made Up/0123456789abcdef.patch_0.gpu_resources", to = "game:data/0123456789abcdef.patch_0.gpu_resources" },
+  { file = "Made Up/0123456789abcdef.patch_0.stream", to = "game:data/0123456789abcdef.patch_0.stream" },
+]
+notes = ["not installed: Made Up/icon.png, Made Up/manifest.json"]

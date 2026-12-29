@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+  <moduleName>Made Up Lights</moduleName>
+  <requiredInstallFiles>
+    <folder source="core" destination=""/>
+  </requiredInstallFiles>
+  <installSteps order="Explicit">
+    <installStep name="Main">
+      <optionalFileGroups order="Explicit">
+        <group name="Colour" type="SelectExactlyOne">
+          <plugins order="Explicit">
+            <plugin name="Warm">
+              <description>A yellow glow.</description>
+              <image path="fomod\images\warm.png"/>
+              <files><folder source="warm" destination="Data"/></files>
+              <typeDescriptor><type name="Optional"/></typeDescriptor>
+            </plugin>
+            <plugin name="Cold">
+              <description>A blue glow.</description>
+              <files><folder source="cold" destination="Data"/></files>
+              <typeDescriptor><type name="Optional"/></typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+        <group name="Patches" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="Made Up Lanterns">
+              <description>Makes the lanterns glow too.</description>
+              <files><file source="patches\MadeUpLights - Lanterns.esp" destination="MadeUpLights - Lanterns.esp"/></files>
+              <typeDescriptor>
+                <dependencyType>
+                  <defaultType name="NotUsable"/>
+                  <patterns>
+                    <pattern>
+                      <dependencies><fileDependency file="MadeUpLanterns.esp" state="Active"/></dependencies>
+                      <type name="Recommended"/>
+                    </pattern>
+                  </patterns>
+                </dependencyType>
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+  </installSteps>
+</config>

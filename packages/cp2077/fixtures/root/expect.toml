@@ -1,0 +1,13 @@
+schema = 1
+
+# The game's own folders: every file lands at its path. The readme beside
+# them is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "archive/pc/mod/madeup.archive", to = "game:archive/pc/mod/madeup.archive" },
+  { file = "bin/x64/plugins/cyber_engine_tweaks/mods/madeup/init.lua", to = "game:bin/x64/plugins/cyber_engine_tweaks/mods/madeup/init.lua" },
+  { file = "r6/tweaks/madeup/madeup.yaml", to = "game:r6/tweaks/madeup/madeup.yaml" },
+]
+notes = ["not installed: readme.txt"]

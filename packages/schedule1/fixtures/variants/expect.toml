@@ -1,0 +1,41 @@
+schema = 1
+
+# A build per branch of the game, in a folder each: the user picks. The readme
+# is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+notes = ["not installed: README.md"]
+
+[[mod.group]]
+id = "folders"
+name = "Folders to install"
+at_least_one = "yes"
+
+[[mod.choice]]
+id = "il2cpp"
+name = "IL2CPP"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.choice]]
+id = "mono"
+name = "Mono"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.option]]
+id = "mono"
+when = [{ mono = ["yes"] }]
+files = [
+  { file = "Mono/MadeUp.dll", to = "game:Mods/MadeUp.dll" },
+]
+
+[[mod.option]]
+id = "il2cpp"
+when = [{ il2cpp = ["yes"] }]
+files = [
+  { file = "IL2CPP/MadeUp.dll", to = "game:Mods/MadeUp.dll" },
+]

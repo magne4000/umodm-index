@@ -1,0 +1,13 @@
+schema = 1
+
+# A plugin, its archive and loose meshes in a wrapper folder: they go to
+# Data. The readme is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/MadeUp - Main.ba2", to = "game:Data/MadeUp - Main.ba2" },
+  { file = "Made Up/MadeUp.esm", to = "game:Data/MadeUp.esm" },
+  { file = "Made Up/geometries/madeup.mesh", to = "game:Data/geometries/madeup.mesh" },
+]
+notes = ["not installed: Made Up/readme.txt"]

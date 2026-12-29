@@ -1,0 +1,12 @@
+schema = 1
+
+# A mod with an install.xml, in a wrapper folder: its folder goes to lml/
+# whole. The readme beside it is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up 1.0/MadeUpHat/install.xml", to = "game:lml/MadeUpHat/install.xml" },
+  { file = "Made Up 1.0/MadeUpHat/stream/madeup.ytd", to = "game:lml/MadeUpHat/stream/madeup.ytd" },
+]
+notes = ["not installed: Made Up 1.0/readme.txt"]

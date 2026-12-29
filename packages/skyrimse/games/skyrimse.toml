@@ -11,6 +11,7 @@ schema = 1
 id = "skyrimse"
 title = "Skyrim Special Edition"
 family = "gamebryo"
+exe = "SkyrimSE.exe"
 
 [stores]
 steam = "489830"
@@ -21,6 +22,36 @@ nexus = "skyrimspecialedition"
 [roots]
 game = "%GAME%"
 userdata = "%USERDATA%"
+
+# What a mod's files look like: a plugin, an archive, or a folder of Data/.
+# Mod Organizer 2 looks for the same names, Vortex for lodsettings/ and
+# lsdata/ too, and Nexus Mod Manager for seq/.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/skyrimse/skyrimsemoddatachecker.h
+# https://github.com/Nexus-Mods/Vortex/blob/master/src/renderer/src/extensions/installer_fomod_shared/utils/gameSupport.ts
+# https://github.com/Nexus-Mods/Nexus-Mod-Manager/blob/master/Game%20Modes/Definitions/SkyrimSE/game.json
+[[layout]]
+find = [
+  "*.esp", "*.esm", "*.esl", "*.bsa",
+  "fonts/**", "interface/**", "menus/**", "meshes/**", "music/**",
+  "scripts/**", "shaders/**", "sound/**", "strings/**", "textures/**",
+  "trees/**", "video/**", "facegen/**", "materials/**", "skse/**",
+  "distantlod/**", "asi/**", "Tools/**", "MCM/**", "distantland/**",
+  "mits/**", "dllplugins/**", "CalienteTools/**", "NetScriptFramework/**",
+  "shadersfx/**", "Nemesis_Engine/**", "Platform/**", "grass/**",
+  "LightPlacer/**", "mainmenuwallpapers/**", "MainMenuVideo/**",
+  "PBRMaterialObjects/**", "PBRNifPatcher/**", "PBRTextureSets/**",
+  "Pandora_Engine/**",
+  "lodsettings/**", "lsdata/**", "seq/**",
+]
+at = "game:Data"
+
+# These settings files are mods on their own too, but say nothing of what
+# lies beside them: an ENB preset, for one, has .ini files and goes in the
+# game folder.
+[[layout]]
+find = ["*.ini", "*.modgroups"]
+take = ["*.ini", "*.modgroups"]
+at = "game:Data"
 
 [[plane]]
 id = "content"

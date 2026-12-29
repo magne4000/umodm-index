@@ -1,0 +1,13 @@
+schema = 1
+
+# A DLL mod, which the package's format does not claim: its folder goes into
+# the mod folder, where ModEngine2's config lists the DLL from. The readme
+# beside it is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUpDll/madeup.dll", to = "game:Game/mod/MadeUpDll/madeup.dll" },
+  { file = "MadeUpDll/madeup.ini", to = "game:Game/mod/MadeUpDll/madeup.ini" },
+]
+notes = ["not installed: readme.txt"]

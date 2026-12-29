@@ -22,6 +22,20 @@ nexus = "helldivers2"
 [roots]
 game = "%GAME%"
 
+# A mod's patches and their .gpu_resources and .stream files, named after the
+# sixteen hex digits of the archive they patch. Folders of patches side by
+# side are variants: the user picks. A .dl_bin replaces a file of data/game.
+# https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-helldivers2/index.js
+[[layout]]
+find = ["????????????????.patch_*"]
+take = ["????????????????.patch_*"]
+at = "game:data"
+
+[[layout]]
+find = ["*.dl_bin"]
+take = ["*.dl_bin"]
+at = "game:data/game"
+
 # Two mods that ship one patch name are one file twice: the plan refuses the
 # pair, and one of them needs the next free number. The plan states the
 # order the names give.

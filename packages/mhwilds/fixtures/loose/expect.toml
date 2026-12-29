@@ -1,0 +1,15 @@
+schema = 1
+
+# A mod of all three shapes: loose game files, a pak, and a script beside
+# them, which goes to REFramework's autorun folder. The pak keeps its path
+# from the wrapper folder, and the install contract places it in pak_mods. The
+# picture is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/madeup.lua", to = "game:reframework/autorun/madeup.lua" },
+  { file = "Made Up/madeup.pak", to = "madeup.pak" },
+  { file = "Made Up/natives/STM/madeup.tex.241106027", to = "game:natives/STM/madeup.tex.241106027" },
+]
+notes = ["not installed: Made Up/preview.png"]

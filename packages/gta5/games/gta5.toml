@@ -20,6 +20,21 @@ steam = "3240220"
 [roots]
 game = "%GAME%"
 
+# An add-on pack is the folder that holds its dlc.rpf, and the game knows the
+# pack by that folder's name. An edited archive ships at its path in the game,
+# from update/ or x64/. An archive at no such path is left out: nothing says
+# which shipped one it replaces.
+# https://github.com/Nexus-Mods/game-gta5/blob/master/src/shared/installer.ts
+[[layout]]
+find = ["dlc.rpf"]
+take = ["**.rpf"]
+at = "game:mods/update/x64/dlcpacks/{folder}"
+
+[[layout]]
+find = ["update/**.rpf", "x64/**.rpf"]
+take = ["update/**.rpf", "x64/**.rpf"]
+at = "game:mods"
+
 # A mod ships whole archives, edited copies of the shipped ones. No file
 # records an order: when two mods ship one archive, the manager's order picks
 # the copy the game reads, and the other mod's edits are lost.

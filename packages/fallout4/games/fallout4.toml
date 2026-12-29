@@ -11,6 +11,7 @@ schema = 1
 id = "fallout4"
 title = "Fallout 4"
 family = "gamebryo"
+exe = "Fallout4.exe"
 
 [stores]
 steam = "377160"
@@ -21,6 +22,32 @@ nexus = "fallout4"
 [roots]
 game = "%GAME%"
 userdata = "%USERDATA%"
+
+# What a mod's files look like: a plugin, an archive, or a folder of Data/.
+# Mod Organizer 2 looks for the same names, and Vortex for the last six
+# folders too.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/fallout4/fallout4moddatachecker.h
+# https://github.com/Nexus-Mods/Vortex/blob/master/src/renderer/src/extensions/installer_fomod_shared/utils/gameSupport.ts
+[[layout]]
+find = [
+  "*.esp", "*.esm", "*.esl", "*.ba2", "*.csg", "*.cdx",
+  "interface/**", "meshes/**", "music/**", "scripts/**", "sound/**",
+  "strings/**", "textures/**", "trees/**", "video/**", "materials/**",
+  "f4se/**", "distantlod/**", "asi/**", "Tools/**", "MCM/**",
+  "distantland/**", "mits/**", "dllplugins/**", "CalienteTools/**",
+  "shadersfx/**", "aaf/**",
+  "shaders/**", "fonts/**", "facegen/**", "menus/**", "lodsettings/**",
+  "lsdata/**",
+]
+at = "game:Data"
+
+# These settings files are mods on their own too, but say nothing of what
+# lies beside them: an ENB preset, for one, has .ini files and goes in the
+# game folder.
+[[layout]]
+find = ["*.ini", "*.modgroups"]
+take = ["*.ini", "*.modgroups"]
+at = "game:Data"
 
 [[plane]]
 id = "content"

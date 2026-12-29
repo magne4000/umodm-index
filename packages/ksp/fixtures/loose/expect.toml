@@ -1,0 +1,12 @@
+schema = 1
+
+# A mod's folder without GameData/ above it, in a wrapper folder. The source
+# code and the readme beside it are left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp-1.0/MadeUpParts/Parts/tank.cfg", to = "instance:GameData/MadeUpParts/Parts/tank.cfg" },
+  { file = "MadeUp-1.0/MadeUpParts/Plugins/MadeUp.dll", to = "instance:GameData/MadeUpParts/Plugins/MadeUp.dll" },
+]
+notes = ["not installed: MadeUp-1.0/Source/, MadeUp-1.0/readme.txt"]

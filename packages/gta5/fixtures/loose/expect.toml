@@ -1,0 +1,11 @@
+schema = 1
+
+# An add-on pack: its folder's name is the pack's, so it is kept. The readme in
+# it and the instructions beside it are left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "madeupcar/dlc.rpf", to = "game:mods/update/x64/dlcpacks/madeupcar/dlc.rpf" },
+]
+notes = ["not installed: install.txt, madeupcar/readme.txt"]

@@ -1,0 +1,10 @@
+schema = 1
+
+# Module Manager's DLL goes to GameData itself. The readme is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "ModuleManager.0.0.1.dll", to = "instance:GameData/ModuleManager.0.0.1.dll" },
+]
+notes = ["not installed: readme.txt"]

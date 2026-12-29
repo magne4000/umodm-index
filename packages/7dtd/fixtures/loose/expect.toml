@@ -1,0 +1,14 @@
+schema = 1
+
+# Two modlets in one archive, inside a wrapper folder. Each keeps its own
+# folder's name, which is its place in the game's load order. The readme
+# beside them is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp Pack/0-MadeUpCore/Config/items.xml", to = "game:Mods/0-MadeUpCore/Config/items.xml" },
+  { file = "MadeUp Pack/0-MadeUpCore/ModInfo.xml", to = "game:Mods/0-MadeUpCore/ModInfo.xml" },
+  { file = "MadeUp Pack/MadeUpTools/ModInfo.xml", to = "game:Mods/MadeUpTools/ModInfo.xml" },
+]
+notes = ["not installed: MadeUp Pack/readme.txt"]

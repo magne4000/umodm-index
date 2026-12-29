@@ -1,0 +1,41 @@
+schema = 1
+
+# A Workshop item with a build of the mod per tModLoader version: the user
+# picks one. The item's own file is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+notes = ["not installed: workshop.json"]
+
+[[mod.group]]
+id = "folders"
+name = "Folders to install"
+at_least_one = "yes"
+
+[[mod.choice]]
+id = "2023-6"
+name = "2023.6"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.choice]]
+id = "2024-5"
+name = "2024.5"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.option]]
+id = "2024-5"
+when = [{ 2024-5 = ["yes"] }]
+files = [
+  { file = "2024.5/MadeUpMod.tmod", to = "instance:Mods/MadeUpMod.tmod" },
+]
+
+[[mod.option]]
+id = "2023-6"
+when = [{ 2023-6 = ["yes"] }]
+files = [
+  { file = "2023.6/MadeUpMod.tmod", to = "instance:Mods/MadeUpMod.tmod" },
+]

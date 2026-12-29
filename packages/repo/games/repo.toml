@@ -28,6 +28,20 @@ place = [
   { glob = "**", at = "plane" },
 ]
 
+# A Thunderstore package holds BepInEx's folders without BepInEx/ above them,
+# or the plugin itself, which gets a folder of its own. REPOLib loads any
+# .repobundle under plugins/, so a mod may be one alone.
+# https://github.com/ebkr/r2modmanPlus/wiki/Structuring-your-Thunderstore-package
+# https://repomods.com/apis/repolib/api/bundles.html
+[[layout]]
+find = ["plugins/**", "patchers/**", "config/**"]
+take = ["plugins/**", "patchers/**", "config/**"]
+at = "game:BepInEx"
+
+[[layout]]
+find = ["*.dll", "*.repobundle"]
+at = "game:BepInEx/plugins/{folder}"
+
 # Each plugin has a folder of its own, so two mods rarely ship one path; when
 # they do, the manager's order picks the winner.
 [[plane]]

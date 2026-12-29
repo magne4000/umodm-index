@@ -1,0 +1,14 @@
+schema = 1
+
+# An older mod without an install.xml: a stream/ folder, a folder of the
+# game's archives, and a loose asset. Each goes to the folder of lml/ that LML
+# reads it from. The readme is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/madeup_b.ydd", to = "game:lml/stream/madeup_b.ydd" },
+  { file = "Made Up/stream/madeup_a.ytd", to = "game:lml/stream/madeup_a.ytd" },
+  { file = "Made Up/update_1/x64/madeup.ymt", to = "game:lml/replace/update_1/x64/madeup.ymt" },
+]
+notes = ["not installed: Made Up/readme.txt"]

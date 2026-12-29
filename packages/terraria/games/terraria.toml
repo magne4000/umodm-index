@@ -26,6 +26,15 @@ instance = "%INSTANCE%"
 dir = "tModLoader"
 base = { game = "1.4.4", loader = "tmodloader" }
 
+# tModLoader reads the .tmod files at the top of its Mods folder. A Workshop
+# item holds a folder per tModLoader version, each with its build of the mod:
+# the user picks one.
+# https://github.com/tModLoader/tModLoader/blob/1.4.4/patches/tModLoader/Terraria/ModLoader/Core/ModOrganizer.cs
+[[layout]]
+find = ["*.tmod"]
+take = ["*.tmod"]
+at = "instance:Mods"
+
 # A mod is one file named after it: two mods that ship one name are one mod
 # twice, and the plan refuses the pair.
 [[plane]]

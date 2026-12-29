@@ -1,0 +1,41 @@
+schema = 1
+
+# Two colours of one mod, whose patches share a name: the user picks. The
+# manifest is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+notes = ["not installed: manifest.json"]
+
+[[mod.group]]
+id = "folders"
+name = "Folders to install"
+at_least_one = "yes"
+
+[[mod.choice]]
+id = "blue"
+name = "Blue"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.choice]]
+id = "red"
+name = "Red"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.option]]
+id = "red"
+when = [{ red = ["yes"] }]
+files = [
+  { file = "Red/0123456789abcdef.patch_0", to = "game:data/0123456789abcdef.patch_0" },
+]
+
+[[mod.option]]
+id = "blue"
+when = [{ blue = ["yes"] }]
+files = [
+  { file = "Blue/0123456789abcdef.patch_0", to = "game:data/0123456789abcdef.patch_0" },
+]

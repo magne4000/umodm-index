@@ -21,6 +21,12 @@ nexus = "7daystodie"
 [roots]
 game = "%GAME%"
 
+# The game loads a folder of Mods only when it holds a ModInfo.xml.
+# https://7daystodie.fandom.com/wiki/Mod_Structure
+[[layout]]
+find = ["ModInfo.xml"]
+at = "game:Mods/{folder}"
+
 [[plane]]
 id = "mods"
 substance = "content"

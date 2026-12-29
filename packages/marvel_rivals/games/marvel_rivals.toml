@@ -22,12 +22,26 @@ steam = "2767030"
 [roots]
 game = "%GAME%"
 
-# An Unreal 5 pak comes with the .utoc and .ucas that share its name; the
-# pak alone carries the priority.
+# ~mods/ as it lies under Paks, and loose paks, which go there.
+# https://www.nexusmods.com/marvelrivals/articles/95
+[[layout]]
+find = ["~mods/**", "LogicMods/**"]
+take = ["~mods/**", "LogicMods/**"]
+at = "game:MarvelGame/Marvel/Content/Paks"
+
+[[layout]]
+find = ["*.pak"]
+take = ["*.pak", "*.ucas", "*.utoc"]
+at = "game:MarvelGame/Marvel/Content/Paks/~mods"
+
+# The game itself lies in MarvelGame/, beside its launcher. An Unreal 5 pak
+# comes with the .utoc and .ucas that share its name; the pak alone carries
+# the priority.
+# https://modding.wiki/en/marvelrivals/modding-info
 [[plane]]
 id = "paks"
 substance = "archive"
-root = "game:MarvelRivals/Content/Paks"
+root = "game:MarvelGame/Marvel/Content/Paks"
 collision = "error"
 install = ["raw_layout"]
 order = "name"

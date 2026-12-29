@@ -1,0 +1,14 @@
+schema = 1
+
+# Loose files in a wrapper folder: the archive and its .xl go where the game
+# loads archives, the redscript file to a folder named after the wrapper. The
+# picture is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp Jacket/madeup.reds", to = "game:r6/scripts/MadeUp Jacket/madeup.reds" },
+  { file = "MadeUp Jacket/madeup_jacket.archive", to = "game:archive/pc/mod/madeup_jacket.archive" },
+  { file = "MadeUp Jacket/madeup_jacket.archive.xl", to = "game:archive/pc/mod/madeup_jacket.archive.xl" },
+]
+notes = ["not installed: MadeUp Jacket/preview.png"]

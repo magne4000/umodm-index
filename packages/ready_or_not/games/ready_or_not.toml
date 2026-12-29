@@ -20,6 +20,19 @@ nexus = "readyornot"
 [roots]
 game = "%GAME%"
 
+# ~mods/ and LogicMods/ as they lie under Paks, and loose paks, which go to
+# ~mods.
+# https://github.com/BeYkeRYkt/vortex_readyornot_extension/blob/main/index.js
+[[layout]]
+find = ["~mods/**", "LogicMods/**"]
+take = ["~mods/**", "LogicMods/**"]
+at = "game:ReadyOrNot/Content/Paks"
+
+[[layout]]
+find = ["*.pak"]
+take = ["*.pak", "*.ucas", "*.utoc"]
+at = "game:ReadyOrNot/Content/Paks/~mods"
+
 [[plane]]
 id = "paks"
 substance = "archive"

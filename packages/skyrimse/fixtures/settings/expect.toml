@@ -1,0 +1,11 @@
+schema = 1
+
+# A settings file alone is a mod. The files of an ENB preset beside it go in
+# the game folder, not in Data: they are left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp_DISTR.ini", to = "game:Data/MadeUp_DISTR.ini" },
+]
+notes = ["not installed: d3d11.dll, enbseries/"]

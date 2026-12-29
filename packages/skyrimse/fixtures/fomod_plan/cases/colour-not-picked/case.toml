@@ -1,0 +1,23 @@
+schema = 1
+
+# The author recommends no colour, so nothing installs until the user picks
+# one: the plan is refused, and its finding holds the question and its
+# answers.
+
+[profile]
+name = "colour-not-picked"
+mods = ["lanterns", "lights"]
+
+[expect]
+status = "refused"
+reason = "lights: pick one for Colour: colour=warm (Warm), colour=cold (Cold)"
+
+[[expect.finding]]
+status = "choice_needed"
+severity = "error"
+mod = "lights"
+question = { id = "colour", name = "Colour", answers = [
+  { choice = "colour", value = "warm", name = "Warm", about = "A yellow glow." },
+  { choice = "colour", value = "cold", name = "Cold", about = "A blue glow." },
+] }
+note = "nothing installs until the colour is picked"

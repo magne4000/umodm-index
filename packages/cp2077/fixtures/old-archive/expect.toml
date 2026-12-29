@@ -1,0 +1,11 @@
+schema = 1
+
+# An archive at archive/pc/patch, where old versions of the game loaded it:
+# it goes to archive/pc/mod. The readme is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "archive/pc/patch/madeup.archive", to = "game:archive/pc/mod/madeup.archive" },
+]
+notes = ["not installed: readme.txt"]

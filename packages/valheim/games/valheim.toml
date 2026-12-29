@@ -28,6 +28,30 @@ place = [
   { glob = "**", at = "plane" },
 ]
 
+# A package holds BepInEx's folders without BepInEx/ above them, the texture
+# folder of the Custom Textures plugin, a config, or a plugin, which gets a
+# folder of its own.
+# https://github.com/ebkr/r2modmanPlus/wiki/Structuring-your-Thunderstore-package
+# https://github.com/ModOrganizer2/modorganizer-basic_games/blob/master/games/game_valheim.py
+[[layout]]
+find = ["plugins/**", "patchers/**", "config/**"]
+take = ["plugins/**", "patchers/**", "config/**"]
+at = "game:BepInEx"
+
+[[layout]]
+find = ["CustomTextures/**"]
+take = ["CustomTextures/**"]
+at = "game:BepInEx/plugins"
+
+[[layout]]
+find = ["*.cfg"]
+take = ["*.cfg"]
+at = "game:BepInEx/config"
+
+[[layout]]
+find = ["*.dll"]
+at = "game:BepInEx/plugins/{folder}"
+
 # Each plugin has a folder of its own, so two mods rarely ship one path; when
 # they do, the manager's order picks the winner.
 [[plane]]

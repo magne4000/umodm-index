@@ -1,0 +1,13 @@
+schema = 1
+
+# Edited archives at their paths in the game, without mods/ above them. The
+# loose texture beside them says nothing of the archive it goes in, and is
+# left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/update/update.rpf", to = "game:mods/update/update.rpf" },
+  { file = "Made Up/x64/levels/gta5/madeup.rpf", to = "game:mods/x64/levels/gta5/madeup.rpf" },
+]
+notes = ["not installed: Made Up/madeup.ytd"]

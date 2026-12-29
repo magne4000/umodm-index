@@ -1,0 +1,12 @@
+schema = 1
+
+# A Thunderstore package of one assembly: it goes to Mods, and its config to
+# UserData. The files the package's page shows are left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp.cfg", to = "game:UserData/MadeUp.cfg" },
+  { file = "MadeUp.dll", to = "game:Mods/MadeUp.dll" },
+]
+notes = ["not installed: CHANGELOG.md, README.md, icon.png, manifest.json"]

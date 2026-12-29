@@ -1,0 +1,13 @@
+schema = 1
+
+# A REDmod mod shipped without mods/ above it: its folder goes there whole.
+# The readme beside the folder is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUpRed/archives/madeup.archive", to = "game:mods/MadeUpRed/archives/madeup.archive" },
+  { file = "MadeUpRed/info.json", to = "game:mods/MadeUpRed/info.json" },
+  { file = "MadeUpRed/scripts/madeup.ws", to = "game:mods/MadeUpRed/scripts/madeup.ws" },
+]
+notes = ["not installed: readme.txt"]

@@ -39,6 +39,20 @@ place = [
   { glob = "*.pak", at = "numbered", name = "re_chunk_000.pak.patch_{n}.pak", digits = 3 },
 ]
 
+# REFramework's folders without reframework/ above them, and loose scripts,
+# which it runs from reframework/autorun.
+# https://github.com/praydog/REFramework/blob/master/src/mods/ScriptRunner.cpp
+# https://github.com/praydog/REFramework/blob/master/src/mods/PluginLoader.cpp
+[[layout]]
+find = ["autorun/**", "plugins/*.dll"]
+take = ["autorun/**", "plugins/**", "data/**"]
+at = "game:reframework"
+
+[[layout]]
+find = ["*.lua"]
+take = ["**.lua"]
+at = "game:reframework/autorun"
+
 # The mod paks, beside the game's own: their numbers are their order.
 [[plane]]
 id = "paks"
