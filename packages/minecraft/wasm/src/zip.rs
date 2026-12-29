@@ -83,7 +83,10 @@ pub fn entries(file: &Ranges<'_>) -> Result<Vec<Entry>, Unread> {
     let mut entries = Vec::with_capacity(usize::from(count));
     let mut at = 0;
     for _ in 0..count {
-        if !table.get(at..).is_some_and(|rest| rest.starts_with(b"PK\x01\x02")) {
+        if !table
+            .get(at..)
+            .is_some_and(|rest| rest.starts_with(b"PK\x01\x02"))
+        {
             return Err(CUT);
         }
         let length = |field| u16_at(&table, at + field).map(usize::from).ok_or(CUT);

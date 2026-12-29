@@ -18,17 +18,26 @@ const INSIDE: u64 = 192 << 20;
 /// The files that say which loader a jar is for.
 const FABRIC: &str = "fabric.mod.json";
 const QUILT: &str = "quilt.mod.json";
-const OTHERS: [(&str, &str); 2] = [
-    ("META-INF/neoforge.mods.toml", "neoforge"),
-    ("META-INF/mods.toml", "forge"),
+const NEOFORGE: &str = "META-INF/neoforge.mods.toml";
+const FORGE: &str = "META-INF/mods.toml";
+
+const FILES: [(&str, &str); 4] = [
+    (FABRIC, "fabric"),
+    (QUILT, "quilt"),
+    (NEOFORGE, "neoforge"),
+    (FORGE, "forge"),
 ];
+
+const MANIFEST: &str = "META-INF/MANIFEST.MF";
+const JARJAR: &str = "META-INF/jarjar/metadata.json";
 
 /// What one jar declares.
 #[derive(Clone, Debug, Default)]
 pub struct Jar {
     /// The loaders whose files it has.
     loaders: Vec<&'static str>,
-    declared: Option<Declared>,
+    /// The mods it is: several in one jar of Forge or NeoForge.
+    declared: Vec<Declared>,
     /// The mods inside it.
     inside: Vec<Declared>,
     notes: Vec<String>,
@@ -42,8 +51,38 @@ pub fn read(file: &Ranges<'_>) -> Jar {
         Ok(entries) => {
             jar.loaders = loaders(&entries);
             jar.declared = own(file, &entries, &mut jar.notes);
-            if let Some(declared) = &jar.declared {
-                inside(file, &entries, declared, 0, &mut jar.inside, &mut jar.notes);
+            inside(
+                file,
+                &entries,
+                &jar.declared,
+                0,
+                &mut jar.inside,
+                &mut jar.notes,
+            );
+            if jar.loaders.is_empty() {
+                // It only holds others, and runs where they do.
+                let held: BTreeSet<&str> = jar.inside.iter().map(|held| held.loader).collect();
+                jar.loaders = held
+                    .into_iter()
+                    .filter(|loader| !loader.is_empty())
+                    .collect();
+            }
+            // Each loader reads its own file, and what the profile runs is not
+            // known here.
+            let families: BTreeSet<&str> = jar
+                .loaders
+                .iter()
+                .map(|loader| if *loader == "quilt" { "fabric" } else { loader })
+                .collect();
+            if families.len() > 1 {
+                for declared in &mut jar.declared {
+                    declared.depends.clear();
+                    declared.breaks.clear();
+                }
+                jar.notes.push(format!(
+                    "it is made for {}, so umodm does not check what it needs",
+                    jar.loaders.join(" and ")
+                ));
             }
         }
         Err(Unread::Pending) => {}
@@ -54,35 +93,66 @@ pub fn read(file: &Ranges<'_>) -> Jar {
 
 fn loaders(entries: &[Entry]) -> Vec<&'static str> {
     let has = |name: &str| entries.iter().any(|entry| entry.name == name);
-    [(FABRIC, "fabric"), (QUILT, "quilt")]
+    FILES
         .into_iter()
-        .chain(OTHERS)
         .filter(|(file, _)| has(file))
         .map(|(_, loader)| loader)
         .collect()
 }
 
-/// What the jar's own file declares: Fabric's, which Quilt reads too, else
-/// Quilt's.
-fn own(file: &Ranges<'_>, entries: &[Entry], notes: &mut Vec<String>) -> Option<Declared> {
-    for (name, parse) in [
-        (FABRIC, declared::fabric as fn(&[u8]) -> Result<Declared, String>),
-        (QUILT, declared::quilt),
-    ] {
-        let Some(entry) = entries.iter().find(|entry| entry.name == name) else {
+/// What the jar's own file declares: the first there is of Fabric's, which
+/// Quilt reads too, Quilt's, NeoForge's and Forge's. A jar of Forge's or
+/// NeoForge's may have none and only hold others.
+fn own(file: &Ranges<'_>, entries: &[Entry], notes: &mut Vec<String>) -> Vec<Declared> {
+    let get = |name: &str| {
+        let entry = entries.iter().find(|entry| entry.name == name)?;
+        Some(zip::bytes(file, entry))
+    };
+    let jarjar = || match get(JARJAR) {
+        Some(Ok(list)) => declared::jarjar(&list),
+        _ => Vec::new(),
+    };
+    for (name, loader) in FILES {
+        let Some(bytes) = get(name) else {
             continue;
         };
-        let declared = match zip::bytes(file, entry) {
-            Ok(bytes) => parse(&bytes),
-            Err(Unread::Pending) => return None,
+        // Asked for together.
+        let beside = matches!(name, NEOFORGE | FORGE).then(|| (get(MANIFEST), jarjar()));
+        let declared = match bytes {
+            Err(Unread::Pending) => return Vec::new(),
             Err(Unread::Bad(why)) => Err(why.to_owned()),
+            Ok(bytes) => match (name, beside) {
+                (FABRIC, _) => declared::fabric(&bytes).map(|own| vec![own]),
+                (QUILT, _) => declared::quilt(&bytes).map(|own| vec![own]),
+                (_, beside) => {
+                    let (manifest, jars) = beside.unwrap_or_default();
+                    let built = manifest
+                        .and_then(Result::ok)
+                        .and_then(|bytes| declared::manifest(&bytes));
+                    declared::forge(&bytes, built.as_deref()).map(|mut mods| {
+                        mods[0].jars = jars;
+                        mods
+                    })
+                }
+            },
         };
         match declared {
-            Ok(declared) => return Some(declared),
+            Ok(mut declared) => {
+                for own in &mut declared {
+                    own.loader = loader;
+                }
+                return declared;
+            }
             Err(why) => notes.push(format!("umodm did not read its {name}: {why}")),
         }
     }
-    None
+    match jarjar() {
+        jars if jars.is_empty() => Vec::new(),
+        jars => vec![Declared {
+            jars,
+            ..Declared::default()
+        }],
+    }
 }
 
 /// Adds to `found` what the jars `declared` lists declare, and those inside
@@ -90,7 +160,7 @@ fn own(file: &Ranges<'_>, entries: &[Entry], notes: &mut Vec<String>) -> Option<
 fn inside(
     file: &Ranges<'_>,
     entries: &[Entry],
-    declared: &Declared,
+    declared: &[Declared],
     depth: usize,
     found: &mut Vec<Declared>,
     notes: &mut Vec<String>,
@@ -99,8 +169,8 @@ fn inside(
         return;
     }
     let listed: Vec<&Entry> = declared
-        .jars
         .iter()
+        .flat_map(|own| &own.jars)
         .filter_map(|jar| entries.iter().find(|entry| entry.name == *jar))
         .collect();
     if listed.iter().map(|entry| entry.packed()).sum::<u64>() > INSIDE {
@@ -118,10 +188,9 @@ fn inside(
             let Ok(entries) = zip::entries(jar) else {
                 return;
             };
-            if let Some(declared) = own(jar, &entries, &mut Vec::new()) {
-                inside(jar, &entries, &declared, depth + 1, found, notes);
-                found.push(declared);
-            }
+            let declared = own(jar, &entries, &mut Vec::new());
+            inside(jar, &entries, &declared, depth + 1, found, notes);
+            found.extend(declared);
         });
     }
 }
@@ -160,24 +229,24 @@ pub fn compile(jars: Vec<(String, Jar)>) -> Option<Compiled> {
     };
     let single = jars.len() == 1;
     let mut provided = BTreeSet::new();
+    let mut names: BTreeSet<String> = BTreeSet::new();
     for (file, jar) in jars {
         compiled.files.push(file);
         // Several jars run where each of them does.
         if compiled.files.len() == 1 {
             compiled.loaders = jar.loaders;
         } else {
-            compiled.loaders.retain(|loader| jar.loaders.contains(loader));
+            compiled
+                .loaders
+                .retain(|loader| jar.loaders.contains(loader));
         }
         compiled.notes.extend(jar.notes);
-        let Some(own) = jar.declared else {
-            continue;
-        };
-        if single {
-            compiled.id = folder(&format!("{}-{}", own.id, own.version));
-            compiled.name.clone_from(&own.name);
-            compiled.side.clone_from(&own.side);
+        if single && let Some(first) = jar.declared.first() {
+            compiled.id = folder(&format!("{}-{}", first.id, first.version));
+            compiled.name.clone_from(&first.name);
+            compiled.side.clone_from(&first.side);
         }
-        for declared in std::iter::once(&own).chain(&jar.inside) {
+        for declared in jar.declared.iter().chain(&jar.inside) {
             let named = std::iter::once((&declared.id, &declared.version)).chain(
                 declared
                     .provides
@@ -186,6 +255,7 @@ pub fn compile(jars: Vec<(String, Jar)>) -> Option<Compiled> {
             );
             for (id, version) in named {
                 if is_name(id) {
+                    names.insert(id.clone());
                     provided.insert(match numbers(version) {
                         Some(_) if !version.contains(char::is_whitespace) => {
                             format!("{id}@{version}")
@@ -203,9 +273,17 @@ pub fn compile(jars: Vec<(String, Jar)>) -> Option<Compiled> {
                     Asks::This(requirement) => format!("{id}@{requirement}"),
                 })
         };
-        compiled.depends.extend(asked(own.depends));
-        compiled.conflicts.extend(asked(own.breaks));
-        compiled.notes.extend(own.notes);
+        for own in jar.declared {
+            compiled.notes.extend(
+                own.sided
+                    .iter()
+                    .filter(|(id, _)| !names.contains(id))
+                    .map(|(id, side)| format!("on a {side} it also needs {id}")),
+            );
+            compiled.depends.extend(asked(own.depends));
+            compiled.conflicts.extend(asked(own.breaks));
+            compiled.notes.extend(own.notes);
+        }
     }
     compiled.provides = provided.into_iter().collect();
     Some(compiled)
@@ -267,15 +345,22 @@ mod tests {
                 ),
                 ("META-INF/jars/glow.jar", &inner),
                 ("META-INF/jars/lib.jar", &library),
-                ("META-INF/neoforge.mods.toml", b""),
             ],
         );
         assert_eq!(lamps.id, "lamps-1.4.0-beta.1");
-        assert_eq!((lamps.name.as_str(), lamps.side.as_str()), ("Lamps", "client"));
-        assert_eq!(lamps.loaders, ["fabric", "neoforge"]);
+        assert_eq!(
+            (lamps.name.as_str(), lamps.side.as_str()),
+            ("Lamps", "client")
+        );
+        assert_eq!(lamps.loaders, ["fabric"]);
         assert_eq!(
             lamps.provides,
-            ["deep", "glow@2.1.0+a", "lamps@1.4.0-beta.1", "shine@2.1.0+a"]
+            [
+                "deep",
+                "glow@2.1.0+a",
+                "lamps@1.4.0-beta.1",
+                "shine@2.1.0+a"
+            ]
         );
         assert_eq!(
             lamps.depends,
@@ -323,11 +408,123 @@ mod tests {
     }
 
     #[test]
+    fn a_neoforge_mod_gives_each_mod_of_its_jar() {
+        let toml = br#"
+            modLoader = "javafml"
+            loaderVersion = "[4,)"
+            license = "MIT"
+            [[mods]]
+            modId = "lamps"
+            version = "${file.jarVersion}"
+            displayName = "Lamps"
+            description = '''
+            two
+            lines'''
+            [[mods]]
+            modId = "lamps_api"
+            version = "2.0"
+            [[dependencies.lamps]]
+            modId = "neoforge"
+            type = "required"
+            versionRange = "[21.1.80,)"
+            side = "CLIENT"
+            [[dependencies.lamps]]
+            modId = "glow"
+            mandatory = true
+            versionRange = "[1.21-3,1.22)"
+            [[dependencies.lamps]]
+            modId = "maybe"
+            mandatory = false
+            [[dependencies.lamps]]
+            modId = "rust"
+            type = "incompatible"
+            versionRange = "(,2.0)"
+            [[dependencies.lamps]]
+            modId = "menu"
+            type = "required"
+            side = "CLIENT"
+            [[dependencies.lamps]]
+            modId = "shine"
+            type = "required"
+            side = "CLIENT"
+            [[dependencies.lamps_api]]
+            modId = "minecraft"
+            type = "required"
+            versionRange = "[1.21.1]""#;
+        let inner = zip::write(&[(NEOFORGE, b"[[mods]]\nmodId=\"shine\"\nversion=\"3\"")]);
+        let files: [(&str, &[u8]); 4] = [
+            (NEOFORGE, toml),
+            (
+                MANIFEST,
+                b"Manifest-Version: 1.0\r\nImplementation-Version: 1.4.0\r\n",
+            ),
+            (
+                JARJAR,
+                br#"{"jars":[{"path":"META-INF/jarjar/shine.jar"}]}"#,
+            ),
+            ("META-INF/jarjar/shine.jar", &inner),
+        ];
+        let lamps = compiled("lamps.jar", &files);
+        assert_eq!(
+            (lamps.id.as_str(), lamps.name.as_str()),
+            ("lamps-1.4.0", "Lamps")
+        );
+        assert_eq!(lamps.loaders, ["neoforge"]);
+        assert_eq!(lamps.provides, ["lamps@1.4.0", "lamps_api@2.0", "shine@3"]);
+        assert_eq!(
+            lamps.depends,
+            [
+                "neoforge@>=21.1.80",
+                "glow@>=1.21-3 <1.22",
+                "minecraft@=1.21.1"
+            ]
+        );
+        assert_eq!(lamps.conflicts, ["rust@<2.0"]);
+        assert_eq!(lamps.notes, ["on a client it also needs menu"]);
+
+        // For two loaders at once, which one reads it is not known.
+        let mut both = files.to_vec();
+        both.push((
+            FABRIC,
+            br#"{"id":"lamps","version":"1.4.0","depends":{"fabricloader":"*"}}"#,
+        ));
+        let lamps = compiled("lamps.jar", &both);
+        assert_eq!(lamps.loaders, ["fabric", "neoforge"]);
+        assert!(lamps.depends.is_empty() && lamps.conflicts.is_empty());
+        assert_eq!(lamps.notes.len(), 1);
+    }
+
+    #[test]
+    fn a_jar_that_only_holds_others_is_what_they_are() {
+        let inner = zip::write(&[(NEOFORGE, b"[[mods]]\nmodId=\"shine\"\nversion=\"3\"")]);
+        let outer = compiled(
+            "shine-standalone.jar",
+            &[
+                (
+                    JARJAR,
+                    br#"{"jars":[{"path":"META-INF/jarjar/shine.jar"}]}"#,
+                ),
+                ("META-INF/jarjar/shine.jar", &inner),
+            ],
+        );
+        assert_eq!(outer.loaders, ["neoforge"]);
+        assert_eq!(outer.provides, ["shine@3"]);
+        assert!(outer.id.is_empty(), "umodm names it after its file");
+    }
+
+    #[test]
     fn a_jar_says_its_loader_or_nothing() {
-        let forge = compiled("old.jar", &[("META-INF/mods.toml", b"")]);
+        let forge = compiled("old.jar", &[(FORGE, b"")]);
         assert_eq!(forge.loaders, ["forge"]);
         assert!(forge.id.is_empty(), "umodm names it after its file");
-        assert_eq!(compile(vec![("lib.jar".into(), jar(&[("a.class", b"")]))]), None);
+        assert_eq!(
+            forge.notes,
+            ["umodm did not read its META-INF/mods.toml: it names no mod"]
+        );
+        assert_eq!(
+            compile(vec![("lib.jar".into(), jar(&[("a.class", b"")]))]),
+            None
+        );
         let broken = compiled("bad.jar", &[(FABRIC, b"{")]);
         assert_eq!(broken.notes.len(), 1);
         assert_eq!(broken.loaders, ["fabric"]);
@@ -340,9 +537,14 @@ mod tests {
         let inner = zip::write(&[(FABRIC, br#"{"id":"inner","version":"1"}"#)]);
         // Larger than the end record and its comment, so the table is read
         // by itself.
-        let filler: Vec<u8> = (0..200_000u32).flat_map(|n| n.wrapping_mul(2_654_435_761).to_le_bytes()).collect();
+        let filler: Vec<u8> = (0..200_000u32)
+            .flat_map(|n| n.wrapping_mul(2_654_435_761).to_le_bytes())
+            .collect();
         let bytes = zip::write(&[
-            (FABRIC, br#"{"id":"outer","version":"1","jars":[{"file":"i.jar"}]}"#),
+            (
+                FABRIC,
+                br#"{"id":"outer","version":"1","jars":[{"file":"i.jar"}]}"#,
+            ),
             ("i.jar", &inner),
             ("filler", &filler),
         ]);

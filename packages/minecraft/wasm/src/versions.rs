@@ -4,7 +4,8 @@
 //!
 //! Fabric's are `VersionPredicateParser` and `SemanticVersionImpl` of
 //! FabricMC/fabric-loader; Quilt's are RFC 2 of QuiltMC/rfcs
-//! (`0002-quilt.mod.json.md`, "Version specifier").
+//! (`0002-quilt.mod.json.md`, "Version specifier"); Forge's and NeoForge's are
+//! Maven's version ranges.
 
 /// What a constraint asks.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -34,6 +35,47 @@ pub fn requirement<'t>(alternatives: impl IntoIterator<Item = &'t str>, bare: Ba
             Some(Asks::This(bounds)) => any.push(bounds),
             None => {}
         }
+    }
+    if any.is_empty() {
+        Asks::Any
+    } else {
+        Asks::This(any.join(" || "))
+    }
+}
+
+/// The requirement of a Maven version range, as Forge and NeoForge read one:
+/// `[1.21,1.22)`, `[2.0,)`, several of them separated by commas. A version
+/// with no bracket only recommends, and a range umodm does not read asks for
+/// nothing.
+pub fn maven(range: &str) -> Asks {
+    let text: String = range.chars().filter(|c| !c.is_whitespace()).collect();
+    let mut any = Vec::new();
+    let mut rest = text.as_str();
+    while !rest.is_empty() {
+        let Some(end) = rest.find([']', ')']) else {
+            return Asks::Any;
+        };
+        let (first, last) = (&rest[..1], &rest[end..=end]);
+        if !matches!(first, "[" | "(") {
+            return Asks::Any;
+        }
+        let inside = &rest[1..end];
+        let bounds: Vec<String> = match inside.split_once(',') {
+            None => vec![format!("={inside}")],
+            Some((low, high)) => {
+                let low = (!low.is_empty())
+                    .then(|| format!("{}{low}", if first == "[" { ">=" } else { ">" }));
+                let high = (!high.is_empty())
+                    .then(|| format!("{}{high}", if last == "]" { "<=" } else { "<" }));
+                low.into_iter().chain(high).collect()
+            }
+        };
+        let read = |bound: &String| numbers(bound.trim_start_matches(['<', '>', '='])).is_some();
+        if bounds.is_empty() || !bounds.iter().all(read) {
+            return Asks::Any;
+        }
+        any.push(bounds.join(" "));
+        rest = rest[end + 1..].trim_start_matches(',');
     }
     if any.is_empty() {
         Asks::Any
@@ -151,6 +193,23 @@ mod tests {
         assert_eq!(either, this(">=0.6- <0.7- || >=0.8"));
         assert_eq!(requirement(["0.6.x", "*"], Bare::Exactly), Asks::Any);
         assert_eq!(requirement(["junk", "1.0"], Bare::Exactly), this("=1.0"));
+    }
+
+    #[test]
+    fn maven_ranges_become_comparisons() {
+        for (text, asks) in [
+            ("[1.21,1.22)", ">=1.21 <1.22"),
+            ("[ 2.0 , )", ">=2.0"),
+            ("(,1.0]", "<=1.0"),
+            ("(1.0,2.0]", ">1.0 <=2.0"),
+            ("[1.21.1]", "=1.21.1"),
+            ("[1,2),[3.1-beta,)", ">=1 <2 || >=3.1-beta"),
+        ] {
+            assert_eq!(maven(text), this(asks), "{text}");
+        }
+        for text in ["", "*", "1.21", "(,)", "[${version},)", "[1.0"] {
+            assert_eq!(maven(text), Asks::Any, "{text:?}");
+        }
     }
 
     #[test]

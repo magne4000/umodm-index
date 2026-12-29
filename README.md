@@ -20,7 +20,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 
 | Package | Game | Code |
 |---|---|---|
-| `minecraft` | Minecraft Java Edition, on Fabric or Quilt, from the Minecraft Launcher | `jar`, a format that reads what a mod jar and the jars inside it declare to Fabric or Quilt |
+| `minecraft` | Minecraft Java Edition, on Fabric, Quilt, NeoForge or Forge, from the Minecraft Launcher | `jar`, a format that reads what a mod jar and the jars inside it declare to their loader |
 | `stardew` | Stardew Valley | none |
 | `mele` | Mass Effect Legendary Edition | `pcc_merge`, a transform; a stand-in that appends one line per merge until a real merge of cooked packages exists |
 | `skyrimse` | Skyrim Special Edition | none |

@@ -1,16 +1,19 @@
 //! What a mod's own file tells its loader: `fabric.mod.json`
 //! (<https://wiki.fabricmc.net/documentation:fabric_mod_json_spec>, read as
-//! `V1ModMetadataParser` of FabricMC/fabric-loader does) and `quilt.mod.json`
-//! (RFC 2 of QuiltMC/rfcs).
+//! `V1ModMetadataParser` of FabricMC/fabric-loader does), `quilt.mod.json`
+//! (RFC 2 of QuiltMC/rfcs), and the `mods.toml` of Forge and NeoForge.
 
 use serde_json::Value;
 
-use crate::versions::{Asks, Bare, requirement};
+use crate::versions::{Asks, Bare, maven, requirement};
 
 /// A mod as its file declares it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Declared {
+    /// Empty for a jar that only holds others.
     pub id: String,
+    /// The loader that reads its file.
+    pub loader: &'static str,
     pub version: String,
     pub name: String,
     /// `client`, `server`, or empty for both.
@@ -20,6 +23,9 @@ pub struct Declared {
     pub provides: Vec<(String, Option<String>)>,
     pub depends: Vec<(String, Asks)>,
     pub breaks: Vec<(String, Asks)>,
+    /// What it needs on one side only, with that side: umodm's needs hold on
+    /// both.
+    pub sided: Vec<(String, String)>,
     /// The jars inside it.
     pub jars: Vec<String>,
     /// What this could not say in umodm's terms.
@@ -78,6 +84,8 @@ pub fn fabric(bytes: &[u8]) -> Result<Declared, String> {
         return Err("it names no id".to_owned());
     }
     Ok(Declared {
+        loader: "fabric",
+        sided: Vec::new(),
         version: text(&file, "version"),
         name: text(&file, "name"),
         side: side(file.get("environment")),
@@ -151,6 +159,8 @@ pub fn quilt(bytes: &[u8]) -> Result<Declared, String> {
     let depends = asks("depends");
     let breaks = asks("breaks");
     Ok(Declared {
+        loader: "quilt",
+        sided: Vec::new(),
         version: text(loader, "version"),
         name: loader
             .get("metadata")
@@ -184,6 +194,91 @@ pub fn quilt(bytes: &[u8]) -> Result<Declared, String> {
         notes,
         id,
     })
+}
+
+/// Reads the `mods.toml` of Forge or NeoForge
+/// (<https://docs.neoforged.net/docs/gettingstarted/modfiles>), whose jar
+/// carries the version `built`: one declaration per mod, for a jar may hold
+/// several.
+pub fn forge(bytes: &[u8], built: Option<&str>) -> Result<Vec<Declared>, String> {
+    let source = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
+    let source = source.strip_prefix('\u{FEFF}').unwrap_or(source);
+    let file: toml::Table = source.parse().map_err(|error: toml::de::Error| {
+        // Its own text spans lines.
+        error.message().replace('\n', " ")
+    })?;
+    let file = serde_json::to_value(file).map_err(|error| error.to_string())?;
+    let mods = file.get("mods").and_then(Value::as_array);
+    let declared: Vec<Declared> = mods
+        .into_iter()
+        .flatten()
+        .filter(|own| !text(own, "modId").is_empty())
+        .map(|own| {
+            let id = text(own, "modId");
+            let version = match text(own, "version") {
+                version if version.contains("${") => built.unwrap_or_default().to_owned(),
+                version => version,
+            };
+            let mut declared = Declared {
+                name: text(own, "displayName"),
+                version,
+                ..Declared::default()
+            };
+            let needs = file.get("dependencies").and_then(|all| all.get(&id));
+            for need in needs.and_then(Value::as_array).into_iter().flatten() {
+                let on = text(need, "modId");
+                // Forge says `mandatory`, NeoForge `type`.
+                let kind = match need.get("type").and_then(Value::as_str) {
+                    Some(kind) => kind.to_lowercase(),
+                    None if need.get("mandatory") == Some(&Value::Bool(false)) => {
+                        "optional".to_owned()
+                    }
+                    None => "required".to_owned(),
+                };
+                let asked = maven(&text(need, "versionRange"));
+                let sided = text(need, "side").to_lowercase();
+                match kind.as_str() {
+                    // The game and the loader are there on both sides.
+                    "required"
+                        if (sided == "client" || sided == "server")
+                            && !matches!(on.as_str(), "minecraft" | "neoforge" | "forge") =>
+                    {
+                        declared.sided.push((on, sided));
+                    }
+                    "required" => declared.depends.push((on, asked)),
+                    "incompatible" => declared.breaks.push((on, asked)),
+                    _ => {}
+                }
+            }
+            declared.id = id;
+            declared
+        })
+        .collect();
+    if declared.is_empty() {
+        return Err("it names no mod".to_owned());
+    }
+    Ok(declared)
+}
+
+/// The jars inside a Forge or NeoForge mod, by its `META-INF/jarjar/metadata.json`.
+pub fn jarjar(bytes: &[u8]) -> Vec<String> {
+    json(bytes)
+        .ok()
+        .as_ref()
+        .and_then(|file| file.get("jars")?.as_array())
+        .into_iter()
+        .flatten()
+        .map(|jar| text(jar, "path"))
+        .filter(|path| !path.is_empty())
+        .collect()
+}
+
+/// The version a jar's manifest gives it.
+pub fn manifest(bytes: &[u8]) -> Option<String> {
+    String::from_utf8_lossy(bytes)
+        .lines()
+        .find_map(|line| line.strip_prefix("Implementation-Version:"))
+        .map(|version| version.trim().to_owned())
 }
 
 /// The id in `group:id`.

@@ -16,6 +16,8 @@ doctest = false
 miniz_oxide = "0.9.1"
 serde.workspace = true
 serde_json.workspace = true
+# Forge's and NeoForge's mods.toml.
+toml = { version = "0.9", default-features = false, features = ["parse", "serde", "std"] }
 wit-bindgen.workspace = true
 
 # wit-bindgen's macros emit unsafe code: this crate denies it, and allows it

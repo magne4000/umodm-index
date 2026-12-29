@@ -35,6 +35,42 @@ id = "quilt"
 accepts = ["quilt", "fabric"]
 provides = ["minecraft@{game}", "quilt_loader@{loader}", "fabricloader", "mixinextras", "java"]
 
+# These two change the game's own files with programs of their installer, which
+# the player runs once; umodm never does.
+[[instance.loader]]
+id = "neoforge"
+accepts = ["neoforge"]
+provides = ["minecraft@{game}", "neoforge@{loader}", "java"]
+
+# Versions it also stands for, by its own table: `VersionSupportMatrix` of
+# neoforged/FancyModLoader, branches 1.21.1 and 1.21.8.
+[[instance.loader.also]]
+game = "1.21.1"
+provides = ["minecraft@1.21", "neoforge@21.0.166"]
+
+[[instance.loader.also]]
+game = "1.21.8"
+provides = ["minecraft@1.21.7", "neoforge@21.7.26-beta"]
+
+[[instance.loader]]
+id = "forge"
+accepts = ["forge"]
+provides = ["minecraft@{game}", "forge@{loader}", "java"]
+
+# The same table of MinecraftForge/MinecraftForge, branches 1.19.x, 1.20.1 and
+# 1.21.1.
+[[instance.loader.also]]
+game = "1.19.2"
+provides = ["minecraft@1.19.1", "forge@42.0.9"]
+
+[[instance.loader.also]]
+game = "1.20.1"
+provides = ["forge@47.1.79"]
+
+[[instance.loader.also]]
+game = "1.21.1"
+provides = ["minecraft@1.21", "forge@51.0.33"]
+
 # The game alone, for resource packs.
 [[instance.loader]]
 id = "none"

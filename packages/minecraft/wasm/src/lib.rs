@@ -1,8 +1,8 @@
 //! The code of the `minecraft` package: the `jar` format, which reads what a
 //! mod's jar declares to its loader, so a plan can tell what the loader
 //! would refuse at launch. It reads the jar by range: its table, its
-//! `fabric.mod.json` or `quilt.mod.json`, and the jars inside it that hold
-//! mods of their own.
+//! `fabric.mod.json`, `quilt.mod.json` or `mods.toml`, and the jars inside it
+//! that hold mods of their own.
 
 use std::cell::RefCell;
 use std::sync::Once;
