@@ -55,3 +55,13 @@ files = [
   { file = "overrides/saves/World/level.dat", to = "instance:saves/World/level.dat" },
   { file = "overrides/shaderpacks/Reimagined.zip.txt", to = "instance:shaderpacks/Reimagined.zip.txt" },
 ]
+
+# As their jars declare them: what they need of the game and the loader.
+[[mod]]
+id = "newer"
+name = "Newer"
+contract = "minecraft/jar"
+files = ["newer.jar"]
+loaders = ["fabric"]
+provides = "newer@1.0"
+depends = ["minecraft@>=1.21.4 <1.22-", "fabricloader@>=0.16"]

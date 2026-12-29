@@ -23,14 +23,17 @@ dir = "survival"
 base = { game = "1.21.1", loader = "fabric@0.16.9" }
 launcher = "minecraft"
 
+# What a base itself is to the mods that need it, by the names they use.
 [[instance.loader]]
 id = "fabric"
 accepts = ["fabric"]
+provides = ["minecraft@{game}", "fabricloader@{loader}", "mixinextras", "java"]
 
 # Quilt runs Fabric's mods too.
 [[instance.loader]]
 id = "quilt"
 accepts = ["quilt", "fabric"]
+provides = ["minecraft@{game}", "quilt_loader@{loader}", "fabricloader", "mixinextras", "java"]
 
 # The game alone, for resource packs.
 [[instance.loader]]
@@ -44,7 +47,7 @@ id = "mods"
 substance = "content"
 root = "instance:mods"
 collision = "override"
-install = ["jar"]
+install = ["jar", "minecraft/jar"]
 order = "manager"
 carrier = "profile"
 write = false
@@ -111,6 +114,10 @@ route = [
   { glob = "global_packs/**", as = "link" },
   { glob = "**", as = "copy_once" },
 ]
+
+[[install]]
+id = "minecraft/jar"
+place = [{ glob = "*.jar", at = "plane" }]
 
 [[install]]
 id = "resourcepack"

@@ -1,0 +1,24 @@
+[package]
+name = "umodm-package-minecraft"
+description = "The code of the minecraft package: the jar format, which reads what a mod's jar declares to its loader."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+# A jar is a zip, whose entries are deflated. MIT OR Zlib OR Apache-2.0, pure
+# Rust.
+miniz_oxide = "0.9.1"
+serde.workspace = true
+serde_json.workspace = true
+wit-bindgen.workspace = true
+
+# wit-bindgen's macros emit unsafe code: this crate denies it, and allows it
+# only in the generated bindings.
+[lints.rust]
+unsafe_code = "deny"

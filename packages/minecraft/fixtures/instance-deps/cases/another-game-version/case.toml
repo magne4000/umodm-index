@@ -1,0 +1,19 @@
+schema = 1
+
+# The mod says which game versions it loads on: Fabric would stop the game at
+# launch, so the plan is refused first.
+
+[profile]
+name = "another-game-version"
+mods = ["newer"]
+base = { game = "1.21.1", loader = "fabric@0.16.9" }
+
+[expect]
+status = "refused"
+reason = "unresolved dependency minecraft@>=1.21.4 <1.22- required by newer"
+
+[[expect.finding]]
+status = "missing_dependency"
+severity = "error"
+mod = "newer"
+note = "the base provides minecraft@1.21.1, not minecraft@>=1.21.4 <1.22-"

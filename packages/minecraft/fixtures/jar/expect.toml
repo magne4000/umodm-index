@@ -1,0 +1,19 @@
+schema = 1
+
+# A made-up Fabric mod with another inside it. Its constraints become umodm's:
+# `~1.21.1` is up to the first preview of 1.22, a list is one of several.
+[[mod]]
+id = "lamps-1.4.0+1.21.1"
+name = "Lamps"
+side = "client"
+contract = "minecraft/jar"
+files = ["lamps-1.4.0.jar"]
+loaders = ["fabric"]
+provides = ["glow@2.1.0", "lamps@1.4.0+1.21.1"]
+depends = [
+  "fabric-api",
+  "fabricloader@>=0.16",
+  "minecraft@>=1.21.1 <1.22-",
+  "shine@>=0.6- <0.7- || >=0.8",
+]
+conflicts = ["dimmer@<2"]
