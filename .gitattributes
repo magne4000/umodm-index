@@ -1,0 +1,2 @@
+# Text files keep LF on Windows too: a package's hash is that of its bytes.
+* text=auto eol=lf
