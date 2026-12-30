@@ -8,7 +8,8 @@ schema = 1
 # and archive it places a time after the ones before it; the game's own keep
 # theirs, and undo gives a replaced one its own back. A loose file is read
 # instead of an archive's only when it is newer than the archive. MWSE is a
-# loader that hooks into the game: the manager checks it, never deploys it.
+# loader that hooks into the game through MGE XE: umodm installs both for the
+# mods that need them.
 # https://github.com/Ortham/libloadorder/blob/master/doc/src/load_order_mechanisms.md
 # https://en.uesp.net/wiki/Morrowind_Mod:BSA_File_Format
 
@@ -106,12 +107,89 @@ file_times = true
 writer = "ini_list"
 writer_params = { section = "Archives", key = "Archive {n}", skip = ["Morrowind.bsa"], encoding = "ansi" }
 
-# MGE XE loads it. Its updater puts MWSE.dll beside the game.
-# https://mwse.github.io/MWSE
+# What the player sets in MGE XE's own program: it follows the profile, as a
+# mod's settings do.
+[[plane]]
+id = "mge_config"
+substance = "data"
+root = "game:mge3/MGE.ini"
+collision = "copy_once"
+
+# MWSE runs the Lua mods of Data Files/MWSE. Its authors publish it as one
+# release on GitHub whose file is replaced several times a week, the one its own
+# updater takes.
+# https://mwse.github.io/MWSE/#installation
+# https://github.com/MWSE/MWSE/releases/tag/build-automatic
+# A glob that starts with ** is for folders where mods have files too.
 [[hook]]
 id = "mwse"
+name = "MWSE"
 kind = "script_extender"
-requires = "MWSE.dll"
+class = "managed"
+needed_by = ["Data Files/MWSE/**"]
+files = [
+  "MWSE.dll",
+  "lua51.dll",
+  "libcrypto-1_1.dll",
+  "libssl-1_1.dll",
+  "Data Files/MWSE/core/**",
+  "**/MWSE/lib/**",
+  "Data Files/Meshes/mwse/**",
+  "Data Files/Textures/mwse/**",
+]
+writes = ["MWSE.log"]
+fetch = { source = "github", project = "MWSE/MWSE", file = "mwse.zip", rolling = true }
+provides = ["nexus/45468"]
+
+# MGE XE, which loads MWSE as the game starts, and gives the game distant land
+# and shaders. It loads nothing while its settings are missing, which its own
+# program, MGEXEgui.exe, writes: a line that has it load MWSE, its default, is
+# enough, and what the player sets there stays.
+# https://github.com/Hrnchamd/MGE-XE/blob/master/src/main.cpp
+# https://github.com/Hrnchamd/MGE-XE/blob/master/src/mge/configuration.cpp
+# https://www.nexusmods.com/morrowind/mods/41102?tab=files
+[[hook]]
+id = "mge_xe"
+name = "MGE XE"
+kind = "graphics_extender"
+class = "managed"
+needed_by = [
+  "Data Files/MWSE/**",
+  "Data Files/shaders/XEshaders/**",
+  "Data Files/distantland/**",
+]
+files = [
+  "d3d8.dll",
+  "dinput8.dll",
+  "MGEXEgui.exe",
+  "SlimDX.dll",
+  "mge3/**",
+  "Data Files/shaders/core/**",
+  "Data Files/shaders/core-mods/**",
+  "Data Files/textures/MGE/**",
+  "Data Files/MWSE/mods/MGE XE Options/**",
+  "**/shaders/XEshaders/**",
+  "**_dist.nif",
+]
+settings = [
+  { file = "mge3/MGE.ini", op = "ini", expr = "[Misc] Internal MWSE Disabled=False" },
+]
+writes = ["mgeXE.log"]
+fetch = { source = "nexus", project = "41102", file = "MGE XE Manual Install*" }
+provides = ["nexus/41102", "nexus/45468"]
+
+# MWSE says at the start that it does not work without the Morrowind Code Patch,
+# a program that changes the game's own, which umodm does not run: its folder
+# tells that it did.
+# https://mwse.github.io/MWSE/#installation
+[[hook]]
+id = "code_patch"
+name = "Morrowind Code Patch"
+kind = "patch"
+class = "verified"
+requires = "mcpatch/installed"
+page = "https://www.nexusmods.com/morrowind/mods/19510"
+needed_by = ["Data Files/MWSE/**"]
 
 [verify]
 mode = "static"

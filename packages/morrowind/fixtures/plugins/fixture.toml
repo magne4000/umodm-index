@@ -10,7 +10,6 @@ files = [
   "Data Files/Morrowind.esm",
   "Data Files/Tribunal.bsa",
   "Data Files/Tribunal.esm",
-  "MWSE.dll",
   "Morrowind.exe",
   "Morrowind.ini",
 ]
@@ -23,10 +22,6 @@ files = [
 
 [bytes]
 "tree:Morrowind.ini" = "Morrowind.ini"
-
-[[hook]]
-id = "mwse"
-present = true
 
 [[mod]]
 id = "lanterns"

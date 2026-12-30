@@ -1,0 +1,57 @@
+schema = 1
+game = "morrowind"
+
+# The game without the Code Patch, MWSE and MGE XE as their archives hold them,
+# and a Lua mod of MWSE's.
+[tree]
+files = [
+  "Data Files/Morrowind.bsa",
+  "Data Files/Morrowind.esm",
+  "Morrowind.exe",
+  "Morrowind.ini",
+]
+
+[bytes]
+"tree:Morrowind.ini" = "Morrowind.ini"
+
+[[hook]]
+id = "mwse"
+present = false
+artifact = [
+  "CSSE.dll",
+  "Data Files/MWSE/config/readme.txt",
+  "Data Files/MWSE/core/initialize.lua",
+  "Data Files/MWSE/lib/readme.txt",
+  "Data Files/Meshes/mwse/widgets.nif",
+  "Data Files/Textures/mwse/menu_modconfig.dds",
+  "MWSE-Update.exe",
+  "MWSE.dll",
+  "libcrypto-1_1.dll",
+  "libssl-1_1.dll",
+  "lua51.dll",
+]
+
+[[hook]]
+id = "mge_xe"
+present = false
+artifact = [
+  "Data Files/MWSE/mods/MGE XE Options/main.lua",
+  "Data Files/XE Sky Variations.esp",
+  "Data Files/meshes/x/ex_gg_fence_s_01_dist.nif",
+  "Data Files/shaders/XEshaders/Bloom Soft.fx",
+  "Data Files/shaders/core-mods/readme.txt",
+  "Data Files/shaders/core/XE Main.fx",
+  "Data Files/textures/MGE/water_NRM.dds",
+  "MGE XE Readme.txt",
+  "MGEXEgui.exe",
+  "MWSE-Update.exe",
+  "SlimDX.dll",
+  "d3d8.dll",
+  "dinput8.dll",
+  "mge3/MGEfuncs.dll",
+]
+
+[[mod]]
+id = "madeup"
+name = "Made Up Mod"
+files = ["Data Files/MWSE/mods/madeup/main.lua"]
