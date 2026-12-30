@@ -1,6 +1,6 @@
 id = "stardew"
-version = "0.5.1"
-api = "1.17"
+version = "0.5.2"
+api = "1.18"
 games = ["stardew"]
 
 # A mod by its folders' manifest.json: its UniqueID and version, and the mods

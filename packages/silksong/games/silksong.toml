@@ -137,6 +137,7 @@ collision = "copy_once"
 # https://thunderstore.io/c/hollow-knight-silksong/p/silksong_modding/BepInExPack_Silksong/
 [[hook]]
 id = "bepinex"
+name = "BepInEx"
 kind = "preloader"
 system = "windows"
 files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
@@ -158,6 +159,7 @@ settings = [
 # https://docs.bepinex.dev/articles/advanced/steam_interop.html
 [[hook]]
 id = "bepinex-linux"
+name = "BepInEx"
 kind = "preloader"
 system = "linux"
 files = ["run_bepinex.sh", "libdoorstop.so", "BepInEx/core/*"]

@@ -1,6 +1,6 @@
 id = "elden_ring"
-version = "0.7.1"
-api = "1.17"
+version = "0.7.2"
+api = "1.18"
 games = ["elden_ring"]
 
 # A ModEngine2 mod folder: its files, laid out in Game/mod/, and the param

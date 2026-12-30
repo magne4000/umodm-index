@@ -1,4 +1,4 @@
 id = "valheim"
-version = "0.8.0"
-api = "1.17"
+version = "0.8.1"
+api = "1.18"
 games = ["valheim"]

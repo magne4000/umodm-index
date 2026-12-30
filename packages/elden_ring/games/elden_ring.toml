@@ -101,6 +101,7 @@ at = "game:Game/mod/{folder}"
 # through it, and the DLLs it injects: an artifact the manager installs.
 [[hook]]
 id = "modengine2"
+name = "Mod Engine 2"
 kind = "modengine2"
 class = "managed"
 files = [

@@ -66,6 +66,7 @@ launch_args = ["-nobattleye"]
 # https://github.com/Two-Play/openRAGE/issues/334
 [[hook]]
 id = "asi_loader"
+name = "Ultimate ASI Loader"
 kind = "asi"
 files = ["xinput1_4.dll"]
 instead = ["dsound.dll", "version.dll", "winmm.dll", "wininet.dll"]
@@ -77,6 +78,7 @@ fetch = { source = "github", project = "ThirteenAG/Ultimate-ASI-Loader", file = 
 # https://www.gta5-mods.com/tools/openrpf-openiv-asi-for-gta-v-enhanced
 [[hook]]
 id = "rageopenv"
+name = "RageOpenV"
 kind = "asi"
 files = ["RageOpenV.asi"]
 instead = ["OpenRPF.asi"]

@@ -226,6 +226,7 @@ place = [
 # FFNx.toml stays the player's to edit.
 [[hook]]
 id = "ffnx"
+name = "FFNx"
 kind = "ffnx"
 class = "managed"
 files = ["AF3DN.P", "FFNx.toml", "**"]

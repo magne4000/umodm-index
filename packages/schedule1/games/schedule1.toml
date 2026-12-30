@@ -114,6 +114,7 @@ collision = "copy_once"
 # entry point serves Proton too. Mods ask for it by its name on Thunderstore.
 [[hook]]
 id = "melonloader"
+name = "MelonLoader"
 kind = "melonloader"
 files = ["winhttp.dll", "MelonLoader/**"]
 fetch = { source = "github", project = "LavaGang/MelonLoader", file = "MelonLoader.x64.zip" }
