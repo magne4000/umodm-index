@@ -79,12 +79,6 @@ entries = [
   "OutpostTweaks.esp",
 ]
 
-[[expect.finding]]
-status = "hook_missing"
-severity = "warning"
-hook = "sfse"
-note = "game:sfse_loader.exe not found"
-
 [[expect.file]]
 path = "userdata:Plugins.txt"
 text = "*ShipParts.esm\n*OutpostTweaks.esp\n"

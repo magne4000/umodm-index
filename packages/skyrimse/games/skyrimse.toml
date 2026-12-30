@@ -4,8 +4,8 @@ schema = 1
 # is Plugins.txt, in the user data folder. Assets stack archives first and
 # loose files last, so a loose file in Data/ outranks every archive, and which
 # loose file wins is in no game file: the manager holds that priority. SKSE64
-# is a loader the game starts through: the manager checks it, never deploys
-# it.
+# is a loader the game starts through, which umodm installs for the mods that
+# need it.
 
 [game]
 id = "skyrimse"
@@ -118,10 +118,32 @@ settings = [
   { root = "settings", file = "SkyrimCustom.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
 ]
 
+# SKSE64, by its authors' own words for one version of the game each release,
+# which its library is named after, on Steam and GOG alone:
+# https://skse.silverlock.org/
+# They publish it there, on GitHub and on Nexus Mods, and ask that nobody else
+# does (its readme, "Can I include SKSE as part of a mod pack"): umodm gets it
+# from them for each player. GitHub has the last releases for these older
+# versions of the game, by its release notes; Nexus Mods has them all, each
+# file described as "Compatible with Skyrim Special Edition 1.6.1170 from Steam".
+# https://github.com/ianpatt/skse64/releases
+# https://www.nexusmods.com/skyrimspecialedition/mods/30379?tab=files
+# Its scripts give the game's own the functions it adds.
 [[hook]]
 id = "skse64"
+name = "SKSE64"
 kind = "script_extender"
-requires = "skse64_loader.exe"
+class = "managed"
+runs_on = { stores = ["steam", "gog"] }
+page = "https://skse.silverlock.org/"
+needed_by = ["Data/SKSE/**", "Data/MCM/**"]
+files = ["skse64_loader.exe", "skse64_{game}.dll", "skse64_*.dll", "**.pex"]
+launch = { exe = "skse64_loader.exe" }
+fetch = [
+  { source = "github", project = "ianpatt/skse64", file = "skse64_*.7z", folder = "skse64_*", releases = { "1.5.97" = "v2.0.20", "1.6.353" = "v2.1.5", "1.6.640" = "v2.2.3", "1.6.1130" = "v2.2.5" } },
+  { source = "nexus", project = "30379", folder = "skse64_*" },
+]
+provides = ["nexus/30379"]
 
 [verify]
 mode = "static"

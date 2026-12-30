@@ -64,12 +64,6 @@ contenders = ["whiterun_hd", "noble_wood"]
 winner = "noble_wood"
 reason = "priority_asc: whiterun_hd < noble_wood"
 
-[[expect.finding]]
-status = "hook_missing"
-severity = "warning"
-hook = "skse64"
-note = "game:skse64_loader.exe not found"
-
 [[expect.file]]
 path = "game:Data/Textures/architecture/whiterun/wrwoodplank01.dds"
 text = "noble_wood:Data/Textures/architecture/whiterun/wrwoodplank01.dds\n"

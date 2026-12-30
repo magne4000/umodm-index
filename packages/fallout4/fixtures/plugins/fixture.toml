@@ -1,7 +1,7 @@
 schema = 1
 game = "fallout4"
 
-# A Steam installation with two DLCs, and no F4SE.
+# A Steam installation with two DLCs.
 [tree]
 files = [
   "Fallout4.exe",
@@ -10,10 +10,6 @@ files = [
   "Data/DLCCoast.esm",
   "Data/Fallout4 - Textures1.ba2",
 ]
-
-[[hook]]
-id = "f4se"
-present = false
 
 [[mod]]
 id = "armorsmith"

@@ -1,0 +1,17 @@
+schema = 1
+game = "skyrimse"
+store = "xbox"
+
+# The Xbox app's copy, and a mod with a library SKSE64 loads.
+[tree]
+files = [
+  "SkyrimSE.exe",
+]
+
+[versions]
+game = "1.6.1170.0"
+
+[[mod]]
+id = "madeup"
+name = "Made Up Mod"
+files = ["Data/SKSE/Plugins/MadeUp.dll"]

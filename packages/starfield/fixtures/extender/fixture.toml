@@ -1,0 +1,27 @@
+schema = 1
+game = "starfield"
+
+# The game at 1.16.244, with the release of SFSE for it, as its archive holds
+# it, and a mod with a library SFSE loads.
+[tree]
+files = [
+  "Starfield.exe",
+]
+
+[versions]
+game = "1.16.244.0"
+
+[[hook]]
+id = "sfse"
+present = false
+artifact = [
+  "sfse_1_16_244.dll",
+  "sfse_loader.exe",
+  "sfse_readme.txt",
+  "src/sfse-0.2.21.tar.gz",
+]
+
+[[mod]]
+id = "madeup"
+name = "Made Up Mod"
+files = ["Data/SFSE/Plugins/MadeUp.dll"]

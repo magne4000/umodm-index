@@ -83,12 +83,6 @@ entries = [
   "ArmorsmithExtended.esp",
 ]
 
-[[expect.finding]]
-status = "hook_missing"
-severity = "warning"
-hook = "f4se"
-note = "game:f4se_loader.exe not found"
-
 [[expect.file]]
 path = "userdata:Plugins.txt"
 text = "*Settlements.esm\n*ArmorsmithExtended.esp\n"

@@ -11,15 +11,10 @@ files = [
   "Data/Dawnguard.esm",
   "Data/HearthFires.esm",
   "Data/Dragonborn.esm",
-  "skse64_loader.exe",
 ]
 
 [bytes]
 "settings:SkyrimCustom.ini" = "SkyrimCustom.ini"
-
-[[hook]]
-id = "skse64"
-present = true
 
 [[mod]]
 id = "armour"

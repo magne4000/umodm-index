@@ -1,7 +1,7 @@
 schema = 1
 game = "starfield"
 
-# A Steam installation with the game's own masters, and no SFSE.
+# A Steam installation with the game's own masters.
 [tree]
 files = [
   "Starfield.exe",
@@ -11,10 +11,6 @@ files = [
   "Data/SFBGS003.esm",
   "Data/Starfield - Textures01.ba2",
 ]
-
-[[hook]]
-id = "sfse"
-present = false
 
 [[mod]]
 id = "outpost_tweaks"

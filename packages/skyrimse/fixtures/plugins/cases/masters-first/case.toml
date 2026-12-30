@@ -2,8 +2,7 @@ schema = 1
 
 # The profile lists the light master last; it loads before every .esp all the
 # same. The game's own masters come first in the plan and stay out of the
-# file. The missing script extender is a finding, not a refusal: the game
-# runs, unmodded.
+# file. No file here is for a script extender: the plan says nothing of one.
 
 [profile]
 name = "masters-first"
@@ -72,12 +71,6 @@ entries = [
   "SkyUI.esp",
   "AlternateStart.esp",
 ]
-
-[[expect.finding]]
-status = "hook_missing"
-severity = "warning"
-hook = "skse64"
-note = "game:skse64_loader.exe not found"
 
 [[expect.file]]
 path = "userdata:Plugins.txt"

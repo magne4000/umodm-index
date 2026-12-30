@@ -8,16 +8,11 @@ files = [
   "Fallout4.exe",
   "Data/Fallout4.esm",
   "Data/DLCRobot.esm",
-  "f4se_loader.exe",
 ]
 
 [bytes]
 "settings:Fallout4.ini" = "Fallout4.ini"
 "settings:Fallout4Custom.ini" = "Fallout4Custom.ini"
-
-[[hook]]
-id = "f4se"
-present = true
 
 [[mod]]
 id = "armour"

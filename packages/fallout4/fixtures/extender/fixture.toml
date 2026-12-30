@@ -1,0 +1,29 @@
+schema = 1
+game = "fallout4"
+
+# The game at 1.10.163, with the release of F4SE for it, as its archive holds
+# it, and a mod with a library F4SE loads.
+[tree]
+files = [
+  "Fallout4.exe",
+]
+
+[versions]
+game = "1.10.163.0"
+
+[[hook]]
+id = "f4se"
+present = false
+artifact = [
+  "Data/Scripts/Source/Base/Actor.psc",
+  "Data/Scripts/Actor.pex",
+  "CustomControlMap.txt",
+  "f4se_1_10_163.dll",
+  "f4se_loader.exe",
+  "f4se_steam_loader.dll",
+]
+
+[[mod]]
+id = "madeup"
+name = "Made Up Mod"
+files = ["Data/F4SE/Plugins/MadeUp.dll"]

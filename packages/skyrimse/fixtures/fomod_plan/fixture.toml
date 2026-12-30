@@ -1,21 +1,16 @@
 schema = 1
 game = "skyrimse"
 
-# A Steam installation with the game's own masters, and SKSE64.
+# A Steam installation with the game's own masters.
 [tree]
 files = [
   "SkyrimSE.exe",
-  "skse64_loader.exe",
   "Data/Skyrim.esm",
   "Data/Update.esm",
   "Data/Dawnguard.esm",
   "Data/HearthFires.esm",
   "Data/Dragonborn.esm",
 ]
-
-[[hook]]
-id = "skse64"
-present = true
 
 # The mod the patch is for.
 [[mod]]

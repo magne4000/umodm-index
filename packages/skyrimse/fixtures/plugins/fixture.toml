@@ -1,7 +1,7 @@
 schema = 1
 game = "skyrimse"
 
-# A Steam installation with the game's own masters and archive, and no SKSE64.
+# A Steam installation with the game's own masters and archive.
 [tree]
 files = [
   "SkyrimSE.exe",
@@ -12,10 +12,6 @@ files = [
   "Data/Dragonborn.esm",
   "Data/Skyrim - Textures0.bsa",
 ]
-
-[[hook]]
-id = "skse64"
-present = false
 
 # A FOMOD: its options compile to a conditional payload.
 [[mod]]

@@ -10,17 +10,12 @@ files = [
   "Starfield.exe",
   "Data/Starfield.esm",
   "Data/Constellation.esm",
-  "sfse_loader.exe",
 ]
 
 [bytes]
 "settings:StarfieldCustom.ini" = "StarfieldCustom.ini"
 "settings:Data/Textures/Photos/Photo.png" = "photo.txt"
 "settings:Data/Meshes/own/b.nif" = "mesh.txt"
-
-[[hook]]
-id = "sfse"
-present = true
 
 [[mod]]
 id = "armour"

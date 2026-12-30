@@ -5,7 +5,7 @@ schema = 1
 # outranks every archive; which loose file wins is in no game file: the
 # manager holds that priority. An overlay plugin is a flag in the plugin's
 # header, not an extension, so it is ordered like any other plugin. SFSE is a
-# loader the game starts through: the manager checks it, never deploys it.
+# loader the game starts through, which umodm installs for the mods that need it.
 
 [game]
 id = "starfield"
@@ -151,10 +151,23 @@ settings = [
   { root = "settings", file = "StarfieldCustom.ini", op = "ini_clear", expr = "[General] sTestFile*" },
 ]
 
+# SFSE, for one version of the game each release, which its library is named
+# after, and not for the Xbox app's copy: https://sfse.silverlock.org/
+# Its authors publish it on Nexus Mods alone, each file described as "Compatible
+# with Starfield 1.16.244."
+# https://www.nexusmods.com/starfield/mods/106?tab=files
 [[hook]]
 id = "sfse"
+name = "SFSE"
 kind = "script_extender"
-requires = "sfse_loader.exe"
+class = "managed"
+runs_on = { stores = ["steam"] }
+page = "https://sfse.silverlock.org/"
+needed_by = ["Data/SFSE/**"]
+files = ["sfse_loader.exe", "sfse_{game}.dll"]
+launch = { exe = "sfse_loader.exe" }
+fetch = { source = "nexus", project = "106", folder = "sfse_*" }
+provides = ["nexus/106"]
 
 [verify]
 mode = "static"

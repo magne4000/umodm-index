@@ -1,0 +1,29 @@
+schema = 1
+game = "skyrimse"
+store = "steam"
+
+# Steam's copy at 1.6.1170, with the release of SKSE64 for it, as its archive
+# holds it, and a mod with a library SKSE64 loads.
+[tree]
+files = [
+  "SkyrimSE.exe",
+]
+
+[versions]
+game = "1.6.1170.0"
+
+[[hook]]
+id = "skse64"
+present = false
+artifact = [
+  "Data/Scripts/Source/actor.psc",
+  "Data/Scripts/actor.pex",
+  "skse64_1_6_1170.dll",
+  "skse64_loader.exe",
+  "skse64_readme.txt",
+]
+
+[[mod]]
+id = "madeup"
+name = "Made Up Mod"
+files = ["Data/SKSE/Plugins/MadeUp.dll"]

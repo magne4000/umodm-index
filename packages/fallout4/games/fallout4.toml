@@ -5,7 +5,7 @@ schema = 1
 # archives named after it (MyMod - Main.ba2, MyMod - Textures.ba2), and a
 # loose file in Data/ still outranks every archive; which loose file wins is
 # in no game file: the manager holds that priority. F4SE is a loader the game
-# starts through: the manager checks it, never deploys it.
+# starts through, which umodm installs for the mods that need it.
 
 [game]
 id = "fallout4"
@@ -129,10 +129,28 @@ settings = [
   { root = "settings", file = "Fallout4Custom.ini", op = "ini_clear", expr = "[General] sTestFile*" },
 ]
 
+# F4SE, for one version of the game each release, which its library is named
+# after, and not for the Xbox app's copy: https://f4se.silverlock.org/
+# Its authors publish it there, on GitHub up to the game's 1.10.163, and on Nexus
+# Mods, each file described as "Game version 1.11.240 required."
+# https://github.com/ianpatt/f4se/releases
+# https://www.nexusmods.com/fallout4/mods/42147?tab=files
+# Its scripts give the game's own the functions it adds.
 [[hook]]
 id = "f4se"
+name = "F4SE"
 kind = "script_extender"
-requires = "f4se_loader.exe"
+class = "managed"
+runs_on = { stores = ["steam", "gog", "epic"] }
+page = "https://f4se.silverlock.org/"
+needed_by = ["Data/F4SE/**", "Data/MCM/**"]
+files = ["f4se_loader.exe", "f4se_{game}.dll", "f4se_*.dll", "**.pex"]
+launch = { exe = "f4se_loader.exe" }
+fetch = [
+  { source = "github", project = "ianpatt/f4se", file = "f4se_*.7z", folder = "f4se_*", releases = { "1.10.163" = "v0.6.23" } },
+  { source = "nexus", project = "42147", folder = "f4se_*" },
+]
+provides = ["nexus/42147"]
 
 [verify]
 mode = "static"
