@@ -98,6 +98,8 @@ id = "reframework"
 kind = "reframework"
 class = "managed"
 files = ["dinput8.dll"]
+# The build for every game, made at each change: a game update needs the newest.
+fetch = { source = "github", project = "praydog/REFramework-nightly", file = "REFramework.zip" }
 settings = [
   { file = "re2_fw_config.txt", op = "ini", expr = "LooseFileLoader_Enabled=true" },
 ]

@@ -125,6 +125,7 @@ id = "bg3se"
 kind = "script_extender"
 class = "managed"
 files = ["bin/DWrite.dll"]
+fetch = { source = "github", project = "Norbyte/bg3se", file = "BG3SE-Updater-*.zip", at = "bin" }
 
 # The Native Mod Loader, which loads bin/NativeMods/: "Extract both
 # bink2w64.dll and bink2w64_original.dll from archive file into your game's

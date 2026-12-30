@@ -229,6 +229,7 @@ id = "ffnx"
 kind = "ffnx"
 class = "managed"
 files = ["AF3DN.P", "FFNx.toml", "**"]
+fetch = { source = "github", project = "julianxhokaxhiu/FFNx", file = "FFNx-Steam-*.zip" }
 settings = [
   { file = "FFNx.toml", op = "ini", expr = 'direct_mode_path = "direct"' },
   { file = "FFNx.toml", op = "ini", expr = 'mod_path = "mods/Textures"' },
