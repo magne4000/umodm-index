@@ -15,6 +15,27 @@ provides = ["brrainz.harmony@2.3.3"]
 conflicts = ["brrainz.harmony"]
 metadata = { "About/About.xml" = { PackageId = "brrainz.harmony", BeforeCore = 1 } }
 
+# Through the Steam Workshop.
+[[workshop]]
+id = "workshop-818773962"
+name = "HugsLib"
+contract = "rimworld/about"
+files = [{ file = "About/About.xml", to = "game:Mods/unlimitedhugs.hugslib/About/About.xml" }]
+provides = ["unlimitedhugs.hugslib@11.0.5"]
+depends = ["brrainz.harmony"]
+conflicts = ["unlimitedhugs.hugslib"]
+metadata = { "About/About.xml" = { PackageId = "unlimitedhugs.hugslib" } }
+
+[[mod]]
+id = "tuner"
+name = "Tuner"
+contract = "rimworld/about"
+files = [{ file = "About/About.xml", to = "game:Mods/nobody.tuner/About/About.xml" }]
+provides = ["nobody.tuner"]
+depends = ["unlimitedhugs.hugslib"]
+conflicts = ["nobody.tuner"]
+metadata = { "About/About.xml" = { PackageId = "nobody.tuner" } }
+
 [[mod]]
 id = "framework"
 name = "Framework"

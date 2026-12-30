@@ -7,6 +7,10 @@
 //! come just before it. A comment names the ones umodm put there, so the next
 //! list drops what the profile no longer has; the game skips comments.
 //!
+//! umodm lists a Workshop mod too when another one needs it. One the user has on
+//! in the game stays theirs, where it is; any other is turned on as umodm's own
+//! are, and off again with them.
+//!
 //! A list of another version of the game is dropped whole when the game
 //! starts, so the file takes the version the mods were read for. Expansions
 //! the file does not know of are the game's to add.
@@ -25,14 +29,39 @@ const MARK: &str = "umodm:";
 /// The Workshop's copy of a mod that is also in Mods/.
 const WORKSHOP: &str = "_steam";
 
+/// The field umodm adds to a mod the user has through the Workshop.
+const IN_WORKSHOP: &str = "Workshop";
+
 const EMPTY: &str = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<ModsConfigData>\n  \
                      <activeMods>\n  </activeMods>\n</ModsConfigData>\n";
+
+/// The packageId of the mod the list names `id`.
+fn own(id: &str) -> &str {
+    id.strip_suffix(WORKSHOP).unwrap_or(id)
+}
 
 /// Renders the file: `metadata` is the JSON array of each entry's library
 /// metadata (member path -> field -> value), in load order.
 pub fn render(prior: Option<&[u8]>, metadata: &str) -> Result<Vec<u8>, String> {
     let entries: Vec<BTreeMap<String, BTreeMap<String, Value>>> =
         serde_json::from_str(metadata).map_err(|e| format!("bad metadata: {e}"))?;
+    let text = prior.map_or_else(|| EMPTY.to_owned(), decode);
+    let document = Document::parse(&text).map_err(|e| format!("ModsConfig.xml is not XML: {e}"))?;
+    let root = document.root_element();
+    let child = |name: &str| root.children().find(|node| node.has_tag_name(name));
+    let active = child("activeMods").ok_or("ModsConfig.xml has no activeMods list")?;
+    let mut mine: Vec<&str> = active
+        .children()
+        .filter(Node::is_comment)
+        .filter_map(|comment| comment.text()?.trim().strip_prefix(MARK))
+        .flat_map(|ids| ids.split(',').map(str::trim))
+        .collect();
+    let on: Vec<String> = active
+        .children()
+        .filter(|node| node.has_tag_name("li"))
+        .map(|item| item.text().unwrap_or_default().trim().to_lowercase())
+        .collect();
+
     let mut early: Vec<&str> = Vec::new();
     let mut late: Vec<&str> = Vec::new();
     let mut game = None;
@@ -42,6 +71,12 @@ pub fn render(prior: Option<&[u8]>, metadata: &str) -> Result<Vec<u8>, String> {
             continue;
         };
         game = text(field::GAME_VERSION).or(game);
+        if fields.contains_key(IN_WORKSHOP)
+            && !mine.contains(&id)
+            && on.iter().any(|other| own(other) == id)
+        {
+            continue;
+        }
         let list = if fields.contains_key(field::BEFORE_CORE) {
             &mut early
         } else {
@@ -50,29 +85,10 @@ pub fn render(prior: Option<&[u8]>, metadata: &str) -> Result<Vec<u8>, String> {
         list.push(id);
     }
 
-    let text = prior.map_or_else(|| EMPTY.to_owned(), decode);
-    let document = Document::parse(&text).map_err(|e| format!("ModsConfig.xml is not XML: {e}"))?;
-    let root = document.root_element();
-    let child = |name: &str| root.children().find(|node| node.has_tag_name(name));
-    let active = child("activeMods").ok_or("ModsConfig.xml has no activeMods list")?;
-
-    let mut mine: Vec<&str> = active
-        .children()
-        .filter(Node::is_comment)
-        .filter_map(|comment| comment.text()?.trim().strip_prefix(MARK))
-        .flat_map(|ids| ids.split(',').map(str::trim))
-        .collect();
     mine.extend(early.iter().chain(&late));
-    let theirs = |id: &String| {
-        let own = id.strip_suffix(WORKSHOP).unwrap_or(id);
-        !id.is_empty() && !mine.contains(&own) && !mine.contains(&id.as_str())
-    };
-    let mut kept: Vec<String> = active
-        .children()
-        .filter(|node| node.has_tag_name("li"))
-        .map(|item| item.text().unwrap_or_default().trim().to_lowercase())
-        .filter(theirs)
-        .collect();
+    let theirs =
+        |id: &String| !id.is_empty() && !mine.contains(&own(id)) && !mine.contains(&id.as_str());
+    let mut kept: Vec<String> = on.into_iter().filter(theirs).collect();
     let core = kept.iter().position(|id| id == CORE).unwrap_or_else(|| {
         kept.insert(0, CORE.to_owned());
         0
@@ -211,6 +227,36 @@ mod tests {
         let prior = GAMES.replace("Workshop.Mod", "me.mod_steam");
         let text = written(Some(&prior), &[entry("me.mod", "")]);
         assert!(!text.contains("me.mod_steam"), "{text}");
+    }
+
+    #[test]
+    fn a_workshop_mod_another_needs_is_turned_on_unless_the_user_did() {
+        let harmony = entry("brrainz.harmony", r#", "BeforeCore": 1, "Workshop": 1"#);
+        let library = entry("unlimitedhugs.hugslib", r#", "Workshop": 1"#);
+        let mods = [harmony, library, entry("me.mod", "")];
+        let first = written(Some(GAMES), &mods);
+        assert!(first.contains("<!-- umodm: unlimitedhugs.hugslib, me.mod -->"));
+        assert_eq!(
+            listed(&first)[..6],
+            [
+                "brrainz.harmony",
+                "ludeon.rimworld",
+                "ludeon.rimworld.royalty",
+                "workshop.mod",
+                "unlimitedhugs.hugslib",
+                "me.mod"
+            ]
+        );
+        assert_eq!(first, written(Some(&first), &mods));
+        // Nothing needs them any more: the one the user turned on stays.
+        let last = written(Some(&first), &[]);
+        assert_eq!(
+            listed(&last),
+            listed(GAMES)
+                .iter()
+                .map(|id| id.to_lowercase())
+                .collect::<Vec<_>>()
+        );
     }
 
     #[test]

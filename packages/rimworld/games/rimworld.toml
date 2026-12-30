@@ -4,7 +4,7 @@ schema = 1
 # packageId, and the game loads those ModsConfig.xml lists, in its order. The
 # `about` format reads the first and the `mods_config` writer writes the
 # second. Mods subscribed to on the Steam Workshop stay Steam's: umodm leaves
-# them where they are, and in the list.
+# them where they are, and in the list, and takes one another mod needs.
 
 [game]
 id = "rimworld"
@@ -61,6 +61,7 @@ carrier = "userdata:Config/ModsConfig.xml"
 write = true
 semantics = "priority_asc"
 writer = "rimworld/mods_config"
+workshop = true
 
 [[install]]
 id = "rimworld/about"

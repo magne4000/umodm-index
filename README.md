@@ -56,7 +56,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `marvel_rivals` | Marvel Rivals | none |
 | `7dtd` | 7 Days to Die | none |
 | `doom` | DOOM (1993), as DOOM + DOOM II | `wad`, a format that reads which game a WAD's maps are for |
-| `rimworld` | RimWorld | `about`, a format that reads a mod's `About.xml`; `mods_config`, a writer of the game's `ModsConfig.xml`, the user's Workshop mods kept |
+| `rimworld` | RimWorld | `about`, a format that reads a mod's `About.xml`; `mods_config`, a writer of the game's `ModsConfig.xml`, the user's Workshop mods kept; one of those meets a need |
 | `ff7` | Final Fantasy VII (1998) | `iro`, a container that unpacks 7th Heaven archives; `seventh_heaven`, a format that reads their `mod.xml` |
 | `bg3` | Baldur's Gate 3 | `pak`, a format that reads mod paks' `meta.lsx`, and whether they hold scripts, loose data and Native Mod Loader plugins; `modsettings`, a writer of the game's `modsettings.lsx` load order |
 

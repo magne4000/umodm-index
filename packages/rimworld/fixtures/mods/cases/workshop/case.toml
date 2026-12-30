@@ -1,0 +1,63 @@
+schema = 1
+
+# The library the mod needs is not umodm's, and the user has it through the Steam
+# Workshop: the game's list gets it, with the Harmony it needs in turn, and no
+# file of it is placed. Harmony, which umodm has, is.
+[profile]
+name = "colony"
+mods = ["tuner"]
+
+[expect]
+status = "ready"
+verification = "constraint"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "harmony:About/About.xml"
+target = "game:Mods/brrainz.harmony/About/About.xml"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "tuner:About/About.xml"
+target = "game:Mods/nobody.tuner/About/About.xml"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "mods"
+carrier = "userdata:Config/ModsConfig.xml"
+write = true
+entries = ["harmony", "workshop-818773962", "tuner"]
+metadata = [
+  { "About/About.xml" = { PackageId = "brrainz.harmony", BeforeCore = 1 } },
+  { "About/About.xml" = { PackageId = "unlimitedhugs.hugslib", Workshop = 1 } },
+  { "About/About.xml" = { PackageId = "nobody.tuner" } },
+]
+
+[[expect.finding]]
+status = "dependency_added"
+severity = "info"
+mod = "workshop-818773962"
+
+[[expect.finding]]
+status = "dependency_added"
+severity = "info"
+mod = "harmony"
+
+[[expect.file]]
+path = "userdata:Config/ModsConfig.xml"
+text = '''
+<?xml version="1.0" encoding="utf-8"?>
+<ModsConfigData>
+  <activeMods>
+    <!-- umodm: brrainz.harmony, unlimitedhugs.hugslib, nobody.tuner -->
+    <li>brrainz.harmony</li>
+    <li>ludeon.rimworld</li>
+    <li>unlimitedhugs.hugslib</li>
+    <li>nobody.tuner</li>
+  </activeMods>
+</ModsConfigData>
+'''
