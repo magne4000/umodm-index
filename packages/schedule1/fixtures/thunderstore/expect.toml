@@ -1,11 +1,13 @@
 schema = 1
 
-# A Thunderstore package: MelonLoader's folders go to the game root, and the
-# rest to a folder of the mod's own under Mods, as it is.
+# A Thunderstore package: MelonLoader's folders and the translations go to the
+# game root, and the rest to a folder of the mod's own under Mods, as it is.
 [[mod]]
 id = "artifact"
 name = "Made Up"
 files = [
+  { file = "AutoTranslator/Config.ini", to = "game:AutoTranslator/Config.ini" },
+  { file = "AutoTranslator/Translation/fr/Text/made-up.txt", to = "game:AutoTranslator/Translation/fr/Text/made-up.txt" },
   { file = "MadeUp.dll", to = "game:Mods/Made_Up/MadeUp.dll" },
   { file = "MadeUp/art/madeup.png", to = "game:Mods/Made_Up/MadeUp/art/madeup.png" },
   { file = "Mods/MadeUp.Extra.dll", to = "game:Mods/MadeUp.Extra.dll" },

@@ -1,0 +1,9 @@
+{
+  "name": "Made_Up_Fuel",
+  "version_number": "1.0.0",
+  "website_url": "",
+  "description": "Made up",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2100"
+  ]
+}

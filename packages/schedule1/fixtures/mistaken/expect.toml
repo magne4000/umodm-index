@@ -1,0 +1,11 @@
+schema = 1
+
+# A mod made with MelonLoader whose package asks for BepInEx: its program says
+# which it is for, so it installs and asks for nothing.
+[[mod]]
+id = "artifact"
+name = "Made Up Fuel"
+files = [
+  { file = "MadeUpFuel.dll", to = "game:Mods/Made_Up_Fuel/MadeUpFuel.dll" },
+  { file = "manifest.json", to = "game:Mods/Made_Up_Fuel/manifest.json" },
+]
