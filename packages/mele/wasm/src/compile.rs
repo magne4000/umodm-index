@@ -653,10 +653,7 @@ impl<'a> Reader<'a> {
                 };
                 let other = alternates
                     .iter()
-                    .find(|other| {
-                        let own = other.descriptor.get("OptionKey");
-                        own.is_some_and(|own| own.eq_ignore_ascii_case(key.trim()))
-                    })
+                    .find(|other| option_key(&other.descriptor).eq_ignore_ascii_case(key.trim()))
                     .ok_or_else(|| format!("moddesc.ini depends on {key}, an option it lacks"))?;
                 let other = if wanted {
                     other.picked.clone()
@@ -1054,6 +1051,26 @@ fn folder_files<'a>(paths: &'a [String], folder: &'a str) -> impl Iterator<Item 
         .filter_map(move |path| path.strip_prefix(folder)?.strip_prefix('/'))
 }
 
+/// What other alternates know an alternate by: its key, else the CRC-32 of its
+/// name and its group's, as Mod Manager makes it.
+fn option_key(alternate: &Struct) -> String {
+    if let Some(key) = alternate.get("OptionKey") {
+        return key.to_owned();
+    }
+    let group = alternate.get("OptionGroup").unwrap_or_default();
+    let text = format!("{}{group}", name_of(alternate));
+    let bytes = text.encode_utf16().flat_map(u16::to_le_bytes);
+    let crc = !bytes.fold(!0_u32, |crc, byte| {
+        (0..8).fold(crc ^ u32::from(byte), |crc, _| {
+            (crc >> 1) ^ (0xEDB8_8320 & (crc & 1).wrapping_neg())
+        })
+    });
+    crc.to_le_bytes()
+        .iter()
+        .map(|byte| format!("{byte:02X}"))
+        .collect()
+}
+
 fn name_of(alternate: &Struct) -> &str {
     alternate.get("FriendlyName").unwrap_or("an alternate")
 }
@@ -1327,6 +1344,17 @@ mod tests {
         assert_eq!(extra.values[0].when, Some(is("core", YES)));
         assert_eq!(extra.values[0].default_when, Some(is("core", YES)));
         assert_eq!(extra.values[1].when, None);
+    }
+
+    #[test]
+    fn an_option_without_a_key_has_one_made_of_its_name() {
+        let ini = "[BASEGAME]\naltfiles=((Condition=COND_MANUAL,FriendlyName=LE3 Community Patch,\
+                   ModOperation=OP_NOTHING),(Condition=COND_MANUAL,FriendlyName=Two,\
+                   DependsOnKeys=+39AC4138,DependsOnNotMetAction=ACTION_DISALLOW_SELECT,\
+                   ModOperation=OP_INSTALL,AltFile=a,ModFile=a))\n";
+        let m = read(ini, &["a"]).unwrap();
+        let picked = m.choices[1].values[0].when.as_ref();
+        assert_eq!(picked, Some(&is("le3-community-patch", YES)));
     }
 
     #[test]
