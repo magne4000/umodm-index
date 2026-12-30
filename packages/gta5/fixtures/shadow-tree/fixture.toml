@@ -5,12 +5,13 @@ game = "gta5"
 dirs = ["mods", "update/x64/dlcpacks"]
 files = ["GTA5_Enhanced.exe", "update/update.rpf", "x64a.rpf"]
 
+# The player has an ASI loader, such as Script Hook V's.
 [[hook]]
 id = "asi_loader"
 present = true
 
 [[hook]]
-id = "openiv_asi"
+id = "rageopenv"
 present = false
 
 # An add-on car: its own DLC pack, plus update.rpf with the pack added to

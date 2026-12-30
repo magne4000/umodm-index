@@ -1,19 +1,19 @@
 schema = 1
 
-# The shadow case: mods/ mirrors the game's own layout, and OpenIV.ASI makes
-# the game read a file there instead of the shipped one with the same path.
-# The shipped files never change, so taking mods/ away gives back the
-# unmodded game. The ASI loader and OpenIV.ASI come from OpenIV's ASI
-# Manager: the manager checks them, never deploys them. Rockstar's mod
-# guidelines keep modding out of GTA Online: a modified installation must
-# stay in story mode, and this package only describes files.
+# The shadow case: mods/ mirrors the game's own layout, and RageOpenV makes the
+# game read a file there instead of the shipped one with the same path. The
+# shipped files never change, so taking mods/ away gives back the unmodded
+# game. Rockstar's mod guidelines keep modding out of GTA Online: a modified
+# installation stays in story mode, and starts without BattlEye, which GTA
+# Online needs. FiveM, whose servers have mods of their own, starts the game
+# itself and reads none of these files.
 
 [game]
 id = "gta5"
 title = "Grand Theft Auto V Enhanced"
 family = "shadow"
-# The older edition is another game, GTA5.exe. Both have the PlayGTAV.exe Steam
-# starts, which tells neither.
+# The older edition, Legacy, is another game, GTA5.exe. Both have the
+# PlayGTAV.exe Steam starts, which tells neither.
 # https://github.com/Nexus-Mods/game-gta5/blob/master/src/shared/games.ts
 exe = "GTA5_Enhanced.exe"
 risk = "ban"
@@ -52,18 +52,36 @@ order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
+# BattlEye refuses the ASI loader, and GTA Online refuses a game without
+# BattlEye.
+# https://github.com/Nexus-Mods/game-gta5/blob/master/src/shared/games.ts
+# https://support.rockstargames.com/articles/3XfrNcY1EJFkCi7LanUvR1/battleye-is-required-to-play-gta-online-alert-screen
+launch_args = ["-nobattleye"]
 
+# What loads RageOpenV, by the name of a library the game loads as it starts:
+# this edition does not load dinput8.dll, as Legacy does, and crashes later with
+# a loader of that name. The others it loads are those another loader of the
+# player's may go by.
+# https://github.com/Nexus-Mods/game-gta5/blob/master/src/shared/games.ts
+# https://github.com/Two-Play/openRAGE/issues/334
 [[hook]]
 id = "asi_loader"
 kind = "asi"
-class = "verified"
-requires = "dinput8.dll"
+files = ["xinput1_4.dll"]
+instead = ["dsound.dll", "version.dll", "winmm.dll", "wininet.dll"]
+fetch = { source = "github", project = "ThirteenAG/Ultimate-ASI-Loader", file = "Ultimate-ASI-Loader-NoPDB_x64.zip", names = { "dinput8.dll" = "xinput1_4.dll" } }
 
+# OpenIV.asi does not work in this edition. OpenRPF does the same job, and the
+# two do not go together. The settings file only says what is logged.
+# https://github.com/Chiheb-Bacha/RageOpenV
+# https://www.gta5-mods.com/tools/openrpf-openiv-asi-for-gta-v-enhanced
 [[hook]]
-id = "openiv_asi"
+id = "rageopenv"
 kind = "asi"
-class = "verified"
-requires = "OpenIV.asi"
+files = ["RageOpenV.asi"]
+instead = ["OpenRPF.asi"]
+writes = ["RageOpenV.ini", "RageOpenV.log"]
+fetch = { source = "github", project = "Chiheb-Bacha/RageOpenV", file = "RageOpenV.zip" }
 
 [verify]
 mode = "static"

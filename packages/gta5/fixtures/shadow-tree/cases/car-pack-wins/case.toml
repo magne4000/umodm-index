@@ -15,23 +15,36 @@ undo = "reversible"
 
 [[expect.effect]]
 seq = 0
+kind = "install_hook"
+hook = "rageopenv"
+files = ["game:RageOpenV.asi"]
+
+[[expect.effect]]
+seq = 1
 kind = "place_file"
 src = "car_pack:update/x64/dlcpacks/carpack/dlc.rpf"
 target = "game:mods/update/x64/dlcpacks/carpack/dlc.rpf"
 
 [[expect.effect]]
-seq = 1
+seq = 2
 kind = "place_file"
 src = "car_pack:update/update.rpf"
 target = "game:mods/update/update.rpf"
 
 [[expect.effect]]
-seq = 2
+seq = 3
 kind = "write_order"
 plane = "mods"
 carrier = "profile"
 write = false
 entries = ["realistic_handling", "car_pack"]
+
+[[expect.effect]]
+seq = 4
+kind = "set_launch"
+exe = "game:GTA5_Enhanced.exe"
+args = ["-nobattleye"]
+env = {}
 
 [[expect.conflict]]
 target = "game:mods/update/update.rpf"
@@ -41,12 +54,10 @@ contenders = ["realistic_handling", "car_pack"]
 winner = "car_pack"
 reason = "priority_asc: realistic_handling < car_pack"
 
-[[expect.finding]]
-status = "hook_missing"
-severity = "warning"
-hook = "openiv_asi"
-note = "game:OpenIV.asi not found"
-
 [[expect.file]]
 path = "game:mods/update/update.rpf"
 text = "car_pack:update/update.rpf\n"
+
+[[expect.file]]
+path = "game:RageOpenV.asi"
+text = "hook rageopenv RageOpenV.asi\n"

@@ -1,0 +1,19 @@
+schema = 1
+game = "gta5"
+
+# The game as Steam installs it, and an add-on car.
+[tree]
+files = ["GTA5_Enhanced.exe", "update/update.rpf"]
+
+[[hook]]
+id = "asi_loader"
+present = false
+
+[[hook]]
+id = "rageopenv"
+present = false
+
+[[mod]]
+id = "car"
+name = "Car"
+files = ["update/x64/dlcpacks/car/dlc.rpf"]
