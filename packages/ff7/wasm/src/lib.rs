@@ -122,6 +122,10 @@ impl format::Guest for Package {
         {
             return Err("mod.xml is listed but its bytes were not given".into());
         }
+        if mod_xml.is_none() && compile::has_installer(&paths) {
+            log("seventh_heaven: a FOMOD installer, which umodm reads");
+            return Ok(None);
+        }
         let compiled = compile::compile(&paths, mod_xml.map(|file| file.bytes.as_slice()))
             .map_err(|error| error.to_string())?;
         log(&format!(

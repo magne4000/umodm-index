@@ -8,6 +8,16 @@ files = ["Stardew Valley.dll"]
 [[hook]]
 id = "smapi"
 present = false
+artifact = [
+  "Mods/SaveBackup/SaveBackup.dll",
+  "Mods/SaveBackup/manifest.json",
+  "StardewModdingAPI.dll",
+  "StardewModdingAPI.exe",
+  "StardewModdingAPI.runtimeconfig.json",
+  "smapi-internal/SMAPI.Toolkit.dll",
+  "smapi-internal/config.json",
+  "steam_appid.txt",
+]
 
 [[mod]]
 id = "content_patcher"

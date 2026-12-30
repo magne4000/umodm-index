@@ -1,0 +1,25 @@
+schema = 1
+
+# A FOMOD installer with no mod.xml beside it: umodm reads it, so the player
+# picks one of the two bars. Before, this package's format took every file.
+[[mod]]
+id = "artifact"
+name = "Made Up Bars"
+
+[[mod.choice]]
+id = "bars"
+name = "Bars"
+values = [
+  { id = "thin", name = "Thin", about = "Thin bars", default_when = [{}] },
+  { id = "wide", name = "Wide", about = "Wide bars" },
+]
+
+[[mod.option]]
+id = "bars=thin"
+when = [{ bars = ["thin"] }]
+files = [{ file = "Thin/menu/btl_win.dds", to = "game:mods/Textures/menu/btl_win.dds" }]
+
+[[mod.option]]
+id = "bars=wide"
+when = [{ bars = ["wide"] }]
+files = [{ file = "Wide/menu/btl_win.dds", to = "game:mods/Textures/menu/btl_win.dds" }]

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+  <moduleName>Made Up Bars</moduleName>
+  <installSteps order="Explicit">
+    <installStep name="Main">
+      <optionalFileGroups order="Explicit">
+        <group name="Bars" type="SelectExactlyOne">
+          <plugins order="Explicit">
+            <plugin name="Thin">
+              <description>Thin bars</description>
+              <files><folder source="Thin" destination="mods/Textures"/></files>
+              <typeDescriptor><type name="Recommended"/></typeDescriptor>
+            </plugin>
+            <plugin name="Wide">
+              <description>Wide bars</description>
+              <files><folder source="Wide" destination="mods/Textures"/></files>
+              <typeDescriptor><type name="Optional"/></typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+  </installSteps>
+</config>

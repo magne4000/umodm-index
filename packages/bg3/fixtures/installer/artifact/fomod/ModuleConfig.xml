@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+  <moduleName>Made Up Lights</moduleName>
+  <requiredInstallFiles>
+    <file source="Core/FixtureMod.pak" destination="FixtureMod.pak"/>
+  </requiredInstallFiles>
+  <installSteps order="Explicit">
+    <installStep name="Main">
+      <optionalFileGroups order="Explicit">
+        <group name="Light" type="SelectExactlyOne">
+          <plugins order="Explicit">
+            <plugin name="Bright">
+              <description>Bright torches</description>
+              <files><file source="Bright/Torches.pak" destination="Torches.pak"/></files>
+              <typeDescriptor><type name="Recommended"/></typeDescriptor>
+            </plugin>
+            <plugin name="Dim">
+              <description>Dim torches</description>
+              <files><file source="Dim/Torches.pak" destination="Torches.pak"/></files>
+              <typeDescriptor><type name="Optional"/></typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+  </installSteps>
+</config>

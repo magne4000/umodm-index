@@ -114,6 +114,10 @@ impl format::Guest for Package {
             Err(format!("{path}: bytes {offset}+{len} are not read yet"))
         };
         let names: Vec<String> = paths.iter().map(|file| file.path.clone()).collect();
+        if compile::has_installer(&names) {
+            log("pak: a FOMOD installer, which umodm reads");
+            return Ok(None);
+        }
         for pak in compile::module_paks(&names) {
             // Its error, if any, comes again from `compile` below.
             let _ = compile::read_module(pak, &range);

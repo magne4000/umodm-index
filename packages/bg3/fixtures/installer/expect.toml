@@ -1,0 +1,59 @@
+schema = 1
+
+# A FOMOD installer that copies paks. umodm reads the installer, so the
+# player picks one light and the other never installs. This package's format
+# says what each pak is: its module's fields, for modsettings.lsx, what it
+# provides, and what the pak that always installs needs.
+[[mod]]
+id = "artifact"
+name = "Made Up Lights"
+provides = [
+  "f1c7a2e0-0000-4000-8000-0000000007c4@1.0.0.0",
+  "f1c7a2e0-0000-4000-8000-0000000000b3@1.2.3.4",
+]
+depends = ["f1c7a2e0-0000-4000-8000-00000000011b@>=1.0.0.0"]
+conflicts = ["f1c7a2e0-0000-4000-8000-0000000000b3"]
+
+[[mod.choice]]
+id = "light"
+name = "Light"
+values = [
+  { id = "bright", name = "Bright", about = "Bright torches", default_when = [{}] },
+  { id = "dim", name = "Dim", about = "Dim torches" },
+]
+
+[[mod.option]]
+id = "required"
+when = [{}]
+files = [{ file = "Core/FixtureMod.pak", to = "FixtureMod.pak" }]
+
+[[mod.option]]
+id = "light=bright"
+when = [{ light = ["bright"] }]
+files = [{ file = "Bright/Torches.pak", to = "Torches.pak" }]
+
+[[mod.option]]
+id = "light=dim"
+when = [{ light = ["dim"] }]
+files = [{ file = "Dim/Torches.pak", to = "Torches.pak" }]
+
+[mod.metadata."Core/FixtureMod.pak"]
+UUID = "f1c7a2e0-0000-4000-8000-0000000000b3"
+Folder = "FixtureMod"
+Name = "Fixture Mod"
+Version64 = "36310278438125572"
+Order = 1
+
+[mod.metadata."Bright/Torches.pak"]
+UUID = "f1c7a2e0-0000-4000-8000-0000000007c4"
+Folder = "Torches"
+Name = "Torches"
+Version64 = "36028797018963968"
+Order = 0
+
+[mod.metadata."Dim/Torches.pak"]
+UUID = "f1c7a2e0-0000-4000-8000-0000000007c4"
+Folder = "Torches"
+Name = "Torches"
+Version64 = "36169534507319296"
+Order = 2

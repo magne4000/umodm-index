@@ -44,11 +44,17 @@ route = [
 ]
 
 # SMAPI is an artifact the manager installs beside the game, not a dependency
-# it only checks.
+# it only checks. Its release is an installer: what it copies beside the game
+# is the archive internal/windows/install.dat holds, the hook's artifact once
+# unpacked. All of it installs, as its installer does: smapi-internal/, the
+# runtime's settings and its own two mods. SMAPI copies the game's deps.json
+# to its own name itself when it starts.
+# https://github.com/Pathoschild/SMAPI/blob/develop/src/SMAPI.Installer/InteractiveInstaller.cs
+# https://github.com/Pathoschild/SMAPI/blob/develop/src/SMAPI/Program.cs
 [[hook]]
 id = "smapi"
 kind = "smapi"
-files = ["StardewModdingAPI.exe", "StardewModdingAPI.dll"]
+files = ["StardewModdingAPI.exe", "StardewModdingAPI.dll", "smapi-internal/**", "**"]
 
 # SMAPI's log says which mods loaded, and which it skipped and why.
 [verify]

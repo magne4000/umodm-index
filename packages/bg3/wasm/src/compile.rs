@@ -34,6 +34,9 @@
 //! The game file's `bg3/pak` contract places what is left, so [`place`]
 //! mirrors its rules: a member they would put anywhere else is left out and
 //! named in `notes`.
+//!
+//! A FOMOD installer says itself where its files go: umodm reads it, and asks
+//! this format what the files are ([`has_installer`]).
 
 use std::collections::BTreeMap;
 
@@ -175,6 +178,20 @@ struct Member {
     /// The folder wrapping it, which `strip` takes off; empty for none.
     wrapper: String,
     target: Target,
+}
+
+/// Whether the artifact holds a FOMOD installer, XML or a script. It says
+/// where the files go, so umodm reads it, then asks this format about the
+/// files it installs (PLUGINS.md §7.1).
+pub fn has_installer(paths: &[String]) -> bool {
+    paths.iter().any(|path| {
+        let mut parts = path.rsplit('/');
+        let file = parts.next().unwrap_or_default().to_ascii_lowercase();
+        parts
+            .next()
+            .is_some_and(|folder| folder.eq_ignore_ascii_case("fomod"))
+            && (file == "moduleconfig.xml" || file.ends_with(".cs"))
+    })
 }
 
 /// Compiles the artifact whose files are `paths`; `bytes` gives those its

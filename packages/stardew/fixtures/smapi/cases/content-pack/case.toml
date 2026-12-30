@@ -1,7 +1,7 @@
 schema = 1
 
 # The profile asks for a content pack; the plan adds the framework it needs,
-# installs SMAPI, and seeds the pack's config.json, which is the user's from
+# installs the whole of SMAPI, and seeds the pack's config.json, which is the user's from
 # then on.
 
 [profile]
@@ -17,7 +17,16 @@ undo = "reversible"
 seq = 0
 kind = "install_hook"
 hook = "smapi"
-files = ["game:StardewModdingAPI.exe", "game:StardewModdingAPI.dll"]
+files = [
+  "game:StardewModdingAPI.exe",
+  "game:StardewModdingAPI.dll",
+  "game:smapi-internal/SMAPI.Toolkit.dll",
+  "game:smapi-internal/config.json",
+  "game:Mods/SaveBackup/SaveBackup.dll",
+  "game:Mods/SaveBackup/manifest.json",
+  "game:StardewModdingAPI.runtimeconfig.json",
+  "game:steam_appid.txt",
+]
 
 [[expect.effect]]
 seq = 1
@@ -67,6 +76,10 @@ note = "pulled in by seasonal_outfits: Pathoschild.ContentPatcher@>=2.0"
 [[expect.file]]
 path = "game:StardewModdingAPI.exe"
 text = "hook smapi StardewModdingAPI.exe\n"
+
+[[expect.file]]
+path = "game:smapi-internal/SMAPI.Toolkit.dll"
+text = "hook smapi smapi-internal/SMAPI.Toolkit.dll\n"
 
 [[expect.file]]
 path = "game:Mods/SeasonalOutfits/config.json"
