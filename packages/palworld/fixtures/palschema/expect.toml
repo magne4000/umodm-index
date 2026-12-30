@@ -1,0 +1,15 @@
+schema = 1
+
+# Data for PalSchema, alone in its mod's folder, and beside a script as the
+# game's own uploader lays them out: each goes in a folder of PalSchema's mods/,
+# and the script to UE4SS's.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/MadeUpEggs/items/eggs.json", to = "game:Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/MadeUpEggs/items/eggs.json" },
+  { file = "Made Up/MadeUpEggs/translations/en/eggs.json", to = "game:Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/MadeUpEggs/translations/en/eggs.json" },
+  { file = "Made Up/MadeUpRay/Info.json", to = "game:Pal/Binaries/Win64/ue4ss/Mods/MadeUpRay/Info.json" },
+  { file = "Made Up/MadeUpRay/PalSchema/items/ray.json", to = "game:Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/MadeUpRay/items/ray.json" },
+  { file = "Made Up/MadeUpRay/Scripts/main.lua", to = "game:Pal/Binaries/Win64/ue4ss/Mods/MadeUpRay/Scripts/main.lua" },
+]

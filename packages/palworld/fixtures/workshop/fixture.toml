@@ -1,0 +1,39 @@
+schema = 1
+game = "palworld"
+
+# A copy where the player subscribed to UE4SS on the Steam Workshop: the game
+# installed it in Mods/NativeMods.
+[tree]
+dirs = ["Pal/Content/Paks"]
+files = [
+  "Palworld.exe",
+  "Pal/Binaries/Win64/Palworld-Win64-Shipping.exe",
+  "Mods/PalModSettings.ini",
+  "Mods/NativeMods/UE4SS/UE4SS.dll",
+  "Mods/NativeMods/UE4SS/UE4SS-settings.ini",
+  "Mods/NativeMods/UE4SS/Mods/mods.txt",
+]
+
+[[hook]]
+id = "ue4ss"
+present = true
+
+[[hook]]
+id = "palschema"
+present = false
+
+# A script whose page asks the player to write its name in mods.txt.
+[[mod]]
+id = "keys"
+name = "Made Up Keys"
+files = [
+  { file = "MadeUpKeys/Scripts/main.lua", to = "game:Pal/Binaries/Win64/ue4ss/Mods/MadeUpKeys/Scripts/main.lua" },
+]
+
+# Data for PalSchema.
+[[mod]]
+id = "eggs"
+name = "Made Up Eggs"
+files = [
+  { file = "MadeUpEggs/items/eggs.json", to = "game:Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/MadeUpEggs/items/eggs.json" },
+]

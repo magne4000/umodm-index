@@ -1,0 +1,12 @@
+schema = 1
+
+# A script shipped inside UE4SS 3.0.1, whose folder was the program's: UE4SS and
+# its own mods are left out, since umodm installs one for every mod. The plan
+# puts the script where today's UE4SS reads it.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "ReadyOrNot/Binaries/Win64/Mods/MadeUpKeys/Scripts/main.lua", to = "game:ReadyOrNot/Binaries/Win64/Mods/MadeUpKeys/Scripts/main.lua" },
+]
+notes = ["it bundles UE4SS, which is not installed: umodm installs its own"]

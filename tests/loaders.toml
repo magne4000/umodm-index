@@ -332,3 +332,71 @@ mge_xe = [
   "Data Files/MWSE/mods/MGE XE Options/main.lua",
   "Data Files/meshes/x/ex_gg_fence_s_01_dist.nif",
 ]
+
+[[loader]]
+game = "palworld"
+has = ["Palworld.exe", "Pal/Binaries/Win64/Palworld-Win64-Shipping.exe", "Pal/Content/Paks/"]
+mod = "game:Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/Lamps/items/lamps.json"
+wrote = [
+  "Pal/Binaries/Win64/ue4ss/UE4SS.log",
+  "Pal/Binaries/Win64/ue4ss/imgui.ini",
+  "Pal/Binaries/Win64/ue4ss/crash_2026_12_30_10_11_12.dmp",
+  "Pal/Binaries/Win64/ue4ss/cache/a.bin",
+  "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/config/config.json",
+  "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/schemas/raw.schema.json",
+  "Pal/Content/Paks/LogicMods/",
+]
+
+[loader.hooks]
+ue4ss = [
+  "Pal/Binaries/Win64/dwmapi.dll",
+  "Pal/Binaries/Win64/ue4ss/UE4SS.dll",
+  "Pal/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "Pal/Binaries/Win64/ue4ss/MemberVariableLayout.ini",
+  "Pal/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "Pal/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+]
+palschema = ["Pal/Binaries/Win64/ue4ss/Mods/PalSchema/dlls/main.dll", "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/enabled.txt"]
+
+[[loader]]
+game = "hogwarts"
+has = ["HogwartsLegacy.exe", "Phoenix/Binaries/Win64/HogwartsLegacy.exe", "Phoenix/Content/Paks/"]
+mod = "game:Phoenix/Binaries/Win64/ue4ss/Mods/Lamps/Scripts/main.lua"
+wrote = [
+  "Phoenix/Binaries/Win64/ue4ss/UE4SS.log",
+  "Phoenix/Binaries/Win64/ue4ss/imgui.ini",
+  "Phoenix/Binaries/Win64/ue4ss/crash_2026_12_30_10_11_12.dmp",
+  "Phoenix/Binaries/Win64/ue4ss/cache/a.bin",
+  "Phoenix/Content/Paks/LogicMods/",
+]
+keeps = ["Phoenix/Binaries/Win64/ue4ss/Mods/Mine/Scripts/main.lua"]
+
+[loader.hooks]
+ue4ss = [
+  "Phoenix/Binaries/Win64/dwmapi.dll",
+  "Phoenix/Binaries/Win64/ue4ss/UE4SS.dll",
+  "Phoenix/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+]
+
+[[loader]]
+game = "ready_or_not"
+has = ["ReadyOrNot.exe", "ReadyOrNot/Binaries/Win64/ReadyOrNotSteam-Win64-Shipping.exe", "ReadyOrNot/Content/Paks/"]
+mod = "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/Lamps/Scripts/main.lua"
+wrote = [
+  "ReadyOrNot/Binaries/Win64/ue4ss/UE4SS.log",
+  "ReadyOrNot/Binaries/Win64/ue4ss/imgui.ini",
+  "ReadyOrNot/Binaries/Win64/ue4ss/crash_2026_12_30_10_11_12.dmp",
+  "ReadyOrNot/Binaries/Win64/ue4ss/cache/a.bin",
+  "ReadyOrNot/Content/Paks/LogicMods/",
+]
+
+[loader.hooks]
+ue4ss = [
+  "ReadyOrNot/Binaries/Win64/dwmapi.dll",
+  "ReadyOrNot/Binaries/Win64/ue4ss/UE4SS.dll",
+  "ReadyOrNot/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "ReadyOrNot/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "ReadyOrNot/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+]

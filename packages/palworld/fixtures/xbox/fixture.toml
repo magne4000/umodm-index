@@ -1,0 +1,44 @@
+schema = 1
+game = "palworld"
+
+# The Xbox copy, whose program lies in WinGDK. Archives have Steam's folder,
+# Win64, and the loaders' files are as in their releases.
+[tree]
+dirs = ["Pal/Content/Paks"]
+files = [
+  "gamelaunchhelper.exe",
+  "Pal/Binaries/WinGDK/Palworld-WinGDK-Shipping.exe",
+]
+
+[[hook]]
+id = "ue4ss"
+present = false
+artifact = [
+  "Pal/Binaries/Win64/dwmapi.dll",
+  "Pal/Binaries/Win64/ue4ss/UE4SS.dll",
+  "Pal/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "Pal/Binaries/Win64/ue4ss/MemberVariableLayout.ini",
+  "Pal/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "Pal/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+  "Pal/Binaries/Win64/ue4ss/Mods/Keybinds/Scripts/main.lua",
+]
+
+[[hook]]
+id = "palschema"
+present = false
+
+# A script whose page asks the player to write its name in mods.txt.
+[[mod]]
+id = "keys"
+name = "Made Up Keys"
+files = [
+  { file = "MadeUpKeys/Scripts/main.lua", to = "game:Pal/Binaries/Win64/ue4ss/Mods/MadeUpKeys/Scripts/main.lua" },
+]
+
+# Data for PalSchema.
+[[mod]]
+id = "eggs"
+name = "Made Up Eggs"
+files = [
+  { file = "MadeUpEggs/items/eggs.json", to = "game:Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/MadeUpEggs/items/eggs.json" },
+]

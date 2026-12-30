@@ -37,6 +37,50 @@ find = ["~mods/**", "LogicMods/**"]
 take = ["~mods/**", "LogicMods/**"]
 at = "game:Phoenix/Content/Paks"
 
+# The folders of Phoenix/, shipped without it.
+[[layout]]
+find = ["Content/Paks/**", "Binaries/Win64/**"]
+take = ["Content/Paks/**", "Binaries/Win64/**"]
+at = "game:Phoenix"
+
+[[layout]]
+find = ["Paks/**"]
+at = "game:Phoenix/Content"
+take = ["Paks/**"]
+beside = true
+
+# UE4SS's folder, its Mods/, and a mod for it alone, a script in Scripts/main.lua
+# or a library in dlls/main.dll. Many come beside a pak, in a folder of their own.
+# https://docs.ue4ss.com/guides/creating-a-lua-mod.html
+# https://docs.ue4ss.com/guides/installing-a-c++-mod.html
+[[layout]]
+find = ["ue4ss/Mods/**"]
+take = ["ue4ss/**"]
+at = "game:Phoenix/Binaries/Win64"
+beside = true
+
+[[layout]]
+find = [
+  "Mods/*/Scripts/main.lua",
+  "Mods/*/dlls/main.dll",
+  "Mods/shared/**",
+]
+take = ["Mods/**"]
+at = "game:Phoenix/Binaries/Win64/ue4ss"
+beside = true
+
+[[layout]]
+find = ["Scripts/main.lua", "dlls/main.dll"]
+at = "game:Phoenix/Binaries/Win64/ue4ss/Mods/{folder}"
+beside = true
+
+# The library of scripts mods of one author share, beside a mod's folder.
+[[layout]]
+find = ["shared/**.lua"]
+take = ["shared/**"]
+at = "game:Phoenix/Binaries/Win64/ue4ss/Mods"
+beside = true
+
 [[layout]]
 find = ["ue4sslogicmod.info", ".ue4sslogicmod", ".logicmod"]
 take = ["*.pak", "*.ucas", "*.utoc"]
@@ -58,6 +102,85 @@ carrier = "derived:filename"
 write = false
 semantics = "chunk_prefix_ascending"
 order_glob = "~mods/*.pak"
+
+# What lies beside the game's program: UE4SS's folder, with its mods in
+# ue4ss/Mods, and the libraries the game loads itself. Until 3.0.1 UE4SS read
+# Win64/Mods. Two mods that ship one library of scripts ship the same.
+# https://pwmodding.wiki/docs/users/ue4ss/troubleshooting
+[[plane]]
+id = "binaries"
+substance = "script"
+root = "game:Phoenix/Binaries/Win64"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+elsewhere = [{ folder = "Mods", at = "game:Phoenix/Binaries/Win64/ue4ss/Mods" }]
+
+# UE4SS, from its project: 4.0.0 works with the game's last version as it is,
+# where the older one on Nexus Mods does not.
+# https://www.nexusmods.com/hogwartslegacy/mods/942?tab=posts
+[[hook]]
+id = "ue4ss"
+name = "UE4SS"
+kind = "ue4ss"
+files = [
+  "Phoenix/Binaries/Win64/dwmapi.dll",
+  "Phoenix/Binaries/Win64/ue4ss/UE4SS.dll",
+  "Phoenix/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/**",
+  "**",
+]
+needed_by = ["Phoenix/Content/Paks/LogicMods/**", "Phoenix/Binaries/Win64/ue4ss/Mods/**"]
+fetch = { source = "github", project = "UE4SS-RE/RE-UE4SS", file = "UE4SS_v*.zip", at = "Phoenix/Binaries/Win64" }
+provides = ["nexus/942", "github/UE4SS-RE/RE-UE4SS"]
+# A mod runs once a file says so: enabled.txt in its folder, which most ship, or
+# a line of mods.txt, which their pages ask the player to add.
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/src/UE4SSProgram.cpp
+settings = [
+  { file = "Phoenix/Binaries/Win64/ue4ss/Mods/{folder}/enabled.txt", op = "base64", expr = "", targets = { glob = "*/*/main.*" } },
+]
+# What mods bundle of the releases they were made with, whose place changed at
+# 3.0.1: umodm installs one UE4SS for all of them. Signatures and layouts were
+# for the older ones to know the game by.
+bundled = [
+  "Phoenix/Binaries/Win64/UE4SS.*",
+  "Phoenix/Binaries/Win64/UE4SS-settings.ini",
+  "Phoenix/Binaries/Win64/xinput1_3.dll",
+  "Phoenix/Binaries/Win64/ue4ss/*",
+  "Phoenix/Binaries/Win64/ue4ss/cache/**",
+  "Phoenix/Binaries/Win64/ue4ss/CustomGameConfigs/**",
+  "Phoenix/Binaries/Win64/ue4ss/Default_UVTD_Configs/**",
+  "Phoenix/Binaries/Win64/ue4ss/UE4SS_*/**",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/*",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/ActorDumperMod/**",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/BPML_GenericFunctions/**",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/CheatManagerEnablerMod/**",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/ConsoleCommandsMod/**",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/ConsoleEnablerMod/**",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/EventViewerMod/**",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/jsbLuaProfilerMod/**",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/Keybinds/**",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/KismetDebuggerMod/**",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/LineTraceMod/**",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/SplitScreenMod/**",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/shared/jsbProfiler/**",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/shared/Types.lua",
+  "Phoenix/Binaries/Win64/ue4ss/Mods/shared/UEHelpers/**",
+]
+# Its log, its cache, what it writes of each crash, some as the game closes, and
+# the folder of blueprint mods, which it makes.
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/include/UE4SSProgram.hpp
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/src/CrashDumper.cpp
+writes = [
+  "Phoenix/Binaries/Win64/ue4ss/UE4SS.log",
+  "Phoenix/Binaries/Win64/ue4ss/imgui.ini",
+  "Phoenix/Binaries/Win64/ue4ss/crash_*.dmp",
+  "Phoenix/Binaries/Win64/ue4ss/cache/**",
+  "Phoenix/Content/Paks/LogicMods",
+]
 
 [verify]
 mode = "static"

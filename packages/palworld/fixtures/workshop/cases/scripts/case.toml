@@ -1,0 +1,54 @@
+schema = 1
+
+# The game crashes with two UE4SS: umodm adds none, and the mods go where the
+# Workshop's reads them, with the PalSchema it lacks.
+
+[profile]
+name = "scripts"
+mods = ["keys", "eggs"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "palschema"
+files = [
+  "game:Mods/NativeMods/UE4SS/Mods/PalSchema/dlls/main.dll",
+  "game:Mods/NativeMods/UE4SS/Mods/PalSchema/enabled.txt",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "keys:MadeUpKeys/Scripts/main.lua"
+target = "game:Mods/NativeMods/UE4SS/Mods/MadeUpKeys/Scripts/main.lua"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "eggs:MadeUpEggs/items/eggs.json"
+target = "game:Mods/NativeMods/UE4SS/Mods/PalSchema/mods/MadeUpEggs/items/eggs.json"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "ue4ss"
+target = "game:Mods/NativeMods/UE4SS/Mods/MadeUpKeys/enabled.txt"
+op = "base64"
+expr = ""
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "binaries"
+carrier = "profile"
+write = false
+entries = ["keys", "eggs"]
+
+[[expect.file]]
+path = "game:Mods/NativeMods/UE4SS/Mods/MadeUpKeys/enabled.txt"
+text = ""

@@ -1,0 +1,55 @@
+schema = 1
+game = "ready_or_not"
+
+# A copy without UE4SS. Its artifact is a few of the files of its release.
+[tree]
+dirs = ["ReadyOrNot/Content/Paks"]
+files = [
+  "ReadyOrNot.exe",
+  "ReadyOrNot/Binaries/Win64/ReadyOrNotSteam-Win64-Shipping.exe",
+]
+
+[[hook]]
+id = "ue4ss"
+present = false
+artifact = [
+  "ReadyOrNot/Binaries/Win64/dwmapi.dll",
+  "ReadyOrNot/Binaries/Win64/ue4ss/UE4SS.dll",
+  "ReadyOrNot/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "ReadyOrNot/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "ReadyOrNot/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+  "ReadyOrNot/Binaries/Win64/ue4ss/Mods/Keybinds/Scripts/main.lua",
+]
+
+# A pak, which the game loads by itself.
+[[mod]]
+id = "pak_mod"
+name = "Made Up"
+files = [
+  "~mods/pakchunk99-MadeUpVest_P.pak",
+]
+
+# A blueprint mod.
+[[mod]]
+id = "menu"
+name = "Made Up Menu"
+files = [
+  "LogicMods/MadeUpMenu.pak",
+]
+
+# A script whose page asks the player to write its name in mods.txt.
+[[mod]]
+id = "keys"
+name = "Made Up Keys"
+files = [
+  { file = "MadeUpKeys/Scripts/main.lua", to = "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/MadeUpKeys/Scripts/main.lua" },
+]
+
+# A script that says itself that it runs.
+[[mod]]
+id = "lamps"
+name = "Made Up Lamps"
+files = [
+  { file = "MadeUpLamps/Scripts/main.lua", to = "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/MadeUpLamps/Scripts/main.lua" },
+  { file = "MadeUpLamps/enabled.txt", to = "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/MadeUpLamps/enabled.txt" },
+]

@@ -1,0 +1,83 @@
+schema = 1
+
+# Both scripts bring UE4SS, which runs a script whose folder holds enabled.txt:
+# the plan makes the one that is missing, and leaves the mod's own.
+
+[profile]
+name = "scripts"
+mods = ["pak_mod", "keys", "lamps"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "ue4ss"
+files = [
+  "game:Pal/Binaries/Win64/dwmapi.dll",
+  "game:Pal/Binaries/Win64/ue4ss/UE4SS.dll",
+  "game:Pal/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "game:Pal/Binaries/Win64/ue4ss/MemberVariableLayout.ini",
+  "game:Pal/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "game:Pal/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+  "game:Pal/Binaries/Win64/ue4ss/Mods/Keybinds/Scripts/main.lua",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "pak_mod:~mods/MadeUpPal_P.pak"
+target = "game:Pal/Content/Paks/~mods/MadeUpPal_P.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "keys:MadeUpKeys/Scripts/main.lua"
+target = "game:Pal/Binaries/Win64/ue4ss/Mods/MadeUpKeys/Scripts/main.lua"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "lamps:MadeUpLamps/Scripts/main.lua"
+target = "game:Pal/Binaries/Win64/ue4ss/Mods/MadeUpLamps/Scripts/main.lua"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "lamps:MadeUpLamps/enabled.txt"
+target = "game:Pal/Binaries/Win64/ue4ss/Mods/MadeUpLamps/enabled.txt"
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "ue4ss"
+target = "game:Pal/Binaries/Win64/ue4ss/Mods/MadeUpKeys/enabled.txt"
+op = "base64"
+expr = ""
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "paks"
+carrier = "derived:filename"
+write = false
+entries = ["MadeUpPal_P.pak"]
+
+[[expect.effect]]
+seq = 7
+kind = "write_order"
+plane = "binaries"
+carrier = "profile"
+write = false
+entries = ["keys", "lamps"]
+
+[[expect.file]]
+path = "game:Pal/Binaries/Win64/ue4ss/Mods/MadeUpKeys/enabled.txt"
+text = ""
+
+[[expect.file]]
+path = "game:Pal/Binaries/Win64/ue4ss/Mods/MadeUpLamps/enabled.txt"
+text = "lamps:MadeUpLamps/enabled.txt\n"

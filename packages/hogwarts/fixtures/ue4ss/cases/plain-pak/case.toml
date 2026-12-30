@@ -1,0 +1,26 @@
+schema = 1
+
+# The game loads a pak by itself: UE4SS stays out.
+
+[profile]
+name = "plain-pak"
+mods = ["pak_mod"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "pak_mod:~mods/MadeUpRobe_P.pak"
+target = "game:Phoenix/Content/Paks/~mods/MadeUpRobe_P.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "write_order"
+plane = "paks"
+carrier = "derived:filename"
+write = false
+entries = ["MadeUpRobe_P.pak"]

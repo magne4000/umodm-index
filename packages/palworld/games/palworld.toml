@@ -51,6 +51,100 @@ find = ["~mods/**", "LogicMods/**"]
 take = ["~mods/**", "LogicMods/**"]
 at = "game:Pal/Content/Paks"
 
+# The folders of Pal/, shipped without it.
+[[layout]]
+find = ["Content/Paks/**", "Binaries/Win64/**"]
+take = ["Content/Paks/**", "Binaries/Win64/**"]
+at = "game:Pal"
+
+[[layout]]
+find = ["Paks/**"]
+at = "game:Pal/Content"
+take = ["Paks/**"]
+beside = true
+
+# UE4SS's folder, its Mods/, and a mod for it alone, a script in Scripts/main.lua
+# or a library in dlls/main.dll. Many come beside a pak, in a folder of their own.
+# https://docs.ue4ss.com/guides/creating-a-lua-mod.html
+# https://docs.ue4ss.com/guides/installing-a-c++-mod.html
+[[layout]]
+find = ["ue4ss/Mods/**"]
+take = ["ue4ss/**"]
+at = "game:Pal/Binaries/Win64"
+beside = true
+
+[[layout]]
+find = [
+  "Mods/*/Scripts/main.lua",
+  "Mods/*/dlls/main.dll",
+  "Mods/shared/**",
+  "Mods/PalSchema/mods/**",
+]
+take = ["Mods/**"]
+at = "game:Pal/Binaries/Win64/ue4ss"
+beside = true
+
+# A mod for PalSchema, which reads the JSON of the folders it knows in a folder
+# of its own mods/. The game's own uploader has them in PalSchema/, beside the
+# scripts of the same mod.
+# https://github.com/Okaetsu/PalSchema/tree/main/src/Loader
+# https://github.com/pocketpairjp/PalworldModUploader/blob/main/PalworldModUploader/docs/en/04-Tech.md
+[[layout]]
+find = ["PalSchema/mods/**"]
+take = ["PalSchema/**"]
+at = "game:Pal/Binaries/Win64/ue4ss/Mods"
+beside = true
+
+[[layout]]
+find = [
+  "PalSchema/appearance/**.json*",
+  "PalSchema/blueprints/**.json*",
+  "PalSchema/buildings/**.json*",
+  "PalSchema/enums/**.json*",
+  "PalSchema/helpguide/**.json*",
+  "PalSchema/items/**.json*",
+  "PalSchema/npcs/**.json*",
+  "PalSchema/pals/**.json*",
+  "PalSchema/raw/**.json*",
+  "PalSchema/skins/**.json*",
+  "PalSchema/spawns/**.json*",
+  "PalSchema/translations/**.json*",
+]
+take = ["PalSchema/**"]
+at = "game:Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/{folder}"
+strip = 1
+beside = true
+
+[[layout]]
+find = ["Scripts/main.lua", "dlls/main.dll"]
+at = "game:Pal/Binaries/Win64/ue4ss/Mods/{folder}"
+beside = true
+
+# The library of scripts mods of one author share, beside a mod's folder.
+[[layout]]
+find = ["shared/**.lua"]
+take = ["shared/**"]
+at = "game:Pal/Binaries/Win64/ue4ss/Mods"
+beside = true
+
+[[layout]]
+find = [
+  "appearance/**.json*",
+  "blueprints/**.json*",
+  "buildings/**.json*",
+  "enums/**.json*",
+  "helpguide/**.json*",
+  "items/**.json*",
+  "npcs/**.json*",
+  "pals/**.json*",
+  "raw/**.json*",
+  "skins/**.json*",
+  "spawns/**.json*",
+  "translations/**.json*",
+]
+at = "game:Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/{folder}"
+beside = true
+
 [[layout]]
 find = ["*.pak"]
 take = ["*.pak", "*.ucas", "*.utoc"]
@@ -69,6 +163,149 @@ carrier = "derived:filename"
 write = false
 semantics = "chunk_prefix_ascending"
 order_glob = "~mods/*.pak"
+
+# What lies beside the game's program: UE4SS's folder, with its mods in
+# ue4ss/Mods, and the libraries the game loads itself. Until 3.0.1 UE4SS read
+# Win64/Mods. Two mods that ship one library of scripts ship the same.
+# https://pwmodding.wiki/docs/users/ue4ss/troubleshooting
+[[plane]]
+id = "binaries"
+substance = "script"
+root = "game:Pal/Binaries/Win64"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+elsewhere = [{ folder = "Mods", at = "game:Pal/Binaries/Win64/ue4ss/Mods" }]
+
+# PalSchema's settings, which it writes with its defaults: they follow the
+# profile, as a mod's do.
+# https://github.com/Okaetsu/PalSchema/blob/main/src/Utility/Config.cpp
+[[plane]]
+id = "palschema_config"
+substance = "data"
+root = "game:Pal/Binaries/Win64/ue4ss/Mods/PalSchema/config"
+collision = "copy_once"
+
+# UE4SS, in the build Palworld needs: the game changed the engine, and the
+# project's own release crashes with mods that read what changed. The Steam
+# Workshop has UE4SS too, which the game installs in Mods/NativeMods: with two,
+# the game crashes, so umodm adds its mods to that one.
+# https://github.com/UE4SS-RE/RE-UE4SS/issues/802
+# https://github.com/Okaetsu/RE-UE4SS/releases/tag/palworld-4.0.0
+# https://github.com/pocketpairjp/PalworldModUploader/blob/main/PalworldModUploader/docs/en/04-Tech.md
+[[hook]]
+id = "ue4ss"
+name = "UE4SS"
+kind = "ue4ss"
+files = [
+  "Pal/Binaries/Win64/dwmapi.dll",
+  "Pal/Binaries/Win64/ue4ss/UE4SS.dll",
+  "Pal/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "Pal/Binaries/Win64/ue4ss/MemberVariableLayout.ini",
+  "Pal/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "Pal/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/**",
+  "**",
+]
+needed_by = ["Pal/Content/Paks/LogicMods/**", "Pal/Binaries/Win64/ue4ss/Mods/**"]
+fetch = { source = "github", project = "Okaetsu/RE-UE4SS", file = "UE4SS-Palworld*.zip", at = "Pal/Binaries/Win64" }
+provides = [
+  "nexus/2237",
+  "nexus/3035",
+  "nexus/2034",
+  "nexus/469",
+  "nexus/1910",
+  "github/Okaetsu/RE-UE4SS",
+  "github/UE4SS-RE/RE-UE4SS",
+]
+instead = ["Mods/NativeMods/UE4SS/UE4SS.dll"]
+# A mod runs once a file says so: enabled.txt in its folder, which most ship, or
+# a line of mods.txt, which their pages ask the player to add.
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/src/UE4SSProgram.cpp
+settings = [
+  { file = "Pal/Binaries/Win64/ue4ss/Mods/{folder}/enabled.txt", op = "base64", expr = "", targets = { glob = "*/*/main.*" } },
+]
+# What mods bundle of the releases they were made with, whose place changed at
+# 3.0.1: umodm installs one UE4SS for all of them. Signatures and layouts were
+# for the older ones to know the game by.
+bundled = [
+  "Pal/Binaries/Win64/UE4SS.*",
+  "Pal/Binaries/Win64/UE4SS-settings.ini",
+  "Pal/Binaries/Win64/xinput1_3.dll",
+  "Pal/Binaries/Win64/ue4ss/*",
+  "Pal/Binaries/Win64/ue4ss/cache/**",
+  "Pal/Binaries/Win64/ue4ss/CustomGameConfigs/**",
+  "Pal/Binaries/Win64/ue4ss/Default_UVTD_Configs/**",
+  "Pal/Binaries/Win64/ue4ss/UE4SS_*/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/*",
+  "Pal/Binaries/Win64/ue4ss/Mods/ActorDumperMod/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/BPML_GenericFunctions/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/CheatManagerEnablerMod/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/ConsoleCommandsMod/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/ConsoleEnablerMod/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/EventViewerMod/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/jsbLuaProfilerMod/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/Keybinds/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/KismetDebuggerMod/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/LineTraceMod/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/SplitScreenMod/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/shared/jsbProfiler/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/shared/Types.lua",
+  "Pal/Binaries/Win64/ue4ss/Mods/shared/UEHelpers/**",
+]
+# Its log, its cache, what it writes of each crash, some as the game closes, and
+# the folder of blueprint mods, which it makes.
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/include/UE4SSProgram.hpp
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/src/CrashDumper.cpp
+writes = [
+  "Pal/Binaries/Win64/ue4ss/UE4SS.log",
+  "Pal/Binaries/Win64/ue4ss/imgui.ini",
+  "Pal/Binaries/Win64/ue4ss/crash_*.dmp",
+  "Pal/Binaries/Win64/ue4ss/cache/**",
+  "Pal/Content/Paks/LogicMods",
+]
+
+# PalSchema, a mod of UE4SS that changes the game's data by JSON, so mods for it
+# need both. Each release is for one of UE4SS's: the newest go together.
+# https://github.com/Okaetsu/PalSchema/releases
+[[hook]]
+id = "palschema"
+name = "PalSchema"
+kind = "palschema"
+class = "managed"
+files = [
+  "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/dlls/main.dll",
+  "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/enabled.txt",
+]
+needed_by = ["Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/**"]
+fetch = { source = "github", project = "Okaetsu/PalSchema", file = "PalSchema_*.zip", at = "Pal/Binaries/Win64/ue4ss/Mods" }
+provides = ["nexus/2361", "nexus/3037", "github/Okaetsu/PalSchema"]
+bundled = [
+  "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/*",
+  "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/dlls/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/examples/**",
+]
+# The schemas it makes for those who write mods for it, and the folder of its
+# settings.
+# https://github.com/Okaetsu/PalSchema/blob/main/src/Generator/JsonSchema/JsonSchemaGenerator.cpp
+writes = [
+  "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/schemas/**",
+  "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/config",
+]
+
+# The Xbox copy's program lies in WinGDK, and the Workshop's UE4SS where the
+# game installs it.
+# https://pwmodding.wiki/docs/users/ue4ss/installation
+[[moved]]
+folder = "Pal/Binaries/Win64"
+at = "Pal/Binaries/WinGDK"
+when = "Pal/Binaries/WinGDK/*.exe"
+
+[[moved]]
+folder = "Pal/Binaries/Win64/ue4ss"
+at = "Mods/NativeMods/UE4SS"
+when = "Mods/NativeMods/UE4SS/UE4SS.dll"
 
 [verify]
 mode = "static"

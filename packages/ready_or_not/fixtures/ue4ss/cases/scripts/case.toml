@@ -1,0 +1,82 @@
+schema = 1
+
+# Both scripts bring UE4SS, which runs a script whose folder holds enabled.txt:
+# the plan makes the one that is missing, and leaves the mod's own.
+
+[profile]
+name = "scripts"
+mods = ["pak_mod", "keys", "lamps"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "ue4ss"
+files = [
+  "game:ReadyOrNot/Binaries/Win64/dwmapi.dll",
+  "game:ReadyOrNot/Binaries/Win64/ue4ss/UE4SS.dll",
+  "game:ReadyOrNot/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+  "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/Keybinds/Scripts/main.lua",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "pak_mod:~mods/pakchunk99-MadeUpVest_P.pak"
+target = "game:ReadyOrNot/Content/Paks/~mods/pakchunk99-MadeUpVest_P.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "keys:MadeUpKeys/Scripts/main.lua"
+target = "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/MadeUpKeys/Scripts/main.lua"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "lamps:MadeUpLamps/Scripts/main.lua"
+target = "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/MadeUpLamps/Scripts/main.lua"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "lamps:MadeUpLamps/enabled.txt"
+target = "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/MadeUpLamps/enabled.txt"
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "ue4ss"
+target = "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/MadeUpKeys/enabled.txt"
+op = "base64"
+expr = ""
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "paks"
+carrier = "derived:filename"
+write = false
+entries = ["pakchunk99-MadeUpVest_P.pak"]
+
+[[expect.effect]]
+seq = 7
+kind = "write_order"
+plane = "binaries"
+carrier = "profile"
+write = false
+entries = ["keys", "lamps"]
+
+[[expect.file]]
+path = "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/MadeUpKeys/enabled.txt"
+text = ""
+
+[[expect.file]]
+path = "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/MadeUpLamps/enabled.txt"
+text = "lamps:MadeUpLamps/enabled.txt\n"

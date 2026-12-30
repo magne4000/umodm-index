@@ -1,0 +1,36 @@
+schema = 1
+
+# UE4SS loads what lies in LogicMods, so it comes with the mod.
+
+[profile]
+name = "blueprint"
+mods = ["menu"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "ue4ss"
+files = [
+  "game:Pal/Binaries/Win64/dwmapi.dll",
+  "game:Pal/Binaries/Win64/ue4ss/UE4SS.dll",
+  "game:Pal/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "game:Pal/Binaries/Win64/ue4ss/MemberVariableLayout.ini",
+  "game:Pal/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "game:Pal/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+  "game:Pal/Binaries/Win64/ue4ss/Mods/Keybinds/Scripts/main.lua",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "menu:LogicMods/MadeUpMenu.pak"
+target = "game:Pal/Content/Paks/LogicMods/MadeUpMenu.pak"
+
+[[expect.file]]
+path = "game:Pal/Binaries/Win64/dwmapi.dll"
+text = "hook ue4ss Pal/Binaries/Win64/dwmapi.dll\n"

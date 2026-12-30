@@ -1,0 +1,14 @@
+schema = 1
+
+# A pak with the UE4SS script that goes with it, in a folder of its own beside
+# it, as many mods ship them: the pak goes to ~mods, and the script's folder to
+# UE4SS's.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/pakchunk99-MadeUpVest_P.pak", to = "game:ReadyOrNot/Content/Paks/~mods/pakchunk99-MadeUpVest_P.pak" },
+  { file = "Made Up/MadeUpKeys/Scripts/config.lua", to = "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/MadeUpKeys/Scripts/config.lua" },
+  { file = "Made Up/MadeUpKeys/Scripts/main.lua", to = "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods/MadeUpKeys/Scripts/main.lua" },
+]
+notes = ["not installed: Made Up/readme.txt"]

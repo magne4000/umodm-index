@@ -1,0 +1,65 @@
+schema = 1
+game = "palworld"
+
+# A copy without UE4SS. Its artifact is a few of the files of its release.
+[tree]
+dirs = ["Pal/Content/Paks"]
+files = ["Palworld.exe", "Pal/Binaries/Win64/Palworld-Win64-Shipping.exe"]
+
+[[hook]]
+id = "ue4ss"
+present = false
+artifact = [
+  "Pal/Binaries/Win64/dwmapi.dll",
+  "Pal/Binaries/Win64/ue4ss/UE4SS.dll",
+  "Pal/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "Pal/Binaries/Win64/ue4ss/MemberVariableLayout.ini",
+  "Pal/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "Pal/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+  "Pal/Binaries/Win64/ue4ss/Mods/Keybinds/Scripts/main.lua",
+]
+
+[[hook]]
+id = "palschema"
+present = false
+
+# A pak, which the game loads by itself.
+[[mod]]
+id = "pak_mod"
+name = "Made Up"
+files = [
+  "~mods/MadeUpPal_P.pak",
+]
+
+# A blueprint mod.
+[[mod]]
+id = "menu"
+name = "Made Up Menu"
+files = [
+  "LogicMods/MadeUpMenu.pak",
+]
+
+# A script whose page asks the player to write its name in mods.txt.
+[[mod]]
+id = "keys"
+name = "Made Up Keys"
+files = [
+  { file = "MadeUpKeys/Scripts/main.lua", to = "game:Pal/Binaries/Win64/ue4ss/Mods/MadeUpKeys/Scripts/main.lua" },
+]
+
+# A script that says itself that it runs.
+[[mod]]
+id = "lamps"
+name = "Made Up Lamps"
+files = [
+  { file = "MadeUpLamps/Scripts/main.lua", to = "game:Pal/Binaries/Win64/ue4ss/Mods/MadeUpLamps/Scripts/main.lua" },
+  { file = "MadeUpLamps/enabled.txt", to = "game:Pal/Binaries/Win64/ue4ss/Mods/MadeUpLamps/enabled.txt" },
+]
+
+# Data for PalSchema.
+[[mod]]
+id = "eggs"
+name = "Made Up Eggs"
+files = [
+  { file = "MadeUpEggs/items/eggs.json", to = "game:Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/MadeUpEggs/items/eggs.json" },
+]
