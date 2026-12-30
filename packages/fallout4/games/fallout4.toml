@@ -63,6 +63,10 @@ find = ["*.ini", "*.modgroups"]
 take = ["*.ini", "*.modgroups"]
 at = "game:Data"
 
+# F4SE's plugins look the game's functions up in a file for its version, and stop
+# the game without one. A mod has them all, up to the version its author knew.
+# https://github.com/libxse/commonlib-shared/blob/main/src/REL/IDDB.cpp
+# https://www.nexusmods.com/fallout4/mods/47327
 [[plane]]
 id = "content"
 substance = "content"
@@ -73,6 +77,7 @@ order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
+per_version = ["F4SE/Plugins/version-{game}.bin"]
 
 # A master loads before its dependants. The game loads its own masters
 # without listing them, and reads a plugin as active when its line starts

@@ -73,6 +73,10 @@ find = ["*.ini", "*.modgroups"]
 take = ["*.ini", "*.modgroups"]
 at = "game:Data"
 
+# SKSE's plugins look the game's functions up in a file for its version, and stop
+# the game without one. A mod has them all, up to the version its author knew.
+# https://github.com/CharmedBaryon/CommonLibSSE-NG/blob/main/include/REL/ID.h
+# https://www.nexusmods.com/skyrimspecialedition/mods/32444
 [[plane]]
 id = "content"
 substance = "content"
@@ -83,6 +87,7 @@ order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
+per_version = ["SKSE/Plugins/version-{game}.bin", "SKSE/Plugins/versionlib-{game}.bin"]
 
 # A master loads before its dependants. The game loads its own masters
 # without listing them, and reads a plugin as active when its line starts

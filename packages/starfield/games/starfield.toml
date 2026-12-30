@@ -62,6 +62,10 @@ at = "game:Data"
 # the player has there takes the mods' files of it too.
 # https://stepmodifications.org/forum/topic/19038-starfield-mod-installation
 # https://modding.wiki/en/starfield/users/loose-file-modding
+# SFSE's plugins look the game's functions up in a file for its version, and stop
+# the game without one. A mod has them all, up to the version its author knew.
+# https://github.com/libxse/commonlib-shared/blob/main/src/REL/IDDB.cpp
+# https://www.nexusmods.com/starfield/mods/3256
 [[plane]]
 id = "content"
 substance = "content"
@@ -76,6 +80,7 @@ elsewhere = [
   { folder = "Textures", at = "settings:Data/Textures" },
   { folder = "*", at = "settings:Data" },
 ]
+per_version = ["SFSE/Plugins/versionlib-{game}.bin"]
 
 # A master loads before its dependants. The game loads its own masters
 # without listing them, and reads a plugin as active when its line starts

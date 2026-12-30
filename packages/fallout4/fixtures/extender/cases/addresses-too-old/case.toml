@@ -1,0 +1,64 @@
+schema = 1
+
+# The plan says that the address library has no file for this version of the game.
+
+[profile]
+name = "addresses-too-old"
+mods = ["addresses"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "f4se"
+files = [
+  "game:f4se_loader.exe",
+  "game:f4se_1_10_163.dll",
+  "game:f4se_steam_loader.dll",
+  "game:Data/Scripts/Actor.pex",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "addresses:Data/F4SE/Plugins/version-1-10-130-0.bin"
+target = "game:Data/F4SE/Plugins/version-1-10-130-0.bin"
+
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout4Custom.ini"
+op = "ini"
+expr = "[Archive] bInvalidateOlderFiles=1"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout4Custom.ini"
+op = "ini"
+expr = "[Archive] sResourceDataDirsFinal="
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["addresses"]
+
+[[expect.effect]]
+seq = 5
+kind = "set_launch"
+exe = "game:f4se_loader.exe"
+
+[[expect.finding]]
+status = "unsupported_build"
+severity = "warning"
+mod = "addresses"
+note = "it has a file for each version of the game its author knew, and none for yours"

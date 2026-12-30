@@ -25,3 +25,9 @@ artifact = [
 id = "madeup"
 name = "Made Up Mod"
 files = ["Data/SFSE/Plugins/MadeUp.dll"]
+
+# Its author has not had this version of the game yet.
+[[mod]]
+id = "addresses"
+name = "Made Up Addresses"
+files = ["Data/SFSE/Plugins/versionlib-1-16-242-0.bin"]

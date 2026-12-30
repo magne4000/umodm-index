@@ -27,3 +27,9 @@ artifact = [
 id = "madeup"
 name = "Made Up Mod"
 files = ["Data/F4SE/Plugins/MadeUp.dll"]
+
+# Its author has not had this version of the game yet.
+[[mod]]
+id = "addresses"
+name = "Made Up Addresses"
+files = ["Data/F4SE/Plugins/version-1-10-130-0.bin"]
