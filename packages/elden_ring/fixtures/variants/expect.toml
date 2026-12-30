@@ -1,12 +1,11 @@
 schema = 1
 
 # Two mod folders side by side, which the package's format does not claim:
-# the user picks. The regulation.bin of one is left out, as no format merges
-# it here.
+# the user picks. The format says which rows the regulation.bin of one
+# changes: they merge with that folder alone.
 [[mod]]
 id = "artifact"
 name = "artifact"
-notes = ["not installed: Red Cape/regulation.bin"]
 
 [[mod.group]]
 id = "folders"
@@ -40,3 +39,13 @@ when = [{ blue-cape = ["yes"] }]
 files = [
   { file = "Blue Cape/parts/am_m_1000.partsbnd.dcx", to = "game:Game/mod/parts/am_m_1000.partsbnd.dcx" },
 ]
+
+[[mod.option]]
+id = "red-cape-2"
+when = [{ red-cape = ["yes"] }]
+files = [{ file = "Red Cape/regulation.bin", to = "game:Game/mod/regulation.bin" }]
+
+[[mod.merge]]
+target = "game:Game/mod/regulation.bin"
+records = ["EquipParamWeapon:1000"]
+members = ["Red Cape/regulation.bin"]

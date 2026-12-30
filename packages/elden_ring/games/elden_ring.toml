@@ -73,20 +73,20 @@ semantics = "priority_asc"
 id = "elden_ring/mod"
 place = [{ glob = "**", at = "plane" }]
 
-# What the `mod` format does not claim. It reads the archive's top and one
-# folder below: here come mod folders deeper than that, or side by side, which
-# are variants the user picks from. Their regulation.bin is left out, as only
-# the format merges one. A DLL mod is the folder that holds its DLL.
+# What the `mod` format does not claim: what a FOMOD installer copies, and mod
+# folders side by side, which are variants the user picks from. The format says
+# which rows the regulation.bin of each merges. A DLL mod is the folder that
+# holds its DLL.
 # https://github.com/Nordgaren/UXM-Selective-Unpack/blob/master/UXM/res/EldenRingDictionary.txt
 [[layout]]
 find = [
-  "action/**", "asset/**", "chr/**", "cutscene/**", "event/**",
+  "regulation.bin", "action/**", "asset/**", "chr/**", "cutscene/**", "event/**",
   "expression/**", "font/**", "map/**", "material/**", "menu/**",
   "movie/**", "msg/**", "mtd/**", "other/**", "param/**", "parts/**",
   "script/**", "sd/**", "sfx/**", "shader/**", "sound/**",
 ]
 take = [
-  "action/**", "asset/**", "chr/**", "cutscene/**", "event/**",
+  "regulation.bin", "action/**", "asset/**", "chr/**", "cutscene/**", "event/**",
   "expression/**", "font/**", "map/**", "material/**", "menu/**",
   "movie/**", "msg/**", "mtd/**", "other/**", "param/**", "parts/**",
   "script/**", "sd/**", "sfx/**", "shader/**", "sound/**",

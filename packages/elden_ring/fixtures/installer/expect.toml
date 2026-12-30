@@ -1,0 +1,43 @@
+schema = 1
+
+# A FOMOD installer with two regulation.bin to pick from. umodm reads the
+# installer, and the package's format says which rows each of the two changes:
+# only the one the player picks merges.
+[[mod]]
+id = "artifact"
+name = "Made Up Rules"
+
+[[mod.choice]]
+id = "difficulty"
+name = "Difficulty"
+values = [
+  { id = "hard", name = "Hard", about = "Stronger enemies", default_when = [{}] },
+  { id = "easy", name = "Easy", about = "Weaker enemies" },
+]
+
+[[mod.option]]
+id = "required"
+when = [{}]
+files = [
+  { file = "Core/parts/am_m_1000.partsbnd.dcx", to = "game:Game/mod/parts/am_m_1000.partsbnd.dcx" },
+]
+
+[[mod.option]]
+id = "difficulty=hard"
+when = [{ difficulty = ["hard"] }]
+files = [{ file = "Options/Hard/regulation.bin", to = "game:Game/mod/regulation.bin" }]
+
+[[mod.option]]
+id = "difficulty=easy"
+when = [{ difficulty = ["easy"] }]
+files = [{ file = "Options/Easy/regulation.bin", to = "game:Game/mod/regulation.bin" }]
+
+[[mod.merge]]
+target = "game:Game/mod/regulation.bin"
+records = ["EquipParamWeapon:3000", "SpEffectParam:10"]
+members = ["Options/Hard/regulation.bin"]
+
+[[mod.merge]]
+target = "game:Game/mod/regulation.bin"
+records = ["EquipParamWeapon:1000"]
+members = ["Options/Easy/regulation.bin"]

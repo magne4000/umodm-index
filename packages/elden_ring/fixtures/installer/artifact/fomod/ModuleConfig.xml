@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+  <moduleName>Made Up Rules</moduleName>
+  <requiredInstallFiles>
+    <folder source="Core" destination=""/>
+  </requiredInstallFiles>
+  <installSteps order="Explicit">
+    <installStep name="Main">
+      <optionalFileGroups order="Explicit">
+        <group name="Difficulty" type="SelectExactlyOne">
+          <plugins order="Explicit">
+            <plugin name="Hard">
+              <description>Stronger enemies</description>
+              <files><file source="Options/Hard/regulation.bin" destination="regulation.bin"/></files>
+              <typeDescriptor><type name="Recommended"/></typeDescriptor>
+            </plugin>
+            <plugin name="Easy">
+              <description>Weaker enemies</description>
+              <files><file source="Options/Easy/regulation.bin" destination="regulation.bin"/></files>
+              <typeDescriptor><type name="Optional"/></typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+  </installSteps>
+</config>

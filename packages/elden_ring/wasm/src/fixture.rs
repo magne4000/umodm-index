@@ -124,13 +124,27 @@ fn fixtures() -> PathBuf {
 
 #[test]
 fn the_fixture_regulations_are_what_this_generator_builds() {
-    let files: [(&str, Vec<u8>); 6] = [
+    let files: [(&str, Vec<u8>); 11] = [
         ("regulation/base.bin", base_bytes()),
         ("regulation/artifact/mod/regulation.bin", format_mod_bytes()),
         ("mod-folder/base.bin", base_bytes()),
         ("mod-folder/randomizer.bin", case_mod_bytes(RANDOMIZER)),
         ("mod-folder/overhaul.bin", case_mod_bytes(OVERHAUL)),
         ("mod-folder/rebalance.bin", case_mod_bytes(REBALANCE)),
+        ("installer/base.bin", base_bytes()),
+        (
+            "installer/artifact/Options/Hard/regulation.bin",
+            case_mod_bytes(OVERHAUL),
+        ),
+        (
+            "installer/artifact/Options/Easy/regulation.bin",
+            case_mod_bytes(RANDOMIZER),
+        ),
+        ("variants/base.bin", base_bytes()),
+        (
+            "variants/artifact/Red Cape/regulation.bin",
+            case_mod_bytes(RANDOMIZER),
+        ),
     ];
     let write = std::env::var_os("ER_FIXTURE_WRITE").is_some();
     if write {

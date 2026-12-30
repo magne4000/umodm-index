@@ -8,13 +8,15 @@
 //! whose default mod folder is `mod`). The mod folder is the first of the
 //! artifact's root, `mod/` and `Game/mod/` (the wrappers mod archives use),
 //! then the same under the artifact's one top folder when every file lies in
-//! one (an archive named after its mod, `Mod Name/mod/...`), that holds
-//! `regulation.bin` or a file inside one of the game's top-level
+//! one (an archive named after its mod, `Mod Name/mod/...`), and in that one's,
+//! and so on, that holds `regulation.bin` or a file inside one of the game's top-level
 //! asset folders, the folders of Elden Ring's archives as UXM's file list
 //! names them, `sd/` being its sound archive
 //! (https://github.com/Nordgaren/UXM-Selective-Unpack/blob/master/UXM/res/EldenRingDictionary.txt).
 //! An artifact without one, such as a DLL mod, is not this format: it takes
-//! the plane's `raw_layout`, as before.
+//! the plane's `raw_layout`, as before. Nor is one with a FOMOD installer, or
+//! with several mod folders to pick from: umodm reads those, and asks this
+//! format which rows each option's files merge.
 //!
 //! **What it compiles.** Every file of the mod folder is a member; a wrapper
 //! folder is the mod's `strip`, so a member lands in `Game/mod/` as it would
@@ -120,18 +122,35 @@ fn is_game_file(rel: &str) -> bool {
     })
 }
 
-/// The folder every path lies in, when there is one.
-fn top_folder(paths: &[String]) -> Option<&str> {
-    let (first, _) = paths.first()?.split_once('/')?;
+/// The folder in `top` that every path lies in, when there is one, from the
+/// artifact's top on.
+fn next_folder<'p>(paths: &'p [String], top: &str) -> Option<&'p str> {
+    let first = paths.first()?;
+    let from = if top.is_empty() { 0 } else { top.len() + 1 };
+    let folder = &first[..from + first.get(from..)?.find('/')?];
     paths
         .iter()
-        .all(|path| under(path, first).is_some())
-        .then_some(first)
+        .all(|path| under(path, folder).is_some())
+        .then_some(folder)
+}
+
+/// Whether the artifact holds a FOMOD installer, XML or a script. It says
+/// where the files go, so umodm reads it, then asks this format about the
+/// files of each of its options (PLUGINS.md §7.1).
+pub fn has_installer(paths: &[String]) -> bool {
+    paths.iter().any(|path| {
+        let mut parts = path.rsplit('/');
+        let file = parts.next().unwrap_or_default().to_ascii_lowercase();
+        parts
+            .next()
+            .is_some_and(|folder| folder.eq_ignore_ascii_case("fomod"))
+            && (file == "moduleconfig.xml" || file.ends_with(".cs"))
+    })
 }
 
 /// The mod folder of an artifact: the first of [`ROOTS`] holding a game
-/// file, then the same under the artifact's top folder, as the artifact
-/// spells it.
+/// file, then the same under each folder that holds the whole artifact, from
+/// its top down, as the artifact spells it.
 pub fn mod_folder(paths: &[String]) -> Option<String> {
     let find = |top: &str| {
         ROOTS.iter().find_map(|root| {
@@ -150,7 +169,13 @@ pub fn mod_folder(paths: &[String]) -> Option<String> {
             })
         })
     };
-    find("").or_else(|| find(top_folder(paths)?))
+    let mut top = "";
+    loop {
+        if let Some(found) = find(top) {
+            return Some(found);
+        }
+        top = next_folder(paths, top)?;
+    }
 }
 
 /// Why the format refuses an artifact.
@@ -366,6 +391,24 @@ mod tests {
             mod_folder(&paths(&["Better Bosses/parts/a.dcx"])),
             Some("Better Bosses".into())
         );
+        // An installer's option names its own folder, however deep.
+        assert_eq!(
+            mod_folder(&paths(&["Options/Hard/regulation.bin"])),
+            Some("Options/Hard".into())
+        );
+    }
+
+    #[test]
+    fn an_installer_is_left_to_umodm() {
+        assert!(has_installer(&paths(&[
+            "Mod/FOMod/moduleconfig.xml",
+            "Mod/a/regulation.bin"
+        ])));
+        assert!(has_installer(&paths(&["fomod/script.cs"])));
+        assert!(!has_installer(&paths(&[
+            "fomod/info.xml",
+            "regulation.bin"
+        ])));
     }
 
     #[test]

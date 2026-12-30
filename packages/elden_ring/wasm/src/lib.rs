@@ -61,6 +61,10 @@ impl format::Guest for Package {
         if name != "mod" {
             return Err(format!("no format named {name}"));
         }
+        if mod_folder::has_installer(&paths) {
+            log("mod: a FOMOD installer, which umodm reads");
+            return Ok(None);
+        }
         let read = |wanted: &str| {
             files
                 .iter()
