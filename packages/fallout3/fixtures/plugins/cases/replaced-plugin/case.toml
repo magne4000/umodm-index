@@ -1,0 +1,49 @@
+schema = 1
+
+# A patched copy of one of the game's own plugins takes its place in the list,
+# and a time that keeps it there. Undo gives back the game's file, with the time
+# it had.
+[profile]
+name = "replaced-plugin"
+mods = ["patch"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "patch:Anchorage.esm"
+target = "game:Data/Anchorage.esm"
+
+[[expect.effect]]
+seq = 1
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["patch"]
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "plugins"
+carrier = "userdata:Plugins.txt"
+write = true
+entries = [
+  "Fallout3.esm",
+  "Anchorage.esm",
+  "ThePitt.esm",
+]
+
+[[expect.effect]]
+seq = 3
+kind = "set_time"
+target = "game:Data/Anchorage.esm"
+time = "2008-10-10T12:01:00Z"
+
+[[expect.file]]
+path = "userdata:Plugins.txt"
+text = "Fallout3.esm\r\nAnchorage.esm\r\nThePitt.esm\r\n"

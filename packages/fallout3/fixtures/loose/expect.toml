@@ -1,0 +1,13 @@
+schema = 1
+
+# A mod in a folder of its own, as an author zips one: a plugin, a texture and
+# a plugin of FOSE's. They go in Data/.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up Mod/MadeUp.esp", to = "game:Data/MadeUp.esp" },
+  { file = "Made Up Mod/fose/plugins/madeup.dll", to = "game:Data/fose/plugins/madeup.dll" },
+  { file = "Made Up Mod/textures/madeup/a.dds", to = "game:Data/textures/madeup/a.dds" },
+]
+notes = ["not installed: Made Up Mod/readme.txt"]

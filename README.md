@@ -26,6 +26,9 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `skyrimse` | Skyrim Special Edition | none |
 | `fallout4` | Fallout 4 | none |
 | `starfield` | Starfield | none |
+| `oblivion` | The Elder Scrolls IV: Oblivion | none |
+| `fallout3` | Fallout 3 | none |
+| `falloutnv` | Fallout: New Vegas | none |
 | `bannerlord` | Mount & Blade II: Bannerlord | none |
 | `ksp` | Kerbal Space Program | none |
 | `terraria` | Terraria | none |

@@ -1,0 +1,4 @@
+id = "fallout3"
+version = "0.1.0"
+api = "1.10"
+games = ["fallout3"]

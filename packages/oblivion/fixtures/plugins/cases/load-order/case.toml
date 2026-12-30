@@ -1,0 +1,77 @@
+schema = 1
+
+# The profile loads Houses before Lanterns. The master of Lanterns comes after
+# the game's own, before every .esp, and each file umodm places is a minute
+# newer than the newest before it.
+[profile]
+name = "load-order"
+mods = ["lanterns", "houses"]
+order = { plugins = ["Houses.esp", "Lanterns.esp"] }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "lanterns:Lanterns.esm"
+target = "game:Data/Lanterns.esm"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "lanterns:Lanterns.esp"
+target = "game:Data/Lanterns.esp"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "houses:Houses.esp"
+target = "game:Data/Houses.esp"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["lanterns", "houses"]
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "plugins"
+carrier = "userdata:Plugins.txt"
+write = true
+entries = [
+  "Oblivion.esm",
+  "Lanterns.esm",
+  "Knights.esp",
+  "DLCShiveringIsles.esp",
+  "Houses.esp",
+  "Lanterns.esp",
+]
+
+[[expect.effect]]
+seq = 5
+kind = "set_time"
+target = "game:Data/Lanterns.esm"
+time = "2006-03-06T09:43:20Z"
+
+[[expect.effect]]
+seq = 6
+kind = "set_time"
+target = "game:Data/Houses.esp"
+time = "2007-04-28T09:01:00Z"
+
+[[expect.effect]]
+seq = 7
+kind = "set_time"
+target = "game:Data/Lanterns.esp"
+time = "2007-04-28T09:02:00Z"
+
+[[expect.file]]
+path = "userdata:Plugins.txt"
+text = "Oblivion.esm\r\nLanterns.esm\r\nKnights.esp\r\nDLCShiveringIsles.esp\r\nHouses.esp\r\nLanterns.esp\r\n"

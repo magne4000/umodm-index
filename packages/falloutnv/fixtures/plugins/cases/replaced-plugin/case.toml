@@ -1,0 +1,49 @@
+schema = 1
+
+# A patched copy of one of the game's own plugins takes its place in the list,
+# and a time that keeps it there. Undo gives back the game's file, with the time
+# it had.
+[profile]
+name = "replaced-plugin"
+mods = ["patch"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "patch:DeadMoney.esm"
+target = "game:Data/DeadMoney.esm"
+
+[[expect.effect]]
+seq = 1
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["patch"]
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "plugins"
+carrier = "userdata:Plugins.txt"
+write = true
+entries = [
+  "FalloutNV.esm",
+  "DeadMoney.esm",
+  "HonestHearts.esm",
+]
+
+[[expect.effect]]
+seq = 3
+kind = "set_time"
+target = "game:Data/DeadMoney.esm"
+time = "2010-10-01T12:01:00Z"
+
+[[expect.file]]
+path = "userdata:Plugins.txt"
+text = "FalloutNV.esm\r\nDeadMoney.esm\r\nHonestHearts.esm\r\n"

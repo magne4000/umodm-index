@@ -1,0 +1,104 @@
+schema = 1
+
+# The game keeps no load order: it loads its plugins from the oldest file to
+# the newest, masters first, and Plugins.txt only says which are active. umodm
+# writes that list and gives each plugin it places a time after the ones before
+# it; the game's own keep theirs, and undo gives a replaced one its own back.
+# Which loose file wins in Data/ is in no game file: the manager holds that
+# priority. FOSE is a loader the game starts through: the manager checks it,
+# never deploys it.
+
+[game]
+id = "fallout3"
+title = "Fallout 3"
+family = "gamebryo"
+exe = "Fallout3.exe"
+exe_also = ["Fallout3ng.exe"]
+
+# https://github.com/Nexus-Mods/Vortex/blob/master/extensions/games/game-fallout3/src/index.js
+[stores]
+steam = "22300"
+gog = "1454315831"
+epic = "adeae8bbfc94427db57c7dfecce3f1d4"
+xbox = "BethesdaSoftworks.Fallout3"
+
+# 22370 is the Game of the Year edition.
+[store.steam]
+also = ["22370"]
+
+# The Epic and Xbox copies hold the game once per language, each in a folder
+# (the same file): the user gives another language's by path.
+[store.epic]
+roots = { game = "%GAME%/Fallout 3 GOTY English" }
+
+[store.xbox]
+roots = { game = "%GAME%/Fallout 3 GOTY English" }
+
+[sources]
+nexus = "fallout3"
+
+[roots]
+game = "%GAME%"
+userdata = "%LOCALAPPDATA%/Fallout3"
+
+# What a mod's files look like: a plugin, an archive, or a folder of Data/, as
+# Mod Organizer 2 looks for them, with the last two folders of Vortex's.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/fallout3/fallout3moddatachecker.h
+[[layout]]
+find = [
+  "*.esp", "*.esm", "*.bsa",
+  "fonts/**", "interface/**", "menus/**", "meshes/**", "music/**",
+  "scripts/**", "shaders/**", "sound/**", "strings/**", "textures/**",
+  "trees/**", "video/**", "facegen/**",
+  "materials/**", "fose/**", "distantlod/**", "asi/**", "Tools/**",
+  "MCM/**", "distantland/**", "mits/**", "dllplugins/**",
+  "CalienteTools/**", "NetScriptFramework/**", "shadersfx/**",
+  "lodsettings/**", "lsdata/**",
+]
+at = "game:Data"
+
+# These settings files are mods on their own too, but say nothing of what
+# lies beside them: an ENB preset, for one, has .ini files and goes in the
+# game folder.
+[[layout]]
+find = ["*.ini", "*.modgroups"]
+take = ["*.ini", "*.modgroups"]
+at = "game:Data"
+
+[[plane]]
+id = "content"
+substance = "content"
+root = "game:Data"
+collision = "override"
+install = ["fomod"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Every active plugin is in the list, the game's own too. The game reads
+# Plugins.txt, by that very name.
+# https://github.com/Ortham/libloadorder/blob/master/src/load_order/timestamp_based.rs
+[[plane]]
+id = "plugins"
+substance = "data"
+root = "userdata:"
+collision = "override"
+order = "file"
+carrier = "userdata:Plugins.txt"
+write = true
+semantics = "masters_first"
+semantics_params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"] }
+file_times = true
+writer_params = { line_ending = "crlf" }
+
+[[hook]]
+id = "fose"
+kind = "script_extender"
+requires = "fose_loader.exe"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

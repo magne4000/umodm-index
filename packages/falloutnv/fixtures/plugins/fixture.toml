@@ -1,0 +1,41 @@
+schema = 1
+game = "falloutnv"
+
+# The game with some of its own plugins, whose times say their order, and two
+# made-up mods: one with a master and a plugin, and a patch for the first of
+# the game's add-ons.
+[tree]
+files = [
+  "FalloutNV.exe",
+  "nvse_loader.exe",
+  "Data/DeadMoney.esm",
+  "Data/FalloutNV.esm",
+  "Data/HonestHearts.esm",
+]
+
+[tree.times]
+"Data/FalloutNV.esm" = "2010-10-01T12:00:00Z"
+"Data/DeadMoney.esm" = "2011-07-01T12:00:00Z"
+"Data/HonestHearts.esm" = "2011-07-01T12:01:00Z"
+
+[[hook]]
+id = "nvse"
+present = true
+
+[[mod]]
+id = "lanterns"
+name = "Made Up Lanterns"
+files = [
+  { file = "Lanterns.esm", to = "game:Data/Lanterns.esm" },
+  { file = "Lanterns.esp", to = "game:Data/Lanterns.esp" },
+]
+
+[[mod]]
+id = "houses"
+name = "Made Up Houses"
+files = [{ file = "Houses.esp", to = "game:Data/Houses.esp" }]
+
+[[mod]]
+id = "patch"
+name = "Made Up Patch"
+files = [{ file = "DeadMoney.esm", to = "game:Data/DeadMoney.esm" }]

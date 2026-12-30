@@ -1,0 +1,77 @@
+schema = 1
+
+# The profile loads Houses before Lanterns. The master of Lanterns comes after
+# the game's own, before every .esp, and each file umodm places is a minute
+# newer than the newest before it.
+[profile]
+name = "load-order"
+mods = ["lanterns", "houses"]
+order = { plugins = ["Houses.esp", "Lanterns.esp"] }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "lanterns:Lanterns.esm"
+target = "game:Data/Lanterns.esm"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "lanterns:Lanterns.esp"
+target = "game:Data/Lanterns.esp"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "houses:Houses.esp"
+target = "game:Data/Houses.esp"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["lanterns", "houses"]
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "plugins"
+carrier = "userdata:Plugins.txt"
+write = true
+entries = [
+  "FalloutNV.esm",
+  "DeadMoney.esm",
+  "HonestHearts.esm",
+  "Lanterns.esm",
+  "Houses.esp",
+  "Lanterns.esp",
+]
+
+[[expect.effect]]
+seq = 5
+kind = "set_time"
+target = "game:Data/Lanterns.esm"
+time = "2011-07-01T12:02:00Z"
+
+[[expect.effect]]
+seq = 6
+kind = "set_time"
+target = "game:Data/Houses.esp"
+time = "2011-07-01T12:03:00Z"
+
+[[expect.effect]]
+seq = 7
+kind = "set_time"
+target = "game:Data/Lanterns.esp"
+time = "2011-07-01T12:04:00Z"
+
+[[expect.file]]
+path = "userdata:Plugins.txt"
+text = "FalloutNV.esm\r\nDeadMoney.esm\r\nHonestHearts.esm\r\nLanterns.esm\r\nHouses.esp\r\nLanterns.esp\r\n"

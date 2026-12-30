@@ -1,0 +1,41 @@
+schema = 1
+game = "fallout3"
+
+# The game with some of its own plugins, whose times say their order, and two
+# made-up mods: one with a master and a plugin, and a patch for the first of
+# the game's add-ons.
+[tree]
+files = [
+  "Fallout3.exe",
+  "fose_loader.exe",
+  "Data/Anchorage.esm",
+  "Data/Fallout3.esm",
+  "Data/ThePitt.esm",
+]
+
+[tree.times]
+"Data/Fallout3.esm" = "2008-10-10T12:00:00Z"
+"Data/Anchorage.esm" = "2009-10-01T12:00:00Z"
+"Data/ThePitt.esm" = "2009-10-01T12:01:00Z"
+
+[[hook]]
+id = "fose"
+present = true
+
+[[mod]]
+id = "lanterns"
+name = "Made Up Lanterns"
+files = [
+  { file = "Lanterns.esm", to = "game:Data/Lanterns.esm" },
+  { file = "Lanterns.esp", to = "game:Data/Lanterns.esp" },
+]
+
+[[mod]]
+id = "houses"
+name = "Made Up Houses"
+files = [{ file = "Houses.esp", to = "game:Data/Houses.esp" }]
+
+[[mod]]
+id = "patch"
+name = "Made Up Patch"
+files = [{ file = "Anchorage.esm", to = "game:Data/Anchorage.esm" }]
