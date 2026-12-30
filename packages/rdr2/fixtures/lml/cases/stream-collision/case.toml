@@ -16,7 +16,13 @@ undo = "reversible"
 seq = 0
 kind = "install_hook"
 hook = "lml"
-files = ["game:vfs.asi", "game:lml.ini"]
+files = [
+  "game:vfs.asi",
+  "game:lml.ini",
+  "game:ModManager.Core.dll",
+  "game:ModManager.NativeInterop.dll",
+  "game:NLog.dll",
+]
 
 [[expect.effect]]
 seq = 1

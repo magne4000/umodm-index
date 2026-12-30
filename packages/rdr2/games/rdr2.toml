@@ -4,8 +4,7 @@ schema = 1
 # swaps game files at runtime, so the shipped files never change. A mod is a
 # folder under lml/, and one with an install.xml shows in LML's own manager;
 # an older mod ships files in lml/stream or lml/replace instead. LML is an
-# ASI plugin that an ASI loader, dinput8.dll, loads: both are artifacts the
-# manager deploys. Rockstar bans modified installations from Red Dead
+# ASI plugin that an ASI loader, dinput8.dll, loads: umodm installs both. Rockstar bans modified installations from Red Dead
 # Online: this package only describes files.
 
 [game]
@@ -60,15 +59,38 @@ carrier = "profile"
 write = false
 semantics = "priority_asc"
 
+# What loads LML: the ASI loader LML's own instructions and those of its rewrite
+# name. ScriptHookRDR2 brings one as dinput8.dll too, and LML's author has
+# another, version.dll: two would load every plugin twice.
+# https://www.nexusmods.com/reddeadredemption2/mods/8928
+# https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-reddeadredemption2/index.js
 [[hook]]
 id = "asi_loader"
+name = "Ultimate ASI Loader"
 kind = "asi"
 files = ["dinput8.dll"]
+instead = ["version.dll"]
+fetch = { source = "github", project = "ThirteenAG/Ultimate-ASI-Loader", file = "Ultimate-ASI-Loader-NoPDB_x64.zip" }
 
+# LML itself, from the one site its author publishes it on, which answers no
+# program: "Copy all files from ModLoader into your RDR 2 game root folder". Its
+# other folder is the Mod Manager, a program umodm stands in for. A vfs.asi the
+# player has, such as the community's rewrite, is LML already.
+# https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/
 [[hook]]
 id = "lml"
+name = "Lenny's Mod Loader"
 kind = "asi"
-files = ["vfs.asi", "lml.ini"]
+files = [
+  "vfs.asi",
+  "lml.ini",
+  "ModManager.Core.dll",
+  "ModManager.NativeInterop.dll",
+  "NLog.dll",
+]
+instead = ["vfs.asi"]
+writes = ["vfs.log", "ModManager.log"]
+fetch = { source = "page", project = "https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/", file = "lml_rdr_*.zip", folder = "**ModLoader" }
 
 [verify]
 mode = "static"

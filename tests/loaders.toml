@@ -88,9 +88,33 @@ keeps = ["Mods/mine.dll"]
 [[loader]]
 game = "mhw"
 has = ["MonsterHunterWorld.exe", "chunk/chunkG0.bin"]
-hooks = { stracker_loader = ["dinput8.dll", "loader.dll"] }
-mod = "game:nativePC/pl/lamps.mod3"
+mod = "game:nativePC/quest/questData_90210.mib"
 wrote = ["loader.log"]
+
+[loader.hooks]
+stracker_loader = [
+  "dinput8.dll",
+  "loader.dll",
+  "loader-config.json",
+  "nativePC/plugins/MonsterLoader.dll",
+  "nativePC/plugins/QuestLoader.dll",
+]
+
+[[loader]]
+game = "rdr2"
+has = ["RDR2.exe", "x64/data.rpf"]
+mod = "game:lml/Lamps/install.xml"
+wrote = ["vfs.log", "ModManager.log"]
+
+[loader.hooks]
+asi_loader = ["dinput8.dll"]
+lml = [
+  "vfs.asi",
+  "lml.ini",
+  "ModManager.Core.dll",
+  "ModManager.NativeInterop.dll",
+  "NLog.dll",
+]
 
 [[loader]]
 game = "mhrise"
