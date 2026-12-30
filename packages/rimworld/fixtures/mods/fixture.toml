@@ -1,0 +1,45 @@
+schema = 1
+game = "rimworld"
+
+# The game, and three made-up mods as the `about` format reads them. Harmony
+# loads before the game's own content; the mod needs it.
+[tree]
+files = ["RimWorld.exe", "Version.txt", "Data/Core/About/About.xml"]
+
+[[mod]]
+id = "harmony"
+name = "Harmony"
+contract = "rimworld/about"
+files = [{ file = "About/About.xml", to = "game:Mods/brrainz.harmony/About/About.xml" }]
+provides = ["brrainz.harmony@2.3.3"]
+conflicts = ["brrainz.harmony"]
+metadata = { "About/About.xml" = { PackageId = "brrainz.harmony", BeforeCore = 1 } }
+
+[[mod]]
+id = "framework"
+name = "Framework"
+contract = "rimworld/about"
+files = [{ file = "About/About.xml", to = "game:Mods/nobody.framework/About/About.xml" }]
+provides = ["nobody.framework"]
+conflicts = ["nobody.framework"]
+metadata = { "About/About.xml" = { PackageId = "nobody.framework" } }
+
+[[mod]]
+id = "made-up"
+name = "Made Up"
+contract = "rimworld/about"
+files = [{ file = "About/About.xml", to = "game:Mods/nobody.madeup/About/About.xml" }]
+provides = ["nobody.madeup@1.2.0"]
+depends = ["brrainz.harmony"]
+conflicts = ["nobody.madeup", "nobody.rival"]
+load_after = ["nobody.framework"]
+metadata = { "About/About.xml" = { PackageId = "nobody.madeup" } }
+
+[[mod]]
+id = "rival"
+name = "Rival"
+contract = "rimworld/about"
+files = [{ file = "About/About.xml", to = "game:Mods/nobody.rival/About/About.xml" }]
+provides = ["nobody.rival"]
+conflicts = ["nobody.rival"]
+metadata = { "About/About.xml" = { PackageId = "nobody.rival" } }

@@ -1,0 +1,39 @@
+schema = 1
+
+# Two mods in one archive: both load, and either can be left out. What one
+# needs of the other is there.
+[[mod]]
+id = "artifact"
+name = "artifact"
+contract = "rimworld/about"
+files = []
+provides = ["nobody.core", "nobody.extra"]
+conflicts = ["nobody.core", "nobody.extra"]
+
+[mod.metadata."Core/About/About.xml"]
+PackageId = "nobody.core"
+
+[mod.metadata."Extra/About/About.xml"]
+PackageId = "nobody.extra"
+
+[[mod.choice]]
+id = "nobody.core"
+name = "Made Up Core"
+default = "yes"
+values = [{ id = "yes", name = "Yes" }, { id = "no", name = "No" }]
+
+[[mod.choice]]
+id = "nobody.extra"
+name = "Made Up Extra"
+default = "yes"
+values = [{ id = "yes", name = "Yes" }, { id = "no", name = "No" }]
+
+[[mod.option]]
+id = "Core"
+files = [{ file = "Core/About/About.xml", to = "game:Mods/nobody.core/About/About.xml" }]
+when = [{ "nobody.core" = ["yes"] }]
+
+[[mod.option]]
+id = "Extra"
+files = [{ file = "Extra/About/About.xml", to = "game:Mods/nobody.extra/About/About.xml" }]
+when = [{ "nobody.extra" = ["yes"] }]

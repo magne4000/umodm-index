@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Made Up Extra</name>
+  <packageId>Nobody.Extra</packageId>
+  <modDependencies>
+    <li><packageId>Nobody.Core</packageId></li>
+  </modDependencies>
+</ModMetaData>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Made Up Mod</name>
+  <packageId>Nobody.MadeUp</packageId>
+  <author>Nobody</author>
+  <modVersion>1.2.0</modVersion>
+  <supportedVersions>
+    <li>1.5</li>
+    <li>1.6</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+    </li>
+    <li>
+      <packageId>Ludeon.RimWorld.Biotech</packageId>
+      <displayName>Biotech</displayName>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>Ludeon.RimWorld</li>
+    <li>Nobody.Framework</li>
+  </loadAfter>
+  <incompatibleWith>
+    <li>Nobody.Rival</li>
+  </incompatibleWith>
+</ModMetaData>

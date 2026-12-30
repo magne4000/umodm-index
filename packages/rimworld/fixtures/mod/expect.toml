@@ -1,0 +1,29 @@
+schema = 1
+
+# A mod as GitHub zips one. It lands in a folder named by its packageId, needs
+# Harmony, which is a mod, and Biotech, which is a folder of the game's own,
+# and loads after a framework when that one is there too.
+[[mod]]
+id = "made-up-mod"
+name = "Made Up Mod"
+contract = "rimworld/about"
+files = [
+  { file = "MadeUp-main/About/About.xml", to = "game:Mods/nobody.madeup/About/About.xml" },
+  { file = "MadeUp-main/Defs/Things.xml", to = "game:Mods/nobody.madeup/Defs/Things.xml" },
+  { file = "MadeUp-main/README.md", to = "game:Mods/nobody.madeup/README.md" },
+]
+provides = ["nobody.madeup@1.2.0"]
+depends = ["brrainz.harmony"]
+conflicts = ["nobody.madeup", "nobody.rival"]
+load_after = ["nobody.framework"]
+
+[mod.metadata."MadeUp-main/About/About.xml"]
+PackageId = "nobody.madeup"
+
+[[mod.fact]]
+id = "has ludeon.rimworld.biotech"
+file = "game:Data/Biotech/About/About.xml"
+
+[[mod.need]]
+when = [{ "has ludeon.rimworld.biotech" = ["present"] }]
+note = "Biotech"

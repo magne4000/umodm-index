@@ -1,0 +1,64 @@
+schema = 1
+
+# The mod comes after the framework it says it loads after, though the profile
+# lists it first, and Harmony, which it needs, is added. In the file, Harmony
+# comes before the game's own content and the others after it.
+[profile]
+name = "colony"
+mods = ["made-up", "framework"]
+
+[expect]
+status = "ready"
+verification = "constraint"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "harmony:About/About.xml"
+target = "game:Mods/brrainz.harmony/About/About.xml"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "framework:About/About.xml"
+target = "game:Mods/nobody.framework/About/About.xml"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "made-up:About/About.xml"
+target = "game:Mods/nobody.madeup/About/About.xml"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "mods"
+carrier = "userdata:Config/ModsConfig.xml"
+write = true
+entries = ["harmony", "framework", "made-up"]
+metadata = [
+  { "About/About.xml" = { PackageId = "brrainz.harmony", BeforeCore = 1 } },
+  { "About/About.xml" = { PackageId = "nobody.framework" } },
+  { "About/About.xml" = { PackageId = "nobody.madeup" } },
+]
+
+[[expect.finding]]
+status = "dependency_added"
+severity = "info"
+mod = "harmony"
+
+[[expect.file]]
+path = "userdata:Config/ModsConfig.xml"
+text = '''
+<?xml version="1.0" encoding="utf-8"?>
+<ModsConfigData>
+  <activeMods>
+    <!-- umodm: brrainz.harmony, nobody.framework, nobody.madeup -->
+    <li>brrainz.harmony</li>
+    <li>ludeon.rimworld</li>
+    <li>nobody.framework</li>
+    <li>nobody.madeup</li>
+  </activeMods>
+</ModsConfigData>
+'''

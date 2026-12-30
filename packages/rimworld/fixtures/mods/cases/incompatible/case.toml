@@ -1,0 +1,20 @@
+schema = 1
+
+# The mod's author says it does not work with this one.
+[profile]
+name = "rivals"
+mods = ["made-up", "rival"]
+
+[expect]
+status = "refused"
+reason = "made-up does not work with nobody.rival, which rival provides"
+
+[[expect.finding]]
+status = "incompatible"
+severity = "error"
+mod = "made-up"
+
+[[expect.finding]]
+status = "dependency_added"
+severity = "info"
+mod = "harmony"

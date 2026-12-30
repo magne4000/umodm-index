@@ -1,0 +1,17 @@
+id = "rimworld"
+version = "0.1.0"
+api = "1.9"
+games = ["rimworld"]
+
+# A mod by its About.xml: its packageId, what it needs, what it does not work
+# with and where it loads, for the game's own version.
+[[provides]]
+kind = "format"
+name = "about"
+reads = ["about/about.xml", "**/about/about.xml"]
+inputs = ["game:Version.txt"]
+
+# ModsConfig.xml, from the mods plane's order and each mod's packageId.
+[[provides]]
+kind = "writer"
+name = "mods_config"

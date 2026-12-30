@@ -1,0 +1,24 @@
+[package]
+name = "umodm-package-rimworld"
+description = "The code of the rimworld package: the about format and the mods_config writer."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+# About.xml and ModsConfig.xml. `positions` tells where an element lies, so
+# the writer keeps the rest of the file as it is.
+roxmltree = { workspace = true, features = ["positions"] }
+serde.workspace = true
+serde_json.workspace = true
+wit-bindgen.workspace = true
+
+# wit-bindgen's macros emit unsafe code: this crate denies it, and allows it
+# only in the generated bindings.
+[lints.rust]
+unsafe_code = "deny"

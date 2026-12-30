@@ -1,0 +1,75 @@
+schema = 1
+
+# A mod is a folder under Mods/ whose About/About.xml names it by its
+# packageId, and the game loads those ModsConfig.xml lists, in its order. The
+# `about` format reads the first and the `mods_config` writer writes the
+# second. Mods subscribed to on the Steam Workshop stay Steam's: umodm leaves
+# them where they are, and in the list.
+
+[game]
+id = "rimworld"
+title = "RimWorld"
+family = "il_patch"
+exe = "RimWorld.exe"
+# The name in the older versions Steam still offers as betas, where many mods
+# stay: https://github.com/RimSort/RimSort/blob/main/app/services/game_layout_service.py
+exe_also = ["RimWorldWin64.exe", "RimWorldWin.exe"]
+
+# https://store.steampowered.com/app/294100/ and
+# https://www.gogdb.org/product/1094900565
+[stores]
+steam = "294100"
+gog = "1094900565"
+
+# https://www.nexusmods.com/rimworld and
+# https://steamcommunity.com/app/294100/workshop/
+[sources]
+nexus = "rimworld"
+steam_workshop = "294100"
+
+# The user's folder holds Config/, Saves/ and the log:
+# https://github.com/RimSort/RimSort/blob/main/app/services/path_autodetect_service.py
+[roots]
+game = "%GAME%"
+userdata = "%LOCALLOW%/Ludeon Studios/RimWorld by Ludeon Studios"
+
+# The game's own build for Linux, which Steam installs there unless the user
+# picks Proton (the same two files of RimSort's).
+[native.linux]
+exe = ["RimWorld", "RimWorldLinux", "RimWorldLinux64"]
+roots = { userdata = "%CONFIG%/unity3d/Ludeon Studios/RimWorld by Ludeon Studios" }
+
+# What the `about` format reads: "Each mod should have its own subfolder within
+# the main Mods folder", with its About/About.xml
+# (https://rimworldwiki.com/wiki/Modding_Tutorials/Mod_Folder_Structure). An
+# archive may hold several.
+[[layout]]
+find = ["About/About.xml"]
+at = "game:Mods/{folder}"
+
+# Mods patch the game as it runs, one after the other, so all of them count and
+# the order is what they load in. Two mods never share a folder: the format
+# names it by the mod's packageId, which the game reads once.
+[[plane]]
+id = "mods"
+substance = "runtime"
+root = "game:Mods"
+collision = "error"
+install = ["rimworld/about"]
+order = "file"
+carrier = "userdata:Config/ModsConfig.xml"
+write = true
+semantics = "priority_asc"
+writer = "rimworld/mods_config"
+
+[[install]]
+id = "rimworld/about"
+place = [{ glob = "**", at = "plane" }]
+
+# The order must satisfy what the mods declare; whether their patches get
+# along, only the game says.
+[verify]
+mode = "constraint"
+
+[undo]
+model = "reversible"
