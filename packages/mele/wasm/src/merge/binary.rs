@@ -17,16 +17,30 @@ pub fn fields(package: &Package, types: &Types, index: i32, data: &[u8]) -> Resu
         .map(|(fields, _)| fields)
         .map_err(|error| {
             let class = package.class_name(index);
-            format!("the {class} {} in {}: {error}", package.path(index), package.file)
+            format!(
+                "the {class} {} in {}: {error}",
+                package.path(index),
+                package.file
+            )
         })
 }
 
 /// The fields, and where the walk stopped: at the data's end when the class
 /// is known.
-pub fn walk(package: &Package, types: &Types, index: i32, data: &[u8]) -> Result<(Vec<Field>, Option<usize>)> {
+pub fn walk(
+    package: &Package,
+    types: &Types,
+    index: i32,
+    data: &[u8],
+) -> Result<(Vec<Field>, Option<usize>)> {
     let export = package.export(index).ok_or("no such export")?;
     let class = package.class_name(index).to_owned();
-    let mut w = Walker { package, types, base: export.offset(), fields: Vec::new() };
+    let mut w = Walker {
+        package,
+        types,
+        base: export.offset(),
+        fields: Vec::new(),
+    };
     let mut r = Reader::new(data, 0);
     let start = props::start(package, index, data, Some(types))?;
     if export.class == 0 {
@@ -56,7 +70,11 @@ pub fn walk(package: &Package, types: &Types, index: i32, data: &[u8]) -> Result
         return Ok((w.fields, None));
     }
     let known = {
-        let mut b = Binary { game: package.game, w: &mut w, r: &mut r };
+        let mut b = Binary {
+            game: package.game,
+            w: &mut w,
+            r: &mut r,
+        };
         b.object_data(index, &class)?
     };
     let end = r.at;
@@ -76,8 +94,12 @@ pub fn holds_offsets(package: &Package, index: i32) -> bool {
         return false;
     }
     // One that names another file has its data there.
-    let Ok(data) = package.data(index) else { return true };
-    let Ok((tags, _)) = props::tags(package, &data, 4) else { return true };
+    let Ok(data) = package.data(index) else {
+        return true;
+    };
+    let Ok((tags, _)) = props::tags(package, &data, 4) else {
+        return true;
+    };
     !tags.iter().any(|tag| tag.name.is(stays))
 }
 
@@ -86,9 +108,18 @@ pub fn holds_offsets(package: &Package, index: i32) -> bool {
 pub fn rebase(package: &Package, index: i32, data: &mut [u8], offset: usize) -> Result {
     let holds = matches!(
         package.class_name(index),
-        "ShaderCache" | "WwiseStream" | "WwiseBank" | "TextureMovie" | "Texture2D" | "TextureCube"
-            | "ShadowMapTexture2D" | "LightMapTexture2D" | "TextureFlipBook" | "SoundNodeWave"
-            | "TextureRenderTarget2D" | "TerrainWeightMapTexture"
+        "ShaderCache"
+            | "WwiseStream"
+            | "WwiseBank"
+            | "TextureMovie"
+            | "Texture2D"
+            | "TextureCube"
+            | "ShadowMapTexture2D"
+            | "LightMapTexture2D"
+            | "TextureFlipBook"
+            | "SoundNodeWave"
+            | "TextureRenderTarget2D"
+            | "TerrainWeightMapTexture"
     );
     if !holds || package.export(index).is_some_and(|e| e.is_default()) {
         return Ok(());
@@ -97,11 +128,21 @@ pub fn rebase(package: &Package, index: i32, data: &mut [u8], offset: usize) -> 
     let (_, start) = props::tags(package, data, 4)?;
     let types = Types::default();
     let base = package.export(index).map_or(0, |e| e.offset());
-    let mut w = Walker { package, types: &types, base, fields: Vec::new() };
+    let mut w = Walker {
+        package,
+        types: &types,
+        base,
+        fields: Vec::new(),
+    };
     let mut r = Reader::new(data, start);
     if start < data.len() {
         let class = package.class_name(index).to_owned();
-        Binary { game: package.game, w: &mut w, r: &mut r }.object_data(index, &class)?;
+        Binary {
+            game: package.game,
+            w: &mut w,
+            r: &mut r,
+        }
+        .object_data(index, &class)?;
     }
     let fields = w.fields;
     for field in fields {
@@ -142,11 +183,21 @@ pub struct ShaderMap {
 pub fn shader_cache(package: &Package, index: i32, data: &[u8]) -> Result<(Vec<Field>, Cache)> {
     let types = Types::default();
     let base = package.export(index).map_or(0, |e| e.offset());
-    let mut w = Walker { package, types: &types, base, fields: Vec::new() };
+    let mut w = Walker {
+        package,
+        types: &types,
+        base,
+        fields: Vec::new(),
+    };
     let mut r = Reader::new(data, 4);
     w.list(&mut r, "ShaderCache", false)?;
     let mut cache = Cache::default();
-    Binary { game: package.game, w: &mut w, r: &mut r }.shader_cache(&mut cache)?;
+    Binary {
+        game: package.game,
+        w: &mut w,
+        r: &mut r,
+    }
+    .shader_cache(&mut cache)?;
     Ok((w.fields, cache))
 }
 
@@ -155,9 +206,18 @@ pub fn shader_cache(package: &Package, index: i32, data: &[u8]) -> Result<(Vec<F
 pub fn shader_key(package: &Package, index: i32, data: &[u8]) -> Result<Option<Range<usize>>> {
     let (_, start) = props::tags(package, data, 4)?;
     let types = Types::default();
-    let mut w = Walker { package, types: &types, base: 0, fields: Vec::new() };
+    let mut w = Walker {
+        package,
+        types: &types,
+        base: 0,
+        fields: Vec::new(),
+    };
     let mut r = Reader::new(data, start);
-    let mut b = Binary { game: package.game, w: &mut w, r: &mut r };
+    let mut b = Binary {
+        game: package.game,
+        w: &mut w,
+        r: &mut r,
+    };
     match package.class_name(index) {
         "Material" => {
             b.each(Binary::string)?;
@@ -207,7 +267,10 @@ impl Binary<'_, '_, '_, '_> {
     /// The next four bytes hold the place right after them.
     fn here(&mut self) -> Result {
         let at = self.r.at;
-        self.w.fields.push(Field { at, what: What::Offset(at + 4) });
+        self.w.fields.push(Field {
+            at,
+            what: What::Offset(at + 4),
+        });
         self.skip(4)
     }
 
@@ -250,8 +313,11 @@ impl Binary<'_, '_, '_, '_> {
 
     /// False when the class is not known.
     fn object_data(&mut self, index: i32, class: &str) -> Result<bool> {
-        let (first, second, third) =
-            (self.game == Game::Le1, self.game == Game::Le2, self.game == Game::Le3);
+        let (first, second, third) = (
+            self.game == Game::Le1,
+            self.game == Game::Le2,
+            self.game == Game::Le3,
+        );
         match class {
             "Class" => {
                 self.state()?;
@@ -309,7 +375,10 @@ impl Binary<'_, '_, '_, '_> {
                 self.object()?;
             }
             "ObjectRedirector" => drop(self.object()?),
-            "Texture2D" | "ShadowMapTexture2D" | "TerrainWeightMapTexture" | "TextureFlipBook"
+            "Texture2D"
+            | "ShadowMapTexture2D"
+            | "TerrainWeightMapTexture"
+            | "TextureFlipBook"
             | "LightMapTexture2D" => {
                 self.source_art()?;
                 self.each(|b| {
@@ -488,8 +557,11 @@ impl Binary<'_, '_, '_, '_> {
                 self.r.at = self.r.bytes.len();
             }
             "SkeletalMesh" | "BioSocketSupermodel" => self.skeletal_mesh()?,
-            "StaticMeshComponent" | "CoverMeshComponent" | "InteractiveFoliageComponent"
-            | "SplineMeshComponent" | "FracturedStaticMeshComponent"
+            "StaticMeshComponent"
+            | "CoverMeshComponent"
+            | "InteractiveFoliageComponent"
+            | "SplineMeshComponent"
+            | "FracturedStaticMeshComponent"
             | "FracturedSkinnedMeshComponent" => self.each(|b| {
                 b.objects()?;
                 b.objects()?;
@@ -552,7 +624,11 @@ impl Binary<'_, '_, '_, '_> {
         self.name()?;
         self.object()?;
         // One that is sent over the network says when.
-        if flags & 0x20 != 0 { self.skip(2) } else { Ok(()) }
+        if flags & 0x20 != 0 {
+            self.skip(2)
+        } else {
+            Ok(())
+        }
     }
 
     fn structure(&mut self) -> Result {
@@ -671,7 +747,11 @@ impl Binary<'_, '_, '_, '_> {
 
     fn color_buffer(&mut self) -> Result {
         self.skip(4)?;
-        if self.r.u32()? > 0 { self.sized() } else { Ok(()) }
+        if self.r.u32()? > 0 {
+            self.sized()
+        } else {
+            Ok(())
+        }
     }
 
     fn static_mesh(&mut self) -> Result {
@@ -811,7 +891,11 @@ impl Binary<'_, '_, '_, '_> {
             let end = self.jump()?;
             self.shader(end)?;
             self.r.at = end;
-            cache.shaders.push(Shader { guid, end_at, at: start..end });
+            cache.shaders.push(Shader {
+                guid,
+                end_at,
+                at: start..end,
+            });
         }
         cache.factories.start = self.r.at;
         self.each(|b| {
@@ -842,18 +926,32 @@ impl Binary<'_, '_, '_, '_> {
             if self.r.at != end {
                 return Err(format!("a shader map ends at {}, not at {end}", self.r.at));
             }
-            cache.maps.push(ShaderMap { key, end_at, at: start..end, shaders });
+            cache.maps.push(ShaderMap {
+                key,
+                end_at,
+                at: start..end,
+                shaders,
+            });
         }
-        if self.game == Game::Le3 { self.skip(4) } else { Ok(()) }
+        if self.game == Game::Le3 {
+            self.skip(4)
+        } else {
+            Ok(())
+        }
     }
 
     /// Four bytes that hold where the shader or the map they start ends.
     fn jump(&mut self) -> Result<usize> {
         let at = self.r.at;
         let place = self.r.count()?;
-        let to = place.checked_sub(self.w.base).filter(|&to| to > at && to <= self.r.bytes.len());
+        let to = place
+            .checked_sub(self.w.base)
+            .filter(|&to| to > at && to <= self.r.bytes.len());
         let to = to.ok_or("a shader ends outside its cache")?;
-        self.w.fields.push(Field { at, what: What::Offset(to) });
+        self.w.fields.push(Field {
+            at,
+            what: What::Offset(to),
+        });
         Ok(to)
     }
 
@@ -868,7 +966,8 @@ impl Binary<'_, '_, '_, '_> {
         self.skip(4)?;
         while vertex && self.r.at + 8 <= end {
             let raw = Reader::new(self.r.bytes, self.r.at).array::<8>()?;
-            let [index, number] = [0, 4].map(|i| i32::from_le_bytes(raw[i..i + 4].try_into().unwrap()));
+            let [index, number] =
+                [0, 4].map(|i| i32::from_le_bytes(raw[i..i + 4].try_into().unwrap()));
             if number == 0 && self.w.package.text(index).ends_with("VertexFactory") {
                 self.name()?;
                 break;
@@ -892,7 +991,11 @@ impl Binary<'_, '_, '_, '_> {
         }
         let deep = deep + 1;
         let kind = self.name()?;
-        let kind = kind.text.strip_prefix("FMaterialUniformExpression").unwrap_or(&kind.text).to_owned();
+        let kind = kind
+            .text
+            .strip_prefix("FMaterialUniformExpression")
+            .unwrap_or(&kind.text)
+            .to_owned();
         match &*kind {
             "Time" | "RealTime" | "FractionOfEffectEnabled" => Ok(()),
             "Abs" | "Ceil" | "Floor" | "Frac" | "Periodic" | "SquareRoot" => {
@@ -932,7 +1035,9 @@ impl Binary<'_, '_, '_, '_> {
                 self.name()?;
                 self.skip(16)
             }
-            other => Err(format!("a material's expression is of an unknown kind, {other}")),
+            other => Err(format!(
+                "a material's expression is of an unknown kind, {other}"
+            )),
         }
     }
 }

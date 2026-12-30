@@ -1,29 +1,55 @@
 //! Applies a merge file's changes to one package.
 
 use std::collections::HashMap;
+use std::rc::Rc;
 
-use super::m3m::{AssetUpdate, Change, Merge, PropertyUpdate};
+use super::m3m::{AssetUpdate, Change, Merge, PropertyUpdate, SequenceSkip};
 use super::package::{Name, Package};
 use super::port::Port;
-use super::props::{self, Value};
+use super::props::{self, Tag, Value};
+use super::script::{self, Compiler};
 use super::types::Types;
 
 pub struct Target {
     pub package: Package,
     pub types: Types,
+    /// The packages loaded before it, in order.
+    below: Rc<Vec<Package>>,
+    /// Knows every class, once a script asks for it.
+    compiler: Option<Compiler>,
 }
 
 impl Target {
-    /// `types`: what the packages below it hold.
-    pub fn new(package: Package, mut types: Types) -> Result<Self, String> {
+    /// `below`: the packages the game loads before this one, in order, with
+    /// `types`, what they hold.
+    pub fn new(
+        package: Package,
+        below: Rc<Vec<Package>>,
+        mut types: Types,
+    ) -> Result<Self, String> {
         types.add(&package)?;
-        Ok(Self { package, types })
+        Ok(Self {
+            package,
+            types,
+            below,
+            compiler: None,
+        })
+    }
+
+    fn compiler(&mut self) -> Result<Compiler, String> {
+        match self.compiler.take() {
+            Some(compiler) => Ok(compiler),
+            None => Compiler::new(&self.below, &self.package),
+        }
     }
 
     /// Applies what `merge` changes in the package `file`.
     pub fn merge(&mut self, merge: &Merge<'_>, file: &str) -> Result<(), String> {
         if merge.game != self.package.game {
-            return Err(format!("it is for {:?}, not for {:?}", merge.game, self.package.game));
+            return Err(format!(
+                "it is for {:?}, not for {:?}",
+                merge.game, self.package.game
+            ));
         }
         let mut assets = HashMap::new();
         for changes in merge.files.iter().filter(|changes| changes.is_for(file)) {
@@ -35,23 +61,41 @@ impl Target {
         Ok(())
     }
 
-    fn change(&mut self, merge: &Merge<'_>, change: &Change, assets: &mut HashMap<String, Package>) -> Result<(), String> {
+    fn change(
+        &mut self,
+        merge: &Merge<'_>,
+        change: &Change,
+        assets: &mut HashMap<String, Package>,
+    ) -> Result<(), String> {
         let mut export = self.package.find_export(&change.entry);
         if let Some(update) = &change.asset {
             export = Some(self.asset(merge, update, export, assets)?);
         }
-        if change.class.is_some() {
-            return Err("it adds a class".into());
+        if let Some(update) = &change.class {
+            export = Some(self.class(&change.entry, &merge.class_text(update)?)?);
         }
         let export = export.ok_or("the package holds no such object")?;
         if let Some(updates) = &change.properties {
             self.properties(export, updates)?;
         }
-        if change.script.is_some() || change.members.is_some() {
-            return Err("it holds a script".into());
+        if let Some(update) = &change.script {
+            let text = merge.script_text(update)?;
+            let mut compiler = self.compiler()?;
+            compiler.function(&mut self.package, export, &text)?;
+            self.compiler = Some(compiler);
         }
-        if change.skip.is_some() {
-            return Err("it skips a part of a sequence".into());
+        if let Some(skip) = &change.skip {
+            self.skip(export, skip)?;
+        }
+        if let Some(update) = &change.members {
+            let mut compiler = self.compiler()?;
+            for (name, text) in merge.member_texts(update)? {
+                compiler
+                    .member(&mut self.package, &self.below, export, &text)
+                    .map_err(|error| format!("{name}: {error}"))?;
+            }
+            self.compiler = Some(compiler);
+            self.types.refresh(&self.package, export)?;
         }
         if change.disable_config {
             self.disable_config(export)?;
@@ -59,15 +103,167 @@ impl Target {
         Ok(())
     }
 
+    /// Adds a class, or replaces one a mod added before.
+    fn class(&mut self, entry: &str, text: &str) -> Result<i32, String> {
+        let (holder, name) = match entry.split_once('.') {
+            Some((holder, name)) => (script::add_holder(&mut self.package, holder), name),
+            None => (0, entry),
+        };
+        if name.contains('.') {
+            return Err("a class lies in one package at most".into());
+        }
+        let known = self
+            .package
+            .find_class(entry, "Class")
+            .filter(|&index| index > 0);
+        let mut compiler = self.compiler()?;
+        let index = compiler.class(&mut self.package, &self.below, holder, known, name, text)?;
+        self.compiler = Some(compiler);
+        self.types.refresh(&self.package, index)?;
+        Ok(index)
+    }
+
+    /// Links what leads to a part of a sequence to what one of its ways out
+    /// leads to.
+    fn skip(&mut self, export: i32, skip: &SequenceSkip) -> Result<(), String> {
+        let data = self.package.data(export)?.into_owned();
+        // Another mod changed it, or did the same: Mod Manager leaves it too.
+        if !format!("{:x}", md5::compute(&data)).eq_ignore_ascii_case(&skip.md5) {
+            return Ok(());
+        }
+        let start = props::start(&self.package, export, &data, Some(&self.types))?;
+        let ways = self.ways(&data, start)?;
+        let way = ways
+            .iter()
+            .find(|way| way.name.as_deref() == Some(&*skip.link));
+        let way = way.ok_or_else(|| format!("it has no way out {}", skip.link))?;
+        let next: Vec<Vec<u8>> = way.links.iter().map(|(_, link)| link.clone()).collect();
+        let parent = self.object(&data, start, "ParentSequence")?;
+        let parent = parent.ok_or("it lies in no sequence")?;
+        let holder = self.package.data(parent)?.into_owned();
+        let at = props::start(&self.package, parent, &holder, Some(&self.types))?;
+        let objects = self.tag(&holder, at, "SequenceObjects")?;
+        let objects = objects.ok_or("its sequence holds nothing")?;
+        let (objects, _) = holder[objects.value + 4..objects.end].as_chunks();
+        for object in objects.iter().map(|part| i32::from_le_bytes(*part)) {
+            if object <= 0 || object == export || object as usize > self.package.exports.len() {
+                continue;
+            }
+            let data = self.package.data(object)?.into_owned();
+            let start = props::start(&self.package, object, &data, Some(&self.types))?;
+            let ways = self.ways(&data, start)?;
+            if ways
+                .iter()
+                .any(|way| way.links.iter().any(|(to, _)| *to == export))
+            {
+                let data = self.relink(&data, start, &ways, export, &next)?;
+                self.package.set_data(object, data);
+            }
+        }
+        Ok(())
+    }
+
+    fn tag(&self, data: &[u8], start: usize, name: &str) -> Result<Option<Tag>, String> {
+        let (tags, _) = props::tags(&self.package, data, start)?;
+        let name = Name::parse(name);
+        Ok(tags.into_iter().find(|tag| tag.name == name))
+    }
+
+    fn object(&self, data: &[u8], start: usize, name: &str) -> Result<Option<i32>, String> {
+        let tag = self.tag(data, start, name)?;
+        let value = tag.and_then(|tag| data.get(tag.value..tag.value + 4)?.try_into().ok());
+        Ok(value.map(i32::from_le_bytes).filter(|&object| object > 0))
+    }
+
+    /// The ways out of a part of a sequence.
+    fn ways(&self, data: &[u8], start: usize) -> Result<Vec<Way>, String> {
+        let Some(list) = self.tag(data, start, "OutputLinks")? else {
+            return Ok(Vec::new());
+        };
+        let mut ways = Vec::new();
+        let mut at = list.value + 4;
+        while at < list.end {
+            let (_, end) = props::tags(&self.package, data, at)?;
+            let name = self.tag(data, at, "LinkDesc")?;
+            let name = name.map(|tag| super::package::Reader::new(data, tag.value).string());
+            let mut way = Way {
+                name: name.transpose()?,
+                links: Vec::new(),
+                list: None,
+            };
+            if let Some(links) = self.tag(data, at, "Links")? {
+                let mut at = links.value + 4;
+                while at < links.end {
+                    let (_, end) = props::tags(&self.package, data, at)?;
+                    let to = self.object(data, at, "LinkedOp")?.unwrap_or(0);
+                    way.links.push((to, data[at..end].to_vec()));
+                    at = end;
+                }
+                way.list = Some(links);
+            }
+            ways.push(way);
+            at = end;
+        }
+        Ok(ways)
+    }
+
+    /// Puts the links `next` in the place of those that lead to `skipped`.
+    fn relink(
+        &self,
+        data: &[u8],
+        start: usize,
+        ways: &[Way],
+        skipped: i32,
+        next: &[Vec<u8>],
+    ) -> Result<Vec<u8>, String> {
+        let list = self
+            .tag(data, start, "OutputLinks")?
+            .ok_or("it has no way out")?;
+        let mut out = data.to_vec();
+        let mut grown = 0;
+        // From the last on: the places of those before stay true.
+        for way in ways.iter().rev() {
+            let Some(old) = &way.list else { continue };
+            if !way.links.iter().any(|(to, _)| *to == skipped) {
+                continue;
+            }
+            let kept = way
+                .links
+                .iter()
+                .filter(|(to, _)| *to != skipped)
+                .map(|(_, link)| link);
+            let links: Vec<&Vec<u8>> = kept.chain(next).collect();
+            let mut value = (links.len() as i32).to_le_bytes().to_vec();
+            links.iter().for_each(|link| value.extend(*link));
+            grown += value.len() as i32 - (old.end - old.value) as i32;
+            out[old.at + 16..old.at + 20].copy_from_slice(&(value.len() as i32).to_le_bytes());
+            out.splice(old.value..old.end, value);
+        }
+        let size = (list.end - list.value) as i32 + grown;
+        out[list.at + 16..list.at + 20].copy_from_slice(&size.to_le_bytes());
+        Ok(out)
+    }
+
     /// Replaces `export` with an object of a package the merge brings, or
     /// adds it.
-    fn asset(&mut self, merge: &Merge<'_>, update: &AssetUpdate, export: Option<i32>, assets: &mut HashMap<String, Package>) -> Result<i32, String> {
+    fn asset(
+        &mut self,
+        merge: &Merge<'_>,
+        update: &AssetUpdate,
+        export: Option<i32>,
+        assets: &mut HashMap<String, Package>,
+    ) -> Result<i32, String> {
         if !assets.contains_key(&update.asset) {
-            let stem = update.asset.rsplit_once('.').map_or(&*update.asset, |(stem, _)| stem);
+            let stem = update
+                .asset
+                .rsplit_once('.')
+                .map_or(&*update.asset, |(stem, _)| stem);
             let package = Package::read(stem, merge.asset(&update.asset)?.into())?;
             self.types.add_unknown(&package)?;
             assets.insert(update.asset.clone(), package);
         }
+        // The object may be a class, or a part of one.
+        self.compiler = None;
         let from = &assets[&update.asset];
         let source = from
             .find_export(&update.entry)
@@ -102,14 +298,43 @@ impl Target {
         let mut data = self.package.data(export)?.into_owned();
         let start = props::start(&self.package, export, &data, Some(&self.types))?;
         for update in updates {
-            let mut path = update.name.split('.').map(property_name).collect::<Result<Vec<_>, _>>()?;
+            let mut path = update
+                .name
+                .split('.')
+                .map(property_name)
+                .collect::<Result<Vec<_>, _>>()?;
             let (name, index) = path.pop().ok_or("a property has no name")?;
-            let value = self.value(update).map_err(|error| format!("{}: {error}", update.name))?;
-            data = props::set(&mut self.package, &self.types, &data, start, &path, &name, index, &value)
-                .map_err(|error| format!("{}: {error}", update.name))?;
+            let value = if update.kind == "ArrayProperty" {
+                self.list(export, update)
+            } else {
+                self.value(update)
+            };
+            let value = value.map_err(|error| format!("{}: {error}", update.name))?;
+            data = props::set(
+                &mut self.package,
+                &self.types,
+                &data,
+                start,
+                &path,
+                &name,
+                index,
+                &value,
+            )
+            .map_err(|error| format!("{}: {error}", update.name))?;
         }
         self.package.set_data(export, data);
         Ok(())
+    }
+
+    /// Reads a list, which is written as a script writes it.
+    fn list(&mut self, export: i32, update: &PropertyUpdate) -> Result<Value, String> {
+        let text = update.value.as_deref().unwrap_or_default();
+        let class = self.package.class_name(export).to_owned();
+        let mut compiler = self.compiler()?;
+        let written =
+            compiler.property(&mut self.package, &self.below, &class, &update.name, text)?;
+        self.compiler = Some(compiler);
+        Ok(Value::Raw(written))
     }
 
     fn value(&self, update: &PropertyUpdate) -> Result<Value, String> {
@@ -123,7 +348,9 @@ impl Target {
             "BoolProperty" if text.trim().eq_ignore_ascii_case("true") => Value::Bool(true),
             "BoolProperty" if text.trim().eq_ignore_ascii_case("false") => Value::Bool(false),
             "NameProperty" => match text.split_once('|') {
-                Some((name, number)) => Value::Name(Name::new(name, number.parse().map_err(|_| bad())?)),
+                Some((name, number)) => {
+                    Value::Name(Name::new(name, number.parse().map_err(|_| bad())?))
+                }
                 None => Value::Name(Name::new(text, 0)),
             },
             "ObjectProperty" => match update.value.as_deref() {
@@ -142,7 +369,6 @@ impl Target {
                 let id = text.strip_prefix('$').unwrap_or(text);
                 Value::StringRef(id.trim().parse().map_err(|_| bad())?)
             }
-            "ArrayProperty" => return Err("it is a list".into()),
             other => return Err(format!("nothing sets a {other}")),
         })
     }
@@ -162,11 +388,21 @@ impl Target {
     }
 }
 
+/// A way out of a part of a sequence: its name, and what it leads to.
+struct Way {
+    name: Option<String>,
+    links: Vec<(i32, Vec<u8>)>,
+    list: Option<Tag>,
+}
+
 /// Reads `Name` or `Name[3]`.
 fn property_name(text: &str) -> Result<(Name, i32), String> {
     let Some((name, index)) = text.split_once('[') else {
         return Ok((Name::parse(text), 0));
     };
     let index = index.strip_suffix(']').and_then(|index| index.parse().ok());
-    Ok((Name::parse(name), index.ok_or_else(|| format!("{text} is no property"))?))
+    Ok((
+        Name::parse(name),
+        index.ok_or_else(|| format!("{text} is no property"))?,
+    ))
 }

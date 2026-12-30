@@ -22,7 +22,10 @@ fn relink(from: &Package, to: &mut Package, data: &mut [u8], fields: &[Field]) {
 
 /// Copies the shaders of `materials`, objects of `from`, that `to` lacks.
 pub fn copy(from: &Package, to: &mut Package, materials: &[i32]) -> Result<(), String> {
-    let Some(source) = from.find_class(CACHE, "ShaderCache").filter(|&index| index > 0) else {
+    let Some(source) = from
+        .find_class(CACHE, "ShaderCache")
+        .filter(|&index| index > 0)
+    else {
         return Ok(());
     };
     let mut wanted = HashSet::new();
@@ -47,22 +50,35 @@ pub fn copy(from: &Package, to: &mut Package, materials: &[i32]) -> Result<(), S
         return Ok(());
     }
     relink(from, to, &mut data, &fields);
-    let guids: HashSet<[u8; 16]> =
-        maps.iter().flat_map(|&i| cache.maps[i].shaders.iter().copied()).collect();
+    let guids: HashSet<[u8; 16]> = maps
+        .iter()
+        .flat_map(|&i| cache.maps[i].shaders.iter().copied())
+        .collect();
     let shaders = (0..cache.shaders.len())
         .filter(|&i| guids.contains(&cache.shaders[i].guid))
         .collect::<Vec<_>>();
-    let added = Part { data: &data, cache: &cache, shaders, maps };
+    let added = Part {
+        data: &data,
+        cache: &cache,
+        shaders,
+        maps,
+    };
 
-    let known = to.find_class(CACHE, "ShaderCache").filter(|&index| index > 0);
+    let known = to
+        .find_class(CACHE, "ShaderCache")
+        .filter(|&index| index > 0);
     if let Some(index) = known {
         let old = to.data(index)?.into_owned();
         let (_, cache) = binary::shader_cache(to, index, &old)?;
         let had: HashSet<[u8; 16]> = cache.shaders.iter().map(|s| s.guid).collect();
         let keys: HashSet<&[u8]> = cache.maps.iter().map(|m| &old[m.key.clone()]).collect();
         let mut added = added;
-        added.shaders.retain(|&i| !had.contains(&added.cache.shaders[i].guid));
-        added.maps.retain(|&i| !keys.contains(&added.data[added.cache.maps[i].key.clone()]));
+        added
+            .shaders
+            .retain(|&i| !had.contains(&added.cache.shaders[i].guid));
+        added
+            .maps
+            .retain(|&i| !keys.contains(&added.data[added.cache.maps[i].key.clone()]));
         let kept = Part {
             shaders: (0..cache.shaders.len()).collect(),
             maps: (0..cache.maps.len()).collect(),
@@ -95,7 +111,11 @@ struct Part<'a> {
 fn join(parts: &[Part<'_>]) -> Vec<u8> {
     let first = &parts[0];
     // What comes first ends with the count of the shaders.
-    let start = first.cache.shaders.first().map_or(first.cache.factories.start, |s| s.at.start);
+    let start = first
+        .cache
+        .shaders
+        .first()
+        .map_or(first.cache.factories.start, |s| s.at.start);
     let mut out = first.data[..start - 4].to_vec();
     let append = |out: &mut Vec<u8>, data: &[u8], at: &std::ops::Range<usize>, end_at: usize| {
         let place = out.len() + end_at - at.start;
@@ -116,7 +136,11 @@ fn join(parts: &[Part<'_>]) -> Vec<u8> {
             append(&mut out, part.data, &map.at, map.end_at);
         }
     }
-    let end = first.cache.maps.last().map_or(first.cache.factories.end + 4, |m| m.at.end);
+    let end = first
+        .cache
+        .maps
+        .last()
+        .map_or(first.cache.factories.end + 4, |m| m.at.end);
     out.extend(&first.data[end..]);
     out
 }

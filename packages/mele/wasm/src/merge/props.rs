@@ -22,7 +22,10 @@ pub struct Field {
 }
 
 /// A class's own data and its defaults hold no component header.
-const LIGHTS: [&str; 2] = ["DominantDirectionalLightComponent", "DominantSpotLightComponent"];
+const LIGHTS: [&str; 2] = [
+    "DominantDirectionalLightComponent",
+    "DominantSpotLightComponent",
+];
 
 /// Whether an object's class is a kind of component. Its data then starts
 /// with the class that owns its template.
@@ -31,13 +34,21 @@ fn is_component(package: &Package, index: i32, types: Option<&Types>) -> bool {
     match types {
         Some(types) if types.class(class).is_some() => types.is_a(class, "Component"),
         // Every component of the engine is named one.
-        _ => class.ends_with("Component") || class.starts_with("DistributionFloat")
-            || class.starts_with("DistributionVector"),
+        _ => {
+            class.ends_with("Component")
+                || class.starts_with("DistributionFloat")
+                || class.starts_with("DistributionVector")
+        }
     }
 }
 
 /// Where the class that owns the template lies in a component's data.
-pub fn template_owner(package: &Package, index: i32, data: &[u8], types: &Types) -> Result<Option<usize>, String> {
+pub fn template_owner(
+    package: &Package,
+    index: i32,
+    data: &[u8],
+    types: &Types,
+) -> Result<Option<usize>, String> {
     let export = package.export(index).ok_or("no such export")?;
     if export.has_stack() || export.is_default() || !is_component(package, index, Some(types)) {
         return Ok(None);
@@ -49,7 +60,12 @@ pub fn template_owner(package: &Package, index: i32, data: &[u8], types: &Types)
 }
 
 /// Where the property list starts.
-pub fn start(package: &Package, index: i32, data: &[u8], types: Option<&Types>) -> Result<usize, String> {
+pub fn start(
+    package: &Package,
+    index: i32,
+    data: &[u8],
+    types: Option<&Types>,
+) -> Result<usize, String> {
     let export = package.export(index).ok_or("no such export")?;
     if export.has_stack() {
         return Ok(30);
@@ -114,7 +130,15 @@ fn tag(package: &Package, r: &mut Reader<'_>) -> Result<Option<Tag>, String> {
     }
     let value = r.at;
     r.take(end)?;
-    Ok(Some(Tag { name, kind, of, index, at, value, end: r.at }))
+    Ok(Some(Tag {
+        name,
+        kind,
+        of,
+        index,
+        at,
+        value,
+        end: r.at,
+    }))
 }
 
 /// Reads the tags from `start`, and where the list ends, past its `None`.
@@ -128,7 +152,12 @@ pub fn tags(package: &Package, data: &[u8], start: usize) -> Result<(Vec<Tag>, u
 }
 
 /// Where the property list ends and the class's own data starts.
-pub fn end_with(package: &Package, index: i32, data: &[u8], types: Option<&Types>) -> Result<usize, String> {
+pub fn end_with(
+    package: &Package,
+    index: i32,
+    data: &[u8],
+    types: Option<&Types>,
+) -> Result<usize, String> {
     if package.export(index).is_some_and(|e| e.class == 0) {
         return Ok(4);
     }
@@ -155,7 +184,10 @@ pub struct Walker<'a> {
 
 impl Walker<'_> {
     pub fn name(&mut self, r: &mut Reader<'_>) -> Result<Name, String> {
-        self.fields.push(Field { at: r.at, what: What::Name });
+        self.fields.push(Field {
+            at: r.at,
+            what: What::Name,
+        });
         let raw = [r.i32()?, r.i32()?];
         if usize::try_from(raw[0]).is_ok_and(|i| i < self.package.names.len()) {
             Ok(self.package.name(raw))
@@ -165,7 +197,10 @@ impl Walker<'_> {
     }
 
     pub fn object(&mut self, r: &mut Reader<'_>) -> Result<i32, String> {
-        self.fields.push(Field { at: r.at, what: What::Object });
+        self.fields.push(Field {
+            at: r.at,
+            what: What::Object,
+        });
         let index = r.i32()?;
         if index == 0 || self.package.is_entry(index) {
             Ok(index)
@@ -180,13 +215,22 @@ impl Walker<'_> {
         loop {
             let start = r.at;
             let Some(tag) = tag(self.package, r)? else {
-                self.fields.push(Field { at: start, what: What::Name });
+                self.fields.push(Field {
+                    at: start,
+                    what: What::Name,
+                });
                 return Ok(());
             };
             let names = [start, start + 8];
-            self.fields.extend(names.map(|at| Field { at, what: What::Name }));
+            self.fields.extend(names.map(|at| Field {
+                at,
+                what: What::Name,
+            }));
             if matches!(&*tag.kind, "StructProperty" | "ByteProperty") {
-                self.fields.push(Field { at: start + 24, what: What::Name });
+                self.fields.push(Field {
+                    at: start + 24,
+                    what: What::Name,
+                });
             }
             r.at = tag.value;
             let kind = match &*tag.kind {
@@ -206,13 +250,21 @@ impl Walker<'_> {
             };
             match kind {
                 Kind::Int | Kind::Byte => {}
-                kind => self.value(r, &kind, false, defaults).map_err(|e| format!("{}: {e}", tag.name))?,
+                kind => self
+                    .value(r, &kind, false, defaults)
+                    .map_err(|e| format!("{}: {e}", tag.name))?,
             }
             r.at = tag.end;
         }
     }
 
-    fn array(&mut self, r: &mut Reader<'_>, of: &str, tag: &Tag, defaults: bool) -> Result<(), String> {
+    fn array(
+        &mut self,
+        r: &mut Reader<'_>,
+        of: &str,
+        tag: &Tag,
+        defaults: bool,
+    ) -> Result<(), String> {
         let count = r.count()?;
         let left = tag.end - r.at;
         if count == 0 || left == 0 {
@@ -221,13 +273,14 @@ impl Walker<'_> {
         let kind = match self.types.property(of, &tag.name).map(|p| p.kind) {
             Some(Kind::Array(kind)) => *kind,
             // A class of a DLC, for one, that no package at hand describes.
-            _ if left % count != 0 || left / count != 4 && left / count != 8 => {
+            _ if !left.is_multiple_of(count) || left / count != 4 && left / count != 8 => {
                 return Err(format!("nothing says what {} in {of} holds", tag.name));
             }
             _ => return Err(format!("nothing says what {} in {of} holds", tag.name)),
         };
         for _ in 0..count {
-            self.value(r, &kind, false, defaults).map_err(|e| format!("{}: {e}", tag.name))?;
+            self.value(r, &kind, false, defaults)
+                .map_err(|e| format!("{}: {e}", tag.name))?;
         }
         if r.at > tag.end {
             return Err(format!("{} passes its own end", tag.name));
@@ -237,7 +290,13 @@ impl Walker<'_> {
 
     /// Walks one value. `plain`: it lies in a plain struct, where every
     /// struct is plain and a boolean takes a byte.
-    pub fn value(&mut self, r: &mut Reader<'_>, kind: &Kind, plain: bool, defaults: bool) -> Result<(), String> {
+    pub fn value(
+        &mut self,
+        r: &mut Reader<'_>,
+        kind: &Kind,
+        plain: bool,
+        defaults: bool,
+    ) -> Result<(), String> {
         match kind {
             Kind::Int | Kind::Float | Kind::StringRef => drop(r.take(4)?),
             Kind::Bool | Kind::Byte | Kind::Mask4 => drop(r.take(1)?),
@@ -254,7 +313,8 @@ impl Walker<'_> {
                 let values = values.ok_or_else(|| format!("nothing describes the struct {of}"))?;
                 for value in values.iter() {
                     // Only the outermost struct keeps its transient values.
-                    self.value(r, &value.kind, true, false).map_err(|e| format!("{}: {e}", value.name))?;
+                    self.value(r, &value.kind, true, false)
+                        .map_err(|e| format!("{}: {e}", value.name))?;
                 }
             }
             Kind::Struct(of) => self.list(r, of, defaults)?,
@@ -298,7 +358,11 @@ pub fn write(package: &mut Package, name: &Name, index: i32, value: &Value) -> V
         Value::StringRef(_) => ("StringRefProperty", 4),
     };
     let mut out = Vec::new();
-    for part in package.put_name(name).into_iter().chain([package.add_name(kind), 0, size, index]) {
+    for part in package
+        .put_name(name)
+        .into_iter()
+        .chain([package.add_name(kind), 0, size, index])
+    {
         put(&mut out, part);
     }
     let names = |package: &mut Package, name: &Name, out: &mut Vec<u8>| {
@@ -345,10 +409,15 @@ pub fn set(
     for (i, (outer, at)) in path.iter().enumerate() {
         let (tags, _) = tags(package, data, start)?;
         let found = tags.iter().find(|t| t.name == *outer && t.index == *at);
-        let found = found.filter(|t| t.kind == "StructProperty").ok_or_else(|| {
-            let known: Vec<String> = path[..=i].iter().map(|(name, _)| name.to_string()).collect();
-            format!("it has no struct {}", known.join("."))
-        })?;
+        let found = found
+            .filter(|t| t.kind == "StructProperty")
+            .ok_or_else(|| {
+                let known: Vec<String> = path[..=i]
+                    .iter()
+                    .map(|(name, _)| name.to_string())
+                    .collect();
+                format!("it has no struct {}", known.join("."))
+            })?;
         if is_plain(&found.of) {
             let mut path = path[i + 1..].to_vec();
             path.push((name.clone(), index));
@@ -387,7 +456,12 @@ fn set_plain(
         let values = types.values(&of, false);
         let values = values.ok_or_else(|| format!("nothing describes the struct {of}"))?;
         let mut left = *index;
-        let mut walker = Walker { package, types, base: 0, fields: Vec::new() };
+        let mut walker = Walker {
+            package,
+            types,
+            base: 0,
+            fields: Vec::new(),
+        };
         let mut r = Reader::new(data, at);
         let mut found = None;
         for known in values.iter() {
@@ -407,7 +481,11 @@ fn set_plain(
             continue;
         }
         let names = |package: &mut Package, name: &Name| {
-            package.put_name(name).iter().flat_map(|part| part.to_le_bytes()).collect::<Vec<_>>()
+            package
+                .put_name(name)
+                .iter()
+                .flat_map(|part| part.to_le_bytes())
+                .collect::<Vec<_>>()
         };
         let bytes = match (value, kind) {
             _ if i + 1 < path.len() => return Err(format!("{name} is no struct")),

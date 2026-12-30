@@ -8,5 +8,6 @@ pub mod oodle;
 pub mod package;
 pub mod port;
 pub mod props;
+pub mod script;
 mod shaders;
 pub mod types;

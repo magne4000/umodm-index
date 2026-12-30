@@ -114,11 +114,20 @@ fn unpack(packed: &[u8], size: usize) -> Result<Vec<u8>, String> {
     let broken = |error: &dyn std::fmt::Display| format!("it does not unpack: {error}");
     let (head, stream) = packed.split_at_checked(5).ok_or("it does not unpack")?;
     let dictionary = u32::from_le_bytes([head[1], head[2], head[3], head[4]]);
-    let mut reader = lzma_rust2::LzmaReader::new_with_props(stream, size as u64, head[0], dictionary, None)
-        .map_err(|error| broken(&error))?;
+    let mut reader =
+        lzma_rust2::LzmaReader::new_with_props(stream, size as u64, head[0], dictionary, None)
+            .map_err(|error| broken(&error))?;
     let mut out = Vec::new();
-    reader.by_ref().take(size as u64).read_to_end(&mut out).map_err(|error| broken(&error))?;
-    if out.len() == size { Ok(out) } else { Err(broken(&"it is cut short")) }
+    reader
+        .by_ref()
+        .take(size as u64)
+        .read_to_end(&mut out)
+        .map_err(|error| broken(&error))?;
+    if out.len() == size {
+        Ok(out)
+    } else {
+        Err(broken(&"it is cut short"))
+    }
 }
 
 /// Reads the start: the version, and the manifest's text.
@@ -172,9 +181,20 @@ impl<'a> Merge<'a> {
             let packed = version >= 2 && r.u8()? != 0;
             let packed = if packed { Some(r.count()?) } else { None };
             let bytes = r.take(packed.unwrap_or(size))?;
-            assets.insert(name.to_lowercase(), Asset { packed, size, bytes });
+            assets.insert(
+                name.to_lowercase(),
+                Asset {
+                    packed,
+                    size,
+                    bytes,
+                },
+            );
         }
-        Ok(Self { game, files: manifest.files, assets })
+        Ok(Self {
+            game,
+            files: manifest.files,
+            assets,
+        })
     }
 
     pub fn asset(&self, name: &str) -> Result<Vec<u8>, String> {
@@ -195,8 +215,14 @@ impl<'a> Merge<'a> {
         let text = match &bytes[..] {
             [0xEF, 0xBB, 0xBF, text @ ..] => String::from_utf8_lossy(text).into_owned(),
             [0xFF, 0xFE, wide @ ..] => {
-                let units = wide.chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]]));
-                char::decode_utf16(units).map(|c| c.unwrap_or('\u{fffd}')).collect()
+                let units = wide
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .map(|b| u16::from_le_bytes([b[0], b[1]]));
+                char::decode_utf16(units)
+                    .map(|c| c.unwrap_or('\u{fffd}'))
+                    .collect()
             }
             text => String::from_utf8_lossy(text).into_owned(),
         };
@@ -218,8 +244,14 @@ impl<'a> Merge<'a> {
     /// Each script with its file's name.
     pub fn member_texts(&self, update: &ClassMembers) -> Result<Vec<(String, String)>, String> {
         let texts = update.files.iter().enumerate().map(|(i, file)| {
-            let inline = update.scripts.as_ref().and_then(|scripts| scripts.get(i)?.as_ref());
-            Ok((file.clone(), inline.map_or_else(|| self.text(file), |text| Ok(text.clone()))?))
+            let inline = update
+                .scripts
+                .as_ref()
+                .and_then(|scripts| scripts.get(i)?.as_ref());
+            Ok((
+                file.clone(),
+                inline.map_or_else(|| self.text(file), |text| Ok(text.clone()))?,
+            ))
         });
         texts.collect()
     }

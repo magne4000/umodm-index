@@ -14,18 +14,43 @@ use super::types::Types;
 fn loaded(game: Game) -> &'static [&'static str] {
     match game {
         Game::Le1 => &[
-            "Core", "Engine", "IpDrv", "GFxUI", "PlotManagerMap", "SFXOnlineFoundation",
-            "SFXGame", "SFXStrategicAI", "SFXGameContent_Powers", "PlotManager",
-            "PlotManagerDLC_UNC", "BIOC_Materials", "SFXWorldResources", "SFXVehicleResources",
+            "Core",
+            "Engine",
+            "IpDrv",
+            "GFxUI",
+            "PlotManagerMap",
+            "SFXOnlineFoundation",
+            "SFXGame",
+            "SFXStrategicAI",
+            "SFXGameContent_Powers",
+            "PlotManager",
+            "PlotManagerDLC_UNC",
+            "BIOC_Materials",
+            "SFXWorldResources",
+            "SFXVehicleResources",
             "Startup_INT",
         ],
         Game::Le2 => &[
-            "Core", "Engine", "IPDrv", "GFxUI", "WwiseAudio", "SFXOnlineFoundation",
-            "PlotManagerMap", "SFXGame", "Startup_INT",
+            "Core",
+            "Engine",
+            "IPDrv",
+            "GFxUI",
+            "WwiseAudio",
+            "SFXOnlineFoundation",
+            "PlotManagerMap",
+            "SFXGame",
+            "Startup_INT",
         ],
         Game::Le3 => &[
-            "Core", "Engine", "GameFramework", "IPDrv", "GFxUI", "WwiseAudio",
-            "SFXOnlineFoundation", "SFXGame", "Startup",
+            "Core",
+            "Engine",
+            "GameFramework",
+            "IPDrv",
+            "GFxUI",
+            "WwiseAudio",
+            "SFXOnlineFoundation",
+            "SFXGame",
+            "Startup",
         ],
     }
 }
@@ -42,11 +67,22 @@ pub fn class_import(package: &mut Package, holder: &str, class: &str) -> i32 {
         return known;
     }
     let holder = package.find(holder).unwrap_or_else(|| {
-        let [core, of, name] = ["Core", "Package", holder].map(|n| package.put_name(&Name::new(n, 0)));
-        package.add_import(Import { package: core, class: of, outer: 0, name })
+        let [core, of, name] =
+            ["Core", "Package", holder].map(|n| package.put_name(&Name::new(n, 0)));
+        package.add_import(Import {
+            package: core,
+            class: of,
+            outer: 0,
+            name,
+        })
     });
     let [core, of, name] = ["Core", "Class", class].map(|n| package.put_name(&Name::new(n, 0)));
-    package.add_import(Import { package: core, class: of, outer: holder, name })
+    package.add_import(Import {
+        package: core,
+        class: of,
+        outer: holder,
+        name,
+    })
 }
 
 /// What one operation carries over, and where to.
@@ -66,11 +102,24 @@ pub struct Port<'a> {
 impl<'a> Port<'a> {
     fn new(from: &'a Package, to: &'a mut Package, types: &'a Types, global: bool) -> Self {
         let global = global && is_loaded_before(from.game, &from.file, &to.file);
-        Self { from, to, types, map: HashMap::new(), queue: Vec::new(), global }
+        Self {
+            from,
+            to,
+            types,
+            map: HashMap::new(),
+            queue: Vec::new(),
+            global,
+        }
     }
 
     /// Gives `target` what `source` holds.
-    pub fn replace(from: &'a Package, to: &'a mut Package, types: &'a Types, source: i32, target: i32) -> Result<(), String> {
+    pub fn replace(
+        from: &'a Package,
+        to: &'a mut Package,
+        types: &'a Types,
+        source: i32,
+        target: i32,
+    ) -> Result<(), String> {
         let mut port = Self::new(from, to, types, false);
         port.link(source, target);
         port.finish()
@@ -78,7 +127,14 @@ impl<'a> Port<'a> {
 
     /// Adds `source` below `outer`, unless its path is taken. `children`:
     /// what a package holds comes along.
-    pub fn add(from: &'a Package, to: &'a mut Package, types: &'a Types, source: i32, outer: i32, children: bool) -> Result<i32, String> {
+    pub fn add(
+        from: &'a Package,
+        to: &'a mut Package,
+        types: &'a Types,
+        source: i32,
+        outer: i32,
+        children: bool,
+    ) -> Result<i32, String> {
         let mut port = Self::new(from, to, types, true);
         let path = port.from.path(source);
         let added = if source > 0 {
@@ -102,7 +158,9 @@ impl<'a> Port<'a> {
         for child in self.from.children(source) {
             let path = self.from.path(child);
             let known = self.to.children(added).into_iter();
-            let known = known.into_iter().find(|&c| self.to.path(c).eq_ignore_ascii_case(&path));
+            let known = known
+                .into_iter()
+                .find(|&c| self.to.path(c).eq_ignore_ascii_case(&path));
             let target = match known {
                 Some(known) => {
                     self.map.insert(child, known);
@@ -175,7 +233,11 @@ impl<'a> Port<'a> {
             self.map.entry(index).or_insert(found);
             return Ok(found);
         }
-        let sought = if self.global { format!("{}.{path}", from.file) } else { path.clone() };
+        let sought = if self.global {
+            format!("{}.{path}", from.file)
+        } else {
+            path.clone()
+        };
         if let Some(known) = self.existing(&sought, index) {
             return Ok(known);
         }
@@ -213,7 +275,11 @@ impl<'a> Port<'a> {
             if same { self.to.find(inner) } else { None }
         })?;
         let [mine, theirs] = [from.class_name(index), self.to.class_name(found)];
-        let materials = || [mine, theirs].iter().all(|class| self.types.is_a(class, "MaterialInterface"));
+        let materials = || {
+            [mine, theirs]
+                .iter()
+                .all(|class| self.types.is_a(class, "MaterialInterface"))
+        };
         (mine.eq_ignore_ascii_case(theirs) || materials()).then_some(found)
     }
 
@@ -227,10 +293,11 @@ impl<'a> Port<'a> {
         }
         let (outer, _) = path.rsplit_once('.').unwrap_or_default();
         let (first, inner) = path.split_once('.').unwrap_or_default();
-        if !first.is_empty() && first.eq_ignore_ascii_case(&self.to.file) {
-            if let Some(known) = self.to.find(inner) {
-                return Ok(known);
-            }
+        if !first.is_empty()
+            && first.eq_ignore_ascii_case(&self.to.file)
+            && let Some(known) = self.to.find(inner)
+        {
+            return Ok(known);
         }
         let outer = self.entry(outer)?;
         match self.from.find(path) {
@@ -245,7 +312,12 @@ impl<'a> Port<'a> {
         let [package, class, name] =
             [import.package, import.class, import.name].map(|n| self.from.name(n));
         let [package, class, name] = [package, class, name].map(|n| self.to.put_name(&n));
-        let added = self.to.add_import(Import { package, class, outer, name });
+        let added = self.to.add_import(Import {
+            package,
+            class,
+            outer,
+            name,
+        });
         self.map.insert(index, added);
         Ok(added)
     }
@@ -258,13 +330,28 @@ impl<'a> Port<'a> {
             return Ok(self.to.find(&holder).unwrap_or_else(|| {
                 let [core, of, name] =
                     ["Core", "Package", &holder].map(|n| self.to.put_name(&Name::new(n, 0)));
-                self.to.add_import(Import { package: core, class: of, outer: 0, name })
+                self.to.add_import(Import {
+                    package: core,
+                    class: of,
+                    outer: 0,
+                    name,
+                })
             }));
         }
-        let index = from.find(path).ok_or_else(|| format!("{holder} holds no {path}"))?;
-        let named = path.contains('.') || path == holder || index < 0
-            || from.export(index).is_some_and(|e| e.export_flags & EXPORT_FORCED != 0);
-        let full = if named { path.to_owned() } else { format!("{holder}.{path}") };
+        let index = from
+            .find(path)
+            .ok_or_else(|| format!("{holder} holds no {path}"))?;
+        let named = path.contains('.')
+            || path == holder
+            || index < 0
+            || from
+                .export(index)
+                .is_some_and(|e| e.export_flags & EXPORT_FORCED != 0);
+        let full = if named {
+            path.to_owned()
+        } else {
+            format!("{holder}.{path}")
+        };
         if let Some(known) = self.to.find(&full) {
             return Ok(known);
         }
@@ -279,13 +366,27 @@ impl<'a> Port<'a> {
         let class = from.class_name(index).to_owned();
         let root = match from.export(index).map_or(0, |e| e.class) {
             0 => "Core".to_owned(),
-            class => from.path(class).split('.').next().unwrap_or_default().to_owned(),
+            class => from
+                .path(class)
+                .split('.')
+                .next()
+                .unwrap_or_default()
+                .to_owned(),
         };
-        let root = if matches!(&*root, "Engine" | "Core" | "SFXGame") { root } else { "Core".into() };
+        let root = if matches!(&*root, "Engine" | "Core" | "SFXGame") {
+            root
+        } else {
+            "Core".into()
+        };
         let name = from.object_name(index);
         let [package, class, name] =
             [Name::new(&root, 0), Name::parse(&class), name].map(|n| self.to.put_name(&n));
-        let added = self.to.add_import(Import { package, class, outer, name });
+        let added = self.to.add_import(Import {
+            package,
+            class,
+            outer,
+            name,
+        });
         self.map.insert(index, added);
         Ok(added)
     }

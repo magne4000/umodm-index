@@ -29,6 +29,12 @@ impl Decoder {
     }
 }
 
+impl Default for Decoder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// Compresses one block of at most [`BLOCK`] bytes.
 pub fn compress(data: &[u8]) -> Vec<u8> {
     debug_assert!(!data.is_empty() && data.len() <= BLOCK);
@@ -461,7 +467,9 @@ fn code_lengths(counts: &[u32; 256]) -> [u8; 256] {
     let mut used: usize = lens.iter().map(|&l| 1 << (LONGEST - l)).sum();
     while used > 1 << LONGEST {
         // The rarest symbol whose code may grow.
-        let at = (0..leaves).filter(|&i| lens[i] < LONGEST).max_by_key(|&i| (lens[i], leaves - i));
+        let at = (0..leaves)
+            .filter(|&i| lens[i] < LONGEST)
+            .max_by_key(|&i| (lens[i], leaves - i));
         let at = at.expect("256 symbols fit in 11 bits");
         used -= 1 << (LONGEST - lens[at] - 1);
         lens[at] += 1;
@@ -469,7 +477,9 @@ fn code_lengths(counts: &[u32; 256]) -> [u8; 256] {
     while used < 1 << LONGEST {
         // The commonest symbol whose code may shrink.
         let free = (1 << LONGEST) - used;
-        let at = (0..leaves).rev().find(|&i| 1 << (LONGEST - lens[i]) <= free);
+        let at = (0..leaves)
+            .rev()
+            .find(|&i| 1 << (LONGEST - lens[i]) <= free);
         let at = at.expect("the longest code fills the smallest gap");
         used += 1 << (LONGEST - lens[at]);
         lens[at] -= 1;
@@ -519,7 +529,10 @@ mod tests {
 
     fn round_trip(data: &[u8]) -> usize {
         let packed = compress(data);
-        let back = Decoder::new().block(&packed, data.len()).map_err(|e| format!("{} {:x?} {e}", data.len(), &packed[..8])).unwrap();
+        let back = Decoder::new()
+            .block(&packed, data.len())
+            .map_err(|e| format!("{} {:x?} {e}", data.len(), &packed[..8]))
+            .unwrap();
         assert!(back == data, "{} bytes differ", data.len());
         packed.len()
     }
@@ -536,8 +549,25 @@ mod tests {
 
     #[test]
     fn blocks_of_every_shape_come_back() {
-        for size in [1, 7, 8, 9, 127, 128, 129, 4096, HALF - 1, HALF, HALF + 1, BLOCK - 5, BLOCK] {
-            assert_eq!(round_trip(&noise(size, 0xFF)).cmp(&size), std::cmp::Ordering::Greater);
+        for size in [
+            1,
+            7,
+            8,
+            9,
+            127,
+            128,
+            129,
+            4096,
+            HALF - 1,
+            HALF,
+            HALF + 1,
+            BLOCK - 5,
+            BLOCK,
+        ] {
+            assert_eq!(
+                round_trip(&noise(size, 0xFF)).cmp(&size),
+                std::cmp::Ordering::Greater
+            );
             for mask in [0, 1, 0x0F, 0x7F] {
                 round_trip(&noise(size, mask));
             }

@@ -19,6 +19,11 @@ const CHUNK: usize = 0x10_0000;
 const COMPRESSED: u32 = 0x0200_0000;
 const COOKED: u32 = 0x0000_0008;
 const OODLE: u32 = 0x400;
+/// Where Mod Manager's tools keep the exports nothing uses any more.
+const TRASH: &str = "ME3ExplorerTrashPackage";
+const TRASH_GUID: [u8; 16] = [
+    64, 209, 157, 195, 18, 36, 138, 115, 35, 230, 146, 203, 244, 44, 22, 158,
+];
 /// How many decoded blocks a package keeps at hand.
 const KEPT: usize = 256;
 
@@ -63,7 +68,10 @@ pub struct Name {
 
 impl Name {
     pub fn new(text: &str, number: i32) -> Self {
-        Self { text: text.into(), number }
+        Self {
+            text: text.into(),
+            number,
+        }
     }
 
     /// Reads `Foo_3`. A number with a leading zero is a part of the text.
@@ -219,7 +227,10 @@ impl Source {
             return Ok(block.clone());
         }
         let Block { at, packed, size } = self.chunks[chunk].blocks[index];
-        let packed = self.bytes.get(at..at + packed).ok_or("a block passes the file's end")?;
+        let packed = self
+            .bytes
+            .get(at..at + packed)
+            .ok_or("a block passes the file's end")?;
         let block = Rc::new(cache.decoder.block(packed, size)?);
         if cache.order.len() >= KEPT
             && let Some(old) = cache.order.pop_front()
@@ -242,8 +253,8 @@ impl Source {
         while start + out.len() < end {
             let chunk = self.chunks.get(index).ok_or("data passes the last chunk")?;
             let mut at = chunk.start;
-            for i in 0..chunk.blocks.len() {
-                let next = at + chunk.blocks[i].size;
+            for (i, block) in chunk.blocks.iter().enumerate() {
+                let next = at + block.size;
                 let here = start + out.len();
                 if here >= at && here < next && here < end {
                     let block = self.block(index, i)?;
@@ -302,7 +313,10 @@ impl<'a> Reader<'a> {
     }
 
     pub fn take(&mut self, count: usize) -> Result<&'a [u8], String> {
-        let end = self.at.checked_add(count).filter(|&end| end <= self.bytes.len());
+        let end = self
+            .at
+            .checked_add(count)
+            .filter(|&end| end <= self.bytes.len());
         let end = end.ok_or_else(|| format!("{count} bytes at {} pass the end", self.at))?;
         let taken = &self.bytes[self.at..end];
         self.at = end;
@@ -344,10 +358,19 @@ impl<'a> Reader<'a> {
         let length = self.i32()?;
         let text = if length < 0 {
             let bytes = self.take((length as i64).unsigned_abs() as usize * 2)?;
-            let units = bytes.chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]]));
-            char::decode_utf16(units).map(|c| c.unwrap_or('\u{FFFD}')).collect()
+            let units = bytes
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|b| u16::from_le_bytes([b[0], b[1]]));
+            char::decode_utf16(units)
+                .map(|c| c.unwrap_or('\u{FFFD}'))
+                .collect()
         } else {
-            self.take(length as usize)?.iter().map(|&b| char::from(b)).collect::<String>()
+            self.take(length as usize)?
+                .iter()
+                .map(|&b| char::from(b))
+                .collect::<String>()
         };
         Ok(text.strip_suffix('\0').map(str::to_owned).unwrap_or(text))
     }
@@ -403,7 +426,9 @@ impl Package {
         r.string()?;
         let folder = bytes[folder..r.at].to_vec();
         let flags = r.u32()?;
-        let kind = (game == Game::Le3 && flags & COOKED != 0).then(|| r.i32()).transpose()?;
+        let kind = (game == Game::Le3 && flags & COOKED != 0)
+            .then(|| r.i32())
+            .transpose()?;
         let (name_count, name_at) = (r.count()?, r.count()?);
         let (export_count, export_at) = (r.count()?, r.count()?);
         let (import_count, import_at) = (r.count()?, r.count()?);
@@ -421,7 +446,9 @@ impl Package {
         let compression = r.u32()?;
         let chunk_count = r.count()?;
         if chunk_count > 0 && compression != OODLE {
-            return Err(format!("it is compressed with an unknown codec, {compression:#x}"));
+            return Err(format!(
+                "it is compressed with an unknown codec, {compression:#x}"
+            ));
         }
         let mut chunks = Vec::with_capacity(chunk_count);
         for _ in 0..chunk_count {
@@ -440,10 +467,20 @@ impl Package {
             let mut blocks = Vec::with_capacity(count);
             for _ in 0..count {
                 let (packed, size) = (c.count()?, c.count()?);
-                blocks.push(Block { at: from, packed, size });
+                blocks.push(Block {
+                    at: from,
+                    packed,
+                    size,
+                });
                 from += packed;
             }
-            chunks.push(Chunk { start, size, at, packed, blocks });
+            chunks.push(Chunk {
+                start,
+                size,
+                at,
+                packed,
+                blocks,
+            });
         }
         chunks.sort_by_key(|chunk| chunk.start);
         let source_tag = r.u32()?;
@@ -507,9 +544,12 @@ impl Package {
         }
         let known = |name: [i32; 2]| usize::try_from(name[0]).is_ok_and(|i| i < names.len());
         let entry = |at: i32| at <= export_count as i32 && at >= -(import_count as i32);
-        if !imports.iter().all(|i| known(i.package) && known(i.class) && known(i.name) && entry(i.outer))
+        if !imports
+            .iter()
+            .all(|i| known(i.package) && known(i.class) && known(i.name) && entry(i.outer))
             || !exports.iter().all(|e| {
-                known(e.name) && [e.class, e.superclass, e.outer, e.archetype].map(entry) == [true; 4]
+                known(e.name)
+                    && [e.class, e.superclass, e.outer, e.archetype].map(entry) == [true; 4]
             })
         {
             return Err("its tables name what it does not hold".into());
@@ -542,7 +582,9 @@ impl Package {
     pub fn find_name(&self, text: &str) -> Option<i32> {
         let lower = text.bytes().any(|b| b.is_ascii_uppercase());
         if lower {
-            self.by_name.get(text.to_ascii_lowercase().as_str()).copied()
+            self.by_name
+                .get(text.to_ascii_lowercase().as_str())
+                .copied()
         } else {
             self.by_name.get(text).copied()
         }
@@ -563,12 +605,21 @@ impl Package {
     }
 
     pub fn text(&self, index: i32) -> &str {
-        usize::try_from(index).ok().and_then(|i| self.names.get(i)).map_or("", |name| name)
+        usize::try_from(index)
+            .ok()
+            .and_then(|i| self.names.get(i))
+            .map_or("", |name| name)
     }
 
     pub fn name(&self, [index, number]: [i32; 2]) -> Name {
-        let text = usize::try_from(index).ok().and_then(|i| self.names.get(i)).cloned();
-        Name { text: text.unwrap_or_else(|| "".into()), number }
+        let text = usize::try_from(index)
+            .ok()
+            .and_then(|i| self.names.get(i))
+            .cloned();
+        Name {
+            text: text.unwrap_or_else(|| "".into()),
+            number,
+        }
     }
 
     pub fn is_entry(&self, index: i32) -> bool {
@@ -576,11 +627,17 @@ impl Package {
     }
 
     pub fn export(&self, index: i32) -> Option<&Export> {
-        usize::try_from(index).ok()?.checked_sub(1).and_then(|i| self.exports.get(i))
+        usize::try_from(index)
+            .ok()?
+            .checked_sub(1)
+            .and_then(|i| self.exports.get(i))
     }
 
     pub fn import(&self, index: i32) -> Option<&Import> {
-        usize::try_from(-i64::from(index)).ok()?.checked_sub(1).and_then(|i| self.imports.get(i))
+        usize::try_from(-i64::from(index))
+            .ok()?
+            .checked_sub(1)
+            .and_then(|i| self.imports.get(i))
     }
 
     pub fn outer(&self, index: i32) -> i32 {
@@ -643,7 +700,12 @@ impl Package {
         let table = table.get_or_insert_with(|| {
             // A path extends its outer's, which most often comes first.
             let mut paths: HashMap<i32, Rc<str>> = HashMap::new();
-            fn path_of(p: &Package, at: i32, paths: &mut HashMap<i32, Rc<str>>, deep: u32) -> Rc<str> {
+            fn path_of(
+                p: &Package,
+                at: i32,
+                paths: &mut HashMap<i32, Rc<str>>,
+                deep: u32,
+            ) -> Rc<str> {
                 if let Some(path) = paths.get(&at) {
                     return path.clone();
                 }
@@ -656,7 +718,9 @@ impl Package {
                 paths.insert(at, path.clone());
                 path
             }
-            self.entries().map(|at| (Box::from(&*path_of(self, at, &mut paths, 0)), at)).collect()
+            self.entries()
+                .map(|at| (Box::from(&*path_of(self, at, &mut paths, 0)), at))
+                .collect()
         });
         table.get(path.to_ascii_lowercase().as_str()).copied()
     }
@@ -668,14 +732,17 @@ impl Package {
             return Some(found);
         }
         self.entries().find(|&at| {
-            self.class_name(at).eq_ignore_ascii_case(class) && self.path(at).eq_ignore_ascii_case(path)
+            self.class_name(at).eq_ignore_ascii_case(class)
+                && self.path(at).eq_ignore_ascii_case(path)
         })
     }
 
     pub fn find_export(&self, path: &str) -> Option<i32> {
         match self.find(path)? {
             found @ 1.. => Some(found),
-            _ => (1..=self.exports.len() as i32).find(|&at| self.path(at).eq_ignore_ascii_case(path)),
+            _ => {
+                (1..=self.exports.len() as i32).find(|&at| self.path(at).eq_ignore_ascii_case(path))
+            }
         }
     }
 
@@ -729,6 +796,65 @@ impl Package {
         index
     }
 
+    /// Gives an export with nothing in it another name and another place.
+    pub fn place(&mut self, index: i32, outer: i32, name: [i32; 2]) {
+        let old = self.key(index);
+        let export = &mut self.exports[index as usize - 1];
+        let was = std::mem::replace(&mut export.outer, outer);
+        export.name = name;
+        let new = self.key(index);
+        if let Some(table) = self.by_path.get_mut() {
+            if table.get(&old) == Some(&index) {
+                table.remove(&old);
+            }
+            table.insert(new, index);
+        }
+        if let Some(children) = self.children.get_mut() {
+            children
+                .entry(was)
+                .or_default()
+                .retain(|&child| child != index);
+            children.entry(outer).or_default().push(index);
+        }
+    }
+
+    /// Empties an export and all that lies in it. An export cannot go: the
+    /// others are known by their number. Mod Manager's tools keep such
+    /// exports in one package, from where they are used again.
+    pub fn trash(&mut self, index: i32) {
+        for child in self.children(index) {
+            self.trash(child);
+        }
+        let class = self
+            .find("Core.Package")
+            .unwrap_or_else(|| super::port::class_import(self, "Core", "Package"));
+        let holder = self.find_export(TRASH);
+        let [none, name] = ["None", if holder.is_some() { "Trash" } else { TRASH }]
+            .map(|name| self.add_name(name));
+        let mut data = Vec::new();
+        for part in [-1, none, 0] {
+            put(&mut data, part);
+        }
+        self.set_data(index, data);
+        let export = &mut self.exports[index as usize - 1];
+        export.class = class;
+        export.superclass = 0;
+        export.archetype = 0;
+        export.guid = if holder.is_some() {
+            [0; 16]
+        } else {
+            TRASH_GUID
+        };
+        export.flags &= !(FLAG_STACK | FLAG_ARCHETYPE | FLAG_DEFAULT_OBJECT);
+        self.place(index, holder.unwrap_or(0), [name, 0]);
+    }
+
+    /// An export emptied before, to use again.
+    pub fn take_trash(&mut self) -> Option<i32> {
+        let holder = self.find_export(TRASH)?;
+        Some(self.children(holder).first().copied().unwrap_or(holder))
+    }
+
     /// To call once an entry changed its name or its place.
     pub fn moved(&mut self) {
         *self.by_path.get_mut() = None;
@@ -736,7 +862,9 @@ impl Package {
     }
 
     pub fn data(&self, index: i32) -> Result<Cow<'_, [u8]>, String> {
-        let export = self.export(index).ok_or_else(|| format!("{}: no export {index}", self.file))?;
+        let export = self
+            .export(index)
+            .ok_or_else(|| format!("{}: no export {index}", self.file))?;
         match &export.data {
             Some(data) => Ok(Cow::Borrowed(data)),
             None => match self.source.read(export.offset, export.size) {
@@ -770,7 +898,11 @@ impl Package {
             root = self.outer(root);
         }
         let named = self.class_name(root) == "Package" && (root < 0 || self.is_forced(root));
-        if named { self.object_name(root).to_string() } else { self.file.clone() }
+        if named {
+            self.object_name(root).to_string()
+        } else {
+            self.file.clone()
+        }
     }
 
     fn tables(&self, offsets: &[usize], at: usize) -> Tables {
@@ -792,7 +924,14 @@ impl Package {
         let exports = at + out.len();
         for (export, &offset) in self.exports.iter().zip(offsets) {
             let e = export;
-            for value in [e.class, e.superclass, e.outer, e.name[0], e.name[1], e.archetype] {
+            for value in [
+                e.class,
+                e.superclass,
+                e.outer,
+                e.name[0],
+                e.name[1],
+                e.archetype,
+            ] {
                 put(&mut out, value);
             }
             out.extend(e.flags.to_le_bytes());
@@ -809,7 +948,12 @@ impl Package {
         // What each export depends on: the game reads none of it.
         let depends = at + out.len();
         out.resize(out.len() + 4 * self.exports.len(), 0);
-        Tables { bytes: out, imports, exports, depends }
+        Tables {
+            bytes: out,
+            imports,
+            exports,
+            depends,
+        }
     }
 
     /// The header, for tables that follow it at once.
@@ -822,7 +966,11 @@ impl Package {
         let end = at + tables.bytes.len();
         put(&mut out, end as i32);
         out.extend(&h.folder);
-        let flags = if chunks.is_empty() { h.flags & !COMPRESSED } else { h.flags | COMPRESSED };
+        let flags = if chunks.is_empty() {
+            h.flags & !COMPRESSED
+        } else {
+            h.flags | COMPRESSED
+        };
         out.extend(flags.to_le_bytes());
         if let Some(kind) = h.kind {
             put(&mut out, kind);
@@ -839,7 +987,12 @@ impl Package {
         // No GUIDs of imports or exports, and no thumbnails.
         out.extend([0; 12]);
         out.extend(h.guid);
-        for value in [1, self.exports.len() as i32, self.names.len() as i32, h.net_objects] {
+        for value in [
+            1,
+            self.exports.len() as i32,
+            self.names.len() as i32,
+            h.net_objects,
+        ] {
             put(&mut out, value);
         }
         for value in h.versions {
@@ -905,7 +1058,11 @@ impl Package {
             let names: usize = {
                 let mut out = Vec::new();
                 for name in &self.names {
-                    if self.game.wide() { put_wide(&mut out, name) } else { put_latin(&mut out, name) }
+                    if self.game.wide() {
+                        put_wide(&mut out, name)
+                    } else {
+                        put_latin(&mut out, name)
+                    }
                 }
                 out.len()
             };
@@ -940,12 +1097,21 @@ impl Package {
             let bytes = if skipped == 0 {
                 self.source.bytes[chunk.at..chunk.at + chunk.packed].to_vec()
             } else {
-                pack(&self.source.read(chunk.start + skipped, chunk.size - skipped)?)
+                pack(
+                    &self
+                        .source
+                        .read(chunk.start + skipped, chunk.size - skipped)?,
+                )
             };
             let size = chunk.size - skipped;
             // Offsets in the chunk count from its old start.
             starts[i] = next.wrapping_sub(skipped);
-            written.push(Written { start: next, size, at: 0, bytes });
+            written.push(Written {
+                start: next,
+                size,
+                at: 0,
+                bytes,
+            });
             next += size;
         }
         let mut offsets = Vec::with_capacity(self.exports.len());
@@ -967,7 +1133,12 @@ impl Package {
             let mut data = self.data(index)?.into_owned();
             if !gathered.is_empty() && gathered.len() + data.len() > CHUNK {
                 let size = gathered.len();
-                written.push(Written { start: next, size, at: 0, bytes: pack(&gathered) });
+                written.push(Written {
+                    start: next,
+                    size,
+                    at: 0,
+                    bytes: pack(&gathered),
+                });
                 next += size;
                 gathered.clear();
             }
@@ -977,11 +1148,21 @@ impl Package {
         }
         if !gathered.is_empty() {
             let size = gathered.len();
-            written.push(Written { start: next, size, at: 0, bytes: pack(&gathered) });
+            written.push(Written {
+                start: next,
+                size,
+                at: 0,
+                bytes: pack(&gathered),
+            });
         }
         let tables = self.tables(&offsets, at);
         debug_assert_eq!(at + tables.bytes.len(), head.end);
-        let first = Written { start: at, size: tables.bytes.len(), at: 0, bytes: pack(&tables.bytes) };
+        let first = Written {
+            start: at,
+            size: tables.bytes.len(),
+            at: 0,
+            bytes: pack(&tables.bytes),
+        };
         written.insert(0, first);
         self.assemble(&tables, at, written)
     }
@@ -997,13 +1178,23 @@ impl Package {
         for export in &self.exports {
             if end > start && end + export.size - start > CHUNK {
                 let bytes = pack(&self.source.bytes[start..end]);
-                written.push(Written { start, size: end - start, at: 0, bytes });
+                written.push(Written {
+                    start,
+                    size: end - start,
+                    at: 0,
+                    bytes,
+                });
                 start = end;
             }
             end += export.size;
         }
         let bytes = pack(&self.source.bytes[start..end]);
-        written.push(Written { start, size: end - start, at: 0, bytes });
+        written.push(Written {
+            start,
+            size: end - start,
+            at: 0,
+            bytes,
+        });
         self.assemble(&tables, at, written)
     }
 
@@ -1020,7 +1211,10 @@ impl Package {
         }
         let end = written.last().map_or(0, |c| c.start + c.size);
         if i32::try_from(end).is_err() || i32::try_from(next).is_err() {
-            return Err(format!("{} would pass 2 GB, more than the game reads", self.file));
+            return Err(format!(
+                "{} would pass 2 GB, more than the game reads",
+                self.file
+            ));
         }
         let mut out = self.head(tables, at, &written);
         out.reserve(next - out.len());
@@ -1035,7 +1229,9 @@ impl Package {
     pub fn by_class(&self) -> BTreeMap<String, Vec<i32>> {
         let mut all: BTreeMap<String, Vec<i32>> = BTreeMap::new();
         for index in 1..=self.exports.len() as i32 {
-            all.entry(self.class_name(index).to_owned()).or_default().push(index);
+            all.entry(self.class_name(index).to_owned())
+                .or_default()
+                .push(index);
         }
         all
     }
@@ -1060,8 +1256,10 @@ struct Written {
 
 /// Compresses a chunk, header included.
 fn pack(data: &[u8]) -> Vec<u8> {
-    let blocks: Vec<(usize, Vec<u8>)> =
-        data.chunks(BLOCK).map(|block| (block.len(), compress(block))).collect();
+    let blocks: Vec<(usize, Vec<u8>)> = data
+        .chunks(BLOCK)
+        .map(|block| (block.len(), compress(block)))
+        .collect();
     let packed: usize = blocks.iter().map(|(_, block)| block.len()).sum();
     let mut out = Vec::with_capacity(16 + 8 * blocks.len() + packed);
     out.extend(TAG.to_le_bytes());

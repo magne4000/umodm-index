@@ -10,7 +10,11 @@ pub fn walk(w: &mut Walker<'_>, r: &mut Reader<'_>, end: usize) -> Result<(), St
     while r.at < end {
         expression(w, r, 0)?;
     }
-    if r.at == end { Ok(()) } else { Err("its script passes its own end".into()) }
+    if r.at == end {
+        Ok(())
+    } else {
+        Err("its script passes its own end".into())
+    }
 }
 
 /// Walks what a call passes, up to the mark that ends it.
@@ -34,7 +38,18 @@ fn expression(w: &mut Walker<'_>, r: &mut Reader<'_>, deep: u32) -> Result<u8, S
         0x5B..=0x5F => drop(w.object(r)?),
         0x60..=0x62 if third => drop(w.object(r)?),
         // What stands alone.
-        0x08 | 0x0B | 0x15 | 0x16 | 0x17 | 0x25..=0x28 | 0x2A | 0x30 | 0x31 | 0x3F | 0x4A | 0x53 => {}
+        0x08
+        | 0x0B
+        | 0x15
+        | 0x16
+        | 0x17
+        | 0x25..=0x28
+        | 0x2A
+        | 0x30
+        | 0x31
+        | 0x3F
+        | 0x4A
+        | 0x53 => {}
         0x04 | 0x0D | 0x2D | 0x36 | 0x51 => drop(expression(w, r, deep)?),
         0x05 => {
             w.object(r)?;

@@ -49,11 +49,35 @@ const TRANSIENT: u64 = 0x2000;
 
 /// The structs whose values lie one after the other, with no property list.
 const PLAIN: [&str; 29] = [
-    "Vector", "Color", "LinearColor", "TwoVectors", "Vector4", "Vector2D", "Rotator", "Guid",
-    "Plane", "Box", "Quat", "Matrix", "IntPoint", "ActorReference", "PolyReference",
-    "AimComponent", "AimTransform", "AimOffsetProfile", "FontCharacter", "CoverReference",
-    "CoverInfo", "CoverSlot", "BioRwBox", "RwVector2", "RwVector3", "RwVector4", "RwPlane",
-    "RwQuat", "BioRwBox44",
+    "Vector",
+    "Color",
+    "LinearColor",
+    "TwoVectors",
+    "Vector4",
+    "Vector2D",
+    "Rotator",
+    "Guid",
+    "Plane",
+    "Box",
+    "Quat",
+    "Matrix",
+    "IntPoint",
+    "ActorReference",
+    "PolyReference",
+    "AimComponent",
+    "AimTransform",
+    "AimOffsetProfile",
+    "FontCharacter",
+    "CoverReference",
+    "CoverInfo",
+    "CoverSlot",
+    "BioRwBox",
+    "RwVector2",
+    "RwVector3",
+    "RwVector4",
+    "RwPlane",
+    "RwQuat",
+    "BioRwBox44",
 ];
 
 pub fn is_plain(name: &str) -> bool {
@@ -62,13 +86,15 @@ pub fn is_plain(name: &str) -> bool {
         || name.eq_ignore_ascii_case("CovPosInfo")
 }
 
+type Properties = Rc<Vec<Property>>;
+
 /// Where each class, struct and enum of some packages is described.
 #[derive(Default)]
 pub struct Types {
     classes: HashMap<String, Rc<Shape>>,
     structs: HashMap<String, Rc<Shape>>,
     enums: HashMap<String, Rc<Vec<Name>>>,
-    lists: RefCell<HashMap<(String, bool), Rc<Vec<Property>>>>,
+    lists: RefCell<HashMap<(String, bool), Properties>>,
 }
 
 impl Types {
@@ -111,7 +137,13 @@ impl Types {
         Ok(())
     }
 
-    fn read(&mut self, package: &Package, index: i32, of: &str, replace: bool) -> Result<(), String> {
+    fn read(
+        &mut self,
+        package: &Package,
+        index: i32,
+        of: &str,
+        replace: bool,
+    ) -> Result<(), String> {
         let name = package.object_name(index).to_string().to_ascii_lowercase();
         if !replace && (self.structs.contains_key(&name) || self.enums.contains_key(&name)) {
             return Ok(());
@@ -123,7 +155,8 @@ impl Types {
         if of == "Enum" {
             let count = r.count()?;
             let names = (0..count).map(|_| Ok(package.name([r.i32()?, r.i32()?])));
-            self.enums.insert(name, Rc::new(names.collect::<Result<_, String>>()?));
+            self.enums
+                .insert(name, Rc::new(names.collect::<Result<_, String>>()?));
             return Ok(());
         }
         let mut next = r.i32()?;
@@ -133,7 +166,11 @@ impl Types {
             own: Vec::new(),
         };
         while next > 0 {
-            let (property, after) = property(package, next)?;
+            let (property, after) = match property(package, next) {
+                // A part of a class still names the rest it was taken from.
+                Err(_) if !replace => break,
+                read => read?,
+            };
             shape.own.extend(property);
             next = after;
         }
@@ -255,7 +292,12 @@ fn property(package: &Package, index: i32) -> Result<(Option<Property>, i32), St
         }
         "ArrayProperty" => match property(package, r.i32()?)?.0 {
             Some(inner) => Kind::Array(Box::new(inner.kind)),
-            None => return Err(format!("the array {} holds no property", package.path(index))),
+            None => {
+                return Err(format!(
+                    "the array {} holds no property",
+                    package.path(index)
+                ));
+            }
         },
         other => return Err(format!("{} is a {other}", package.path(index))),
     };
