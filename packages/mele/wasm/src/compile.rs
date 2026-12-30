@@ -1471,6 +1471,45 @@ mod tests {
     }
 
     #[test]
+    fn merge_files_keep_the_order_of_the_alternate_that_applies_them() {
+        let one = |name: &str, dlc: &str, files: &str| {
+            format!(
+                "(Condition=COND_DLC_PRESENT,ConditionalDLC={dlc},FriendlyName={name},\
+                 ModOperation=OP_APPLY_MERGEMODS,MergeFiles={files})"
+            )
+        };
+        let ini = format!(
+            "[CUSTOMDLC]\nsourcedirs=DLC_MOD_A\ndestdirs=DLC_MOD_A\n\
+             [BASEGAME]\naltfiles=({},{},{})\n",
+            one("update", "DLC_MOD_A", "b.m3m;a.m3m"),
+            one("x", "DLC_MOD_X", "a.m3m;b.m3m"),
+            one("y", "DLC_MOD_Y", "b.m3m"),
+        );
+        let file = merge_file(
+            r#"{"game":"LE3","files":[{"filename":"SFXGame.pcc","changes":[{"entryname":"A"}]}]}"#,
+        );
+        let files = [
+            ("DLC_MOD_A/a.pcc", &b""[..]),
+            ("MergeMods/a.m3m", &*file),
+            ("MergeMods/b.m3m", &*file),
+        ];
+        let m = holding(&ini, &files).unwrap();
+        let shown = m.merges.iter().map(|merge| {
+            let when = merge.when.clone().unwrap();
+            (&*merge.members[0], when)
+        });
+        let (x, y) = ("dlc/dlc_mod_x", "dlc/dlc_mod_y");
+        assert_eq!(
+            shown.collect::<Vec<_>>(),
+            [
+                ("MergeMods/a.m3m", is(x, PRESENT)),
+                ("MergeMods/b.m3m", is(x, PRESENT)),
+                ("MergeMods/b.m3m", and(&is(y, PRESENT), &is(x, MISSING))),
+            ]
+        );
+    }
+
+    #[test]
     fn an_option_without_a_key_has_one_made_of_its_name() {
         let ini = "[BASEGAME]\naltfiles=((Condition=COND_MANUAL,FriendlyName=LE3 Community Patch,\
                    ModOperation=OP_NOTHING),(Condition=COND_MANUAL,FriendlyName=Two,\
