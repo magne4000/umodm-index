@@ -17,7 +17,7 @@ lz4_flex = "0.14.2"
 # zlib pak entries. MIT OR Zlib OR Apache-2.0, pure Rust.
 miniz_oxide = "0.9.1"
 # zstd pak entries. MIT, pure Rust; its encoder only builds the tests' paks.
-ruzstd = "0.9.1"
+ruzstd.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 wit-bindgen.workspace = true

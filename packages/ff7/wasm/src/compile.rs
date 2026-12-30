@@ -583,7 +583,8 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
             .filter(|(f, _)| !f.conditional),
     );
     // Each folder: its terms, and those of its Hext files.
-    let mut pending: Vec<(usize, Option<Vec<Term>>, Option<Vec<Term>>)> = Vec::new();
+    type Terms = Option<Vec<Term>>;
+    let mut pending: Vec<(usize, Terms, Terms)> = Vec::new();
     for (folder, at) in order {
         let Some(at) = *at else { continue };
         if members[at].is_empty() {
@@ -760,7 +761,8 @@ struct HextLayer<'a> {
 fn hext_options(layers: &[HextLayer<'_>], files: &mut Vec<String>) -> Vec<ModOption> {
     // Each name, without case: its last place, and the layers and files
     // that ship it.
-    let mut names: Vec<(String, (usize, usize), Vec<(usize, &String)>)> = Vec::new();
+    type Shipped<'f> = Vec<(usize, &'f String)>;
+    let mut names: Vec<(String, (usize, usize), Shipped<'_>)> = Vec::new();
     for (layer, HextLayer { folder, files: hext, .. }) in layers.iter().enumerate() {
         for (place, path) in hext.iter().enumerate() {
             let name = under(path, folder)["hext/".len()..].to_lowercase();

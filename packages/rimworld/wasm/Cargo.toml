@@ -14,7 +14,6 @@ doctest = false
 # About.xml and ModsConfig.xml. `positions` tells where an element lies, so
 # the writer keeps the rest of the file as it is.
 roxmltree = { workspace = true, features = ["positions"] }
-serde.workspace = true
 serde_json.workspace = true
 wit-bindgen.workspace = true
 

@@ -299,7 +299,9 @@ fn read_wad(path: &str, read: &Read<'_>) -> Result<Option<Wad>, String> {
         return Err("is cut short".into());
     }
     let lumps: Vec<String> = list
-        .chunks_exact(16)
+        .as_chunks::<16>()
+        .0
+        .iter()
         .map(|lump| {
             let name = lump[8..]
                 .split(|&byte| byte == 0)
