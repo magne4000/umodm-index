@@ -69,6 +69,8 @@ id = "stracker_loader"
 kind = "stracker_loader"
 class = "managed"
 files = ["dinput8.dll", "loader.dll"]
+# https://github.com/Strackeror/MHW-QuestLoader/blob/master/MHWLoader/log.cpp
+writes = ["loader.log"]
 
 [verify]
 mode = "static"

@@ -2,3 +2,4 @@
 # `umodm package check` writes each package's built code here.
 /packages/*/package.wasm
 .DS_Store
+__pycache__/

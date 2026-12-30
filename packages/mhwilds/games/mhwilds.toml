@@ -88,6 +88,14 @@ carrier = "profile"
 write = false
 semantics = "priority_asc"
 
+# What the player sets in REFramework's menu, which writes it beside the game's
+# program: it follows the profile, as a mod's settings do.
+[[plane]]
+id = "reframework_config"
+substance = "data"
+root = "game:re2_fw_config.txt"
+collision = "copy_once"
+
 # REFramework is dinput8.dll beside the game's executable. Its version is tied
 # to the game build: an update can break it until it is replaced. It keeps its
 # settings in re2_fw_config.txt beside the executable, and rewrites the file
@@ -100,6 +108,23 @@ class = "managed"
 files = ["dinput8.dll"]
 # The build for every game, made at each change: a game update needs the newest.
 fetch = { source = "github", project = "praydog/REFramework-nightly", file = "REFramework.zip" }
+# Its logs, the state of its menu's windows, the copies it makes of the game's
+# libraries, and the folders it makes for scripts and plugins, which go once
+# they are empty. What a script saved in reframework/data stays: it is the
+# player's.
+# https://github.com/praydog/REFramework/blob/master/src/REFramework.cpp
+# https://github.com/praydog/REFramework/blob/master/src/mods/LooseFileLoader.cpp
+writes = [
+  "re2_framework_log*.txt",
+  "reframework_accessed_files.txt",
+  "reframework_loose_files.txt",
+  "reframework_faulty_files.txt",
+  "reframework_crash.dmp",
+  "ref_ui.ini",
+  "ref_dropdown_status.ini",
+  "_storage_/**",
+  "reframework",
+]
 settings = [
   { file = "re2_fw_config.txt", op = "ini", expr = "LooseFileLoader_Enabled=true" },
 ]

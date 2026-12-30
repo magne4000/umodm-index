@@ -117,6 +117,11 @@ id = "melonloader"
 kind = "melonloader"
 files = ["winhttp.dll", "MelonLoader/**"]
 fetch = { source = "github", project = "LavaGang/MelonLoader", file = "MelonLoader.x64.zip" }
+# Its logs, the assemblies it makes of the game's code, and the folders it makes
+# for mods, which go once they are empty.
+# https://github.com/LavaGang/MelonLoader/blob/master/MelonLoader/Utils/MelonEnvironment.cs
+# https://github.com/LavaGang/MelonLoader/blob/master/MelonLoader/MelonUtils.cs
+writes = ["MelonLoader/**", "Mods", "Plugins", "UserLibs", "UserData"]
 provides = ["thunderstore/LavaGang-MelonLoader"]
 
 # MelonLoader's log says which mods loaded.

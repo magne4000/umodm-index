@@ -1,0 +1,230 @@
+# What each loader leaves in its game's folder once it ran, by its sources, which
+# the game's package cites. `loaders.py` plays it: only the names count.
+#
+# `has` is what the game's folder holds before umodm, and must hold after the
+# undo; a path that ends in `/` is an empty folder. `hooks` are the files of
+# each loader, `mod` where the mod's one file goes. The loader makes `wrote`, and
+# adds to the settings `rewrote`. `keeps` is the player's: the undo leaves it.
+# `on` is the only system the loader is for, any when absent.
+
+[[loader]]
+game = "lethal_company"
+has = ["Lethal Company.exe", "Lethal Company_Data/"]
+hooks = { bepinex = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = [
+  "BepInEx/LogOutput.log",
+  "BepInEx/cache/chainloader_typeloader.dat",
+  "BepInEx/config/BepInEx.cfg",
+  "BepInEx/patchers/",
+  "preloader_20261230_101112_131.log",
+]
+keeps = ["BepInEx/plugins/mine.dll"]
+
+[[loader]]
+game = "repo"
+has = ["REPO.exe", "REPO_Data/"]
+hooks = { bepinex = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = [
+  "BepInEx/LogOutput.log",
+  "BepInEx/LogOutput.log.1",
+  "BepInEx/cache/chainloader_typeloader.dat",
+  "BepInEx/config/BepInEx.cfg",
+  "BepInEx/patchers/",
+]
+
+[[loader]]
+game = "valheim"
+has = ["valheim.exe", "valheim_Data/"]
+hooks = { bepinex = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = ["BepInEx/LogOutput.log", "BepInEx/cache/a.dat", "preloader_20261230_101112_131.log"]
+rewrote = ["BepInEx/config/BepInEx.cfg"]
+
+[[loader]]
+game = "valheim"
+on = "linux"
+has = ["valheim.x86_64", "valheim_Data/"]
+hooks = { bepinex-linux = ["run_bepinex.sh", "libdoorstop.so", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = ["BepInEx/LogOutput.log", "BepInEx/cache/a.dat", "preloader_20261230_101112_131.log"]
+rewrote = ["BepInEx/config/BepInEx.cfg"]
+
+[[loader]]
+game = "silksong"
+has = ["Hollow Knight Silksong.exe", "Hollow Knight Silksong_Data/"]
+hooks = { bepinex = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = ["BepInEx/LogOutput.log", "BepInEx/cache/a.dat", "preloader_20261230_101112_131.log"]
+rewrote = ["BepInEx/config/BepInEx.cfg"]
+
+[[loader]]
+game = "silksong"
+on = "linux"
+has = ["Hollow Knight Silksong", "Hollow Knight Silksong_Data/"]
+hooks = { bepinex-linux = ["run_bepinex.sh", "libdoorstop.so", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = ["BepInEx/LogOutput.log", "BepInEx/cache/a.dat", "preloader_20261230_101112_131.log"]
+rewrote = ["BepInEx/config/BepInEx.cfg"]
+
+[[loader]]
+game = "schedule1"
+has = ["Schedule I.exe", "GameAssembly.dll", "Schedule I_Data/"]
+hooks = { melonloader = ["winhttp.dll", "MelonLoader/net6/MelonLoader.dll"] }
+mod = "game:Mods/Lamps.dll"
+wrote = [
+  "MelonLoader/Latest.log",
+  "MelonLoader/Logs/26-12-30_10-11-12.log",
+  "MelonLoader/Il2CppAssemblies/Assembly-CSharp.dll",
+  "MelonLoader/Dependencies/Il2CppAssemblyGenerator/Cpp2IL/Cpp2IL.exe",
+  "Plugins/",
+  "UserLibs/",
+  "UserData/Loader.cfg",
+  "UserData/MelonPreferences.cfg",
+]
+keeps = ["Mods/mine.dll"]
+
+[[loader]]
+game = "mhw"
+has = ["MonsterHunterWorld.exe", "chunk/chunkG0.bin"]
+hooks = { stracker_loader = ["dinput8.dll", "loader.dll"] }
+mod = "game:nativePC/pl/lamps.mod3"
+wrote = ["loader.log"]
+
+[[loader]]
+game = "mhrise"
+has = ["MonsterHunterRise.exe", "steam_api64.dll", "re_chunk_000.pak"]
+hooks = { reframework = ["dinput8.dll"] }
+mod = "game:reframework/autorun/lamps.lua"
+wrote = [
+  "re2_framework_log.txt",
+  "re2_framework_log.prev.txt",
+  "reframework_accessed_files.txt",
+  "reframework_loose_files.txt",
+  "reframework_faulty_files.txt",
+  "reframework_crash.dmp",
+  "ref_ui.ini",
+  "ref_dropdown_status.ini",
+  "_storage_/steam_api64.dll",
+  "_storage_/D3D12/D3D12Core.dll",
+  "reframework/fonts/",
+  "reframework/plugins/",
+]
+rewrote = ["re2_fw_config.txt"]
+keeps = ["reframework/data/lamps.json"]
+
+[[loader]]
+game = "mhwilds"
+has = ["MonsterHunterWilds.exe", "steam_api64.dll", "re_chunk_000.pak"]
+hooks = { reframework = ["dinput8.dll"] }
+mod = "game:reframework/autorun/lamps.lua"
+wrote = [
+  "re2_framework_log.txt",
+  "re2_framework_log.prev.txt",
+  "reframework_accessed_files.txt",
+  "reframework_loose_files.txt",
+  "reframework_faulty_files.txt",
+  "ref_ui.ini",
+  "ref_dropdown_status.ini",
+  "_storage_/steam_api64.dll",
+  "_storage_/D3D12/D3D12Core.dll",
+  "reframework/data/",
+  "reframework/fonts/",
+  "reframework/plugins/",
+]
+rewrote = ["re2_fw_config.txt"]
+
+[[loader]]
+game = "elden_ring"
+has = ["Game/eldenring.exe", "Game/regulation.bin", "Game/of the game/"]
+mod = "game:Game/mod/parts/lamps.partsbnd.dcx"
+wrote = [
+  "Game/modengine2/logs/modengine_2026-12-30.log",
+  "Game/modengine2/crashpad/crash_metrics/a.pma",
+  "Game/crashdumps/settings.dat",
+  "Game/crashdumps/reports/",
+]
+
+[loader.hooks]
+modengine2 = [
+  "Game/modengine2_launcher.exe",
+  "Game/config_eldenring.toml",
+  "Game/launchmod_eldenring.bat",
+  "Game/modengine2/bin/modengine2.dll",
+  "Game/modengine2/bin/lua.dll",
+  "Game/modengine2/crashpad/crashpad_handler.exe",
+  "Game/modengine2/crashpad/zlib1.dll",
+]
+
+[[loader]]
+game = "ff7"
+has = ["ff7_en.exe", "data/field/flevel.lgp"]
+hooks = { ffnx = ["AF3DN.P", "FFNx.toml", "shaders/FFNx.frag"] }
+mod = "game:direct/battle/lamps"
+wrote = ["FFNx.log"]
+
+[[loader]]
+game = "bg3"
+has = ["bin/bg3.exe", "bin/bink2w64.dll", "Data/Gustav.pak"]
+mod = "game:bin/NativeMods/Lamps.dll"
+wrote = ["bin/NativeMods/NativeModLoader.log"]
+
+[loader.hooks]
+bg3se = ["bin/DWrite.dll"]
+native_mod_loader = ["bin/bink2w64.dll", "bin/bink2w64_original.dll"]
+
+[[loader]]
+game = "stardew"
+has = ["Stardew Valley.exe", "Stardew Valley.deps.json"]
+mod = "game:Mods/Lamps/Lamps.dll"
+wrote = [
+  "StardewModdingAPI.deps.json",
+  "smapi-internal/blacklist-updated.json",
+  "smapi-internal/StardewModdingAPI.crash.marker",
+  "smapi-internal/StardewModdingAPI.update.marker",
+]
+keeps = ["save-backups/2026-12-30.zip", "smapi-internal/config.user.json"]
+
+[loader.hooks]
+smapi = [
+  "StardewModdingAPI.exe",
+  "StardewModdingAPI.dll",
+  "smapi-internal/config.json",
+  "Mods/SaveBackup/SaveBackup.dll",
+]
+
+[[loader]]
+game = "stardew"
+on = "linux"
+has = ["StardewValley", "Stardew Valley.deps.json"]
+mod = "game:Mods/Lamps/Lamps.dll"
+wrote = ["StardewModdingAPI.deps.json", "smapi-internal/StardewModdingAPI.crash.marker"]
+
+[loader.hooks]
+smapi-linux = [
+  "StardewModdingAPI",
+  "StardewModdingAPI.dll",
+  "smapi-internal/config.json",
+]
+
+[[loader]]
+game = "stardew"
+on = "darwin"
+has = ["StardewValley", "Stardew Valley.deps.json"]
+mod = "game:Mods/Lamps/Lamps.dll"
+wrote = ["StardewModdingAPI.deps.json", "smapi-internal/StardewModdingAPI.crash.marker"]
+
+[loader.hooks]
+smapi-macos = [
+  "StardewModdingAPI",
+  "StardewModdingAPI.dll",
+  "smapi-internal/config.json",
+]
+
+[[loader]]
+game = "gta5"
+has = ["GTA5_Enhanced.exe", "update/update.rpf"]
+hooks = { asi_loader = ["xinput1_4.dll"], rageopenv = ["RageOpenV.asi"] }
+mod = "game:mods/update/x64/dlcpacks/lamps/dlc.rpf"
+wrote = ["RageOpenV.ini", "RageOpenV.log"]

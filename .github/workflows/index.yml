@@ -126,6 +126,9 @@ jobs:
       - name: Games are known by their folders
         run: python3 tests/folders.py
 
+      - name: An undo leaves nothing of a loader
+        run: python3 tests/loaders.py
+
       - name: Build the next snapshot
         id: build
         if: github.event_name != 'pull_request'

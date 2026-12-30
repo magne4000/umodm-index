@@ -114,6 +114,15 @@ files = [
 ]
 launch = { exe = "Game/modengine2_launcher.exe", args = ["-t", "er", "-c", "config_eldenring.toml"] }
 fetch = { source = "github", project = "soulsmods/ModEngine2", file = "ModEngine-*-win64.zip", folder = "ModEngine-*", at = "Game" }
+# Its log of each day, and what its crash handler keeps, some of it beside the
+# game's program.
+# https://github.com/soulsmods/ModEngine2/blob/main/src/main.cpp
+# https://github.com/soulsmods/ModEngine2/blob/main/src/modengine/crash_handler.cpp
+writes = [
+  "Game/modengine2/logs/**",
+  "Game/modengine2/crashpad/crash_metrics/**",
+  "Game/crashdumps/**",
+]
 # ModEngine2 loads the DLLs its config lists in external_dlls, by paths
 # relative to the config's folder: every DLL a mod places, so a DLL mod such
 # as Seamless Co-op loads with the others.

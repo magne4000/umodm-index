@@ -139,6 +139,8 @@ id = "native_mod_loader"
 kind = "native_mod_loader"
 class = "managed"
 files = ["bin/bink2w64.dll", "bin/bink2w64_original.dll"]
+# https://github.com/gottyduke/NativeModLoader/blob/main/src/PCH.h
+writes = ["bin/NativeMods/NativeModLoader.log"]
 
 [verify]
 mode = "static"

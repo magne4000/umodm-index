@@ -75,6 +75,16 @@ system = "windows"
 files = ["StardewModdingAPI.exe", "StardewModdingAPI.dll", "smapi-internal/**", "**"]
 launch = { exe = "StardewModdingAPI.exe" }
 fetch = { source = "github", project = "Pathoschild/SMAPI", file = "SMAPI-*-installer.zip", archive = "*/internal/windows/install.dat" }
+# The copy it makes of what the game says of its libraries, the list of mods it
+# downloads, and what it leaves for its next start. Its logs lie with the saves,
+# and `save-backups` holds the player's saves: both stay.
+# https://github.com/Pathoschild/SMAPI/blob/develop/src/SMAPI/Program.cs
+# https://github.com/Pathoschild/SMAPI/blob/develop/src/SMAPI/Constants.cs
+writes = [
+  "StardewModdingAPI.deps.json",
+  "smapi-internal/blacklist-updated.json",
+  "smapi-internal/StardewModdingAPI.*.marker",
+]
 provides = ["nexus/2400", "pathoschild.smapi", "smapi.consolecommands", "smapi.savebackup"]
 
 [[hook]]
@@ -84,6 +94,11 @@ system = "linux"
 files = ["StardewModdingAPI", "StardewModdingAPI.dll", "smapi-internal/**", "**"]
 launch = { exe = "StardewModdingAPI" }
 fetch = { source = "github", project = "Pathoschild/SMAPI", file = "SMAPI-*-installer.zip", archive = "*/internal/linux/install.dat" }
+writes = [
+  "StardewModdingAPI.deps.json",
+  "smapi-internal/blacklist-updated.json",
+  "smapi-internal/StardewModdingAPI.*.marker",
+]
 provides = ["nexus/2400", "pathoschild.smapi", "smapi.consolecommands", "smapi.savebackup"]
 
 [[hook]]
@@ -93,6 +108,11 @@ system = "macos"
 files = ["StardewModdingAPI", "StardewModdingAPI.dll", "smapi-internal/**", "**"]
 launch = { exe = "StardewModdingAPI" }
 fetch = { source = "github", project = "Pathoschild/SMAPI", file = "SMAPI-*-installer.zip", archive = "*/internal/macOS/install.dat" }
+writes = [
+  "StardewModdingAPI.deps.json",
+  "smapi-internal/blacklist-updated.json",
+  "smapi-internal/StardewModdingAPI.*.marker",
+]
 provides = ["nexus/2400", "pathoschild.smapi", "smapi.consolecommands", "smapi.savebackup"]
 
 # SMAPI's log says which mods loaded, and which it skipped and why.

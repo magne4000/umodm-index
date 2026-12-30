@@ -140,7 +140,7 @@ id = "bepinex"
 kind = "preloader"
 system = "windows"
 files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
-writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**"]
+writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "preloader_*.log"]
 fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_win_x64_5.*.zip" }
 provides = [
   "thunderstore/silksong_modding-BepInExPack_Silksong",
@@ -162,7 +162,7 @@ kind = "preloader"
 system = "linux"
 files = ["run_bepinex.sh", "libdoorstop.so", "BepInEx/core/*"]
 launch = { exe = "run_bepinex.sh", wraps = true }
-writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**"]
+writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "preloader_*.log"]
 fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_linux_x64_5.*.zip" }
 provides = [
   "thunderstore/silksong_modding-BepInExPack_Silksong",

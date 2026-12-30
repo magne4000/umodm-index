@@ -1,6 +1,6 @@
 id = "ff7"
-version = "0.6.0"
-api = "1.7"
+version = "0.6.1"
+api = "1.17"
 games = ["ff7"]
 
 # A 7th Heaven `.iro` archive, unpacked one entry at a time.

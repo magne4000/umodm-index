@@ -13,17 +13,23 @@ exe = "valheim.exe"
 # The dedicated server, which Steam has as a tool of its own. These names and
 # those for Linux below:
 # https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/valheim.yml
-exe_also = ["valheim_server.exe"]
+exe_server = ["valheim_server.exe"]
 
 [stores]
 steam = "892970"
+
+# The dedicated server.
+# https://api.steamcmd.net/v1/info/896660
+[store.steam]
+also = ["896660"]
 
 [sources]
 thunderstore = "valheim"
 
 # The programs the mod pack's own start scripts for Linux name.
 [native.linux]
-exe = ["valheim.x86_64", "valheim_server.x86_64"]
+exe = ["valheim.x86_64"]
+exe_server = ["valheim_server.x86_64"]
 
 [roots]
 game = "%GAME%"
@@ -153,7 +159,7 @@ id = "bepinex"
 kind = "preloader"
 system = "windows"
 files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
-writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**"]
+writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "preloader_*.log"]
 fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_win_x64_5.*.zip" }
 provides = [
   "thunderstore/denikson-BepInExPack_Valheim",
@@ -175,7 +181,7 @@ kind = "preloader"
 system = "linux"
 files = ["run_bepinex.sh", "libdoorstop.so", "BepInEx/core/*"]
 launch = { exe = "run_bepinex.sh", wraps = true }
-writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**"]
+writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "preloader_*.log"]
 fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_linux_x64_5.*.zip" }
 provides = [
   "thunderstore/denikson-BepInExPack_Valheim",

@@ -133,6 +133,7 @@ id = "bepinex"
 kind = "preloader"
 files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
 fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_win_x64_5.*.zip" }
+writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "preloader_*.log"]
 provides = [
   "thunderstore/BepInEx-BepInExPack",
   "thunderstore/bbepis-BepInExPack",
