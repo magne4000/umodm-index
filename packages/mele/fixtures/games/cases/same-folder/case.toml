@@ -1,0 +1,18 @@
+schema = 1
+
+# Two mods ship DLC_MOD_Early: the plan refuses the pair rather than mix them.
+
+[profile]
+name = "same-folder"
+mods = ["early", "early_beta"]
+
+[expect]
+status = "refused"
+reason = "two mods ship DLC_MOD_Early"
+
+[[expect.conflict]]
+target = "game:Game/ME3/BioGame/DLC/DLC_MOD_Early/Mount.dlc"
+plane = "le3_dlc"
+resolution = "error"
+contenders = ["early", "early_beta"]
+reason = "both mods ship Mount.dlc"

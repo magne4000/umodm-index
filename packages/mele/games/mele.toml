@@ -1,40 +1,100 @@
 schema = 1
 
-# Install is not extraction. A mod here either lays down a DLC folder or merges
-# records into a cooked package, and "two mods write the same record" is an
-# error while "two mods write different records into the same package" is the
-# normal, expected case. Undo needs a journal and a backup, because the merge
-# mutates a shipped binary.
+# Three games in one install, each in a folder of its own under Game/. A mod is
+# for one of them. It adds a DLC folder, which the game mounts in the order of
+# the priority its mount file holds, or replaces files of the game itself. Two
+# mods that ship one DLC folder are two versions of one mod: the plan refuses
+# the pair. A file of the game that two mods replace is the last one's, as the
+# profile orders them, and undo puts the shipped file back.
+# https://github.com/ME3Tweaks/LegendaryExplorer/tree/Beta/LegendaryExplorer/LegendaryExplorerCore/GameFilesystem
+#
+# Many mods also change objects inside the game's packages (merge mods). No
+# code here does that yet: the format names them as missing.
 
 [game]
 id = "mele"
 title = "Mass Effect Legendary Edition"
 family = "package_merge"
+# The launcher, which starts each of the three.
+exe = "Game/Launcher/MassEffectLauncher.exe"
 
 [stores]
 steam = "1328670"
 
+[sources]
+nexus = "masseffectlegendaryedition"
+
 [roots]
 game = "%GAME%"
 
+# The first game lost its DLC system: ME3Tweaks' plugins mount these folders by
+# the ModMount of their AutoLoad.ini.
+# https://www.me3tweaks.com/blog/modding/dlc-modding-for-mass-effect-1-legendary-edition
 [[plane]]
-id = "dlc"
+id = "le1_dlc"
 substance = "content"
-root = "game:BIOGame/DLC"
+root = "game:Game/ME1/BioGame/DLC"
 collision = "error"
-install = ["moddesc"]
+install = ["mele/moddesc"]
 order = "metadata"
-carrier = "metadata:BIOGame/DLC/DLC_MOD_*/Mount.dlc#MountPriority"
+carrier = "metadata:Game/ME1/BioGame/DLC/DLC_*/AutoLoad.ini#MountPriority"
 write = false
 semantics = "mount_priority_ascending"
 
 [[plane]]
-id = "cooked"
+id = "le1_game"
 substance = "binary"
-root = "game:BIOGame/CookedPCConsole"
-collision = "accumulate"
-install = ["moddesc"]
-transform = "mele/pcc_merge"
+root = "game:Game/ME1"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "le2_dlc"
+substance = "content"
+root = "game:Game/ME2/BioGame/DLC"
+collision = "error"
+order = "metadata"
+carrier = "metadata:Game/ME2/BioGame/DLC/DLC_*/Mount.dlc#MountPriority"
+write = false
+semantics = "mount_priority_ascending"
+
+[[plane]]
+id = "le2_game"
+substance = "binary"
+root = "game:Game/ME2"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "le3_dlc"
+substance = "content"
+root = "game:Game/ME3/BioGame/DLC"
+collision = "error"
+order = "metadata"
+carrier = "metadata:Game/ME3/BioGame/DLC/DLC_*/Mount.dlc#MountPriority"
+write = false
+semantics = "mount_priority_ascending"
+
+[[plane]]
+id = "le3_game"
+substance = "binary"
+root = "game:Game/ME3"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The format gives every file its game path, so the rule places none.
+[[install]]
+id = "mele/moddesc"
+place = [{ glob = "**", at = "primary" }]
 
 [verify]
 mode = "static"

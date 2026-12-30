@@ -1,8 +1,14 @@
 id = "mele"
-version = "0.1.0"
-api = "1.0"
+version = "1.0.0"
+api = "1.6"
 games = ["mele"]
 
+# A mod made for ME3Tweaks Mod Manager, by its moddesc.ini: DLC folders, files
+# of the game itself, and the alternates the player picks or another DLC turns
+# on. Or bare DLC folders. It reads each folder's mount priority. Merge mods
+# (.m3m), which change objects inside the game's packages, are named as
+# missing.
 [[provides]]
-kind = "transform"
-name = "pcc_merge"
+kind = "format"
+name = "moddesc"
+reads = ["moddesc.ini", "*/moddesc.ini", "**/moddesc.ini", "**/Mount.dlc", "**/AutoLoad.ini"]

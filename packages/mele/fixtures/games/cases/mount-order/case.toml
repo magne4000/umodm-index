@@ -1,0 +1,65 @@
+schema = 1
+
+# Three mods for two of the games. The game mounts Early before Late, whatever
+# the profile's order, and Late's own Startup.pcc replaces the shipped one.
+
+[profile]
+name = "mount-order"
+mods = ["late", "early", "first"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "late:DLC_MOD_Late/Mount.dlc"
+target = "game:Game/ME3/BioGame/DLC/DLC_MOD_Late/Mount.dlc"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "late:BASEGAME/Startup.pcc"
+target = "game:Game/ME3/BioGame/CookedPCConsole/Startup.pcc"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "early:DLC_MOD_Early/Mount.dlc"
+target = "game:Game/ME3/BioGame/DLC/DLC_MOD_Early/Mount.dlc"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "first:DLC_MOD_First/AutoLoad.ini"
+target = "game:Game/ME1/BioGame/DLC/DLC_MOD_First/AutoLoad.ini"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "le1_dlc"
+carrier = "metadata:Game/ME1/BioGame/DLC/DLC_*/AutoLoad.ini#MountPriority"
+write = false
+entries = ["DLC_MOD_First"]
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "le3_dlc"
+carrier = "metadata:Game/ME3/BioGame/DLC/DLC_*/Mount.dlc#MountPriority"
+write = false
+entries = ["DLC_MOD_Early", "DLC_MOD_Late"]
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "le3_game"
+carrier = "profile"
+write = false
+entries = ["late"]
+
+[[expect.file]]
+path = "game:Game/ME3/BioGame/CookedPCConsole/Startup.pcc"
+text = "late:BASEGAME/Startup.pcc\n"

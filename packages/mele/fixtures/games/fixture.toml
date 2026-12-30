@@ -1,0 +1,50 @@
+schema = 1
+game = "mele"
+
+[tree]
+files = [
+  "Game/ME3/BioGame/CookedPCConsole/Startup.pcc",
+  "Game/ME3/BioGame/DLC/DLC_HEN_PR/Mount.dlc",
+]
+
+# As the moddesc format reads them: each file with its place, and each mount
+# file with its priority.
+[[mod]]
+id = "late"
+name = "Late"
+contract = "mele/moddesc"
+provides = ["DLC_MOD_Late@1.0"]
+metadata = { "DLC_MOD_Late/Mount.dlc" = { MountPriority = 5200 } }
+files = [
+  { file = "DLC_MOD_Late/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_Late/Mount.dlc" },
+  { file = "BASEGAME/Startup.pcc", to = "game:Game/ME3/BioGame/CookedPCConsole/Startup.pcc" },
+]
+
+[[mod]]
+id = "early"
+name = "Early"
+contract = "mele/moddesc"
+provides = ["DLC_MOD_Early@1.0"]
+metadata = { "DLC_MOD_Early/Mount.dlc" = { MountPriority = 4500 } }
+files = [
+  { file = "DLC_MOD_Early/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_Early/Mount.dlc" },
+]
+
+# Another build of Early, and a mod of the first game.
+[[mod]]
+id = "early_beta"
+name = "Early Beta"
+contract = "mele/moddesc"
+metadata = { "DLC_MOD_Early/Mount.dlc" = { MountPriority = 4501 } }
+files = [
+  { file = "DLC_MOD_Early/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_Early/Mount.dlc" },
+]
+
+[[mod]]
+id = "first"
+name = "First"
+contract = "mele/moddesc"
+metadata = { "DLC_MOD_First/AutoLoad.ini" = { MountPriority = 3310 } }
+files = [
+  { file = "DLC_MOD_First/AutoLoad.ini", to = "game:Game/ME1/BioGame/DLC/DLC_MOD_First/AutoLoad.ini" },
+]

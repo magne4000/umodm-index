@@ -22,7 +22,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 |---|---|---|
 | `minecraft` | Minecraft Java Edition, on Fabric, Quilt, NeoForge or Forge, from the Minecraft Launcher | `jar`, a format that reads what a mod jar and the jars inside it declare to their loader |
 | `stardew` | Stardew Valley | none |
-| `mele` | Mass Effect Legendary Edition | `pcc_merge`, a transform; a stand-in that appends one line per merge until a real merge of cooked packages exists |
+| `mele` | Mass Effect Legendary Edition | `moddesc`, a format that reads ME3Tweaks Mod Manager mods (`moddesc.ini`) and DLC folders, with their mount priorities |
 | `skyrimse` | Skyrim Special Edition | none |
 | `fallout4` | Fallout 4 | none |
 | `starfield` | Starfield | none |

@@ -1,0 +1,77 @@
+schema = 1
+
+# A mod for ME3Tweaks Mod Manager, in a wrapper folder. Its DLC folder, a colour
+# the player picks, a patch that comes with another mod, and a file of the
+# game's own that the player may leave alone. It needs a framework, cannot be
+# with a rival, and its merge mod is named as missing.
+[[mod]]
+id = "made-up-mod"
+name = "Made Up Mod"
+contract = "mele/moddesc"
+provides = ["DLC_MOD_MadeUp@1.2", "DLC_MOD_MadeUpEGM@1.2"]
+depends = ["DLC_MOD_Framework@>=0.9"]
+notes = [
+  "MadeUp.m3m changes objects inside the game's own packages, which only ME3Tweaks Mod Manager does: that part of the mod is missing",
+  "the game finds its files through LE Bink Proxy and the AutoTOC plugin in Game/ME3/Binaries/Win64, which umodm does not install: ME3Tweaks Mod Manager does",
+]
+metadata = { "Made Up Mod/DLC_MOD_MadeUp/Mount.dlc" = { MountPriority = 4500 }, "Made Up Mod/DLC_MOD_MadeUpEGM/Mount.dlc" = { MountPriority = 4600 } }
+
+[[mod.choice]]
+default = "red"
+id = "colour"
+name = "Colour"
+values = [
+  { about = "Red armour", id = "red", name = "Red" },
+  { about = "Blue armour", id = "blue", name = "Blue" },
+]
+
+[[mod.choice]]
+about = "Leaves the splash screen alone"
+default = "no"
+id = "keep-the-logo"
+name = "Keep the logo"
+values = [
+  { id = "yes" },
+  { id = "no" },
+]
+
+[[mod.fact]]
+file = "game:Game/ME3/BioGame/DLC/DLC_MOD_EGM/Mount.dlc"
+id = "dlc/dlc_mod_egm"
+
+[[mod.fact]]
+file = "game:Game/ME3/BioGame/DLC/DLC_MOD_Rival/Mount.dlc"
+id = "dlc/dlc_mod_rival"
+
+[[mod.need]]
+note = "it cannot be with the DLC DLC_MOD_Rival: remove that one"
+when = [{ "dlc/dlc_mod_rival" = ["missing"] }]
+
+[[mod.option]]
+files = [
+  { file = "Made Up Mod/DLC_MOD_MadeUpEGM/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_MadeUpEGM/Mount.dlc" },
+]
+id = "egm-patch"
+when = [{ "dlc/dlc_mod_egm" = ["present"] }]
+
+[[mod.option]]
+files = [
+  { file = "Made Up Mod/Alternates/Blue/Armour.pcc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_MadeUp/CookedPCConsole/Armour.pcc" },
+]
+id = "blue"
+when = [{ colour = ["blue"] }]
+
+[[mod.option]]
+files = [
+  { file = "Made Up Mod/DLC_MOD_MadeUp/CookedPCConsole/Armour.pcc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_MadeUp/CookedPCConsole/Armour.pcc" },
+  { file = "Made Up Mod/DLC_MOD_MadeUp/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_MadeUp/Mount.dlc" },
+]
+id = "dlc"
+when = [{}]
+
+[[mod.option]]
+files = [
+  { file = "Made Up Mod/BASEGAME/Startup.pcc", to = "game:Game/ME3/BioGame/CookedPCConsole/Startup.pcc" },
+]
+id = "basegame"
+when = [{ keep-the-logo = ["no"] }]
