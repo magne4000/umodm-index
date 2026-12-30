@@ -267,7 +267,8 @@ writes = [
 ]
 
 # PalSchema, a mod of UE4SS that changes the game's data by JSON, so mods for it
-# need both. Each release is for one of UE4SS's: the newest go together.
+# need both. Each release is built with one of UE4SS's, which its notes link, and
+# "must be used with" it.
 # https://github.com/Okaetsu/PalSchema/releases
 [[hook]]
 id = "palschema"
@@ -281,6 +282,7 @@ files = [
 needed_by = ["Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/**"]
 fetch = { source = "github", project = "Okaetsu/PalSchema", file = "PalSchema_*.zip", at = "Pal/Binaries/Win64/ue4ss/Mods" }
 provides = ["nexus/2361", "nexus/3037", "github/Okaetsu/PalSchema"]
+made_for = "ue4ss"
 bundled = [
   "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/*",
   "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/dlls/**",
