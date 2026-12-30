@@ -63,7 +63,32 @@ id = "mod"
 substance = "content"
 root = "game:Game/mod"
 collision = "override"
+# The settings of a DLL mod, such as Seamless Co-op's password, are the player's
+# once written.
+route = [
+  { glob = "**.ini", as = "copy_once" },
+  { glob = "**.toml", as = "copy_once" },
+  { glob = "**", as = "link" },
+]
 install = ["raw_layout", "elden_ring/mod"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# DLL mods made for Elden Mod Loader, which has them in Game/mods/: many read
+# their settings by that path, whatever loads them.
+# https://github.com/techiew/EldenRingMods
+[[plane]]
+id = "dll_mods"
+substance = "binary"
+root = "game:Game/mods"
+collision = "override"
+route = [
+  { glob = "**.ini", as = "copy_once" },
+  { glob = "**.toml", as = "copy_once" },
+  { glob = "**", as = "link" },
+]
 order = "manager"
 carrier = "profile"
 write = false
@@ -93,6 +118,11 @@ take = [
   "script/**", "sd/**", "sfx/**", "shader/**", "sound/**",
 ]
 at = "game:Game/mod"
+
+[[layout]]
+find = ["mods/*.dll"]
+take = ["mods/**"]
+at = "game:Game"
 
 [[layout]]
 find = ["*.dll"]
@@ -130,7 +160,7 @@ writes = [
 # as Seamless Co-op loads with the others.
 # https://github.com/soulsmods/ModEngine2/blob/main/include/modengine/settings.h
 settings = [
-  { file = "Game/config_eldenring.toml", op = "ini", expr = '[modengine] external_dlls = [{targets}]', targets = { glob = "mod/**.dll", each = '"{path}"' } },
+  { file = "Game/config_eldenring.toml", op = "ini", expr = '[modengine] external_dlls = [{targets}]', targets = { glob = "mod*/**.dll", each = '"{path}"' } },
 ]
 
 [verify]
