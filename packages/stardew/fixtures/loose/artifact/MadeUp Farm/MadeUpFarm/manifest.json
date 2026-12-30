@@ -1,1 +1,8 @@
-made up
+{
+    "Name": "MadeUp Farm",
+    "Author": "somebody",
+    "Version": "2.0.0",
+    "UniqueID": "Somebody.MadeUpFarm",
+    "EntryDll": "MadeUpFarm.dll",
+    "UpdateKeys": [ "Nexus:4321" ]
+}

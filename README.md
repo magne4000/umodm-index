@@ -21,7 +21,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | Package | Game | Code |
 |---|---|---|
 | `minecraft` | Minecraft Java Edition, on Fabric, Quilt, NeoForge or Forge, from the Minecraft Launcher | `jar`, a format that reads what a mod jar and the jars inside it declare to their loader |
-| `stardew` | Stardew Valley | none |
+| `stardew` | Stardew Valley | `manifest`, a format that reads each mod folder's `manifest.json`: its UniqueID and version, and the mods it needs |
 | `mele` | Mass Effect Legendary Edition | `moddesc`, a format that reads ME3Tweaks Mod Manager mods (`moddesc.ini`) and DLC folders, with their mount priorities |
 | `skyrimse` | Skyrim Special Edition | none |
 | `fallout4` | Fallout 4 | none |

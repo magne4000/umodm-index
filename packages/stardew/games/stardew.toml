@@ -9,6 +9,7 @@ schema = 1
 id = "stardew"
 title = "Stardew Valley"
 family = "unity_loader"
+exe = "Stardew Valley.exe"
 
 # https://github.com/Nexus-Mods/Vortex/blob/master/extensions/games/game-stardewvalley/src/game/StardewValleyGame.ts
 [stores]
@@ -16,15 +17,22 @@ steam = "413150"
 gog = "1453375253"
 xbox = "ConcernedApe.StardewValleyPC"
 
+# https://www.nexusmods.com/stardewvalley
+[sources]
+nexus = "stardewvalley"
+
 [roots]
 game = "%GAME%"
 
-# A mod is the folder that holds its manifest.json. An archive may hold
-# several.
-# https://github.com/Pathoschild/SMAPI/blob/develop/src/SMAPI.Toolkit/Framework/ModScanning/ModScanner.cs
-[[layout]]
-find = ["manifest.json"]
-at = "game:Mods/{folder}"
+# The game's own builds for Linux and macOS, where Steam installs them: on a
+# Mac, the game's files lie inside the application.
+# https://github.com/Pathoschild/SMAPI/blob/develop/src/SMAPI.Toolkit/Framework/GameScanning/GameScanner.cs
+[native.linux]
+exe = ["StardewValley", "Stardew Valley"]
+
+[native.macos]
+exe = ["StardewValley", "Stardew Valley"]
+roots = { game = "%GAME%/Contents/MacOS" }
 
 # Each mod has a folder of its own, so two mods rarely ship one path; when
 # they do, the manager's order picks the winner.
@@ -33,7 +41,7 @@ id = "mods"
 substance = "content"
 root = "game:Mods"
 collision = "override"
-install = ["raw_layout"]
+install = ["stardew/manifest"]
 order = "manager"
 carrier = "profile"
 write = false
@@ -43,18 +51,49 @@ route = [
   { glob = "**", as = "link" },
 ]
 
+# A mod is a folder that holds its manifest.json: the format reads what each
+# needs, and names the folder by its UniqueID.
+# https://github.com/Pathoschild/SMAPI/blob/develop/src/SMAPI.Toolkit/Framework/ModScanning/ModScanner.cs
+[[install]]
+id = "stardew/manifest"
+place = [{ glob = "**", at = "plane" }]
+
 # SMAPI is an artifact the manager installs beside the game, not a dependency
 # it only checks. Its release is an installer: what it copies beside the game
-# is the archive internal/windows/install.dat holds, the hook's artifact once
-# unpacked. All of it installs, as its installer does: smapi-internal/, the
-# runtime's settings and its own two mods. SMAPI copies the game's deps.json
-# to its own name itself when it starts.
+# is the archive internal/<system>/install.dat holds, which umodm unpacks; the
+# installer never runs. All of it installs, as its installer does:
+# smapi-internal/, the runtime's settings and its own two mods. SMAPI copies
+# the game's deps.json to its own name itself when it starts. On Linux and
+# macOS the installer also puts a script of SMAPI's in the place of the game's
+# own program; umodm leaves the game's files alone and starts SMAPI itself.
 # https://github.com/Pathoschild/SMAPI/blob/develop/src/SMAPI.Installer/InteractiveInstaller.cs
 # https://github.com/Pathoschild/SMAPI/blob/develop/src/SMAPI/Program.cs
 [[hook]]
 id = "smapi"
 kind = "smapi"
+system = "windows"
 files = ["StardewModdingAPI.exe", "StardewModdingAPI.dll", "smapi-internal/**", "**"]
+launch = { exe = "StardewModdingAPI.exe" }
+fetch = { source = "github", project = "Pathoschild/SMAPI", file = "SMAPI-*-installer.zip", archive = "*/internal/windows/install.dat" }
+provides = ["nexus/2400", "pathoschild.smapi", "smapi.consolecommands", "smapi.savebackup"]
+
+[[hook]]
+id = "smapi-linux"
+kind = "smapi"
+system = "linux"
+files = ["StardewModdingAPI", "StardewModdingAPI.dll", "smapi-internal/**", "**"]
+launch = { exe = "StardewModdingAPI" }
+fetch = { source = "github", project = "Pathoschild/SMAPI", file = "SMAPI-*-installer.zip", archive = "*/internal/linux/install.dat" }
+provides = ["nexus/2400", "pathoschild.smapi", "smapi.consolecommands", "smapi.savebackup"]
+
+[[hook]]
+id = "smapi-macos"
+kind = "smapi"
+system = "macos"
+files = ["StardewModdingAPI", "StardewModdingAPI.dll", "smapi-internal/**", "**"]
+launch = { exe = "StardewModdingAPI" }
+fetch = { source = "github", project = "Pathoschild/SMAPI", file = "SMAPI-*-installer.zip", archive = "*/internal/macOS/install.dat" }
+provides = ["nexus/2400", "pathoschild.smapi", "smapi.consolecommands", "smapi.savebackup"]
 
 # SMAPI's log says which mods loaded, and which it skipped and why.
 [verify]

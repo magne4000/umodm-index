@@ -1,1 +1,14 @@
-made up
+{
+    // The author's own words may stand in a manifest.
+    "Name": "Made Up",
+    "Author": "somebody",
+    "Version": "1.2.0",
+    "UniqueID": "Somebody.MadeUp",
+    "EntryDll": "MadeUp.dll",
+    "MinimumApiVersion": "4.0.0",
+    "Dependencies": [
+        { "UniqueID": "spacechase0.SpaceCore", "MinimumVersion": "1.20.0" },
+        { "UniqueID": "spacechase0.GenericModConfigMenu", "IsRequired": false },
+    ],
+    "UpdateKeys": [ "Nexus:1234" ],
+}

@@ -67,6 +67,12 @@ carrier = "profile"
 write = false
 entries = ["content_patcher", "seasonal_outfits"]
 
+# SMAPI starts the game: started alone, the game loads no mod.
+[[expect.effect]]
+seq = 7
+kind = "set_launch"
+exe = "game:StardewModdingAPI.exe"
+
 [[expect.finding]]
 status = "dependency_added"
 severity = "info"

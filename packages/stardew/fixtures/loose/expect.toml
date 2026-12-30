@@ -1,15 +1,40 @@
 schema = 1
 
 # A mod and its content pack in one archive, inside a wrapper folder: both
-# install, each under its own folder's name. The readme beside them is left
-# out.
+# install, each under its own UniqueID, and the user may turn one off. What
+# one needs of the other is met here. The readme beside them is left out.
 [[mod]]
 id = "artifact"
 name = "artifact"
+contract = "stardew/manifest"
+provides = ["somebody.madeupfarm@2.0.0", "somebody.madeupfarm.cp@2.0.0", "nexus/4321"]
+depends = "pathoschild.contentpatcher@>=2.0.0"
+conflicts = ["somebody.madeupfarm", "somebody.madeupfarm.cp"]
+
+[[mod.choice]]
+id = "somebody.madeupfarm"
+name = "MadeUp Farm"
+default = "yes"
+values = [{ id = "yes", name = "Yes" }, { id = "no", name = "No" }]
+
+[[mod.choice]]
+id = "somebody.madeupfarm.cp"
+name = "MadeUp Farm (buildings)"
+default = "yes"
+values = [{ id = "yes", name = "Yes" }, { id = "no", name = "No" }]
+
+[[mod.option]]
+id = "MadeUp Farm/MadeUpFarm"
+when = [{ "somebody.madeupfarm" = ["yes"] }]
 files = [
-  { file = "MadeUp Farm/[CP] MadeUp Farm/assets/barn.png", to = "game:Mods/[CP] MadeUp Farm/assets/barn.png" },
-  { file = "MadeUp Farm/[CP] MadeUp Farm/manifest.json", to = "game:Mods/[CP] MadeUp Farm/manifest.json" },
-  { file = "MadeUp Farm/MadeUpFarm/MadeUpFarm.dll", to = "game:Mods/MadeUpFarm/MadeUpFarm.dll" },
-  { file = "MadeUp Farm/MadeUpFarm/manifest.json", to = "game:Mods/MadeUpFarm/manifest.json" },
+  { file = "MadeUp Farm/MadeUpFarm/MadeUpFarm.dll", to = "game:Mods/Somebody.MadeUpFarm/MadeUpFarm.dll" },
+  { file = "MadeUp Farm/MadeUpFarm/manifest.json", to = "game:Mods/Somebody.MadeUpFarm/manifest.json" },
 ]
-notes = ["not installed: MadeUp Farm/readme.txt"]
+
+[[mod.option]]
+id = "MadeUp Farm/[CP] MadeUp Farm"
+when = [{ "somebody.madeupfarm.cp" = ["yes"] }]
+files = [
+  { file = "MadeUp Farm/[CP] MadeUp Farm/assets/barn.png", to = "game:Mods/Somebody.MadeUpFarm.CP/assets/barn.png" },
+  { file = "MadeUp Farm/[CP] MadeUp Farm/manifest.json", to = "game:Mods/Somebody.MadeUpFarm.CP/manifest.json" },
+]

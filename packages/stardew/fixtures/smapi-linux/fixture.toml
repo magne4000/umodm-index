@@ -1,0 +1,25 @@
+schema = 1
+game = "stardew"
+system = "linux"
+
+[tree]
+dirs = ["Mods", "Content"]
+files = ["Stardew Valley.dll", "StardewValley"]
+
+[[hook]]
+id = "smapi-linux"
+present = false
+artifact = [
+  "Mods/SaveBackup/manifest.json",
+  "StardewModdingAPI",
+  "StardewModdingAPI.dll",
+  "smapi-internal/config.json",
+  "unix-launcher.sh",
+]
+
+[[mod]]
+id = "content_patcher"
+name = "Content Patcher"
+files = ["ContentPatcher/manifest.json"]
+provides = "pathoschild.contentpatcher@2.4.0"
+depends = "pathoschild.smapi"

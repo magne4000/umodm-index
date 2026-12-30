@@ -1,11 +1,15 @@
 schema = 1
 
 # A mod whose files lie at the archive's top: its folder takes the mod's
-# name, which here is the fixture folder's.
+# UniqueID. What it can do without is no dependency.
 [[mod]]
-id = "artifact"
-name = "artifact"
+id = "made-up"
+name = "Made Up"
 files = [
-  { file = "MadeUp.dll", to = "game:Mods/artifact/MadeUp.dll" },
-  { file = "manifest.json", to = "game:Mods/artifact/manifest.json" },
+  { file = "MadeUp.dll", to = "game:Mods/Somebody.MadeUp/MadeUp.dll" },
+  { file = "manifest.json", to = "game:Mods/Somebody.MadeUp/manifest.json" },
 ]
+contract = "stardew/manifest"
+provides = ["somebody.madeup@1.2.0", "nexus/1234"]
+depends = "spacechase0.spacecore@>=1.20.0"
+conflicts = "somebody.madeup"
