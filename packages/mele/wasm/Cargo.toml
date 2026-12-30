@@ -1,6 +1,6 @@
 [package]
 name = "umodm-package-mele"
-description = "The code of the mele package: the moddesc format, which reads ME3Tweaks Mod Manager mods and DLC folders."
+description = "The code of the mele package: the moddesc format, which reads ME3Tweaks Mod Manager mods and DLC folders, and the merge transform, which applies their merges."
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
@@ -12,7 +12,7 @@ doctest = false
 
 [dependencies]
 # Oodle, which the packages are compressed with (MIT). Reads only.
-oozextract = { version = "0.5.8", features = ["verbose_errors"] }
+oozextract = "0.5.8"
 # LZMA, for what a merge file holds (Apache-2.0).
 lzma-rust2 = { version = "0.27.0", default-features = false, features = ["std"] }
 # Tells whether a part of a sequence is still the one a merge knows (MIT).
