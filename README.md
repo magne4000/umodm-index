@@ -29,6 +29,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `oblivion` | The Elder Scrolls IV: Oblivion | none |
 | `fallout3` | Fallout 3 | none |
 | `falloutnv` | Fallout: New Vegas | none |
+| `morrowind` | The Elder Scrolls III: Morrowind | none |
 | `bannerlord` | Mount & Blade II: Bannerlord | none |
 | `ksp` | Kerbal Space Program | none |
 | `terraria` | Terraria | none |

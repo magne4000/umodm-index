@@ -1,0 +1,62 @@
+schema = 1
+
+# A patched copy of an expansion takes its place, and a time that keeps it there.
+# Undo gives back the game's file, with the time it had.
+[profile]
+name = "replaced-plugin"
+mods = ["patch"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "patch:Tribunal.esm"
+target = "game:Data Files/Tribunal.esm"
+
+[[expect.effect]]
+seq = 1
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["patch"]
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "plugins"
+carrier = "game:Morrowind.ini"
+write = true
+entries = ["Morrowind.esm", "Tribunal.esm"]
+
+[[expect.effect]]
+seq = 3
+kind = "set_time"
+target = "game:Data Files/Tribunal.esm"
+time = "2002-07-17T10:01:00Z"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "archives"
+carrier = "game:Morrowind.ini"
+write = true
+entries = ["Morrowind.bsa", "Tribunal.bsa"]
+
+[[expect.file]]
+path = "game:Morrowind.ini"
+text = """
+[General]
+Subtitles=1
+
+[Archives]
+Archive 0=Tribunal.bsa
+
+[Game Files]
+GameFile0=Morrowind.esm
+GameFile1=Tribunal.esm
+"""

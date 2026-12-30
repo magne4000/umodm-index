@@ -1,0 +1,105 @@
+schema = 1
+
+# The profile loads Houses before Lanterns, whose master comes after the game's
+# own. Its archive joins the list of those the game reads. Each file umodm
+# places is a minute newer than the newest before it, and the options in the
+# file stay.
+[profile]
+name = "load-order"
+mods = ["lanterns", "houses"]
+order = { plugins = ["Houses.esp", "Lanterns.esp"] }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "lanterns:Lanterns.bsa"
+target = "game:Data Files/Lanterns.bsa"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "lanterns:Lanterns.esm"
+target = "game:Data Files/Lanterns.esm"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "lanterns:Lanterns.esp"
+target = "game:Data Files/Lanterns.esp"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "houses:Houses.esp"
+target = "game:Data Files/Houses.esp"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["lanterns", "houses"]
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "plugins"
+carrier = "game:Morrowind.ini"
+write = true
+entries = ["Morrowind.esm", "Tribunal.esm", "Lanterns.esm", "Houses.esp", "Lanterns.esp"]
+
+[[expect.effect]]
+seq = 6
+kind = "set_time"
+target = "game:Data Files/Lanterns.esm"
+time = "2003-06-26T10:01:00Z"
+
+[[expect.effect]]
+seq = 7
+kind = "set_time"
+target = "game:Data Files/Houses.esp"
+time = "2003-06-26T10:02:00Z"
+
+[[expect.effect]]
+seq = 8
+kind = "set_time"
+target = "game:Data Files/Lanterns.esp"
+time = "2003-06-26T10:03:00Z"
+
+[[expect.effect]]
+seq = 9
+kind = "write_order"
+plane = "archives"
+carrier = "game:Morrowind.ini"
+write = true
+entries = ["Morrowind.bsa", "Tribunal.bsa", "Lanterns.bsa"]
+
+[[expect.effect]]
+seq = 10
+kind = "set_time"
+target = "game:Data Files/Lanterns.bsa"
+time = "2003-06-26T10:01:00Z"
+
+[[expect.file]]
+path = "game:Morrowind.ini"
+text = """
+[General]
+Subtitles=1
+
+[Archives]
+Archive 0=Tribunal.bsa
+Archive 1=Lanterns.bsa
+
+[Game Files]
+GameFile0=Morrowind.esm
+GameFile1=Tribunal.esm
+GameFile2=Lanterns.esm
+GameFile3=Houses.esp
+GameFile4=Lanterns.esp
+"""

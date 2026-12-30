@@ -1,0 +1,48 @@
+schema = 1
+game = "morrowind"
+
+# The game with one of its expansions, whose times say its order, and made-up
+# mods: one with a master, a plugin and an archive, one with a plugin alone, and
+# a patch for the expansion.
+[tree]
+files = [
+  "Data Files/Morrowind.bsa",
+  "Data Files/Morrowind.esm",
+  "Data Files/Tribunal.bsa",
+  "Data Files/Tribunal.esm",
+  "MWSE.dll",
+  "Morrowind.exe",
+  "Morrowind.ini",
+]
+
+[tree.times]
+"Data Files/Morrowind.bsa" = "2002-07-17T10:00:00Z"
+"Data Files/Morrowind.esm" = "2002-07-17T10:00:00Z"
+"Data Files/Tribunal.bsa" = "2003-06-26T10:00:00Z"
+"Data Files/Tribunal.esm" = "2003-06-26T10:00:00Z"
+
+[bytes]
+"tree:Morrowind.ini" = "Morrowind.ini"
+
+[[hook]]
+id = "mwse"
+present = true
+
+[[mod]]
+id = "lanterns"
+name = "Made Up Lanterns"
+files = [
+  { file = "Lanterns.bsa", to = "game:Data Files/Lanterns.bsa" },
+  { file = "Lanterns.esm", to = "game:Data Files/Lanterns.esm" },
+  { file = "Lanterns.esp", to = "game:Data Files/Lanterns.esp" },
+]
+
+[[mod]]
+id = "houses"
+name = "Made Up Houses"
+files = [{ file = "Houses.esp", to = "game:Data Files/Houses.esp" }]
+
+[[mod]]
+id = "patch"
+name = "Made Up Patch"
+files = [{ file = "Tribunal.esm", to = "game:Data Files/Tribunal.esm" }]

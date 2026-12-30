@@ -1,0 +1,13 @@
+schema = 1
+
+# A mod in a folder of its own, as an author zips one: a plugin, a texture and
+# a script of MWSE's. They go in Data Files/.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up Mod/MWSE/mods/madeup/main.lua", to = "game:Data Files/MWSE/mods/madeup/main.lua" },
+  { file = "Made Up Mod/MadeUp.esp", to = "game:Data Files/MadeUp.esp" },
+  { file = "Made Up Mod/Textures/madeup/a.dds", to = "game:Data Files/Textures/madeup/a.dds" },
+]
+notes = ["not installed: Made Up Mod/readme.txt"]
