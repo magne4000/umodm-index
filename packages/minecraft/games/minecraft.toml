@@ -35,8 +35,8 @@ id = "quilt"
 accepts = ["quilt", "fabric"]
 provides = ["minecraft@{game}", "quilt_loader@{loader}", "fabricloader", "mixinextras", "java"]
 
-# These two change the game's own files with programs of their installer, which
-# the player runs once; umodm never does.
+# These two make files of the game's own with their project's installer, which
+# umodm runs (SPEC §6 Bases).
 [[instance.loader]]
 id = "neoforge"
 accepts = ["neoforge"]
@@ -142,6 +142,8 @@ write = false
 semantics = "priority_asc"
 route = [
   { glob = "saves/**", as = "skip" },
+  # What a server's loader runs from: nobody edits it, so it is not copied.
+  { glob = "libraries/**", as = "link" },
   { glob = "kubejs/config/**", as = "copy_once" },
   { glob = "kubejs/**", as = "link" },
   { glob = "scripts/**", as = "link" },
