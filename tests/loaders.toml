@@ -400,3 +400,36 @@ ue4ss = [
   "ReadyOrNot/Binaries/Win64/ue4ss/Mods/mods.txt",
   "ReadyOrNot/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
 ]
+ [[loader]]
+game = "mele"
+has = ["Game/Launcher/MassEffectLauncher.exe", "Game/ME1/Binaries/Win64/MassEffect1.exe", "Game/ME1/Binaries/Win64/bink2w64.dll"]
+mod = "game:Game/ME1/BioGame/DLC/DLC_MOD_Lamps/CombinedTextureOverrides.btp"
+wrote = ["Game/ME1/BioGame/DLC/LoadOrder.Txt", "Game/ME1/Binaries/Win64/Logs/bink2w64_proxy.log", "Game/ME1/Binaries/Win64/Logs/TextureOverride.log", "Game/ME1/Binaries/Win64/Logs/AutoloadEnabler.log"]
+
+[loader.hooks]
+le1_bink_proxy = ["Game/ME1/Binaries/Win64/bink2w64.dll", "Game/ME1/Binaries/Win64/bink2w64_original.dll"]
+le1_autotoc = ["Game/ME1/Binaries/Win64/ASI/AutoTOC_LE-v2.asi"]
+le1_autoload_enabler = ["Game/ME1/Binaries/Win64/ASI/LE1AutoloadEnabler-v13.0.asi"]
+le1_texture_override = ["Game/ME1/Binaries/Win64/ASI/LE1TextureOverride-v3.0.asi"]
+
+[[loader]]
+game = "mele"
+has = ["Game/Launcher/MassEffectLauncher.exe", "Game/ME2/Binaries/Win64/MassEffect2.exe", "Game/ME2/Binaries/Win64/bink2w64.dll"]
+mod = "game:Game/ME2/BioGame/DLC/DLC_MOD_Lamps/CombinedTextureOverrides.btp"
+wrote = ["Game/ME2/Binaries/Win64/Logs/bink2w64_proxy.log", "Game/ME2/Binaries/Win64/Logs/TextureOverride.log"]
+
+[loader.hooks]
+le2_bink_proxy = ["Game/ME2/Binaries/Win64/bink2w64.dll", "Game/ME2/Binaries/Win64/bink2w64_original.dll"]
+le2_autotoc = ["Game/ME2/Binaries/Win64/ASI/AutoTOC_LE-v2.asi"]
+le2_texture_override = ["Game/ME2/Binaries/Win64/ASI/LE2TextureOverride-v3.0.asi"]
+
+[[loader]]
+game = "mele"
+has = ["Game/Launcher/MassEffectLauncher.exe", "Game/ME3/Binaries/Win64/MassEffect3.exe", "Game/ME3/Binaries/Win64/bink2w64.dll"]
+mod = "game:Game/ME3/BioGame/DLC/DLC_MOD_Lamps/CombinedTextureOverrides.btp"
+wrote = ["Game/ME3/Binaries/Win64/Logs/bink2w64_proxy.log", "Game/ME3/Binaries/Win64/Logs/TextureOverride.log"]
+
+[loader.hooks]
+le3_bink_proxy = ["Game/ME3/Binaries/Win64/bink2w64.dll", "Game/ME3/Binaries/Win64/bink2w64_original.dll"]
+le3_autotoc = ["Game/ME3/Binaries/Win64/ASI/AutoTOC_LE-v2.asi"]
+le3_texture_override = ["Game/ME3/Binaries/Win64/ASI/LE3TextureOverride-v3.0.asi"]

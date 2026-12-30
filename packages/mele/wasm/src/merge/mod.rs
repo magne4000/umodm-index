@@ -1,0 +1,26 @@
+//! Merges into the Legendary Edition's packages.
+
+pub mod apply;
+pub mod binary;
+mod bytecode;
+pub mod config;
+pub mod emails;
+pub mod extra;
+pub mod global_shaders;
+pub mod m3m;
+pub mod object;
+pub mod oodle;
+pub mod package;
+pub mod plots;
+pub mod port;
+pub mod props;
+pub mod script;
+mod shaders;
+pub mod squad;
+pub mod tables;
+pub mod textures;
+pub mod transform;
+pub mod types;
+
+#[cfg(test)]
+mod tests;

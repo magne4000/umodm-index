@@ -2,19 +2,16 @@ schema = 1
 
 # A mod for ME3Tweaks Mod Manager, in a wrapper folder. Its DLC folder, a colour
 # the player picks, a patch that comes with another mod, and a file of the
-# game's own that the player may leave alone. It needs a framework, cannot be
-# with a rival, and its merge mod is named as missing.
+# game's own that the player may leave alone. It needs a framework, and cannot be
+# with a rival. A merge file changes two of the game's packages, one in every
+# language, and a list in its folder changes the folder's own settings.
 [[mod]]
-id = "made-up-mod"
+id = "made-up-mod-le3"
 name = "Made Up Mod"
 contract = "mele/moddesc"
 provides = ["DLC_MOD_MadeUp@1.2", "DLC_MOD_MadeUpEGM@1.2"]
 depends = ["DLC_MOD_Framework@>=0.9"]
-notes = [
-  "MadeUp.m3m changes objects inside the game's own packages, which only ME3Tweaks Mod Manager does: that part of the mod is missing",
-  "the game finds its files through LE Bink Proxy and the AutoTOC plugin in Game/ME3/Binaries/Win64, which umodm does not install: ME3Tweaks Mod Manager does",
-]
-metadata = { "Made Up Mod/DLC_MOD_MadeUp/Mount.dlc" = { MountPriority = 4500 }, "Made Up Mod/DLC_MOD_MadeUpEGM/Mount.dlc" = { MountPriority = 4600 } }
+metadata = { "Made Up Mod/DLC_MOD_MadeUp/CookedPCConsole/Mount.dlc" = { MountPriority = 4500 }, "Made Up Mod/DLC_MOD_MadeUpEGM/CookedPCConsole/Mount.dlc" = { MountPriority = 4600 } }
 
 [[mod.choice]]
 default = "red"
@@ -36,11 +33,11 @@ values = [
 ]
 
 [[mod.fact]]
-file = "game:Game/ME3/BioGame/DLC/DLC_MOD_EGM/Mount.dlc"
+file = "game:Game/ME3/BioGame/DLC/DLC_MOD_EGM/CookedPCConsole/Mount.dlc"
 id = "dlc/dlc_mod_egm"
 
 [[mod.fact]]
-file = "game:Game/ME3/BioGame/DLC/DLC_MOD_Rival/Mount.dlc"
+file = "game:Game/ME3/BioGame/DLC/DLC_MOD_Rival/CookedPCConsole/Mount.dlc"
 id = "dlc/dlc_mod_rival"
 
 [[mod.need]]
@@ -49,7 +46,7 @@ when = [{ "dlc/dlc_mod_rival" = ["missing"] }]
 
 [[mod.option]]
 files = [
-  { file = "Made Up Mod/DLC_MOD_MadeUpEGM/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_MadeUpEGM/Mount.dlc" },
+  { file = "Made Up Mod/DLC_MOD_MadeUpEGM/CookedPCConsole/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_MadeUpEGM/CookedPCConsole/Mount.dlc" },
 ]
 id = "egm-patch"
 when = [{ "dlc/dlc_mod_egm" = ["present"] }]
@@ -64,7 +61,8 @@ when = [{ colour = ["blue"] }]
 [[mod.option]]
 files = [
   { file = "Made Up Mod/DLC_MOD_MadeUp/CookedPCConsole/Armour.pcc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_MadeUp/CookedPCConsole/Armour.pcc" },
-  { file = "Made Up Mod/DLC_MOD_MadeUp/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_MadeUp/Mount.dlc" },
+  { file = "Made Up Mod/DLC_MOD_MadeUp/CookedPCConsole/ConfigDelta-MadeUp.m3cd", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_MadeUp/CookedPCConsole/ConfigDelta-MadeUp.m3cd" },
+  { file = "Made Up Mod/DLC_MOD_MadeUp/CookedPCConsole/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_MadeUp/CookedPCConsole/Mount.dlc" },
 ]
 id = "dlc"
 when = [{}]
@@ -75,3 +73,78 @@ files = [
 ]
 id = "basegame"
 when = [{ keep-the-logo = ["no"] }]
+
+[[mod.option]]
+files = [
+  { file = "Made Up Mod/MergeMods/MadeUp.m3m", to = "game:Game/ME3/MergeMods/MadeUp.m3m" },
+]
+id = "merges"
+when = [{}]
+
+[[mod.merge]]
+target = "game:Game/ME3/BioGame/CookedPCConsole/SFXGame.pcc"
+order = { plane = "le3_game" }
+records = ["Default__SFXPawn_Player"]
+members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
+
+[[mod.merge]]
+target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_DEU.pcc"
+order = { plane = "le3_game" }
+records = ["Icon"]
+members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
+optional = true
+
+[[mod.merge]]
+target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_ESN.pcc"
+order = { plane = "le3_game" }
+records = ["Icon"]
+members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
+optional = true
+
+[[mod.merge]]
+target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_FRA.pcc"
+order = { plane = "le3_game" }
+records = ["Icon"]
+members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
+optional = true
+
+[[mod.merge]]
+target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_INT.pcc"
+order = { plane = "le3_game" }
+records = ["Icon"]
+members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
+optional = true
+
+[[mod.merge]]
+target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_ITA.pcc"
+order = { plane = "le3_game" }
+records = ["Icon"]
+members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
+optional = true
+
+[[mod.merge]]
+target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_JPN.pcc"
+order = { plane = "le3_game" }
+records = ["Icon"]
+members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
+optional = true
+
+[[mod.merge]]
+target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_POL.pcc"
+order = { plane = "le3_game" }
+records = ["Icon"]
+members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
+optional = true
+
+[[mod.merge]]
+target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_RUS.pcc"
+order = { plane = "le3_game" }
+records = ["Icon"]
+members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
+optional = true
+
+[[mod.merge]]
+target = "game:Game/ME3/BioGame/DLC/DLC_MOD_MadeUp/CookedPCConsole/Default_DLC_MOD_MadeUp.bin"
+order = { plane = "le3_dlc", entry = "DLC_MOD_MadeUp" }
+records = ["DLC_MOD_MadeUp/ConfigDelta-MadeUp.m3cd"]
+members = ["Made Up Mod/DLC_MOD_MadeUp/CookedPCConsole/ConfigDelta-MadeUp.m3cd"]

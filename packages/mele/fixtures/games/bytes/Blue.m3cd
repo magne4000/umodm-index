@@ -1,0 +1,4 @@
+; A made-up delta.
+[BIOUI.ini SFXGame.MadeUp]
+>Colour=blue
++Shape=round

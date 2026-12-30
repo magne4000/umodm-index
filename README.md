@@ -24,7 +24,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 |---|---|---|
 | `minecraft` | Minecraft Java Edition, on Fabric, Quilt, NeoForge or Forge, from the Minecraft Launcher | `jar`, a format that reads what a mod jar and the jars inside it declare to their loader |
 | `stardew` | Stardew Valley | `manifest`, a format that reads each mod folder's `manifest.json`: its UniqueID and version, and the mods it needs |
-| `mele` | Mass Effect Legendary Edition | `moddesc`, a format that reads ME3Tweaks Mod Manager mods (`moddesc.ini`) and DLC folders, with their mount priorities |
+| `mele` | Mass Effect Legendary Edition | `moddesc`, a format that reads ME3Tweaks Mod Manager mods (`moddesc.ini`) and DLC folders, with their mount priorities; `merge`, a transform that applies their merge files (`.m3m`) and the lists Mod Manager reads in DLC folders to the games' packages and settings. This package is under the GPL-3, as Mod Manager's own code is |
 | `skyrimse` | Skyrim Special Edition | none |
 | `fallout4` | Fallout 4 | none |
 | `starfield` | Starfield | none |
@@ -163,4 +163,6 @@ old one, and CI switches once every supported app has it (PLUGINS §10).
 ## Licence
 
 Everything in this repo is under the MIT licence or the Apache License 2.0,
-at your option: `LICENSE-MIT`, `LICENSE-APACHE`.
+at your option: `LICENSE-MIT`, `LICENSE-APACHE`. But for `packages/mele`, whose
+merges follow ME3Tweaks Mod Manager's code: it is under the GPL-3, like that
+code (`packages/mele/LICENSE`).

@@ -23,18 +23,33 @@ impl Game {
         }
     }
 
-    /// The file that mounts a DLC folder.
+    /// The file that mounts a DLC folder, by its path there.
     pub fn mount(self) -> &'static str {
         match self {
             Self::Le1 => "AutoLoad.ini",
-            Self::Le2 | Self::Le3 => "Mount.dlc",
+            Self::Le2 | Self::Le3 => "CookedPCConsole/Mount.dlc",
         }
     }
 }
 
-/// The files that mount a DLC folder.
-pub fn is_mount(file: &str) -> bool {
-    file.eq_ignore_ascii_case("Mount.dlc") || file.eq_ignore_ascii_case("AutoLoad.ini")
+/// Whether the file at `path` in a DLC folder is the one that mounts it.
+pub fn is_mount(path: &str) -> bool {
+    let is = |game: Game| path.eq_ignore_ascii_case(game.mount());
+    is(Game::Le1) || is(Game::Le2)
+}
+
+/// The DLC folder that the file at `path` mounts, if it is a mount file; the
+/// original trilogy's included.
+pub fn mounted(path: &str) -> Option<&str> {
+    let (folder, file) = path.rsplit_once('/')?;
+    if file.eq_ignore_ascii_case("AutoLoad.ini") {
+        return Some(folder);
+    }
+    let (above, cooked) = folder.rsplit_once('/')?;
+    let cooked = ["CookedPCConsole", "CookedPC"]
+        .iter()
+        .any(|c| cooked.eq_ignore_ascii_case(c));
+    (cooked && file.eq_ignore_ascii_case("Mount.dlc")).then_some(above)
 }
 
 /// The mount priority `bytes`, a DLC folder's mount file for `game`, gives.
