@@ -20,13 +20,14 @@ gog = "1998527297"
 epic = "61d52ce4d09d41e48800c22784d13ae8"
 xbox = "BethesdaSoftworks.Fallout4-PC"
 
-# Two stores' copies keep their load order in a folder of their own.
+# Two stores' copies keep their load order and their settings in folders of
+# their own.
 # https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs
 [store.epic]
-roots = { userdata = "%LOCALAPPDATA%/Fallout4 EPIC" }
+roots = { userdata = "%LOCALAPPDATA%/Fallout4 EPIC", settings = "%DOCUMENTS%/My Games/Fallout4 EPIC" }
 
 [store.xbox]
-roots = { userdata = "%LOCALAPPDATA%/Fallout4 MS" }
+roots = { userdata = "%LOCALAPPDATA%/Fallout4 MS", settings = "%DOCUMENTS%/My Games/Fallout4 MS" }
 
 [sources]
 nexus = "fallout4"
@@ -34,6 +35,7 @@ nexus = "fallout4"
 [roots]
 game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Fallout4"
+settings = "%DOCUMENTS%/My Games/Fallout4"
 
 # What a mod's files look like: a plugin, an archive, or a folder of Data/.
 # Mod Organizer 2 looks for the same names, and Vortex for the last six
@@ -76,6 +78,9 @@ semantics = "priority_asc"
 # without listing them, and reads a plugin as active when its line starts
 # with `*`. Its own masters, as LOOT's libloadorder lists them:
 # https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs
+# The list is in the code page of the player's Windows, as Mod Organizer 2
+# writes it; LOOT writes Windows-1252, the one of Western European languages.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/creation/creationgameplugins.cpp
 [[plane]]
 id = "plugins"
 substance = "data"
@@ -86,7 +91,7 @@ carrier = "userdata:Plugins.txt"
 write = true
 semantics = "masters_first"
 semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"] }
-writer_params = { prefix = "*", skip = [
+writer_params = { prefix = "*", encoding = "ansi", skip = [
   "Fallout4.esm",
   "DLCRobot.esm",
   "DLCworkshop01.esm",
@@ -96,6 +101,20 @@ writer_params = { prefix = "*", skip = [
   "DLCNukaWorld.esm",
   "DLCUltraHighResolution.esm",
 ] }
+
+# The game reads a loose file instead of an archive's only with these keys set,
+# which its own settings leave out: Mod Organizer 2 sets both, and Vortex too.
+# Fallout4Custom.ini is the player's: the game never writes it, and reads it last.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/fallout4/fallout4bsainvalidation.cpp
+# https://github.com/Nexus-Mods/Vortex/blob/master/extensions/gamebryo-archive-invalidation/src/index.ts
+[[hook]]
+id = "archive_invalidation"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "Fallout4Custom.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
+  { root = "settings", file = "Fallout4Custom.ini", op = "ini", expr = "[Archive] sResourceDataDirsFinal=" },
+]
 
 [[hook]]
 id = "f4se"

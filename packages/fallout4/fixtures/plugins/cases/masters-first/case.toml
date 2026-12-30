@@ -47,6 +47,22 @@ target = "game:Data/Settlements - Textures.ba2"
 
 [[expect.effect]]
 seq = 5
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout4Custom.ini"
+op = "ini"
+expr = "[Archive] bInvalidateOlderFiles=1"
+
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout4Custom.ini"
+op = "ini"
+expr = "[Archive] sResourceDataDirsFinal="
+
+[[expect.effect]]
+seq = 7
 kind = "write_order"
 plane = "content"
 carrier = "profile"
@@ -54,7 +70,7 @@ write = false
 entries = ["armorsmith", "settlements"]
 
 [[expect.effect]]
-seq = 6
+seq = 8
 kind = "write_order"
 plane = "plugins"
 carrier = "userdata:Plugins.txt"
@@ -80,3 +96,7 @@ text = "*Settlements.esm\n*ArmorsmithExtended.esp\n"
 [[expect.file]]
 path = "game:Data/Settlements - Main.ba2"
 text = "settlements:Data/Settlements - Main.ba2\n"
+
+[[expect.file]]
+path = "settings:Fallout4Custom.ini"
+text = "[Archive]\nbInvalidateOlderFiles=1\nsResourceDataDirsFinal=\n"

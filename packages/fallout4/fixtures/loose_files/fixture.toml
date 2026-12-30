@@ -1,0 +1,28 @@
+schema = 1
+game = "fallout4"
+
+# The game, with settings the player wrote themselves. The mod is made up:
+# a plugin with accents in its name, and loose files.
+[tree]
+files = [
+  "Fallout4.exe",
+  "Data/Fallout4.esm",
+  "Data/DLCRobot.esm",
+  "f4se_loader.exe",
+]
+
+[bytes]
+"settings:Fallout4Custom.ini" = "Fallout4Custom.ini"
+
+[[hook]]
+id = "f4se"
+present = true
+
+[[mod]]
+id = "armour"
+name = "Made Up Armour"
+files = [
+  "Data/Armure étoilée.esp",
+  "Data/meshes/madeup/a.nif",
+  "Data/textures/madeup/a.dds",
+]
