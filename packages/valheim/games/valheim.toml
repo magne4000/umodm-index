@@ -16,6 +16,10 @@ steam = "892970"
 [sources]
 thunderstore = "valheim"
 
+# The program the mod pack's own start script for Linux names.
+[native.linux]
+exe = ["valheim.x86_64"]
+
 [roots]
 game = "%GAME%"
 

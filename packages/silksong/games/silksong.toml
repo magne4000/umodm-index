@@ -18,6 +18,10 @@ gog = "1558393671"
 [sources]
 thunderstore = "hollow-knight-silksong"
 
+# The program the mod pack's own start script for Linux names.
+[native.linux]
+exe = ["Hollow Knight Silksong"]
+
 [roots]
 game = "%GAME%"
 
