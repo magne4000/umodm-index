@@ -11,6 +11,7 @@ schema = 1
 [game]
 id = "fallout3"
 title = "Fallout 3"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/22300/library_600x900_2x.jpg"
 family = "gamebryo"
 exe = "Fallout3.exe"
 exe_also = ["Fallout3ng.exe"]

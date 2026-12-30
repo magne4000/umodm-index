@@ -8,6 +8,7 @@ schema = 1
 [game]
 id = "valheim"
 title = "Valheim"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/892970/3dee2eb67bca0660c5ca3c9e1cfbdfc1063333ba/library_capsule_2x.jpg"
 family = "unity_loader"
 exe = "valheim.exe"
 # The dedicated server, which Steam has as a tool of its own. These names and

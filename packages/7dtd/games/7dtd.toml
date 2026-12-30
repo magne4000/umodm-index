@@ -10,6 +10,7 @@ schema = 1
 [game]
 id = "7dtd"
 title = "7 Days to Die"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/251570/library_600x900_2x.jpg"
 family = "xml_patch"
 # The game itself: Steam starts its launcher, 7dLauncher.exe.
 # https://github.com/Nexus-Mods/vortex-games/blob/master/game-7daystodie/common.ts

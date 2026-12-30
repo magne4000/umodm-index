@@ -16,6 +16,7 @@ schema = 1
 [game]
 id = "mhw"
 title = "Monster Hunter: World"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/582010/library_600x900_2x.jpg"
 family = "archive_stack"
 exe = "MonsterHunterWorld.exe"
 

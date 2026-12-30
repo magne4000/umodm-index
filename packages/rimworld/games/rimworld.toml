@@ -9,6 +9,7 @@ schema = 1
 [game]
 id = "rimworld"
 title = "RimWorld"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/294100/644bff2fcf3a104d1e022b53a7f9c8c58af91c8a/library_capsule_2x.jpg"
 family = "il_patch"
 exe = "RimWorld.exe"
 # The name in the older versions Steam still offers as betas, where many mods

@@ -11,6 +11,7 @@ schema = 1
 [game]
 id = "ksp"
 title = "Kerbal Space Program"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/220200/library_600x900_2x.jpg"
 family = "instance"
 exe = "KSP_x64.exe"
 # The 32-bit program of older builds. These names and those for Linux and macOS

@@ -22,6 +22,7 @@ schema = 1
 [game]
 id = "cp2077"
 title = "Cyberpunk 2077"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1091500/6399de67cce3cecadce7900e03f6e09ff910a235/library_capsule_2x.jpg"
 family = "archive_stack"
 exe = "bin/x64/Cyberpunk2077.exe"
 

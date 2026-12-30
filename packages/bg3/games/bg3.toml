@@ -17,6 +17,7 @@ schema = 1
 [game]
 id = "bg3"
 title = "Baldur's Gate 3"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1086940/library_600x900_2x.jpg"
 family = "archive_stack"
 # The Vulkan executable; bin/bg3_dx11.exe is the DirectX 11 one. On Steam
 # either starts the game through Steam, which runs Larian's launcher (the

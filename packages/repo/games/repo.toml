@@ -8,6 +8,7 @@ schema = 1
 [game]
 id = "repo"
 title = "R.E.P.O."
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/3241660/46b4813ef1cd20664299c9e5de847f3579b44f2e/library_600x900_2x.jpg"
 family = "unity_loader"
 # https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/repo.yml
 exe = "REPO.exe"

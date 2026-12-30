@@ -10,6 +10,7 @@ schema = 1
 [game]
 id = "schedule1"
 title = "Schedule I"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/3164500/83b75c1bc8ea91b7503d8816832188635ba75a72/library_600x900_2x.jpg"
 family = "unity_loader"
 # https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/schedule-i.yml
 exe = "Schedule I.exe"

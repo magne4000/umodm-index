@@ -16,6 +16,7 @@ schema = 1
 [game]
 id = "morrowind"
 title = "The Elder Scrolls III: Morrowind"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/22320/library_600x900_2x.jpg"
 family = "gamebryo"
 exe = "Morrowind.exe"
 

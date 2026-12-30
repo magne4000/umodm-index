@@ -8,6 +8,7 @@ schema = 1
 [game]
 id = "stardew"
 title = "Stardew Valley"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/413150/library_600x900_2x.jpg"
 family = "unity_loader"
 exe = "Stardew Valley.exe"
 

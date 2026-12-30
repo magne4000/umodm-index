@@ -9,6 +9,7 @@ schema = 1
 [game]
 id = "doom"
 title = "DOOM (1993)"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/2280/library_600x900_2x.jpg"
 family = "args"
 exe = "rerelease/DOOM.exe"
 

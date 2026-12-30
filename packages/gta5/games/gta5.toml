@@ -11,6 +11,7 @@ schema = 1
 [game]
 id = "gta5"
 title = "Grand Theft Auto V Enhanced"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/3240220/394239e5da54fed177bd0ab04590812f6add1bb5/library_600x900_2x.jpg"
 family = "shadow"
 # The older edition, Legacy, is another game, GTA5.exe. Both have the
 # PlayGTAV.exe Steam starts, which tells neither.

@@ -15,6 +15,7 @@ schema = 1
 [game]
 id = "ff7"
 title = "Final Fantasy VII (1998)"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/39140/library_600x900_2x.jpg"
 family = "package_merge"
 exe = "ff7_en.exe"
 # One per language, which the launcher picks from.

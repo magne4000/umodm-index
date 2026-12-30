@@ -19,6 +19,7 @@ schema = 1
 [game]
 id = "mhwilds"
 title = "Monster Hunter Wilds"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/2246340/e3fc16c6bc498891e952500eda05fe6462ceb9f0/library_600x900_2x.jpg"
 family = "archive_stack"
 exe = "MonsterHunterWilds.exe"
 

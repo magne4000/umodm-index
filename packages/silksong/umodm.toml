@@ -1,4 +1,4 @@
 id = "silksong"
-version = "0.6.2"
-api = "1.18"
+version = "0.7.0"
+api = "1.28"
 games = ["silksong"]

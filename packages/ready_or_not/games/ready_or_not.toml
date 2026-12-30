@@ -9,6 +9,7 @@ schema = 1
 [game]
 id = "ready_or_not"
 title = "Ready or Not"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1144200/1ebfc7f05967d7dd39a7659b31b04a6b40a77663/library_capsule_2x.jpg"
 family = "ue_pak"
 # This, the Epic Games copy's and its id below:
 # https://github.com/BeYkeRYkt/vortex_readyornot_extension/blob/main/index.js

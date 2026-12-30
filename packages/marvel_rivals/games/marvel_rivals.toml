@@ -13,6 +13,7 @@ schema = 1
 [game]
 id = "marvel_rivals"
 title = "Marvel Rivals"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/2767030/2bf766df9695514abfb4b7dc458f8fed7b517290/library_capsule_2x.jpg"
 family = "ue_pak"
 risk = "ban"
 # The game itself: Steam starts its launcher, beside MarvelGame/. This and

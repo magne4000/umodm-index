@@ -87,6 +87,8 @@ Most games need data only.
    semantics and writers from umodm's built-ins, by name (PLUGINS §6). Give
    the game's id in each store that sells it: umodm finds the installed copies
    by `[stores]`, and their folders by the macros of `[roots]` (SPEC §2).
+   `picture` is the address of the game's cover on Steam, 600 by 900 pixels,
+   as Steam's own list of its pictures gives it: see below.
 4. Add a fixture, `fixtures/<name>/fixture.toml`, with `game = "<game id>"`,
    a fake `[tree]`, which `[[hook]]`s are present, the files of a hook's
    artifact when its `files` hold a glob (`artifact`), and a few fake
@@ -107,6 +109,19 @@ Most games need data only.
 
 6. Open a pull request that changes this one package. CI must pass, then a
    maintainer reviews it.
+
+**Pictures.** umodm shows a game by the cover its store page has, which it
+downloads from the store and keeps on the player's computer. This asks Steam for
+it, `489830` being the game's id there:
+
+```sh
+curl -sG https://api.steampowered.com/IStoreBrowseService/GetItems/v1/ --data-urlencode \
+  'input_json={"ids":[{"appid":489830}],"context":{"country_code":"US"},"data_request":{"include_assets":true}}' |
+  jq -r '.response.store_items[] | "https://shared.steamstatic.com/store_item_assets/steam/apps/\(.appid)/\(.assets.library_capsule_2x)"'
+```
+
+A game Steam does not have goes without: umodm draws its first letter. Take no
+picture whose owner forbids it, as Microsoft does without a licence.
 
 **Changing a package.** A published version never changes: a change to what
 it ships (`umodm.toml`, its game file, its code) needs a higher version. CI

@@ -17,6 +17,7 @@ schema = 1
 [game]
 id = "mele"
 title = "Mass Effect Legendary Edition"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1328670/library_600x900_2x.jpg"
 family = "package_merge"
 # The launcher, which starts each of the three.
 exe = "Game/Launcher/MassEffectLauncher.exe"
