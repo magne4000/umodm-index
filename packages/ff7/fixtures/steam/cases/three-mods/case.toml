@@ -16,7 +16,8 @@ status = "ready"
 verification = "static"
 undo = "journaled_backup"
 
-# FFNx's whole release goes in first.
+# FFNx's whole release goes in first, but for the file a mod brings its own
+# of.
 [[expect.effect]]
 seq = 0
 kind = "install_hook"
@@ -29,7 +30,6 @@ files = [
   "game:data/FFNx.multibyte.toml",
   "game:hext/ff7/en/FFNx._GLOBALS.txt",
   "game:shaders/glut_ntscj_to_srgb.png",
-  "game:time/config.toml",
 ]
 
 [[expect.effect]]
