@@ -637,9 +637,23 @@ impl<'a> Reader<'a> {
             };
             offered.push(when);
         }
+        // One that can never be offered is no option at all.
+        for (alternate, when) in alternates.iter_mut().zip(&offered) {
+            if when.is_empty() {
+                alternate.picked = never();
+            }
+        }
         for (at, when) in offered.into_iter().enumerate() {
             self.offer(&mut alternates, at, &when)?;
         }
+        for choice in &mut self.out.choices {
+            choice
+                .values
+                .retain(|value| value.when.as_ref().is_none_or(|when| !when.is_empty()));
+        }
+        self.out
+            .choices
+            .retain(|choice| choice.values.iter().any(|value| value.id != NO));
         for alternate in &alternates {
             self.apply(alternate)?;
         }
@@ -1443,9 +1457,13 @@ mod tests {
         );
         let m = read(&ini, &["DLC_MOD_A/a.pcc", "old.pcc", "new.pcc"]).unwrap();
         assert!(m.facts.is_empty());
-        let values = &m.choices[0].values;
-        assert_eq!(values[0].when, Some(never()));
-        assert_eq!(values[1].when, None);
+        let values: Vec<_> = m.choices[0].values.iter().map(|value| &*value.id).collect();
+        assert_eq!(values, ["new-pcc"]);
+        assert!(
+            m.options
+                .iter()
+                .all(|option| option.files[0].file != "old.pcc")
+        );
     }
 
     #[test]
