@@ -50,20 +50,13 @@ steam_workshop = "261550"
 [roots]
 game = "%GAME%"
 
-# A module is the folder that holds its SubModule.xml. An archive may hold
-# several.
+# The `module` format reads a module's SubModule.xml, and gives it the folder of
+# its id. It leaves an archive that holds one module several times, whose folder
+# the user picks: a module is the folder that holds its SubModule.xml.
 # https://github.com/BUTR/Bannerlord.LauncherManager/blob/master/src/Bannerlord.LauncherManager/LauncherManagerHandler.Installer.cs
 [[layout]]
 find = ["SubModule.xml"]
 at = "game:Modules/{folder}"
-
-# BLSE, which many modules ask for, is no module: it lies beside the game's
-# programs, and its own .config has the game's launcher load it.
-# https://github.com/BUTR/Bannerlord.BLSE
-[[layout]]
-find = ["bin/*/Bannerlord.BLSE.*"]
-take = ["bin/**"]
-at = "game:"
 
 # Each module has a folder of its own, so two modules rarely ship one path;
 # when they do, the manager's order picks the winner, with a dependency
@@ -79,7 +72,9 @@ carrier = "profile"
 write = false
 semantics = "priority_asc"
 
-# What BLSE has beside the game's programs.
+# What BLSE has beside the game's programs, where its own .config has the game's
+# launcher load it.
+# https://github.com/BUTR/Bannerlord.BLSE
 [[plane]]
 id = "programs"
 substance = "binary"

@@ -1,4 +1,11 @@
 id = "bannerlord"
-version = "0.7.0"
-api = "1.28"
+version = "0.8.0"
+api = "1.31"
 games = ["bannerlord"]
+
+# A mod by the SubModule.xml of its modules: the folder each goes into, and the
+# modules they need. BLSE, which some need, by the names they ask for it under.
+[[provides]]
+kind = "format"
+name = "module"
+reads = ["SubModule.xml", "**/SubModule.xml"]

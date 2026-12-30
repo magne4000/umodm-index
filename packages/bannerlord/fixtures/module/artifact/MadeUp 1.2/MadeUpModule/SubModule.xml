@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Module>
+  <Name value="Made Up" />
+  <Id value="MadeUp.Module" />
+  <Version value="v1.2.0" />
+  <DependedModules>
+    <DependedModule Id="Native" DependentVersion="v1.3.4" />
+    <DependedModule Id="Bannerlord.Harmony" DependentVersion="v2.2.2" />
+  </DependedModules>
+  <DependedModuleMetadatas>
+    <DependedModuleMetadata id="Bannerlord.Harmony" order="LoadBeforeThis" version="v2.3.3" />
+  </DependedModuleMetadatas>
+</Module>

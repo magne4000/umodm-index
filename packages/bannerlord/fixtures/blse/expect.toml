@@ -2,8 +2,11 @@ schema = 1
 
 # BLSE, beside the game's programs.
 [[mod]]
-id = "artifact"
-name = "artifact"
+id = "BLSE"
+name = "Bannerlord Software Extender"
+contract = "bannerlord/module"
+provides = ["blse.assemblyresolver", "blse.loadinginterceptor"]
+conflicts = ["blse.assemblyresolver", "blse.loadinginterceptor"]
 files = [
   { file = "bin/Win64_Shipping_Client/Bannerlord.BLSE.Launcher.exe", to = "game:bin/Win64_Shipping_Client/Bannerlord.BLSE.Launcher.exe" },
   { file = "bin/Win64_Shipping_Client/Bannerlord.BLSE.Shared.dll", to = "game:bin/Win64_Shipping_Client/Bannerlord.BLSE.Shared.dll" },

@@ -1,0 +1,16 @@
+schema = 1
+
+# A module in a wrapper folder: it installs under its id, assemblies included,
+# and needs what its SubModule.xml says, but for the game's own modules.
+[[mod]]
+id = "MadeUp.Module"
+name = "Made Up"
+contract = "bannerlord/module"
+files = [
+  { file = "MadeUp 1.2/MadeUpModule/SubModule.xml", to = "game:Modules/MadeUp.Module/SubModule.xml" },
+  { file = "MadeUp 1.2/MadeUpModule/bin/Win64_Shipping_Client/MadeUp.dll", to = "game:Modules/MadeUp.Module/bin/Win64_Shipping_Client/MadeUp.dll" },
+]
+provides = ["madeup.module@1.2.0"]
+depends = ["bannerlord.harmony@>=2.3.3"]
+conflicts = ["madeup.module"]
+titles = { "bannerlord.harmony" = "Bannerlord.Harmony" }

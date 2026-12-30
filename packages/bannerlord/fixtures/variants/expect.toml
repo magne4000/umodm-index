@@ -1,0 +1,40 @@
+schema = 1
+
+# Two builds of one module, by the folder the archive has each in: the user
+# picks one.
+[[mod]]
+id = "artifact"
+name = "artifact"
+
+[[mod.group]]
+id = "folders"
+name = "Folders to install"
+at_least_one = "yes"
+
+[[mod.choice]]
+id = "madeup"
+name = "for 1.0/MadeUp"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.choice]]
+id = "madeup-2"
+name = "for 1.1/MadeUp"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.option]]
+id = "madeup-2"
+when = [{ madeup-2 = ["yes"] }]
+files = [
+  { file = "for 1.1/MadeUp/SubModule.xml", to = "game:Modules/MadeUp/SubModule.xml" },
+]
+
+[[mod.option]]
+id = "madeup"
+when = [{ madeup = ["yes"] }]
+files = [
+  { file = "for 1.0/MadeUp/SubModule.xml", to = "game:Modules/MadeUp/SubModule.xml" },
+]

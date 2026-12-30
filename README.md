@@ -32,7 +32,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `fallout3` | Fallout 3 | none |
 | `falloutnv` | Fallout: New Vegas | none |
 | `morrowind` | The Elder Scrolls III: Morrowind | none |
-| `bannerlord` | Mount & Blade II: Bannerlord | none |
+| `bannerlord` | Mount & Blade II: Bannerlord | `module`, a format that reads the `SubModule.xml` of a mod's modules: the folder of each, and what they need |
 | `ksp` | Kerbal Space Program | none |
 | `terraria` | Terraria, on tModLoader | none |
 | `wow` | World of Warcraft | none |
