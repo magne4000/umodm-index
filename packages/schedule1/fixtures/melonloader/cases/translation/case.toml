@@ -1,0 +1,43 @@
+schema = 1
+
+# A translation is read where XUnity.AutoTranslator looks for it. Its texts are
+# the mod's; the translator's settings are the user's once written.
+
+[profile]
+name = "translation"
+mods = ["made_up_translation"]
+
+[expect]
+status = "ready"
+verification = "runtime_log"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "melonloader"
+files = [
+  "game:winhttp.dll",
+  "game:MelonLoader/net6/MelonLoader.dll",
+  "game:MelonLoader/net6/0Harmony.dll",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "made_up_translation:AutoTranslator/Translation/fr/Text/made-up.txt"
+target = "game:AutoTranslator/Translation/fr/Text/made-up.txt"
+
+[[expect.effect]]
+seq = 2
+kind = "seed_config"
+src = "made_up_translation:AutoTranslator/Config.ini"
+target = "game:AutoTranslator/Config.ini"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "translations"
+carrier = "profile"
+write = false
+entries = ["made_up_translation"]

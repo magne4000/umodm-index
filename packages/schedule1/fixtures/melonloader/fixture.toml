@@ -31,3 +31,12 @@ files = [
   "UserLibs/StackLib.dll",
   "UserData/BiggerStacks.cfg",
 ]
+
+# Texts for XUnity.AutoTranslator, and its settings.
+[[mod]]
+id = "made_up_translation"
+name = "Made Up Translation"
+files = [
+  "AutoTranslator/Config.ini",
+  "AutoTranslator/Translation/fr/Text/made-up.txt",
+]
