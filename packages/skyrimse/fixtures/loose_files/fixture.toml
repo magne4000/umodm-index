@@ -1,0 +1,31 @@
+schema = 1
+game = "skyrimse"
+
+# The game, with settings the player wrote themselves. The mod is made up:
+# a plugin with accents in its name, and loose files.
+[tree]
+files = [
+  "SkyrimSE.exe",
+  "Data/Skyrim.esm",
+  "Data/Update.esm",
+  "Data/Dawnguard.esm",
+  "Data/HearthFires.esm",
+  "Data/Dragonborn.esm",
+  "skse64_loader.exe",
+]
+
+[bytes]
+"settings:SkyrimCustom.ini" = "SkyrimCustom.ini"
+
+[[hook]]
+id = "skse64"
+present = true
+
+[[mod]]
+id = "armour"
+name = "Made Up Armour"
+files = [
+  "Data/Armure étoilée.esp",
+  "Data/meshes/madeup/a.nif",
+  "Data/textures/madeup/a.dds",
+]

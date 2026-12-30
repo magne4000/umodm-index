@@ -39,6 +39,14 @@ target = "game:Data/MadeUpLights - Lanterns.esp"
 
 [[expect.effect]]
 seq = 4
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:SkyrimCustom.ini"
+op = "ini"
+expr = "[Archive] bInvalidateOlderFiles=1"
+
+[[expect.effect]]
+seq = 5
 kind = "write_order"
 plane = "content"
 carrier = "profile"
@@ -46,7 +54,7 @@ write = false
 entries = ["lanterns", "lights"]
 
 [[expect.effect]]
-seq = 5
+seq = 6
 kind = "write_order"
 plane = "plugins"
 carrier = "userdata:Plugins.txt"
@@ -69,3 +77,7 @@ text = "lights:warm/textures/madeup/glow.dds\n"
 [[expect.file]]
 path = "userdata:Plugins.txt"
 text = "*MadeUpLanterns.esp\n*MadeUpLights.esp\n*MadeUpLights - Lanterns.esp\n"
+
+[[expect.file]]
+path = "settings:SkyrimCustom.ini"
+text = "[Archive]\nbInvalidateOlderFiles=1\n"

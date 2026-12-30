@@ -20,19 +20,20 @@ gog = "1711230643"
 epic = "ac82db5035584c7f8a2c548d98c86b2c"
 xbox = "BethesdaSoftworks.SkyrimSE-PC"
 
-# Each store's copy keeps its load order in a folder of its own, and GOG has
-# the game under a second id: the first is a package that holds it.
+# Each store's copy keeps its load order and its settings in folders of its
+# own, and GOG has the game under a second id: the first is a package that
+# holds it.
 # https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs
 # https://github.com/loot/loot/blob/master/crates/loot-rs/src/game/detection/gog.rs
 [store.gog]
 also = ["1801825368"]
-roots = { userdata = "%LOCALAPPDATA%/Skyrim Special Edition GOG" }
+roots = { userdata = "%LOCALAPPDATA%/Skyrim Special Edition GOG", settings = "%DOCUMENTS%/My Games/Skyrim Special Edition GOG" }
 
 [store.epic]
-roots = { userdata = "%LOCALAPPDATA%/Skyrim Special Edition EPIC" }
+roots = { userdata = "%LOCALAPPDATA%/Skyrim Special Edition EPIC", settings = "%DOCUMENTS%/My Games/Skyrim Special Edition EPIC" }
 
 [store.xbox]
-roots = { userdata = "%LOCALAPPDATA%/Skyrim Special Edition MS" }
+roots = { userdata = "%LOCALAPPDATA%/Skyrim Special Edition MS", settings = "%DOCUMENTS%/My Games/Skyrim Special Edition MS" }
 
 [sources]
 nexus = "skyrimspecialedition"
@@ -40,6 +41,7 @@ nexus = "skyrimspecialedition"
 [roots]
 game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Skyrim Special Edition"
+settings = "%DOCUMENTS%/My Games/Skyrim Special Edition"
 
 # What a mod's files look like: a plugin, an archive, or a folder of Data/.
 # Mod Organizer 2 looks for the same names, Vortex for lodsettings/ and
@@ -86,6 +88,9 @@ semantics = "priority_asc"
 # without listing them, and reads a plugin as active when its line starts
 # with `*`. Its own masters, as LOOT's libloadorder lists them:
 # https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs
+# The list is in the code page of the player's Windows, as Mod Organizer 2
+# writes it; LOOT writes Windows-1252, the one of Western European languages.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/creation/creationgameplugins.cpp
 [[plane]]
 id = "plugins"
 substance = "data"
@@ -96,7 +101,22 @@ carrier = "userdata:Plugins.txt"
 write = true
 semantics = "masters_first"
 semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"] }
-writer_params = { prefix = "*", skip = ["Skyrim.esm", "Update.esm", "Dawnguard.esm", "HearthFires.esm", "Dragonborn.esm"] }
+writer_params = { prefix = "*", encoding = "ansi", skip = ["Skyrim.esm", "Update.esm", "Dawnguard.esm", "HearthFires.esm", "Dragonborn.esm"] }
+
+# The game reads a loose file instead of an archive's with this key set, which is
+# its default. A player's own settings may say otherwise, and players of the Xbox
+# copy had to set it, so umodm does, as Vortex does. SkyrimCustom.ini is the
+# player's: the game never writes it, and reads it after Skyrim.ini.
+# https://stepmodifications.org/wiki/Guide:Skyrim_INI/Archive
+# https://forums.nexusmods.com/topic/10692163-skyrim-game-pass-doesnt-support-loose-files
+# https://github.com/Nexus-Mods/Vortex/blob/master/extensions/gamebryo-archive-invalidation/src/index.ts
+[[hook]]
+id = "archive_invalidation"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "SkyrimCustom.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
+]
 
 [[hook]]
 id = "skse64"
