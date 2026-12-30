@@ -57,6 +57,14 @@ game = "%GAME%"
 find = ["SubModule.xml"]
 at = "game:Modules/{folder}"
 
+# BLSE, which many modules ask for, is no module: it lies beside the game's
+# programs, and its own .config has the game's launcher load it.
+# https://github.com/BUTR/Bannerlord.BLSE
+[[layout]]
+find = ["bin/*/Bannerlord.BLSE.*"]
+take = ["bin/**"]
+at = "game:"
+
 # Each module has a folder of its own, so two modules rarely ship one path;
 # when they do, the manager's order picks the winner, with a dependency
 # before its dependants (SPEC §4).
@@ -66,6 +74,17 @@ substance = "content"
 root = "game:Modules"
 collision = "override"
 install = ["raw_layout"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# What BLSE has beside the game's programs.
+[[plane]]
+id = "programs"
+substance = "binary"
+root = "game:"
+collision = "override"
 order = "manager"
 carrier = "profile"
 write = false

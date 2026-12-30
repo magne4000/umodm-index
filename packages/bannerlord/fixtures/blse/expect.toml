@@ -1,0 +1,11 @@
+schema = 1
+
+# BLSE, beside the game's programs.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "bin/Win64_Shipping_Client/Bannerlord.BLSE.Launcher.exe", to = "game:bin/Win64_Shipping_Client/Bannerlord.BLSE.Launcher.exe" },
+  { file = "bin/Win64_Shipping_Client/Bannerlord.BLSE.Shared.dll", to = "game:bin/Win64_Shipping_Client/Bannerlord.BLSE.Shared.dll" },
+  { file = "bin/Win64_Shipping_Client/TaleWorlds.MountAndBlade.Launcher.exe.config", to = "game:bin/Win64_Shipping_Client/TaleWorlds.MountAndBlade.Launcher.exe.config" },
+]
