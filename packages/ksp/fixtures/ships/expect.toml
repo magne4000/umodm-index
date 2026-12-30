@@ -1,0 +1,10 @@
+schema = 1
+
+# GameData/ and the crafts beside it, as they go to the game's folder.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "GameData/MadeUpParts/Parts/tank.cfg", to = "instance:GameData/MadeUpParts/Parts/tank.cfg" },
+  { file = "Ships/VAB/Made Up 1.craft", to = "instance:Ships/VAB/Made Up 1.craft" },
+]

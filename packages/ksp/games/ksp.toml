@@ -53,15 +53,32 @@ find = [
 ]
 at = "instance:GameData/{folder}"
 
-# Two mods that ship one path are a conflict CKAN refuses to install, such as
-# a mod that bundles its own copy of a shared library: the plan refuses it
-# too.
+# Many mods bring the small libraries they share, Module Manager first of all,
+# which keeps the newest of its copies itself. One path of two mods is the last
+# one's in the profile's order.
+# https://github.com/sarbian/ModuleManager/blob/master/ModuleManager/ModuleManager.cs
 [[plane]]
 id = "gamedata"
 substance = "content"
 root = "instance:GameData"
-collision = "error"
+collision = "override"
 install = ["raw_layout"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Crafts a mod brings to try its parts with, in VAB/ and SPH/.
+# https://github.com/KSP-CKAN/CKAN/blob/master/Spec.md
+[[plane]]
+id = "ships"
+substance = "content"
+root = "instance:Ships"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
 
 [verify]
 mode = "solver"

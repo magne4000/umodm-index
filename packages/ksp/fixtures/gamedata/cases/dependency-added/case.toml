@@ -1,7 +1,8 @@
 schema = 1
 
 # The profile asks for one mod; the plan adds the library it needs, before
-# it. Nothing records an order: the game loads every folder in GameData.
+# it. The order is the manager's own: the game loads every
+# folder in GameData.
 
 [profile]
 name = "dependency-added"
@@ -29,6 +30,14 @@ seq = 2
 kind = "place_file"
 src = "b9_part_switch:B9PartSwitch/B9PartSwitch.version"
 target = "instance:GameData/B9PartSwitch/B9PartSwitch.version"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "gamedata"
+carrier = "profile"
+write = false
+entries = ["module_manager", "b9_part_switch"]
 
 [[expect.finding]]
 status = "dependency_added"
