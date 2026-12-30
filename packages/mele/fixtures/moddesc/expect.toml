@@ -83,58 +83,68 @@ when = [{}]
 
 [[mod.merge]]
 target = "game:Game/ME3/BioGame/CookedPCConsole/SFXGame.pcc"
+order = { plane = "le3_game" }
 records = ["Default__SFXPawn_Player"]
 members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
 
 [[mod.merge]]
 target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_DEU.pcc"
+order = { plane = "le3_game" }
 records = ["Icon"]
 members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
 optional = true
 
 [[mod.merge]]
 target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_ESN.pcc"
+order = { plane = "le3_game" }
 records = ["Icon"]
 members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
 optional = true
 
 [[mod.merge]]
 target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_FRA.pcc"
+order = { plane = "le3_game" }
 records = ["Icon"]
 members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
 optional = true
 
 [[mod.merge]]
 target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_INT.pcc"
+order = { plane = "le3_game" }
 records = ["Icon"]
 members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
 optional = true
 
 [[mod.merge]]
 target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_ITA.pcc"
+order = { plane = "le3_game" }
 records = ["Icon"]
 members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
 optional = true
 
 [[mod.merge]]
 target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_JPN.pcc"
+order = { plane = "le3_game" }
 records = ["Icon"]
 members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
 optional = true
 
 [[mod.merge]]
 target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_POL.pcc"
+order = { plane = "le3_game" }
 records = ["Icon"]
 members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
 optional = true
 
 [[mod.merge]]
 target = "game:Game/ME3/BioGame/CookedPCConsole/Startup_RUS.pcc"
+order = { plane = "le3_game" }
 records = ["Icon"]
 members = ["Made Up Mod/MergeMods/MadeUp.m3m"]
 optional = true
 
 [[mod.merge]]
 target = "game:Game/ME3/BioGame/DLC/DLC_MOD_MadeUp/CookedPCConsole/Default_DLC_MOD_MadeUp.bin"
+order = { plane = "le3_dlc", entry = "DLC_MOD_MadeUp" }
 records = ["DLC_MOD_MadeUp/ConfigDelta-MadeUp.m3cd"]
 members = ["Made Up Mod/DLC_MOD_MadeUp/CookedPCConsole/ConfigDelta-MadeUp.m3cd"]

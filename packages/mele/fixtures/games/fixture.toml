@@ -111,6 +111,7 @@ target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/BIOUI.ini"
 records = ["DLC_MOD_Painted/ConfigDelta-Blue.m3cd"]
 members = ["Blue.m3cd"]
 when = [{ blue = ["yes"] }]
+order = { plane = "le2_dlc", entry = "DLC_MOD_Painted" }
 
 [bytes]
 "painted:DLC_MOD_Painted/CookedPCConsole/BIOUI.ini" = "bytes/BIOUI.ini"

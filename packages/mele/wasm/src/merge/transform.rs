@@ -270,7 +270,7 @@ fn parts(
     let mut groups: Vec<Vec<&Effect>> = Vec::new();
     for effect in effects {
         match groups.last_mut() {
-            Some(group) if group[0].src == effect.src => group.push(effect),
+            Some(group) if group[0].dlc() == effect.dlc() => group.push(effect),
             _ => groups.push(vec![effect]),
         }
     }

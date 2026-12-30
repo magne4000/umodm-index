@@ -24,6 +24,15 @@ pub struct Merge {
     pub optional: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub when: Option<Terms>,
+    pub order: Order,
+}
+
+/// What ranks a merge among the others of its target (SPEC §7).
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Order {
+    pub plane: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entry: Option<String>,
 }
 
 /// The start of a merge file, which holds its manifest.
@@ -79,16 +88,35 @@ pub struct Merges<'a, 'b> {
 const WAYS: usize = 64;
 
 impl Merges<'_, '_> {
-    fn add(&mut self, target: &str, records: Vec<String>, members: &[String], when: &Terms) {
+    /// `dlc`: the DLC folder it comes from, which its mount priority ranks as
+    /// Mod Manager does; none for a merge file, which the user's order ranks.
+    fn add(
+        &mut self,
+        target: &str,
+        dlc: Option<&str>,
+        records: Vec<String>,
+        members: &[String],
+        when: &Terms,
+    ) {
         if when.is_empty() {
             return;
         }
+        let game = match self.game {
+            Game::Le1 => "le1",
+            Game::Le2 => "le2",
+            Game::Le3 => "le3",
+        };
+        let kind = if dlc.is_some() { "dlc" } else { "game" };
         self.out.push(Merge {
             target: format!("game:{}/BioGame/{target}", self.game.folder()),
             records,
             members: members.to_vec(),
             optional: false,
             when: (!is_always(when)).then(|| when.clone()),
+            order: Order {
+                plane: format!("{game}_{kind}"),
+                entry: dlc.map(str::to_owned),
+            },
         });
     }
 
@@ -138,7 +166,13 @@ impl Merges<'_, '_> {
             records.sort_unstable();
             records.dedup();
             let members = [file.to_owned()];
-            self.add(&format!("CookedPCConsole/{name}"), records, &members, when);
+            self.add(
+                &format!("CookedPCConsole/{name}"),
+                None,
+                records,
+                &members,
+                when,
+            );
             if let Some(last) = self.out.last_mut() {
                 last.optional = optional;
             }
@@ -157,8 +191,11 @@ impl Merges<'_, '_> {
     /// The files Mod Manager merges once the DLC folders that hold them are
     /// installed.
     pub fn in_folders(&mut self) {
+        // Those of one folder apply in the order of their names.
         let installed = self.installed;
-        for (at, file) in installed.iter().enumerate() {
+        let mut files: Vec<(usize, &Installed)> = installed.iter().enumerate().collect();
+        files.sort_by_cached_key(|(_, file)| file.placed.to.to_lowercase());
+        for (at, file) in files {
             let Some((dlc, rest)) = in_dlc(&file.placed.to) else {
                 continue;
             };
@@ -284,12 +321,24 @@ impl Merges<'_, '_> {
                 let functions = plots::read(&text())?.into_iter();
                 let records = functions.map(|(name, _)| format!("BioAutoConditionals.{name}"));
                 let records = records.collect();
-                self.add("CookedPCConsole/PlotManager.pcc", records, &only, when);
+                self.add(
+                    "CookedPCConsole/PlotManager.pcc",
+                    Some(dlc),
+                    records,
+                    &only,
+                    when,
+                );
             }
             "m3gs" => {
                 let number = global_shaders::number(name).unwrap_or_default();
                 let target = "CookedPCConsole/GlobalShaderCache-PC-D3D-SM5.bin";
-                self.add(target, vec![format!("GlobalShader-{number}")], &only, when);
+                self.add(
+                    target,
+                    Some(dlc),
+                    vec![format!("GlobalShader-{number}")],
+                    &only,
+                    when,
+                );
             }
             "m3cd" => {
                 let mut files: Vec<String> = config::read_delta(&text())?
@@ -310,14 +359,25 @@ impl Merges<'_, '_> {
                     Game::Le3 => vec![format!("{folder}/CookedPCConsole/Default_{dlc}.bin")],
                 };
                 for target in targets {
-                    self.add(&target, vec![own.clone()], &only, when);
+                    self.add(&target, Some(dlc), vec![own.clone()], &only, when);
                 }
             }
             "m3da" => {
+                // One package of the game's may take tables from several.
+                let mut packages: BTreeMap<String, Vec<String>> = BTreeMap::new();
                 for part in tables::read(&text())? {
-                    let target = format!("CookedPCConsole/{}", part.into);
-                    for (members, when) in self.ways(dlc, file, &[part.from], when)? {
-                        self.add(&target, vec![own.clone()], &members, &when);
+                    let from = packages.entry(part.into.to_lowercase()).or_default();
+                    if !from
+                        .iter()
+                        .any(|known| known.eq_ignore_ascii_case(&part.from))
+                    {
+                        from.push(part.from);
+                    }
+                }
+                for (into, from) in packages {
+                    let target = format!("CookedPCConsole/{into}");
+                    for (members, when) in self.ways(dlc, file, &from, when)? {
+                        self.add(&target, Some(dlc), vec![own.clone()], &members, &when);
                     }
                 }
             }
@@ -325,7 +385,7 @@ impl Merges<'_, '_> {
                 let target = format!("{folder}/CombinedTextureOverrides.btp");
                 let names = textures::packages(&text())?;
                 for (members, when) in self.ways(dlc, file, &names, when)? {
-                    self.add(&target, vec![own.clone()], &members, &when);
+                    self.add(&target, Some(dlc), vec![own.clone()], &members, &when);
                 }
             }
             "sqm" => {
@@ -342,13 +402,13 @@ impl Merges<'_, '_> {
                 }
                 for (members, when) in ways {
                     for target in self.folder_files(true) {
-                        self.add(&target, vec![own.clone()], &members, &when);
+                        self.add(&target, Some(dlc), vec![own.clone()], &members, &when);
                     }
                 }
             }
             _ => {
                 for target in self.folder_files(false) {
-                    self.add(&target, vec![own.clone()], &only, when);
+                    self.add(&target, Some(dlc), vec![own.clone()], &only, when);
                 }
             }
         }
