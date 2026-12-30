@@ -133,6 +133,8 @@ runs:
 
 ```sh
 umodm package check packages/<id>       # the package the pull request changes
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace         # the packages' code
 umodm index check . --last <last>       # unique ids; each version unchanged, or new and higher
 git diff <id>@<version> -- packages/<id> # a published version's code is its tag's
 python3 umodm/tools/check.py --index .  # the corpus against the packages

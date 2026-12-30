@@ -101,6 +101,13 @@ jobs:
             if [ -d "packages/$id" ]; then umodm package check "packages/$id"; fi
           done
 
+      # All crates at once, as an editor does: a feature one of them asks of a
+      # dependency is on for the others too.
+      - name: Check the packages' code
+        run: |
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo test --locked --workspace
+
       - name: Check the index
         run: umodm index check . ${{ steps.last.outputs.args }}
 
