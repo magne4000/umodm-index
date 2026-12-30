@@ -1,0 +1,17 @@
+{
+  "Version": 1,
+  "Guid": "00000000-0000-0000-0000-000000000001",
+  "Name": "Made Up Lights",
+  "Description": "Made up.",
+  "Options": [
+    { "Name": "Lamps", "Description": "Lights the lamps.", "Include": ["Lamps"] },
+    {
+      "Name": "Glow",
+      "Description": "What glows.",
+      "SubOptions": [
+        { "Name": "Red", "Description": "In red.", "Include": ["Glow/Red"] },
+        { "Name": "Blue", "Description": "In blue.", "Include": ["Glow/Blue"] },
+      ],
+    },
+  ],
+}

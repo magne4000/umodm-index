@@ -39,7 +39,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `sims4` | The Sims 4 | none |
 | `gta5` | Grand Theft Auto V Enhanced | none |
 | `rdr2` | Red Dead Redemption 2 | none |
-| `helldivers2` | Helldivers 2 | none |
+| `helldivers2` | Helldivers 2 | `manifest`, a format that reads the options of a mod's `manifest.json` |
 | `mhw` | Monster Hunter: World | none |
 | `mhrise` | Monster Hunter Rise | none |
 | `mhwilds` | Monster Hunter Wilds | none |

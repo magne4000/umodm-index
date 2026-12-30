@@ -1,0 +1,54 @@
+schema = 1
+
+# The options of the mod's manifest.json, as its players' mod managers offer
+# them: all on at first, with the first variant of each. The patches of one
+# folder share a number, and those of two folders do not.
+[[mod]]
+id = "artifact"
+name = "Made Up Lights"
+contract = "helldivers2/manifest"
+
+[[mod.choice]]
+id = "lamps"
+name = "Lamps"
+about = "Lights the lamps."
+default = "yes"
+values = [{ id = "yes", name = "Yes" }, { id = "no", name = "No" }]
+
+[[mod.choice]]
+id = "glow"
+name = "Glow"
+about = "What glows."
+default = "red"
+values = [
+  { id = "red", name = "Red", about = "In red." },
+  { id = "blue", name = "Blue", about = "In blue." },
+  { id = "no", name = "None" },
+]
+
+[[mod.option]]
+id = "Lamps"
+when = [{ lamps = ["yes"] }]
+files = [
+  { file = "Lamps/0123456789abcdef.patch_0", to = "game:data/0123456789abcdef.patch_0" },
+  { file = "Lamps/0123456789abcdef.patch_0.gpu_resources", to = "game:data/0123456789abcdef.patch_0.gpu_resources" },
+  { file = "Lamps/0123456789abcdef.patch_0.stream", to = "game:data/0123456789abcdef.patch_0.stream" },
+]
+
+[[mod.option]]
+id = "Glow/Red"
+when = [{ glow = ["red"] }]
+files = [
+  { file = "Glow/Red/0123456789abcdef.patch_0", to = "game:data/0123456789abcdef.patch_0" },
+  { file = "Glow/Red/0123456789abcdef.patch_0.gpu_resources", to = "game:data/0123456789abcdef.patch_0.gpu_resources" },
+  { file = "Glow/Red/0123456789abcdef.patch_0.stream", to = "game:data/0123456789abcdef.patch_0.stream" },
+]
+
+[[mod.option]]
+id = "Glow/Blue"
+when = [{ glow = ["blue"] }]
+files = [
+  { file = "Glow/Blue/0123456789abcdef.patch_0", to = "game:data/0123456789abcdef.patch_0" },
+  { file = "Glow/Blue/0123456789abcdef.patch_0.gpu_resources", to = "game:data/0123456789abcdef.patch_0.gpu_resources" },
+  { file = "Glow/Blue/0123456789abcdef.patch_0.stream", to = "game:data/0123456789abcdef.patch_0.stream" },
+]

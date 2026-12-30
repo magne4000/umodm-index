@@ -818,6 +818,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "umodm-package-helldivers2"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "wit-bindgen",
+]
+
+[[package]]
 name = "umodm-package-mele"
 version = "0.0.0"
 dependencies = [
