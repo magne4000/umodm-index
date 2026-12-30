@@ -351,6 +351,16 @@ impl Compiler {
                 data.state.body.script = script.bytes;
                 places = found;
             }
+            for &of in &class.structs {
+                let known = old.named(find.package, &old.structs, &self.lib.structure(of).name);
+                members
+                    .structs
+                    .push(write_struct(&mut find, of, known, index)?);
+            }
+            for &of in &class.enums {
+                let known = old.named(find.package, &old.enums, &self.lib.enumeration(of).name);
+                members.enums.push(write_enum(&mut find, of, known, index)?);
+            }
             for &var in &class.vars {
                 let name = &self.lib.var(var).name;
                 let known = old.named(find.package, &old.vars, name);
@@ -370,16 +380,6 @@ impl Compiler {
                 members
                     .states
                     .push(write_state(&mut find, &source, read, known, index)?);
-            }
-            for &of in &class.structs {
-                let known = old.named(find.package, &old.structs, &self.lib.structure(of).name);
-                members
-                    .structs
-                    .push(write_struct(&mut find, of, known, index)?);
-            }
-            for &of in &class.enums {
-                let known = old.named(find.package, &old.enums, &self.lib.enumeration(of).name);
-                members.enums.push(write_enum(&mut find, of, known, index)?);
             }
             for (name, value) in &decl.consts {
                 let known = old.named(find.package, &old.consts, name);
@@ -1314,28 +1314,6 @@ impl Members {
     }
 }
 
-/// Makes an object for a member, out of one that was emptied if any.
-fn make(find: &mut Finder<'_>, class: &str, outer: i32, name: &str) -> Result<i32> {
-    let known = find
-        .lib
-        .find_class(class)
-        .ok_or_else(|| format!("no class {class} exists"))?;
-    let class = find.class(known);
-    let head = new_head(find.package);
-    if let Some(index) = find.package.take_trash() {
-        let package = &mut *find.package;
-        let name = package.put_name(&Name::parse(name));
-        let export = &mut package.exports[index as usize - 1];
-        export.class = class;
-        export.superclass = 0;
-        export.archetype = 0;
-        package.set_data(index, head);
-        package.place(index, outer, name);
-        return Ok(index);
-    }
-    Ok(new_export(find.package, class, outer, name, head))
-}
-
 /// Gives a member the name its script writes, when only its case differs.
 fn rename(package: &mut Package, index: i32, name: &str) {
     let name = Name::parse(name);
@@ -1388,7 +1366,7 @@ impl RawVar {
                 rename(find.package, index, &self.name);
                 index
             }
-            None => make(find, class, outer, &self.name)?,
+            None => find.make(class, outer, &self.name),
         };
         let mut data = Vec::new();
         let (mut base, mut next, mut counter, mut inner) = (0, 0, 0, 0);
@@ -1531,7 +1509,7 @@ fn write_func(
             index
         }
         None => {
-            let index = make(find, "Function", outer, &func.name)?;
+            let index = find.make("Function", outer, &func.name);
             let mut head = find.package.data(index)?.into_owned();
             head.resize(head.len() + 40, 0);
             find.package.set_data(index, head);
@@ -1605,7 +1583,7 @@ fn write_state(
             index
         }
         None => {
-            let index = make(find, "State", outer, &state.name)?;
+            let index = find.make("State", outer, &state.name);
             let mut head = find.package.data(index)?.into_owned();
             head.resize(head.len() + 46, 0);
             find.package.set_data(index, head);
@@ -1665,7 +1643,7 @@ fn write_struct(
             index
         }
         None => {
-            let index = make(find, "ScriptStruct", outer, &known.name)?;
+            let index = find.make("ScriptStruct", outer, &known.name);
             let mut head = find.package.data(index)?.into_owned();
             head.resize(head.len() + 24, 0);
             find.package.set_data(index, head);
@@ -1728,7 +1706,7 @@ fn write_plain(
             index
         }
         None => {
-            let index = make(find, class, outer, name)?;
+            let index = find.make(class, outer, name);
             let mut head = find.package.data(index)?.into_owned();
             head.resize(head.len() + 8, 0);
             find.package.set_data(index, head);
@@ -1802,4 +1780,42 @@ pub fn add_holder(package: &mut Package, name: &str) -> i32 {
     export.flags |= FLAG_PUBLIC;
     export.export_flags |= EXPORT_FORCED;
     index
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::package::Game;
+    use super::super::tests::empty;
+    use super::*;
+
+    #[test]
+    fn a_new_class_points_at_its_own_members_whatever_their_order() {
+        let mut package = empty(Game::Le1, "SFXGame");
+        let object = new_export(&mut package, 0, 0, "Object", Vec::new());
+        let mut data = ClassData::blank(&mut package);
+        data.defaults = object;
+        data.write(&mut package, object);
+        let text = "class Thing;
+            var array<Part> Parts;
+            struct Part { var int Size; };
+            function int First(Part P) { return Second(P); }
+            function int Second(Part P) { return P.Size; }";
+        let mut compiler = Compiler::new(&[], &package).unwrap();
+        let class = compiler
+            .class(&mut package, &[], 0, None, "Thing", text)
+            .unwrap();
+        for i in 1..=package.imports.len() as i32 {
+            let path = package.path(-i);
+            assert!(!path.starts_with("Thing"), "{path}");
+        }
+        let holds = |of: &str, what: &str| {
+            let data = package.data(package.find_export(of).unwrap()).unwrap();
+            let what = package.find_export(what).unwrap().to_le_bytes();
+            assert!(data.windows(4).any(|part| part == what), "{of}");
+        };
+        holds("Thing.First.P", "Thing.Part");
+        holds("Thing.Parts.Parts", "Thing.Part");
+        holds("Thing.Second", "Thing.Part.Size");
+        assert_eq!(package.path(class), "Thing");
+    }
 }

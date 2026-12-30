@@ -1,12 +1,13 @@
 //! Turns code into the engine's own, as the compiler Mod Manager uses does.
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 use super::super::package::{Game, Name, Package};
+use super::super::port::class_import;
 use super::Result;
 use super::lex::Source;
 use super::library::{Library, flags::*};
-use super::objects::entry;
+use super::objects::{entry, new_export, new_head};
 use super::tree::*;
 
 mod code {
@@ -138,6 +139,8 @@ pub struct Finder<'a> {
     pub package: &'a mut Package,
     classes: HashMap<ClassId, i32>,
     symbols: HashMap<Symbol2, i32>,
+    /// Members made blank, as a script points at them before they are written.
+    blank: HashSet<i32>,
 }
 
 /// What a script points at by number.
@@ -155,7 +158,51 @@ impl<'a> Finder<'a> {
             package,
             classes: HashMap::new(),
             symbols: HashMap::new(),
+            blank: HashSet::new(),
         }
+    }
+
+    /// Makes an object for a member, out of one that was emptied if any.
+    pub fn make(&mut self, class: &str, outer: i32, name: &str) -> i32 {
+        if !self.blank.is_empty() {
+            let path = format!("{}.{name}", self.package.path(outer));
+            let known = self.package.find_class(&path, class);
+            if let Some(known) = known.filter(|index| self.blank.remove(index)) {
+                return known;
+            }
+        }
+        let class = match self.lib.find_class(class) {
+            Some(known) => self.class(known),
+            None => class_import(self.package, "Core", class),
+        };
+        let package = &mut *self.package;
+        let head = new_head(package);
+        let Some(index) = package.take_trash() else {
+            return new_export(package, class, outer, name, head);
+        };
+        let name = package.put_name(&Name::parse(name));
+        let export = &mut package.exports[index as usize - 1];
+        export.class = class;
+        export.superclass = 0;
+        export.archetype = 0;
+        package.set_data(index, head);
+        package.place(index, outer, name);
+        index
+    }
+
+    /// The object `name` in `outer`. All of a class of this package lies in
+    /// it, so one that is not there yet is about to be written.
+    fn child(&mut self, outer: i32, name: &str, class: &str) -> i32 {
+        let path = format!("{}.{name}", self.package.path(outer));
+        if outer <= 0 {
+            return entry(self.package, &path, Some(class));
+        }
+        if let Some(known) = self.package.find_class(&path, class) {
+            return known;
+        }
+        let index = self.make(class, outer, name);
+        self.blank.insert(index);
+        index
     }
 
     /// Finds a class: at the top of the package, then by name among what it
@@ -196,8 +243,7 @@ impl<'a> Finder<'a> {
 
     fn below(&mut self, outer: Outer, name: &str, class: &str) -> i32 {
         let outer = self.outer(outer);
-        let path = format!("{}.{name}", self.package.path(outer));
-        entry(self.package, &path, Some(class))
+        self.child(outer, name, class)
     }
 
     fn known(&mut self, symbol: Symbol2, find: impl FnOnce(&mut Self) -> i32) -> i32 {
@@ -246,8 +292,7 @@ impl<'a> Finder<'a> {
             Some(result) => {
                 let class = self.lib.property_class(&self.lib.var(result).of);
                 let func = self.func(id);
-                let path = format!("{}.ReturnValue", self.package.path(func));
-                entry(self.package, &path, Some(class))
+                self.child(func, "ReturnValue", class)
             }
             None => 0,
         }
@@ -259,8 +304,7 @@ impl<'a> Finder<'a> {
             Type::Array(inner) => self.lib.property_class(inner),
             _ => return 0,
         };
-        let path = format!("{}.{name}", self.package.path(var));
-        entry(self.package, &path, Some(class))
+        self.child(var, name, class)
     }
 }
 

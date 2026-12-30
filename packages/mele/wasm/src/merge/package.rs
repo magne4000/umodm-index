@@ -181,10 +181,6 @@ impl Export {
     pub fn offset(&self) -> usize {
         self.offset
     }
-
-    fn head_size(&self) -> usize {
-        68 + 4 * self.net_objects.len()
-    }
 }
 
 /// One compressed block: where it lies in the file, and its decoded size.
@@ -294,7 +290,6 @@ pub struct Package {
     pub imports: Vec<Import>,
     pub exports: Vec<Export>,
     header: Header,
-    tables_end: usize,
     source: Source,
     by_name: HashMap<Box<str>, i32>,
     by_path: RefCell<Option<HashMap<Box<str>, i32>>>,
@@ -570,7 +565,6 @@ impl Package {
                 source: source_tag,
                 cooked_with,
             },
-            tables_end,
             source,
             by_name,
             by_path: RefCell::default(),
@@ -1045,7 +1039,9 @@ impl Package {
         Ok(out)
     }
 
-    /// The package as the game reads it.
+    /// The package as the game reads it. The data lies in the table's order, as
+    /// in every package of the games: Mass Effect 1 looks into a table whose
+    /// cells it has not read yet, and stops, when they lie further on.
     pub fn write(&self) -> Result<Vec<u8>, String> {
         if self.source.chunks.is_empty() {
             let plain = self.write_plain()?;
@@ -1053,118 +1049,67 @@ impl Package {
         }
         // The tables grow or shrink, so all that follows moves.
         let at = self.tables_at();
-        let head = 0..at + {
-            let sizes: usize = self.exports.iter().map(Export::head_size).sum();
-            let names: usize = {
-                let mut out = Vec::new();
-                for name in &self.names {
-                    if self.game.wide() {
-                        put_wide(&mut out, name)
-                    } else {
-                        put_latin(&mut out, name)
-                    }
-                }
-                out.len()
-            };
-            names + 28 * self.imports.len() + sizes + 4 * self.exports.len()
-        };
-        let mut next = head.end;
-        // Which chunks still hold an export's data, and what moves out.
-        let chunks = &self.source.chunks;
-        let holds = |offset: usize| chunks.partition_point(|c| c.start + c.size <= offset);
-        let mut live = vec![false; chunks.len()];
-        let mut stays = vec![false; self.exports.len()];
-        for (i, export) in self.exports.iter().enumerate() {
-            let index = i as i32 + 1;
-            if export.data.is_some() || super::binary::holds_offsets(self, index) {
-                continue;
-            }
-            stays[i] = true;
-            if export.size > 0 {
-                let last = holds(export.offset + export.size - 1);
-                live[holds(export.offset)..=last].fill(true);
-            }
-        }
-        let mut written = Vec::new();
-        let mut starts = vec![0; chunks.len()];
-        for (i, chunk) in chunks.iter().enumerate() {
-            starts[i] = next;
-            if !live[i] {
-                continue;
-            }
-            // The first chunk may hold the end of the tables.
-            let skipped = self.tables_end.saturating_sub(chunk.start);
-            let bytes = if skipped == 0 {
-                self.source.bytes[chunk.at..chunk.at + chunk.packed].to_vec()
-            } else {
-                pack(
-                    &self
-                        .source
-                        .read(chunk.start + skipped, chunk.size - skipped)?,
-                )
-            };
-            let size = chunk.size - skipped;
-            // Offsets in the chunk count from its old start.
-            starts[i] = next.wrapping_sub(skipped);
-            written.push(Written {
-                start: next,
-                size,
-                at: 0,
-                bytes,
-            });
-            next += size;
-        }
+        let blank = vec![0; self.exports.len()];
+        let mut written = vec![Written {
+            start: at,
+            size: self.tables(&blank, at).bytes.len(),
+            at: 0,
+            bytes: Vec::new(),
+        }];
         let mut offsets = Vec::with_capacity(self.exports.len());
-        let mut moved: Vec<usize> = Vec::new();
-        for (i, export) in self.exports.iter().enumerate() {
-            if !stays[i] {
-                moved.push(i);
-                offsets.push(0);
-            } else if export.size == 0 {
-                offsets.push(head.end);
-            } else {
-                let chunk = holds(export.offset);
-                offsets.push(starts[chunk].wrapping_add(export.offset - chunks[chunk].start));
-            }
-        }
-        let mut gathered = Vec::new();
-        for i in moved {
-            let index = i as i32 + 1;
-            let mut data = self.data(index)?.into_owned();
-            if !gathered.is_empty() && gathered.len() + data.len() > CHUNK {
-                let size = gathered.len();
-                written.push(Written {
-                    start: next,
-                    size,
-                    at: 0,
-                    bytes: pack(&gathered),
-                });
-                next += size;
+        let mut gathered: Vec<u8> = Vec::new();
+        while let Some(export) = self.exports.get(offsets.len()) {
+            let first = offsets.len();
+            let whole = self.whole_chunk(first);
+            let full = gathered.len() + export.size > CHUNK;
+            if !gathered.is_empty() && (whole.is_some() || full) {
+                add(&mut written, gathered.len(), pack(&gathered));
                 gathered.clear();
             }
-            offsets[i] = next + gathered.len();
-            super::binary::rebase(self, index, &mut data, offsets[i])?;
+            let mut offset = end(&written) + gathered.len();
+            if let Some((chunk, last)) = whole {
+                offsets.extend(self.exports[first..last].iter().map(|e| {
+                    offset += e.size;
+                    offset - e.size
+                }));
+                let bytes = &self.source.bytes[chunk.at..chunk.at + chunk.packed];
+                add(&mut written, chunk.size, bytes.to_vec());
+                continue;
+            }
+            let index = first as i32 + 1;
+            let mut data = self.data(index)?.into_owned();
+            super::binary::rebase(self, index, &mut data, offset)?;
+            offsets.push(offset);
             gathered.extend(data);
         }
         if !gathered.is_empty() {
-            let size = gathered.len();
-            written.push(Written {
-                start: next,
-                size,
-                at: 0,
-                bytes: pack(&gathered),
-            });
+            add(&mut written, gathered.len(), pack(&gathered));
         }
         let tables = self.tables(&offsets, at);
-        debug_assert_eq!(at + tables.bytes.len(), head.end);
-        let first = Written {
-            start: at,
-            size: tables.bytes.len(),
-            at: 0,
-            bytes: pack(&tables.bytes),
-        };
-        written.insert(0, first);
+        written[0].bytes = pack(&tables.bytes);
         self.assemble(&tables, at, written)
+    }
+
+    /// The compressed chunk that holds the data of the exports from place
+    /// `first` on, to the place returned, all of it as it was read.
+    fn whole_chunk(&self, first: usize) -> Option<(&Chunk, usize)> {
+        let start = self.exports[first].offset;
+        let chunks = &self.source.chunks;
+        let chunk = &chunks[chunks.binary_search_by_key(&start, |c| c.start).ok()?];
+        let mut next = start;
+        for (place, export) in self.exports.iter().enumerate().skip(first) {
+            if next == start + chunk.size {
+                return Some((chunk, place));
+            }
+            let stays = export.data.is_none()
+                && (export.size == 0 || export.offset == next)
+                && !super::binary::holds_offsets(self, place as i32 + 1);
+            if !stays || export.size > start + chunk.size - next {
+                return None;
+            }
+            next += export.size;
+        }
+        (next == start + chunk.size).then_some((chunk, self.exports.len()))
     }
 
     /// Compresses a whole package that was not.
@@ -1209,8 +1154,7 @@ impl Package {
             chunk.at = next;
             next += chunk.bytes.len();
         }
-        let end = written.last().map_or(0, |c| c.start + c.size);
-        if i32::try_from(end).is_err() || i32::try_from(next).is_err() {
+        if i32::try_from(end(&written)).is_err() || i32::try_from(next).is_err() {
             return Err(format!(
                 "{} would pass 2 GB, more than the game reads",
                 self.file
@@ -1252,6 +1196,21 @@ struct Written {
     size: usize,
     at: usize,
     bytes: Vec<u8>,
+}
+
+/// Where the decoded data of `written` ends.
+fn end(written: &[Written]) -> usize {
+    written.last().map_or(0, |c| c.start + c.size)
+}
+
+/// Puts a chunk behind the others.
+fn add(written: &mut Vec<Written>, size: usize, bytes: Vec<u8>) {
+    written.push(Written {
+        start: end(written),
+        size,
+        at: 0,
+        bytes,
+    });
 }
 
 /// Compresses a chunk, header included.

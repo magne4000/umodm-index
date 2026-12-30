@@ -8,7 +8,7 @@ use super::props::Value;
 use super::transform::apply;
 
 /// A package with nothing in it.
-fn empty(game: Game, file: &str) -> Package {
+pub fn empty(game: Game, file: &str) -> Package {
     let versions: [u16; 2] = match game {
         Game::Le1 => [684, 171],
         Game::Le2 => [684, 168],
@@ -148,6 +148,37 @@ fn settings_change_in_the_folder_of_their_own_dlc() {
         .get("x")
         .unwrap();
     assert_eq!(values[0].text, "2");
+}
+
+/// Mass Effect 1 stops at a table that lies behind what looks into it.
+#[test]
+fn the_data_lies_in_the_table_s_order_after_a_change() {
+    let mut package = empty(Game::Le1, "Engine");
+    let mut wanted = Vec::new();
+    for i in 0..9_u8 {
+        // Three fill a chunk, and the fifth holds nothing.
+        let after = vec![i; if i == 4 { 0 } else { 0x5_0000 }];
+        let name = format!("Thing_{i}");
+        let class = ("Engine", "Thing");
+        let index = add(&mut package, 0, &name, class, List::default(), &after);
+        wanted.push(package.data(index).unwrap().into_owned());
+    }
+    let shipped = package.write().unwrap();
+    let mut package = Package::read("Engine", shipped.into()).unwrap();
+    wanted[1] = vec![7; 0x2_0001];
+    package.set_data(2, wanted[1].clone());
+    let class = ("Engine", "Thing");
+    add(&mut package, 0, "New", class, List::default(), b"new");
+    wanted.push(package.data(10).unwrap().into_owned());
+
+    let merged = Package::read("Engine", package.write().unwrap().into()).unwrap();
+    let mut next = merged.export(1).unwrap().offset();
+    for (i, wanted) in wanted.iter().enumerate() {
+        let index = i as i32 + 1;
+        assert_eq!(merged.export(index).unwrap().offset(), next, "{index}");
+        assert!(merged.data(index).unwrap() == *wanted, "{index}");
+        next += wanted.len();
+    }
 }
 
 /// The third game's `BioP_Global`, which has one outfit for Liara.
