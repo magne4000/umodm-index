@@ -9,6 +9,7 @@ schema = 1
 [game]
 id = "helldivers2"
 title = "Helldivers 2"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/553850/8e19ddf4d639bfdd03f258279a74fd53d4d90adb/library_capsule_2x.jpg"
 family = "online"
 # Steam starts start_protected_game.exe, the anti-cheat's starter, a name other
 # games have too.

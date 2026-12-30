@@ -9,7 +9,6 @@ UMODM is the program to run, `umodm` on PATH when absent. Everything lies in a
 temporary folder.
 """
 
-import json
 import sys
 import tempfile
 from pathlib import Path
@@ -33,7 +32,7 @@ def main() -> int:
                 added = reply["installation"]
                 primary = "instance" if "instance" in added["roots"] else "game"
                 return {"taken": Path(added["roots"][primary]), "side": added["side"]}
-            return {"refused": reply["error"].get("reason", json.dumps(reply["error"]))}
+            return {"refused": reply["error"]}
 
         for index, copy in enumerate(copies):
             what = f"{copy['game']}, {copy['what']}"
@@ -54,9 +53,10 @@ def main() -> int:
                 if game == own:
                     continue
                 head = file["game"]
-                message = f"is not the folder of {head['title']}: it has no {head['exe']}"
-                refused = add(f"other {index} {game}", game, folder).get("refused", "")
-                if message not in refused:
+                refused = add(f"other {index} {game}", game, folder).get("refused", {})
+                said = (refused.get("error"), refused.get("game"))
+                named = head["exe"] in refused.get("programs", [])
+                if said != ("wrong_folder", head["title"]) or not named:
                     problems.append(f"{copy['what']} given for {game}: {refused or 'taken'}")
 
     for problem in problems:

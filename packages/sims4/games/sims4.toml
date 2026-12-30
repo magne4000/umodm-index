@@ -9,6 +9,7 @@ schema = 1
 [game]
 id = "sims4"
 title = "The Sims 4"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1222670/library_600x900_2x.jpg"
 family = "overlay"
 # The same in every store's copy. This and the ids below:
 # https://github.com/ModOrganizer2/modorganizer-basic_games/blob/master/games/game_sims4.py

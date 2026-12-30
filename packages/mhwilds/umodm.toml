@@ -1,4 +1,4 @@
 id = "mhwilds"
-version = "0.6.0"
-api = "1.18"
+version = "0.7.0"
+api = "1.28"
 games = ["mhwilds"]

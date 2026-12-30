@@ -9,6 +9,7 @@ schema = 1
 [game]
 id = "palworld"
 title = "Palworld"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1623730/2c4ce5991d467cac62a041965f825fde0698c5da/library_capsule_2x.jpg"
 family = "ue_pak"
 # This and the id on Xbox below:
 # https://github.com/Nexus-Mods/game-palworld/blob/main/src/common.ts

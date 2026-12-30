@@ -10,6 +10,7 @@ schema = 1
 [game]
 id = "starfield"
 title = "Starfield"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1716740/library_600x900_2x.jpg"
 family = "gamebryo"
 exe = "Starfield.exe"
 

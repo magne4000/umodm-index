@@ -10,6 +10,7 @@ schema = 1
 [game]
 id = "fallout4"
 title = "Fallout 4"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/377160/library_600x900_2x.jpg"
 family = "gamebryo"
 exe = "Fallout4.exe"
 

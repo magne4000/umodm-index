@@ -11,6 +11,7 @@ schema = 1
 [game]
 id = "falloutnv"
 title = "Fallout: New Vegas"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/22380/library_600x900_2x.jpg"
 family = "gamebryo"
 exe = "FalloutNV.exe"
 

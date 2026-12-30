@@ -10,6 +10,7 @@ schema = 1
 [game]
 id = "terraria"
 title = "Terraria"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/105600/library_600x900_2x.jpg"
 family = "instance"
 # What starts tModLoader, never the game's own program: a folder of Terraria
 # alone loads no mod.

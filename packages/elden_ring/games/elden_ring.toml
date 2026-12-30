@@ -26,6 +26,7 @@ schema = 1
 [game]
 id = "elden_ring"
 title = "Elden Ring"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1245620/library_600x900_2x.jpg"
 family = "package_merge"
 exe = "Game/eldenring.exe"
 

@@ -17,6 +17,7 @@ schema = 1
 [game]
 id = "mhrise"
 title = "Monster Hunter Rise"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1446780/library_600x900_2x.jpg"
 family = "archive_stack"
 exe = "MonsterHunterRise.exe"
 

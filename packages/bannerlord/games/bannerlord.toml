@@ -10,6 +10,7 @@ schema = 1
 [game]
 id = "bannerlord"
 title = "Mount & Blade II: Bannerlord"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/261550/library_600x900_2x.jpg"
 family = "module_order"
 # The game's launcher, where the player ticks the modules: what Steam starts.
 # https://api.steamcmd.net/v1/info/261550

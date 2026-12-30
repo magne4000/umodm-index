@@ -8,6 +8,7 @@ schema = 1
 [game]
 id = "silksong"
 title = "Hollow Knight: Silksong"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1030300/5a63944159e3d0bf21246b87faaaf87bed08ce36/library_capsule_2x.jpg"
 family = "unity_loader"
 # https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/hollow-knight-silksong.yml
 exe = "Hollow Knight Silksong.exe"

@@ -11,6 +11,7 @@ schema = 1
 [game]
 id = "oblivion"
 title = "The Elder Scrolls IV: Oblivion"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/22330/library_600x900_2x.jpg"
 family = "gamebryo"
 exe = "Oblivion.exe"
 
