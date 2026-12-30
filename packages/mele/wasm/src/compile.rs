@@ -198,7 +198,7 @@ fn bare(paths: &[String], read: &Bytes<'_>) -> Result<Option<Mod>, String> {
     }
     for &(folder, dlc, game) in mounts.values() {
         let mut installed = Vec::new();
-        for rel in folder_files(paths, folder) {
+        for rel in folder_files(paths, folder).filter(|rel| !is_file_list(rel)) {
             let file = format!("{folder}/{rel}");
             let to = format!("{}/{rel}", dlc_folder(game, dlc));
             let when = always();
@@ -917,7 +917,7 @@ impl<'a> Reader<'a> {
     fn finish(mut self, read: &Bytes<'_>, starts: &Starts<'_>) -> Result<Mod, String> {
         let mut placements = self.changes;
         placements.append(&mut self.base);
-        placements.retain(|placement| !placement.when.is_empty());
+        placements.retain(|p| !p.when.is_empty() && !is_file_list(&p.placed.to));
         if placements.is_empty() {
             return Err(match self.out.notes.first() {
                 Some(note) => format!("umodm can install nothing of it: {note}"),
@@ -1075,6 +1075,12 @@ fn is_dlc(folder: &str) -> bool {
     folder
         .get(..4)
         .is_some_and(|start| start.eq_ignore_ascii_case("DLC_"))
+}
+
+/// Whether a file is a folder's list of its files. AutoTOC writes each again
+/// as the game starts.
+fn is_file_list(path: &str) -> bool {
+    file_name(path).eq_ignore_ascii_case("PCConsoleTOC.bin")
 }
 
 /// The paths of the files of `folder`, relative to it.
@@ -1518,6 +1524,16 @@ mod tests {
         let m = read(ini, &["a"]).unwrap();
         let picked = m.choices[1].values[0].when.as_ref();
         assert_eq!(picked, Some(&is("le3-community-patch", YES)));
+    }
+
+    #[test]
+    fn a_folder_s_own_list_of_files_is_left_out() {
+        let paths = ["Mount.dlc", "CookedPCConsole/Mount.dlc", "PCConsoleTOC.bin"];
+        let paths = paths.map(|path| format!("DLC_MOD_A/{path}"));
+        let kept = |m: &Mod| m.files.iter().all(|file| !is_file_list(&file.to));
+        let ini = "[CUSTOMDLC]\nsourcedirs=DLC_MOD_A\ndestdirs=DLC_MOD_A";
+        let m = read(ini, &paths.each_ref().map(String::as_str)).unwrap();
+        assert!(m.files.len() == 2 && kept(&m), "{:?}", shown(&m));
     }
 
     #[test]

@@ -11,40 +11,46 @@ mods = ["painted"]
 status = "ready"
 verification = "static"
 undo = "journaled_backup"
-
-[[expect.effect]]
-seq = 0
-kind = "place_file"
-src = "painted:DLC_MOD_Painted/CookedPCConsole/Mount.dlc"
-target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/Mount.dlc"
-
-[[expect.effect]]
-seq = 1
-kind = "place_file"
-src = "painted:DLC_MOD_Painted/CookedPCConsole/BIOUI.ini"
-target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/BIOUI.ini"
-
-[[expect.effect]]
-seq = 2
-kind = "place_file"
-src = "painted:Blue.m3cd"
-target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/ConfigDelta-Blue.m3cd"
-
-[[expect.effect]]
-seq = 3
-kind = "merge_package"
-src = "painted"
-target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/BIOUI.ini"
-records = ["DLC_MOD_Painted/ConfigDelta-Blue.m3cd"]
-members = ["Blue.m3cd"]
-
-[[expect.effect]]
-seq = 4
-kind = "write_order"
-plane = "le2_dlc"
-carrier = "metadata:Game/ME2/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority"
-write = false
-entries = ["DLC_MOD_Painted"]
+# AutoTOC writes each list of files again as the game starts.
+effect = [
+  { seq = 0, kind = "place_file", src = "painted:DLC_MOD_Painted/CookedPCConsole/Mount.dlc", target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/Mount.dlc" },
+  { seq = 1, kind = "place_file", src = "painted:DLC_MOD_Painted/CookedPCConsole/BIOUI.ini", target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/BIOUI.ini" },
+  { seq = 2, kind = "place_file", src = "painted:Blue.m3cd", target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/ConfigDelta-Blue.m3cd" },
+  { seq = 3, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_00_Shared/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 4, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_CER_01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 5, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_CER_02/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 6, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_CER_Arc/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 7, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_CON_Pack01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 8, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_CON_Pack02/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 9, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_DHME1/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 10, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_EXP_Part01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 11, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_EXP_Part02/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 12, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_HEN_MT/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 13, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_HEN_VT/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 14, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_MCR_01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 15, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_MCR_03/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 16, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_METR_Patch01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 17, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_PRE_Cerberus/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 18, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_PRE_Collectors/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 19, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_PRE_DA/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 20, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_PRE_General/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 21, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_PRE_Incisor/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 22, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_PRE_Terminus/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 23, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_PRO_Gulp01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 24, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_PRO_Pepper01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 25, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_PRO_Pepper02/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 26, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_UNC_Hammer01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 27, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_UNC_Moment01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 28, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_UNC_Pack01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 29, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_UPD_Patch01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 30, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_UPD_Patch02/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 31, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_UPD_Patch03/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 32, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 33, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_MOD_M3_MERGE/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 34, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 35, kind = "merge_package", src = "painted", target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/BIOUI.ini", records = ["DLC_MOD_Painted/ConfigDelta-Blue.m3cd"], members = ["Blue.m3cd"] },
+  { seq = 36, kind = "write_order", plane = "le2_dlc", carrier = "metadata:Game/ME2/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority", write = false, entries = ["DLC_MOD_Painted"] },
+]
 
 [[expect.file]]
 path = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/BIOUI.ini"
