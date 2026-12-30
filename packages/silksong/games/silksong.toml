@@ -10,8 +10,10 @@ id = "silksong"
 title = "Hollow Knight: Silksong"
 family = "unity_loader"
 
+# https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-hollowknightsilksong/index.js
 [stores]
 steam = "1030300"
+gog = "1558393671"
 
 [sources]
 thunderstore = "hollow-knight-silksong"

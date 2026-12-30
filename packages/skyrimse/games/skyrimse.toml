@@ -13,15 +13,33 @@ title = "Skyrim Special Edition"
 family = "gamebryo"
 exe = "SkyrimSE.exe"
 
+# https://github.com/Nexus-Mods/Vortex/blob/master/extensions/games/game-skyrimse/src/index.js
 [stores]
 steam = "489830"
+gog = "1711230643"
+epic = "ac82db5035584c7f8a2c548d98c86b2c"
+xbox = "BethesdaSoftworks.SkyrimSE-PC"
+
+# Each store's copy keeps its load order in a folder of its own, and GOG has
+# the game under a second id: the first is a package that holds it.
+# https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs
+# https://github.com/loot/loot/blob/master/crates/loot-rs/src/game/detection/gog.rs
+[store.gog]
+also = ["1801825368"]
+roots = { userdata = "%LOCALAPPDATA%/Skyrim Special Edition GOG" }
+
+[store.epic]
+roots = { userdata = "%LOCALAPPDATA%/Skyrim Special Edition EPIC" }
+
+[store.xbox]
+roots = { userdata = "%LOCALAPPDATA%/Skyrim Special Edition MS" }
 
 [sources]
 nexus = "skyrimspecialedition"
 
 [roots]
 game = "%GAME%"
-userdata = "%USERDATA%"
+userdata = "%LOCALAPPDATA%/Skyrim Special Edition"
 
 # What a mod's files look like: a plugin, an archive, or a folder of Data/.
 # Mod Organizer 2 looks for the same names, Vortex for lodsettings/ and

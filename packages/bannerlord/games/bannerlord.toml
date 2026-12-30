@@ -12,8 +12,15 @@ id = "bannerlord"
 title = "Mount & Blade II: Bannerlord"
 family = "module_order"
 
+# https://github.com/BUTR/game-mount-and-blade2/blob/dev/packages/core/src/common.ts
 [stores]
 steam = "261550"
+gog = "1564781494"
+epic = "Chickadee"
+xbox = "TaleWorldsEntertainment.MountBladeIIBannerlord"
+
+[store.gog]
+also = ["1802539526"]
 
 [sources]
 nexus = "mountandblade2bannerlord"

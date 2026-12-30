@@ -16,8 +16,10 @@ title = "Marvel Rivals"
 family = "ue_pak"
 risk = "ban"
 
+# https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-marvelrivals/index.js
 [stores]
 steam = "2767030"
+epic = "575efd0b5dd54429b035ffc8fe2d36d0"
 
 [roots]
 game = "%GAME%"

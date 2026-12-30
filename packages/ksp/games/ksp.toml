@@ -17,7 +17,7 @@ family = "instance"
 steam = "220200"
 
 [roots]
-instance = "%INSTANCE%"
+instance = "%GAME%"
 
 [instance]
 dir = "Kerbal Space Program"

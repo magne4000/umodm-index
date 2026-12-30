@@ -13,15 +13,27 @@ title = "Fallout 4"
 family = "gamebryo"
 exe = "Fallout4.exe"
 
+# https://github.com/Nexus-Mods/Vortex/blob/master/extensions/games/game-fallout4/src/index.js
 [stores]
 steam = "377160"
+gog = "1998527297"
+epic = "61d52ce4d09d41e48800c22784d13ae8"
+xbox = "BethesdaSoftworks.Fallout4-PC"
+
+# Two stores' copies keep their load order in a folder of their own.
+# https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs
+[store.epic]
+roots = { userdata = "%LOCALAPPDATA%/Fallout4 EPIC" }
+
+[store.xbox]
+roots = { userdata = "%LOCALAPPDATA%/Fallout4 MS" }
 
 [sources]
 nexus = "fallout4"
 
 [roots]
 game = "%GAME%"
-userdata = "%USERDATA%"
+userdata = "%LOCALAPPDATA%/Fallout4"
 
 # What a mod's files look like: a plugin, an archive, or a folder of Data/.
 # Mod Organizer 2 looks for the same names, and Vortex for the last six

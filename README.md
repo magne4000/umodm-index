@@ -70,7 +70,9 @@ Most games need data only.
 
 3. Write `packages/<game id>/games/<game id>.toml`: roots, planes, hooks,
    verification and undo (SPEC §2 to §12). Pick install contracts, order
-   semantics and writers from umodm's built-ins, by name (PLUGINS §6).
+   semantics and writers from umodm's built-ins, by name (PLUGINS §6). Give
+   the game's id in each store that sells it: umodm finds the installed copies
+   by `[stores]`, and their folders by the macros of `[roots]` (SPEC §2).
 4. Add a fixture, `fixtures/<name>/fixture.toml`, with `game = "<game id>"`,
    a fake `[tree]`, which `[[hook]]`s are present, the files of a hook's
    artifact when its `files` hold a glob (`artifact`), and a few fake

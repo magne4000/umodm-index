@@ -14,8 +14,10 @@ title = "Red Dead Redemption 2"
 family = "shadow"
 risk = "ban"
 
+# https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-reddeadredemption2/index.js
 [stores]
 steam = "1174180"
+epic = "Heather"
 
 [roots]
 game = "%GAME%"

@@ -10,8 +10,11 @@ id = "stardew"
 title = "Stardew Valley"
 family = "unity_loader"
 
+# https://github.com/Nexus-Mods/Vortex/blob/master/extensions/games/game-stardewvalley/src/game/StardewValleyGame.ts
 [stores]
 steam = "413150"
+gog = "1453375253"
+xbox = "ConcernedApe.StardewValleyPC"
 
 [roots]
 game = "%GAME%"

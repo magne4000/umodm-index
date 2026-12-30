@@ -25,8 +25,16 @@ title = "Cyberpunk 2077"
 family = "archive_stack"
 exe = "bin/x64/Cyberpunk2077.exe"
 
+# https://github.com/Nexus-Mods/game-cyberpunk2077/blob/main/src/index.metadata.ts
 [stores]
 steam = "1091500"
+gog = "1423049311"
+epic = "Ginger"
+
+# Mod Organizer 2 knows the Epic copy by another id.
+# https://github.com/ModOrganizer2/modorganizer-basic_games/blob/master/games/game_cyberpunk2077.py
+[store.epic]
+also = ["77f2b98e2cef40c8a7437518bf420e47"]
 
 [sources]
 nexus = "cyberpunk2077"

@@ -13,7 +13,9 @@ family = "overlay"
 
 # The EA app's id: the first contentID of the game's
 # __Installer/installerdata.xml.
+# https://github.com/ModOrganizer2/modorganizer-basic_games/blob/master/games/game_sims4.py
 [stores]
+steam = "1222670"
 ea = "1011164"
 
 [sources]
@@ -21,7 +23,7 @@ curseforge = "sims4"
 
 [roots]
 game = "%GAME%"
-userdata = "%USERDATA%"
+userdata = "%DOCUMENTS%/Electronic Arts/The Sims 4"
 
 # The game loads the .package files of Mods, in folders too, and a .ts4script
 # at most one folder deep: a deeper one is left out. So are the household and

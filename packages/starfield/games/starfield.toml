@@ -13,8 +13,10 @@ title = "Starfield"
 family = "gamebryo"
 exe = "Starfield.exe"
 
+# https://github.com/Nexus-Mods/game-starfield/blob/master/src/common.ts
 [stores]
 steam = "1716740"
+xbox = "BethesdaSoftworks.ProjectGold"
 
 [sources]
 nexus = "starfield"
