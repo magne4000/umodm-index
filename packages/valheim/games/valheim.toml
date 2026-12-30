@@ -142,8 +142,8 @@ substance = "data"
 root = "game:BepInEx/config"
 collision = "copy_once"
 
-# BepInEx goes into the game root whole, from its own releases: its Windows
-# entry point serves Proton too. Mods ask for it by the name of the pack their
+# BepInEx goes into the game root whole, from its own releases. The Windows
+# one serves Proton too. Mods ask for it by the name of the pack their
 # author used, on Thunderstore; the packs hold the same loader and a
 # config made for the game, which `settings` sets: plugins start with the first
 # object the game makes.
@@ -151,8 +151,32 @@ collision = "copy_once"
 [[hook]]
 id = "bepinex"
 kind = "preloader"
+system = "windows"
 files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
+writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**"]
 fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_win_x64_5.*.zip" }
+provides = [
+  "thunderstore/denikson-BepInExPack_Valheim",
+  "thunderstore/1F31A-BepInEx_Valheim_Full",
+  "thunderstore/BepInEx-BepInExPack",
+  "thunderstore/bbepis-BepInExPack",
+]
+settings = [
+  { file = "BepInEx/config/BepInEx.cfg", op = "ini", expr = "[Preloader.Entrypoint] Type = GameObject" },
+]
+
+# The game's own build for Linux loads no library of Windows': BepInEx's script
+# starts the game with its own loaded first. The script takes the command line
+# of the game, from umodm or from the game's launch options in Steam.
+# https://docs.bepinex.dev/articles/advanced/steam_interop.html
+[[hook]]
+id = "bepinex-linux"
+kind = "preloader"
+system = "linux"
+files = ["run_bepinex.sh", "libdoorstop.so", "BepInEx/core/*"]
+launch = { exe = "run_bepinex.sh", wraps = true }
+writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**"]
+fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_linux_x64_5.*.zip" }
 provides = [
   "thunderstore/denikson-BepInExPack_Valheim",
   "thunderstore/1F31A-BepInEx_Valheim_Full",
