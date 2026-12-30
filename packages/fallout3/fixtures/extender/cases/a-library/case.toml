@@ -1,0 +1,84 @@
+schema = 1
+
+# The library needs FOSE, whose two parts go in, and the game starts by its
+# loader.
+
+[profile]
+name = "a-library"
+mods = ["madeup"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "fose"
+files = ["game:fose_loader.exe"]
+
+[[expect.effect]]
+seq = 1
+kind = "install_hook"
+hook = "fose_library"
+files = ["game:fose_1_7.dll", "game:fose_1_7ng.dll", "game:fose_editor_1_5.dll"]
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "madeup:Data/FOSE/Plugins/MadeUp.dll"
+target = "game:Data/FOSE/Plugins/MadeUp.dll"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout.ini"
+op = "ini"
+expr = "[Archive] bInvalidateOlderFiles=1"
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout.ini"
+op = "ini"
+expr = "[Archive] SInvalidationFile="
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout.ini"
+op = "ini_first"
+expr = "[Archive] SArchiveList=Fallout - Invalidation.bsa"
+
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "game:Data/Fallout - Invalidation.bsa"
+op = "base64"
+expr = "QlNBAGgAAAAkAAAAAwAAAAEAAAABAAAAAQAAAAoAAAACAAAAAAAAAAAAAAABAAAAPgAAAAD57QVk/cZQjgAAAABSAAAAZHVtbXkuZGRzAAAAAAA="
+
+[[expect.effect]]
+seq = 7
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["madeup"]
+
+[[expect.effect]]
+seq = 8
+kind = "set_launch"
+exe = "game:fose_loader.exe"
+
+[[expect.file]]
+path = "game:fose_loader.exe"
+text = "hook fose fose_loader.exe\n"
+
+[[expect.file]]
+path = "game:fose_editor_1_5.dll"
+text = "hook fose_library fose_editor_1_5.dll\n"

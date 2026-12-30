@@ -5,8 +5,8 @@ schema = 1
 # writes that list and gives each plugin it places a time after the ones before
 # it; the game's own keep theirs, and undo gives a replaced one its own back.
 # Which loose file wins in Data/ is in no game file: the manager holds that
-# priority. OBSE is a loader the game starts through: the manager checks it,
-# never deploys it.
+# priority. OBSE is a loader the game starts through, which umodm
+# installs for the mods that need it.
 
 [game]
 id = "oblivion"
@@ -108,10 +108,31 @@ settings = [
   { file = "Data/Oblivion - Invalidation.bsa", op = "base64", expr = "QlNBAGcAAAAkAAAAAwAAAAEAAAABAAAAAQAAAAoAAAACAAAAAAAAAAAAAAABAAAAPgAAAAD57QVk/cZQjgAAAABSAAAAZHVtbXkuZGRzAAAAAAA=" },
 ]
 
+# OBSE, in the community's version, which its first authors name as the current
+# one (https://obse.silverlock.org/) and mods ask for: for the game's last
+# version, from Steam or GOG. Its loader starts a Steam copy too, under Proton as
+# well.
+# https://github.com/llde/xOBSE/blob/master/README.md
+# https://www.nexusmods.com/oblivion/mods/37952
 [[hook]]
 id = "obse"
+name = "xOBSE"
 kind = "script_extender"
-requires = "obse_loader.exe"
+class = "managed"
+runs_on = { stores = ["steam", "gog"], versions = ["1.2.0.416"] }
+page = "https://github.com/llde/xOBSE#readme"
+needed_by = ["Data/OBSE/**"]
+files = [
+  "obse_loader.exe",
+  "obse_1_2_416.dll",
+  "obse_steam_loader.dll",
+  "obse_editor_1_2.dll",
+  "Data/OBSE/obse.ini",
+]
+launch = { exe = "obse_loader.exe" }
+writes = ["obse.log", "obse_loader.log", "obse_steam_loader.log"]
+fetch = { source = "github", project = "llde/xOBSE", file = "xOBSE-*.zip" }
+provides = ["nexus/37952"]
 
 [verify]
 mode = "static"

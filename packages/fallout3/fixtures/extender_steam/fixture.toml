@@ -1,0 +1,21 @@
+schema = 1
+game = "fallout3"
+store = "steam"
+
+# Steam's copy as it is since October 2021, at 1.7.0.4, and a mod with a
+# library FOSE loads.
+[tree]
+files = [
+  "Fallout3.exe",
+]
+
+[versions]
+game = "1.7.0.4"
+
+[bytes]
+"settings:Fallout.ini" = "Fallout.ini"
+
+[[mod]]
+id = "madeup"
+name = "Made Up Mod"
+files = ["Data/FOSE/Plugins/MadeUp.dll"]

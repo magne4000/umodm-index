@@ -1,0 +1,33 @@
+schema = 1
+game = "oblivion"
+
+# The game's last version, with xOBSE as its archive holds it, and a mod with a
+# library OBSE loads.
+[tree]
+files = [
+  "Oblivion.exe",
+]
+
+[versions]
+game = "1.2.0.416"
+
+[bytes]
+"settings:Oblivion.ini" = "Oblivion.ini"
+
+[[hook]]
+id = "obse"
+present = false
+artifact = [
+  "Data/OBSE/obse.ini",
+  "obse.pdb",
+  "obse_1_2_416.dll",
+  "obse_command_doc.html",
+  "obse_editor_1_2.dll",
+  "obse_loader.exe",
+  "obse_steam_loader.dll",
+]
+
+[[mod]]
+id = "madeup"
+name = "Made Up Mod"
+files = ["Data/OBSE/Plugins/MadeUp.dll"]

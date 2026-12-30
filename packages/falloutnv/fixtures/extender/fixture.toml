@@ -1,0 +1,32 @@
+schema = 1
+game = "falloutnv"
+
+# The game, with xNVSE as its archive holds it, and a mod with a library NVSE
+# loads.
+[tree]
+files = [
+  "FalloutNV.exe",
+]
+
+[versions]
+game = "1.4.0.525"
+
+[bytes]
+"settings:Fallout.ini" = "Fallout.ini"
+
+[[hook]]
+id = "nvse"
+present = false
+artifact = [
+  "Data/NVSE/nvse_config.ini",
+  "nvse_1_4.dll",
+  "nvse_1_4.pdb",
+  "nvse_editor_1_4.dll",
+  "nvse_loader.exe",
+  "nvse_steam_loader.dll",
+]
+
+[[mod]]
+id = "madeup"
+name = "Made Up Mod"
+files = ["Data/NVSE/Plugins/MadeUp.dll"]

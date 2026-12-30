@@ -7,7 +7,6 @@ game = "falloutnv"
 [tree]
 files = [
   "FalloutNV.exe",
-  "nvse_loader.exe",
   "Data/DeadMoney.esm",
   "Data/FalloutNV.esm",
   "Data/HonestHearts.esm",
@@ -21,10 +20,6 @@ files = [
 # The settings the game wrote, with the archives it reads.
 [bytes]
 "settings:Fallout.ini" = "Fallout.ini"
-
-[[hook]]
-id = "nvse"
-present = true
 
 [[mod]]
 id = "lanterns"

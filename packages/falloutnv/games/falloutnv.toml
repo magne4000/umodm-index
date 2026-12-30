@@ -5,8 +5,8 @@ schema = 1
 # writes that list and gives each plugin it places a time after the ones before
 # it; the game's own keep theirs, and undo gives a replaced one its own back.
 # Which loose file wins in Data/ is in no game file: the manager holds that
-# priority. xNVSE is a loader the game starts through: the manager checks it,
-# never deploys it.
+# priority. xNVSE is a loader the game starts through, which umodm
+# installs for the mods that need it.
 
 [game]
 id = "falloutnv"
@@ -114,10 +114,30 @@ settings = [
   { file = "Data/Fallout - Invalidation.bsa", op = "base64", expr = "QlNBAGgAAAAkAAAAAwAAAAEAAAABAAAAAQAAAAoAAAACAAAAAAAAAAAAAAABAAAAPgAAAAD57QVk/cZQjgAAAABSAAAAZHVtbXkuZGRzAAAAAAA=" },
 ]
 
+# NVSE, in the community's version, xNVSE, which mods ask for. It works in the
+# copies of Steam and GOG, and in Epic's once its own patcher changed it, which
+# the loader says when it starts. It starts a game the 4GB patcher changed too.
+# https://github.com/xNVSE/NVSE#readme
+# https://www.nexusmods.com/newvegas/mods/67883
 [[hook]]
 id = "nvse"
+name = "xNVSE"
 kind = "script_extender"
-requires = "nvse_loader.exe"
+class = "managed"
+runs_on = { stores = ["steam", "gog", "epic"] }
+page = "https://github.com/xNVSE/NVSE#readme"
+needed_by = ["Data/NVSE/**"]
+files = [
+  "nvse_loader.exe",
+  "nvse_1_4.dll",
+  "nvse_steam_loader.dll",
+  "nvse_editor_1_4.dll",
+  "Data/NVSE/nvse_config.ini",
+]
+launch = { exe = "nvse_loader.exe" }
+writes = ["nvse.log", "nvse_loader.log", "nvse_steam_loader.log", "nvse_editor.log"]
+fetch = { source = "github", project = "xNVSE/NVSE", file = "nvse_*.7z" }
+provides = ["nexus/67883"]
 
 [verify]
 mode = "static"

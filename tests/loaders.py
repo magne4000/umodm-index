@@ -28,7 +28,10 @@ def left(app: App, base: Path, loader: dict) -> tuple[set[str], set[str]]:
     game = loader["game"]
     folder = lay(base / "game", loader["has"])
     before = tree(folder)
-    app.do("installation", "add", "main", "-g", game, *app.roots(game, folder), "--build", "1")
+    for file, text in loader.get("settings", {}).items():
+        (app.home / file).write_text(text, encoding="utf-8")
+    build = loader.get("build", "1")
+    app.do("installation", "add", "main", "-g", game, *app.roots(game, folder), "--build", build)
     for hook, files in loader["hooks"].items():
         artifact = lay(base / hook, files)
         app.do("library", "add", "-g", game, "--hook", hook, str(artifact))

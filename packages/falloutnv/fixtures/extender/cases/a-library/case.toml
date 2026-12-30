@@ -1,0 +1,79 @@
+schema = 1
+
+# The library needs NVSE, which goes in, and the game starts by its loader.
+
+[profile]
+name = "a-library"
+mods = ["madeup"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "nvse"
+files = [
+  "game:nvse_loader.exe",
+  "game:nvse_1_4.dll",
+  "game:nvse_steam_loader.dll",
+  "game:nvse_editor_1_4.dll",
+  "game:Data/NVSE/nvse_config.ini",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "madeup:Data/NVSE/Plugins/MadeUp.dll"
+target = "game:Data/NVSE/Plugins/MadeUp.dll"
+
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout.ini"
+op = "ini"
+expr = "[Archive] bInvalidateOlderFiles=1"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout.ini"
+op = "ini"
+expr = "[Archive] SInvalidationFile="
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout.ini"
+op = "ini_first"
+expr = "[Archive] SArchiveList=Fallout - Invalidation.bsa"
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "game:Data/Fallout - Invalidation.bsa"
+op = "base64"
+expr = "QlNBAGgAAAAkAAAAAwAAAAEAAAABAAAAAQAAAAoAAAACAAAAAAAAAAAAAAABAAAAPgAAAAD57QVk/cZQjgAAAABSAAAAZHVtbXkuZGRzAAAAAAA="
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["madeup"]
+
+[[expect.effect]]
+seq = 7
+kind = "set_launch"
+exe = "game:nvse_loader.exe"
+
+[[expect.file]]
+path = "game:Data/NVSE/nvse_config.ini"
+text = "hook nvse Data/NVSE/nvse_config.ini\n"

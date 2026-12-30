@@ -7,7 +7,6 @@ game = "fallout3"
 [tree]
 files = [
   "Fallout3.exe",
-  "fose_loader.exe",
   "Data/Anchorage.esm",
   "Data/Fallout3.esm",
   "Data/ThePitt.esm",
@@ -21,10 +20,6 @@ files = [
 # The settings the game wrote, with the archives it reads.
 [bytes]
 "settings:Fallout.ini" = "Fallout.ini"
-
-[[hook]]
-id = "fose"
-present = true
 
 [[mod]]
 id = "lanterns"

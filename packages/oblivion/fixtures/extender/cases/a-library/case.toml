@@ -1,0 +1,79 @@
+schema = 1
+
+# The library needs OBSE, which goes in, and the game starts by its loader.
+
+[profile]
+name = "a-library"
+mods = ["madeup"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "obse"
+files = [
+  "game:obse_loader.exe",
+  "game:obse_1_2_416.dll",
+  "game:obse_steam_loader.dll",
+  "game:obse_editor_1_2.dll",
+  "game:Data/OBSE/obse.ini",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "madeup:Data/OBSE/Plugins/MadeUp.dll"
+target = "game:Data/OBSE/Plugins/MadeUp.dll"
+
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Oblivion.ini"
+op = "ini"
+expr = "[Archive] bInvalidateOlderFiles=1"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Oblivion.ini"
+op = "ini"
+expr = "[Archive] SInvalidationFile="
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Oblivion.ini"
+op = "ini_first"
+expr = "[Archive] SArchiveList=Oblivion - Invalidation.bsa"
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "game:Data/Oblivion - Invalidation.bsa"
+op = "base64"
+expr = "QlNBAGcAAAAkAAAAAwAAAAEAAAABAAAAAQAAAAoAAAACAAAAAAAAAAAAAAABAAAAPgAAAAD57QVk/cZQjgAAAABSAAAAZHVtbXkuZGRzAAAAAAA="
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["madeup"]
+
+[[expect.effect]]
+seq = 7
+kind = "set_launch"
+exe = "game:obse_loader.exe"
+
+[[expect.file]]
+path = "game:Data/OBSE/obse.ini"
+text = "hook obse Data/OBSE/obse.ini\n"

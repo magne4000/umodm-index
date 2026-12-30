@@ -5,8 +5,8 @@ schema = 1
 # writes that list and gives each plugin it places a time after the ones before
 # it; the game's own keep theirs, and undo gives a replaced one its own back.
 # Which loose file wins in Data/ is in no game file: the manager holds that
-# priority. FOSE is a loader the game starts through: the manager checks it,
-# never deploys it.
+# priority. FOSE is a loader the game starts through, which umodm
+# installs for the mods that need it.
 
 [game]
 id = "fallout3"
@@ -112,10 +112,40 @@ settings = [
   { file = "Data/Fallout - Invalidation.bsa", op = "base64", expr = "QlNBAGgAAAAkAAAAAwAAAAEAAAABAAAAAQAAAAoAAAACAAAAAAAAAAAAAAABAAAAPgAAAAD57QVk/cZQjgAAAABSAAAAZHVtbXkuZGRzAAAAAAA=" },
 ]
 
+# FOSE, from its authors' site: the last version, and the loader they changed
+# since, which starts a game the Fallout Anniversary Patcher changed too. On Nexus
+# Mods they publish both as one file, "1.3b2 for runtime 1.7.0.3 (loader updated
+# with more relevant error messages)". It works with version 1.7.0.3 of the game
+# alone, German or not, and Steam has had 1.7.0.4 since October 2021: that patcher
+# puts 1.7.0.3 back, for Steam's, GOG's and Epic's copies.
+# https://fose.silverlock.org/
+# https://www.nexusmods.com/fallout3/mods/8606?tab=files
 [[hook]]
 id = "fose"
+name = "FOSE"
 kind = "script_extender"
-requires = "fose_loader.exe"
+class = "managed"
+runs_on = { stores = ["steam", "gog", "epic"], versions = ["1.7.0.3"] }
+page = "https://www.nexusmods.com/fallout3/mods/24913"
+needed_by = ["Data/FOSE/**"]
+files = ["fose_loader.exe"]
+launch = { exe = "fose_loader.exe" }
+writes = ["fose_loader.log"]
+fetch = { source = "file", project = "https://fose.silverlock.org/download/fose_loader.7z", release = "2022-07-24", sha256 = "3786d0e16ee3395920e9292dd71360736b904be3daa0bfdb798e092bbd7eebbf" }
+provides = ["nexus/8606"]
+
+[[hook]]
+id = "fose_library"
+name = "FOSE's library"
+kind = "script_extender"
+class = "managed"
+runs_on = { stores = ["steam", "gog", "epic"], versions = ["1.7.0.3"] }
+page = "https://www.nexusmods.com/fallout3/mods/24913"
+needed_by = ["Data/FOSE/**"]
+files = ["fose_1_7.dll", "fose_1_7ng.dll", "fose_editor_1_5.dll"]
+writes = ["fose.log"]
+fetch = { source = "file", project = "https://fose.silverlock.org/beta/fose_v1_3_beta2.7z", release = "1.3 beta 2", sha256 = "67be7d78fac301acac0491d34020ed2a0b98b9b06ce0b4f5ea26d9da21351e04" }
+provides = ["nexus/8606"]
 
 [verify]
 mode = "static"

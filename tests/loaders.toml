@@ -5,6 +5,8 @@
 # undo; a path that ends in `/` is an empty folder. `hooks` are the files of
 # each loader, `mod` where the mod's one file goes. The loader makes `wrote`, and
 # adds to the settings `rewrote`. `keeps` is the player's: the undo leaves it.
+# `build` is the game's version, where the loader is for one, and `settings` the
+# files of the game's settings folder umodm changes.
 # `on` is the only system the loader is for, any when absent.
 
 [[loader]]
@@ -252,3 +254,81 @@ has = ["GTA5_Enhanced.exe", "update/update.rpf"]
 hooks = { asi_loader = ["xinput1_4.dll"], rageopenv = ["RageOpenV.asi"] }
 mod = "game:mods/update/x64/dlcpacks/lamps/dlc.rpf"
 wrote = ["RageOpenV.ini", "RageOpenV.log"]
+
+[[loader]]
+game = "oblivion"
+build = "1.2.0.416"
+settings = { "Oblivion.ini" = "[Archive]\nSArchiveList=Oblivion - Misc.bsa\n" }
+has = ["Oblivion.exe", "Data/Oblivion.esm", "Data/Shaders/"]
+mod = "game:Data/OBSE/Plugins/lamps.dll"
+wrote = ["obse.log", "obse_loader.log", "obse_steam_loader.log"]
+
+[loader.hooks]
+obse = [
+  "obse_loader.exe",
+  "obse_1_2_416.dll",
+  "obse_steam_loader.dll",
+  "obse_editor_1_2.dll",
+  "Data/OBSE/obse.ini",
+]
+
+[[loader]]
+game = "fallout3"
+build = "1.7.0.3"
+settings = { "Fallout.ini" = "[Archive]\nSArchiveList=Fallout - Misc.bsa\n" }
+has = ["Fallout3.exe", "Data/Fallout3.esm", "Data/Shaders/"]
+mod = "game:Data/FOSE/Plugins/lamps.dll"
+wrote = ["fose.log", "fose_loader.log"]
+
+[loader.hooks]
+fose = ["fose_loader.exe"]
+fose_library = ["fose_1_7.dll", "fose_1_7ng.dll", "fose_editor_1_5.dll"]
+
+[[loader]]
+game = "falloutnv"
+build = "1.4.0.525"
+settings = { "Fallout.ini" = "[Archive]\nSArchiveList=Fallout - Misc.bsa\n" }
+has = ["FalloutNV.exe", "Data/FalloutNV.esm", "Data/Shaders/"]
+mod = "game:Data/NVSE/Plugins/lamps.dll"
+wrote = ["nvse.log", "nvse_loader.log", "nvse_steam_loader.log"]
+
+[loader.hooks]
+nvse = [
+  "nvse_loader.exe",
+  "nvse_1_4.dll",
+  "nvse_steam_loader.dll",
+  "nvse_editor_1_4.dll",
+  "Data/NVSE/nvse_config.ini",
+]
+
+[[loader]]
+game = "morrowind"
+has = ["Morrowind.exe", "Morrowind.ini", "Data Files/Morrowind.esm", "Data Files/Splash/"]
+mod = "game:Data Files/MWSE/mods/lamps/main.lua"
+wrote = ["MWSE.log", "mgeXE.log"]
+rewrote = ["mge3/MGE.ini"]
+
+[loader.hooks]
+mwse = [
+  "MWSE.dll",
+  "lua51.dll",
+  "libcrypto-1_1.dll",
+  "libssl-1_1.dll",
+  "Data Files/MWSE/core/initialize.lua",
+  "Data Files/MWSE/lib/readme.txt",
+  "Data Files/Meshes/mwse/widgets.nif",
+  "Data Files/Textures/mwse/menu_modconfig.dds",
+]
+mge_xe = [
+  "d3d8.dll",
+  "dinput8.dll",
+  "MGEXEgui.exe",
+  "SlimDX.dll",
+  "mge3/MGEfuncs.dll",
+  "Data Files/shaders/core/XE Main.fx",
+  "Data Files/shaders/core-mods/readme.txt",
+  "Data Files/shaders/XEshaders/Bloom Soft.fx",
+  "Data Files/textures/MGE/water_NRM.dds",
+  "Data Files/MWSE/mods/MGE XE Options/main.lua",
+  "Data Files/meshes/x/ex_gg_fence_s_01_dist.nif",
+]

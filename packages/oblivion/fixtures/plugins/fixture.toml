@@ -7,7 +7,6 @@ game = "oblivion"
 [tree]
 files = [
   "Oblivion.exe",
-  "obse_loader.exe",
   "Data/DLCShiveringIsles.esp",
   "Data/Knights.esp",
   "Data/Oblivion.esm",
@@ -21,10 +20,6 @@ files = [
 # The settings the game wrote, with the archives it reads.
 [bytes]
 "settings:Oblivion.ini" = "Oblivion.ini"
-
-[[hook]]
-id = "obse"
-present = true
 
 [[mod]]
 id = "lanterns"

@@ -1,0 +1,39 @@
+schema = 1
+game = "fallout3"
+store = "gog"
+
+# GOG's copy, at 1.7.0.3, with FOSE's two archives, and a mod with a library
+# FOSE loads.
+[tree]
+files = [
+  "Fallout3.exe",
+]
+
+[versions]
+game = "1.7.0.3"
+
+[bytes]
+"settings:Fallout.ini" = "Fallout.ini"
+
+[[hook]]
+id = "fose"
+present = false
+artifact = [
+  "fose_loader.exe",
+]
+
+[[hook]]
+id = "fose_library"
+present = false
+artifact = [
+  "fose_1_7.dll",
+  "fose_1_7ng.dll",
+  "fose_command_doc.html",
+  "fose_editor_1_5.dll",
+  "fose_loader.exe",
+]
+
+[[mod]]
+id = "madeup"
+name = "Made Up Mod"
+files = ["Data/FOSE/Plugins/MadeUp.dll"]
