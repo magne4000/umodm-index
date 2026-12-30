@@ -1,8 +1,13 @@
 schema = 1
 
 # A mod ships a nativePC folder at its top level, extracted into the game
-# folder. The game reads nativePC only through Stracker's Loader, which the
-# manager installs. No game file records which mod owns a file, so two mods
+# folder, which the game reads before its own archives. It read less of it for
+# a time after Iceborne, and Stracker's Loader lifted that; since game version
+# 15.00.01 it reads every file again, and the loader has nothing for it left:
+# "NativePC enabler removed, as it is no longer needed"
+# (https://www.nexusmods.com/monsterhunterworld/mods/1982?tab=files). What the
+# loader still does, plugins, custom quests and custom monsters, only some mods
+# need. No game file records which mod owns a file, so two mods
 # shipping one path is an overwrite, and the manager's order picks the winner.
 # Some mods also ship files beside the game's executable: SharpPluginLoader's
 # core, ReShade presets.
@@ -30,7 +35,7 @@ game = "%GAME%"
 # https://github.com/Ezekial711/MonsterHunterWorldModding/wiki/Fundamentals-of-Plugin-Writing
 # https://github.com/Nexus-Mods/vortex-games/blob/master/game-monster-hunter-world/index.js
 [[layout]]
-find = ["common/**", "em/**", "npc/**", "pl/**", "sound/**", "wp/**", "plugins/*.dll"]
+find = ["common/**", "em/**", "npc/**", "pl/**", "quest/**", "sound/**", "wp/**", "plugins/*.dll"]
 at = "game:nativePC"
 
 [[layout]]
@@ -60,15 +65,31 @@ carrier = "profile"
 write = false
 semantics = "priority_asc"
 
-# Stracker's Loader is two DLLs beside the game's executable: an artifact the
-# manager installs, not a dependency it only checks. SharpPluginLoader's docs
-# override dinput8 to run it beside Stracker's:
+# Stracker's Loader: two DLLs beside the game's executable, which load each DLL
+# of nativePC/plugins, and two plugins of its own. QuestLoader adds the quests
+# of nativePC/quest to the game's, and MonsterLoader has a quest's own list of
+# monsters name a subspecies the game lacks.
+# https://github.com/Strackeror/MHW-QuestLoader/blob/master/MHWLoader/loaderdll.cpp
+# https://github.com/Strackeror/MHW-QuestLoader/blob/master/Plugins/QuestLoader/dllmain.cpp
+# https://github.com/Ezekial711/MonsterHunterWorldModding/wiki/Creating-a-custom-Subspecies-using-the-Subspecies-Loader
+# Its releases on GitHub stop at 2.3; 4.0, for today's game, is on Nexus Mods.
+# SharpPluginLoader's docs override dinput8 to run it beside Stracker's:
 # https://fexty12573.github.io/SharpPluginLoader/Install/Installation.html
 [[hook]]
 id = "stracker_loader"
+name = "Stracker's Loader"
 kind = "stracker_loader"
 class = "managed"
-files = ["dinput8.dll", "loader.dll"]
+files = [
+  "dinput8.dll",
+  "loader.dll",
+  "loader-config.json",
+  "nativePC/plugins/MonsterLoader.dll",
+  "nativePC/plugins/QuestLoader.dll",
+]
+needed_by = ["nativePC/plugins/*.dll", "nativePC/quest/**"]
+fetch = { source = "nexus", project = "1982" }
+provides = ["nexus/1982"]
 # https://github.com/Strackeror/MHW-QuestLoader/blob/master/MHWLoader/log.cpp
 writes = ["loader.log"]
 

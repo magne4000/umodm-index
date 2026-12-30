@@ -25,6 +25,18 @@ id = "clean_hud"
 name = "Clean HUD"
 files = ["nativePC/ui/hud/hud_main.gui"]
 
+# A quest of its own, which the loader adds to the game's.
+[[mod]]
+id = "arena_night"
+name = "Arena Night"
+files = ["nativePC/quest/questData_90210.mib"]
+
+# A plugin, which the loader loads.
+[[mod]]
+id = "health_bars"
+name = "Health Bars"
+files = ["nativePC/plugins/HealthBars.dll"]
+
 # A ReShade preset, beside the game's executable.
 [[mod]]
 id = "vivid_preset"
