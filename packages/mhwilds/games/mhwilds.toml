@@ -103,11 +103,14 @@ collision = "copy_once"
 # https://github.com/praydog/REFramework/blob/master/src/mods/REFrameworkConfig.hpp
 [[hook]]
 id = "reframework"
+name = "REFramework"
 kind = "reframework"
 class = "managed"
 files = ["dinput8.dll"]
 # The build for every game, made at each change: a game update needs the newest.
 fetch = { source = "github", project = "praydog/REFramework-nightly", file = "REFramework.zip" }
+# The name mods on Nexus Mods ask for it by.
+provides = ["nexus/93"]
 # Its logs, the state of its menu's windows, the copies it makes of the game's
 # libraries, and the folders it makes for scripts and plugins, which go once
 # they are empty. What a script saved in reframework/data stays: it is the
