@@ -10,13 +10,21 @@ schema = 1
 id = "sims4"
 title = "The Sims 4"
 family = "overlay"
+# The same in every store's copy. This and the ids below:
+# https://github.com/ModOrganizer2/modorganizer-basic_games/blob/master/games/game_sims4.py
+exe = "Game/Bin/TS4_x64.exe"
 
 # The EA app's id: the first contentID of the game's
 # __Installer/installerdata.xml.
-# https://github.com/ModOrganizer2/modorganizer-basic_games/blob/master/games/game_sims4.py
 [stores]
 steam = "1222670"
 ea = "1011164"
+
+# An application, "The Sims 4.app", as a crash report tells:
+# https://forums.ea.com/discussions/the-sims-4-technical-issues-mac-en/fixed-problems-playing-sims-4-on-the-16-macbook-pro/11036973/replies/11037337
+[native.macos]
+exe = ["The Sims 4"]
+roots = { game = "%GAME%/Contents/MacOS" }
 
 [sources]
 curseforge = "sims4"

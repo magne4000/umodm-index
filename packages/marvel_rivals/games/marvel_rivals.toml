@@ -15,8 +15,11 @@ id = "marvel_rivals"
 title = "Marvel Rivals"
 family = "ue_pak"
 risk = "ban"
-
+# The game itself: Steam starts its launcher, beside MarvelGame/. This and
+# the ids below:
 # https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-marvelrivals/index.js
+exe = "MarvelGame/Marvel.exe"
+
 [stores]
 steam = "2767030"
 epic = "575efd0b5dd54429b035ffc8fe2d36d0"

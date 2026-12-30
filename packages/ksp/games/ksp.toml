@@ -12,9 +12,20 @@ schema = 1
 id = "ksp"
 title = "Kerbal Space Program"
 family = "instance"
+exe = "KSP_x64.exe"
+# The 32-bit program of older builds. These names and those for Linux and macOS
+# below:
+# https://github.com/KSP-CKAN/CKAN/blob/master/Core/Games/KerbalSpaceProgram.cs
+exe_also = ["KSP.exe"]
 
 [stores]
 steam = "220200"
+
+[native.linux]
+exe = ["KSP.x86_64", "KSP.x86"]
+
+[native.macos]
+exe = ["KSP.app/Contents/MacOS/KSP"]
 
 [roots]
 instance = "%GAME%"

@@ -11,6 +11,17 @@ schema = 1
 id = "bannerlord"
 title = "Mount & Blade II: Bannerlord"
 family = "module_order"
+# The game's launcher, where the player ticks the modules: what Steam starts.
+# https://api.steamcmd.net/v1/info/261550
+exe = "bin/Win64_Shipping_Client/TaleWorlds.MountAndBlade.Launcher.exe"
+# The Xbox copy, then the dedicated server, which Steam has as a tool of its
+# own, with the same files on Linux.
+# https://github.com/BUTR/game-mount-and-blade2/blob/dev/packages/core/src/common.ts
+# https://api.steamcmd.net/v1/info/1863440
+exe_also = [
+  "bin/Gaming.Desktop.x64_Shipping_Client/Launcher.Native.exe",
+  "bin/Win64_Shipping_Server/DedicatedCustomServer.Starter.exe",
+]
 
 # https://github.com/BUTR/game-mount-and-blade2/blob/dev/packages/core/src/common.ts
 [stores]

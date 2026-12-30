@@ -123,6 +123,9 @@ jobs:
       - name: Check the corpus against the index
         run: python3 umodm/tools/check.py --index .
 
+      - name: Games are known by their folders
+        run: python3 tests/folders.py
+
       - name: Build the next snapshot
         id: build
         if: github.event_name != 'pull_request'

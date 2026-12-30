@@ -1,4 +1,4 @@
 id = "gta5"
-version = "0.2.0"
+version = "0.2.1"
 api = "1.2"
 games = ["gta5"]

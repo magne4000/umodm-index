@@ -10,8 +10,10 @@ schema = 1
 id = "hogwarts"
 title = "Hogwarts Legacy"
 family = "ue_pak"
-
+# This and the ids below:
 # https://github.com/Nexus-Mods/game-hogwartslegacy/blob/main/src/common.ts
+exe = "HogwartsLegacy.exe"
+
 [stores]
 steam = "990080"
 epic = "fa4240e57a3c46b39f169041b7811293"

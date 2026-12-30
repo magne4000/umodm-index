@@ -2,7 +2,7 @@ schema = 1
 game = "terraria"
 
 [tree]
-dirs = ["Mods", "Players", "Worlds"]
+files = ["start-tModLoader.bat", "start-tModLoader.sh", "tModLoader.dll"]
 
 [[mod]]
 id = "calamity"

@@ -12,7 +12,7 @@ status = "refused"
 reason = "two mods ship Mods/MagicStorage.tmod on a plane whose collision policy is error"
 
 [[expect.conflict]]
-target = "instance:Mods/MagicStorage.tmod"
+target = "userdata:Mods/MagicStorage.tmod"
 plane = "mods"
 resolution = "error"
 contenders = ["magic_storage", "magic_storage_preview"]

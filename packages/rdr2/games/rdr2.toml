@@ -13,8 +13,10 @@ id = "rdr2"
 title = "Red Dead Redemption 2"
 family = "shadow"
 risk = "ban"
-
+# This and the ids below:
 # https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-reddeadredemption2/index.js
+exe = "RDR2.exe"
+
 [stores]
 steam = "1174180"
 epic = "Heather"

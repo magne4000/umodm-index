@@ -16,13 +16,13 @@ undo = "reversible"
 seq = 0
 kind = "place_file"
 src = "calamity:CalamityMod.tmod"
-target = "instance:Mods/CalamityMod.tmod"
+target = "userdata:Mods/CalamityMod.tmod"
 
 [[expect.effect]]
 seq = 1
 kind = "place_file"
 src = "calamity_music:CalamityModMusic.tmod"
-target = "instance:Mods/CalamityModMusic.tmod"
+target = "userdata:Mods/CalamityModMusic.tmod"
 
 [[expect.finding]]
 status = "dependency_added"
@@ -31,9 +31,9 @@ mod = "calamity"
 note = "pulled in by calamity_music: CalamityMod"
 
 [[expect.file]]
-path = "instance:Mods/CalamityMod.tmod"
+path = "userdata:Mods/CalamityMod.tmod"
 text = "calamity:CalamityMod.tmod\n"
 
 [[expect.file]]
-path = "instance:Mods/CalamityModMusic.tmod"
+path = "userdata:Mods/CalamityModMusic.tmod"
 text = "calamity_music:CalamityModMusic.tmod\n"

@@ -30,12 +30,12 @@ values = [{ id = "yes" }, { id = "no" }]
 id = "2024-5"
 when = [{ 2024-5 = ["yes"] }]
 files = [
-  { file = "2024.5/MadeUpMod.tmod", to = "instance:Mods/MadeUpMod.tmod" },
+  { file = "2024.5/MadeUpMod.tmod", to = "userdata:Mods/MadeUpMod.tmod" },
 ]
 
 [[mod.option]]
 id = "2023-6"
 when = [{ 2023-6 = ["yes"] }]
 files = [
-  { file = "2023.6/MadeUpMod.tmod", to = "instance:Mods/MadeUpMod.tmod" },
+  { file = "2023.6/MadeUpMod.tmod", to = "userdata:Mods/MadeUpMod.tmod" },
 ]

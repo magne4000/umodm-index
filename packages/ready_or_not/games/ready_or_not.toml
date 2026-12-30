@@ -10,9 +10,16 @@ schema = 1
 id = "ready_or_not"
 title = "Ready or Not"
 family = "ue_pak"
+# This, the Epic Games copy's and its id below:
+# https://github.com/BeYkeRYkt/vortex_readyornot_extension/blob/main/index.js
+exe = "ReadyOrNot.exe"
+# The last is the dedicated server, which Steam has as a tool of its own:
+# https://api.steamcmd.net/v1/info/950290
+exe_also = ["ReadyOrNotEGS.exe", "ReadyOrNotServer.exe"]
 
 [stores]
 steam = "1144200"
+epic = "07e0052292f44e71a1efeb219d060ea5"
 
 [sources]
 nexus = "readyornot"

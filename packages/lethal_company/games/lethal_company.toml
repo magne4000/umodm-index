@@ -9,6 +9,8 @@ schema = 1
 id = "lethal_company"
 title = "Lethal Company"
 family = "unity_loader"
+# https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/lethal-company.yml
+exe = "Lethal Company.exe"
 
 [stores]
 steam = "1966720"

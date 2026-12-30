@@ -1,26 +1,42 @@
 schema = 1
 
 # tModLoader is its own Steam application beside the game, with its own saves
-# folder: that folder is the instance, and a profile owns it. Mods are .tmod
-# files in its Mods folder, and tModLoader resolves their dependencies at
-# load. It loads the mods Mods/enabled.json lists, and a file placed by hand
-# starts disabled: the player ticks it in the in-game Mods menu. This package
-# places the files and does not write enabled.json yet.
+# folder among the user's. Mods are .tmod files in the Mods folder there, and
+# tModLoader resolves their dependencies at load. It loads the mods
+# Mods/enabled.json lists, and a file placed by hand starts disabled: the player
+# ticks it in the in-game Mods menu. This package places the files and does not
+# write enabled.json yet.
 
 [game]
 id = "terraria"
 title = "Terraria"
 family = "instance"
+# What starts tModLoader, never the game's own program: a folder of Terraria
+# alone loads no mod.
+# https://github.com/tModLoader/tModLoader/tree/1.4.4/patches/tModLoader/Terraria/release_extras
+exe = "start-tModLoader.bat"
 
+# tModLoader's: https://store.steampowered.com/app/1281930/
 [stores]
-steam = "105600"
+steam = "1281930"
 
 # Mods come from tModLoader's own Workshop.
 [sources]
 steam_workshop = "1281930"
 
+# The saves folder of each system:
+# https://raw.githubusercontent.com/wiki/tModLoader/tModLoader/Basic-tModLoader-Usage-Guide.md
 [roots]
-instance = "%INSTANCE%"
+game = "%GAME%"
+userdata = "%DOCUMENTS%/My Games/Terraria/tModLoader"
+
+# What Steam starts on both systems: https://api.steamcmd.net/v1/info/1281930
+[native.linux]
+exe = ["start-tModLoader.sh"]
+roots = { userdata = "%DATA%/Terraria/tModLoader" }
+
+[native.macos]
+exe = ["start-tModLoader.sh"]
 
 [instance]
 dir = "tModLoader"
@@ -33,14 +49,14 @@ base = { game = "1.4.4", loader = "tmodloader" }
 [[layout]]
 find = ["*.tmod"]
 take = ["*.tmod"]
-at = "instance:Mods"
+at = "userdata:Mods"
 
 # A mod is one file named after it: two mods that ship one name are one mod
 # twice, and the plan refuses the pair.
 [[plane]]
 id = "mods"
 substance = "archive"
-root = "instance:Mods"
+root = "userdata:Mods"
 collision = "error"
 install = ["raw_layout"]
 

@@ -4,13 +4,16 @@ schema = 1
 # game's data folder, beside the archives they patch, and the game reads a
 # higher patch number after a lower one: the numbers are the order. The
 # developer does not support mods, and the anti-cheat judges every change:
-# any apply risks a ban, and the app says so before the first write. This
-# package only places files; it never starts the game.
+# any apply risks a ban, and the app says so before the first write.
 
 [game]
 id = "helldivers2"
 title = "Helldivers 2"
 family = "online"
+# Steam starts start_protected_game.exe, the anti-cheat's starter, a name other
+# games have too.
+# https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-helldivers2/index.js
+exe = "bin/helldivers2.exe"
 risk = "ban"
 
 [stores]

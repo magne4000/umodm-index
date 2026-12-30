@@ -1,7 +1,8 @@
 schema = 1
 
 # The client is also the addon runtime. One installation holds a folder per
-# flavour, and the instance is the retail one, _retail_. An addon is a folder
+# flavour, and the instance is one of them: the retail one, _retail_, unless the
+# player gives another, whose addons go to the same place. An addon is a folder
 # in Interface/AddOns with a .toc manifest; the client loads an addon after
 # the ones its ## Dependencies name, and writes no order anywhere. A
 # dependency is resolved before the plan, and a missing one refuses it.
@@ -10,9 +11,33 @@ schema = 1
 id = "wow"
 title = "World of Warcraft"
 family = "instance"
+# Retail's, then those of its test versions and of Classic, each in a folder of
+# its own, and the ones for ARM64, all by WowUp's list:
+# https://github.com/WowUp/WowUp/blob/develop/wowup-electron/app/services/warcraft/warcraft-platform.win.ts
+exe = "Wow.exe"
+exe_also = [
+  "WowT.exe", "WowB.exe", "WowClassic.exe", "WowClassicT.exe", "WowClassicB.exe",
+  "Wow-arm64.exe", "WowT-arm64.exe", "WowB-arm64.exe", "WowClassic-arm64.exe",
+  "WowClassicT-arm64.exe",
+]
 
 [stores]
 battlenet = "wow"
+
+# The applications of WowUp's list, and the program in each, as crash reports
+# tell of the retail and Classic ones:
+# https://github.com/WowUp/WowUp/blob/develop/wowup-electron/app/services/warcraft/warcraft-platform.mac.ts
+# https://us.forums.blizzard.com/en/wow/t/hard-crash-on-macos/2150365
+# https://us.forums.blizzard.com/en/wow/t/wow-classic-constantly-crashing/1685464
+[native.macos]
+exe = [
+  "World of Warcraft.app/Contents/MacOS/World of Warcraft",
+  "World of Warcraft Test.app/Contents/MacOS/World of Warcraft Test",
+  "World of Warcraft Beta.app/Contents/MacOS/World of Warcraft Beta",
+  "World of Warcraft Classic.app/Contents/MacOS/World of Warcraft Classic",
+  "World of Warcraft Classic Test.app/Contents/MacOS/World of Warcraft Classic Test",
+  "World of Warcraft Classic Beta.app/Contents/MacOS/World of Warcraft Classic Beta",
+]
 
 [sources]
 curseforge = "wow"

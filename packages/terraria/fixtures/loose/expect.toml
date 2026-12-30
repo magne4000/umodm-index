@@ -5,6 +5,6 @@ schema = 1
 id = "artifact"
 name = "artifact"
 files = [
-  { file = "Made Up/MadeUpMod.tmod", to = "instance:Mods/MadeUpMod.tmod" },
+  { file = "Made Up/MadeUpMod.tmod", to = "userdata:Mods/MadeUpMod.tmod" },
 ]
 notes = ["not installed: Made Up/readme.txt"]

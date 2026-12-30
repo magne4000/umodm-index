@@ -1,0 +1,225 @@
+# Folders of games as their stores leave them, made up: only the names count.
+# `folders.py` adds each to a real umodm, which must take it for its own game
+# and for no other.
+#
+# `files` are what the folder holds. `given` is the folder a player gives, in
+# it, and `taken` the one umodm must keep: both the folder itself when absent.
+# `on` is the only system umodm takes the folder on, any when absent.
+
+[[copy]]
+game = "7dtd"
+what = "Steam, for Windows"
+files = ["7DaysToDie.exe", "7dLauncher.exe", "Data/Config/items.xml"]
+
+[[copy]]
+game = "7dtd"
+what = "Steam, for Linux"
+files = ["7DaysToDie.sh", "7DaysToDie.x86_64", "Data/Config/items.xml"]
+
+[[copy]]
+game = "7dtd"
+what = "Steam, for macOS"
+files = ["7DaysToDie.app/Contents/MacOS/7DaysToDie", "Data/Config/items.xml"]
+
+[[copy]]
+game = "7dtd"
+what = "server for Windows"
+files = ["7DaysToDieServer.exe", "startdedicated.bat"]
+
+[[copy]]
+game = "7dtd"
+what = "server for Linux"
+files = ["7DaysToDieServer.x86_64", "startserver.sh"]
+
+[[copy]]
+game = "bannerlord"
+what = "Steam, GOG and Epic Games"
+files = [
+  "bin/Win64_Shipping_Client/Bannerlord.exe",
+  "bin/Win64_Shipping_Client/TaleWorlds.MountAndBlade.Launcher.exe",
+  "Modules/Native/SubModule.xml",
+]
+
+[[copy]]
+game = "bannerlord"
+what = "Xbox"
+files = [
+  "bin/Gaming.Desktop.x64_Shipping_Client/Launcher.Native.exe",
+  "gamelaunchhelper.exe",
+  "Modules/Native/SubModule.xml",
+]
+
+[[copy]]
+game = "bannerlord"
+what = "server"
+files = [
+  "bin/Win64_Shipping_Server/DedicatedCustomServer.Starter.exe",
+  "Modules/Native/SubModule.xml",
+]
+
+[[copy]]
+game = "gta5"
+what = "Steam"
+files = ["GTA5_Enhanced.exe", "PlayGTAV.exe", "update/update.rpf"]
+
+[[copy]]
+game = "helldivers2"
+what = "Steam"
+files = ["bin/helldivers2.exe", "start_protected_game.exe", "data/game/a.dl_bin"]
+
+[[copy]]
+game = "hogwarts"
+what = "Steam and Epic Games"
+files = ["HogwartsLegacy.exe", "Phoenix/Binaries/Win64/HogwartsLegacy.exe"]
+
+[[copy]]
+game = "ksp"
+what = "for Windows"
+files = ["KSP_x64.exe", "GameData/Squad/a.cfg"]
+
+[[copy]]
+game = "ksp"
+what = "for Windows, 32-bit"
+files = ["KSP.exe", "GameData/Squad/a.cfg"]
+
+[[copy]]
+game = "ksp"
+what = "for Linux"
+files = ["KSP.x86_64", "GameData/Squad/a.cfg"]
+
+[[copy]]
+game = "ksp"
+what = "for macOS"
+files = ["KSP.app/Contents/MacOS/KSP", "GameData/Squad/a.cfg"]
+
+[[copy]]
+game = "lethal_company"
+what = "Steam"
+files = ["Lethal Company.exe", "UnityPlayer.dll"]
+
+[[copy]]
+game = "marvel_rivals"
+what = "Steam and Epic Games"
+files = ["MarvelRivals_Launcher.exe", "MarvelGame/Marvel.exe"]
+
+[[copy]]
+game = "palworld"
+what = "Steam"
+files = ["Palworld.exe", "Pal/Binaries/Win64/Palworld-Win64-Shipping.exe"]
+
+[[copy]]
+game = "palworld"
+what = "Xbox"
+files = ["gamelaunchhelper.exe", "Pal/Binaries/WinGDK/Palworld-WinGDK-Shipping.exe"]
+
+[[copy]]
+game = "palworld"
+what = "server for Windows"
+files = ["PalServer.exe", "Pal/Binaries/Win64/PalServer-Win64-Shipping.exe"]
+
+[[copy]]
+game = "palworld"
+what = "server for Linux"
+files = ["PalServer.sh", "Pal/Binaries/Linux/PalServer-Linux-Shipping"]
+
+[[copy]]
+game = "rdr2"
+what = "Steam and Epic Games"
+files = ["RDR2.exe", "PlayRDR2.exe"]
+
+[[copy]]
+game = "ready_or_not"
+what = "Steam"
+files = ["ReadyOrNot.exe", "ReadyOrNot/Binaries/Win64/ReadyOrNotSteam-Win64-Shipping.exe"]
+
+[[copy]]
+game = "ready_or_not"
+what = "Epic Games"
+files = ["ReadyOrNotEGS.exe", "ReadyOrNot/Binaries/Win64/ReadyOrNotEGS-Win64-Shipping.exe"]
+
+[[copy]]
+game = "ready_or_not"
+what = "server"
+files = ["ReadyOrNotServer.exe"]
+
+[[copy]]
+game = "repo"
+what = "Steam"
+files = ["REPO.exe", "UnityPlayer.dll"]
+
+[[copy]]
+game = "schedule1"
+what = "Steam"
+files = ["Schedule I.exe", "UnityPlayer.dll"]
+
+[[copy]]
+game = "sims4"
+what = "for Windows"
+files = ["Game/Bin/TS4_x64.exe", "__Installer/installerdata.xml"]
+
+[[copy]]
+game = "sims4"
+what = "for macOS, by its application"
+on = "darwin"
+files = ["Contents/MacOS/The Sims 4"]
+taken = "Contents/MacOS"
+
+[[copy]]
+game = "terraria"
+what = "tModLoader from Steam"
+files = ["start-tModLoader.bat", "start-tModLoader.sh", "tModLoader.dll"]
+
+[[copy]]
+game = "wow"
+what = "retail for Windows"
+files = ["Wow.exe", "Interface/AddOns/A/A.toc"]
+
+[[copy]]
+game = "wow"
+what = "retail for Windows on ARM64"
+files = ["Wow-ARM64.exe"]
+
+[[copy]]
+game = "wow"
+what = "retail for macOS"
+files = ["World of Warcraft.app/Contents/MacOS/World of Warcraft"]
+
+[[copy]]
+game = "wow"
+what = "retail, by the folder above it"
+files = ["World of Warcraft Launcher.exe", "_retail_/Wow.exe", "_classic_/WowClassic.exe"]
+taken = "_retail_"
+
+[[copy]]
+game = "wow"
+what = "Classic"
+files = ["World of Warcraft Launcher.exe", "_retail_/Wow.exe", "_classic_/WowClassic.exe"]
+given = "_classic_"
+taken = "_classic_"
+
+[[copy]]
+game = "wow"
+what = "a test version"
+files = ["WowT.exe"]
+
+# What no game may take: a folder of the store above the games, and what is
+# close to a game without being it.
+[[wrong]]
+what = "Steam's folder of games"
+files = ["Palworld/Palworld.exe", "REPO/REPO.exe", "tModLoader.txt"]
+
+[[wrong]]
+what = "the older edition of GTA V"
+files = ["GTA5.exe", "PlayGTAV.exe", "update/update.rpf"]
+
+[[wrong]]
+what = "Terraria without tModLoader"
+files = ["Terraria.exe", "TerrariaServer.exe"]
+
+[[wrong]]
+what = "tModLoader's saves"
+files = ["config.json", "Mods/enabled.json"]
+
+[[wrong]]
+what = "another game with the same anti-cheat, from Xbox"
+files = ["start_protected_game.exe", "gamelaunchhelper.exe", "UnityPlayer.dll"]

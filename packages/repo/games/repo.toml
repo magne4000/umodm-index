@@ -9,6 +9,8 @@ schema = 1
 id = "repo"
 title = "R.E.P.O."
 family = "unity_loader"
+# https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/repo.yml
+exe = "REPO.exe"
 
 [stores]
 steam = "3241660"

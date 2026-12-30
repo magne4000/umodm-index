@@ -14,6 +14,7 @@ packages/<id>/            one package (PLUGINS.md §3)
 wit/plugin.wit            the plugin API's WIT, a copy of umodm's
 Cargo.toml                the workspace of every wasm/ crate; Cargo.lock pins it
 rust-toolchain.toml       the one toolchain package code builds with
+tests/                    made-up folders of games, by which umodm must know them
 minisign.pub              the public key snapshots are signed with
 umodm.rev                 the umodm commit CI builds and checks with
 ```
@@ -32,7 +33,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `morrowind` | The Elder Scrolls III: Morrowind | none |
 | `bannerlord` | Mount & Blade II: Bannerlord | none |
 | `ksp` | Kerbal Space Program | none |
-| `terraria` | Terraria | none |
+| `terraria` | Terraria, on tModLoader | none |
 | `wow` | World of Warcraft | none |
 | `sims4` | The Sims 4 | none |
 | `gta5` | Grand Theft Auto V Enhanced | none |
@@ -75,7 +76,11 @@ Most games need data only.
    ```
 
 3. Write `packages/<game id>/games/<game id>.toml`: roots, planes, hooks,
-   verification and undo (SPEC §2 to §12). Pick install contracts, order
+   verification and undo (SPEC §2 to §12). Name the game's program, `exe`, by
+   which umodm knows the game's folder, with those of its builds for other
+   systems, of the stores whose copy has another, and of its dedicated server.
+   Take each from a source you name, and none that another game has too. Pick
+   install contracts, order
    semantics and writers from umodm's built-ins, by name (PLUGINS §6). Give
    the game's id in each store that sells it: umodm finds the installed copies
    by `[stores]`, and their folders by the macros of `[roots]` (SPEC §2).
@@ -86,11 +91,12 @@ Most games need data only.
    then at least one case, `fixtures/<name>/cases/<case>/case.toml`, with the
    plan you expect (SPEC §13), and `[[expect.file]]` for what applying it
    leaves. Fixture files are small and made up: never game files or mod
-   files.
+   files. List the game's folders in `tests/folders.toml`.
 5. Check it:
 
    ```sh
    umodm package check packages/<game id>
+   python3 tests/folders.py
    ```
 
 6. Open a pull request that changes this one package. CI must pass, then a
@@ -124,6 +130,7 @@ umodm package check packages/<id>       # the package the pull request changes
 umodm index check . --last <last>       # unique ids; each version unchanged, or new and higher
 git diff <id>@<version> -- packages/<id> # a published version's code is its tag's
 python3 umodm/tools/check.py --index .  # the corpus against the packages
+python3 tests/folders.py                # each folder, for its own game and no other
 ```
 
 `<last>` holds the latest release's `snapshot.tar` and `snapshot.tar.minisig`,

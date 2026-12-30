@@ -12,6 +12,10 @@ schema = 1
 id = "gta5"
 title = "Grand Theft Auto V Enhanced"
 family = "shadow"
+# The older edition is another game, GTA5.exe. Both have the PlayGTAV.exe Steam
+# starts, which tells neither.
+# https://github.com/Nexus-Mods/game-gta5/blob/master/src/shared/games.ts
+exe = "GTA5_Enhanced.exe"
 risk = "ban"
 
 [stores]

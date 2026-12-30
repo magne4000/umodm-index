@@ -11,12 +11,28 @@ schema = 1
 id = "7dtd"
 title = "7 Days to Die"
 family = "xml_patch"
+# The game itself: Steam starts its launcher, 7dLauncher.exe.
+# https://github.com/Nexus-Mods/vortex-games/blob/master/game-7daystodie/common.ts
+exe = "7DaysToDie.exe"
+# The dedicated server, which Steam has as a tool of its own.
+# https://github.com/WindowsGSM/WindowsGSM/blob/master/WindowsGSM/GameServer/SDTD.cs
+exe_also = ["7DaysToDieServer.exe"]
 
 [stores]
 steam = "251570"
 
 [sources]
 nexus = "7daystodie"
+
+# The script is what Steam starts, the last one the dedicated server.
+# https://api.steamcmd.net/v1/info/251570
+# https://github.com/GameServerManagers/LinuxGSM/blob/master/lgsm/config-default/config-lgsm/sdtdserver/_default.cfg
+[native.linux]
+exe = ["7DaysToDie.sh", "7DaysToDieServer.x86_64"]
+
+# https://github.com/aliceblackrose/cirrova/blob/HEAD/src/Cirrova/Services/ProfileGameLauncher.cs
+[native.macos]
+exe = ["7DaysToDie.app/Contents/MacOS/7DaysToDie"]
 
 [roots]
 game = "%GAME%"

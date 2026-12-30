@@ -11,6 +11,8 @@ schema = 1
 id = "schedule1"
 title = "Schedule I"
 family = "unity_loader"
+# https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/schedule-i.yml
+exe = "Schedule I.exe"
 
 [stores]
 steam = "3164500"
