@@ -146,6 +146,9 @@ pub enum Condition {
     /// `<Option>`, or the `ActiveWhen` attribute: one comparison over the
     /// mod's options, as written.
     Option(String),
+    /// `<GameLanguage>`: whether the English release is of the language it
+    /// names.
+    Language(bool),
     /// `<RuntimeVar>`: a test of the running game's state, by its `Var`.
     RuntimeVar(String),
     /// What 7th Heaven cannot read either: an element of another name, or
@@ -162,7 +165,7 @@ impl Condition {
             }
             Condition::Not(child) => child.live(),
             Condition::RuntimeVar(var) => Some(var),
-            Condition::Option(_) | Condition::Unknown(_) => None,
+            Condition::Option(_) | Condition::Language(_) | Condition::Unknown(_) => None,
         }
     }
 }
@@ -183,6 +186,7 @@ pub fn parse(bytes: &[u8]) -> Result<Manifest, Error> {
     }
     let mut manifest = Manifest::default();
     let (mut id, mut name, mut preview) = (None, None, None);
+    let mut languages = Vec::new();
     for node in elements(root) {
         match node.tag_name().name() {
             "ID" => {
@@ -199,6 +203,7 @@ pub fn parse(bytes: &[u8]) -> Result<Manifest, Error> {
                     .version
                     .get_or_insert_with(|| inner_text(node).trim().replace(',', "."));
             }
+            "GameLanguage" => languages.push(inner_text(node)),
             "Author" | "Category" | "Description" | "ReleaseNotes" | "ReleaseDate" | "Link"
             | "DonationLink" => {}
             "ModFolder" | "Conditional" => manifest.folders.push(folder(node)),
@@ -240,6 +245,13 @@ pub fn parse(bytes: &[u8]) -> Result<Manifest, Error> {
                 .notes
                 .push(format!("manifest element <{other}> is not read")),
         }
+    }
+    let made_for = languages.join(",");
+    if !languages.is_empty() && !made_for.split(',').any(is_english) {
+        manifest.notes.push(format!(
+            "it is made for the game in another language ({made_for}), and 7th Heaven does not \
+             load it in the English one"
+        ));
     }
     manifest.id = id.unwrap_or_default();
     manifest.name = name.unwrap_or_default();
@@ -344,6 +356,7 @@ fn when_condition(node: Node<'_, '_>, depth: usize) -> Condition {
             None => Condition::Unknown("a <Not> with no condition".into()),
         },
         "option" => Condition::Option(inner_text(node)),
+        "gamelanguage" => Condition::Language(is_english(&inner_text(node))),
         _ => Condition::Unknown(format!("<{name}>")),
     }
 }
@@ -370,6 +383,16 @@ fn runtime_condition(node: Node<'_, '_>, depth: usize) -> Condition {
         "runtimevar" => Condition::RuntimeVar(attr(node, "Var").to_string()),
         _ => Condition::Unknown(format!("<{name}>")),
     }
+}
+
+/// Whether a `<GameLanguage>` counts the English release in, the one language
+/// files follow (the game file).
+/// https://github.com/tsunamods-codes/7th-Heaven/blob/master/AppCore/LaunchSettings.cs
+fn is_english(language: &str) -> bool {
+    let language = language.trim();
+    ["en", "any", "*"]
+        .iter()
+        .any(|own| language.eq_ignore_ascii_case(own))
 }
 
 /// A `<ConfigOption>`, adding its values' preview files to `previews`.
@@ -577,9 +600,8 @@ mod tests {
         assert_eq!(manifest.forbids[0].versions, None);
         // 7th Heaven reads order constraints only under `<ModInfo>`.
         assert!(manifest.after.is_empty());
-        assert_eq!(manifest.notes.len(), 2, "{:#?}", manifest.notes);
+        assert_eq!(manifest.notes.len(), 1, "{:#?}", manifest.notes);
         assert!(manifest.notes[0].contains("<After> 00000000-0000-0000-0000-000000000003"));
-        assert!(manifest.notes[1].contains("<GameLanguage>"));
     }
 
     #[test]

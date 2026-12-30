@@ -260,6 +260,7 @@ impl Choices {
                     })
                 }
             },
+            Condition::Language(held) => Expr::Const(*held),
             Condition::RuntimeVar(var) => {
                 return Err(format!("turns on by live game state ({var})"));
             }
@@ -378,7 +379,9 @@ const MUSIC: [&str; 3] = ["music_ogg/", "vgmstream/", "music/vgmstream/"];
 /// [`MUSIC`] and its name, without case.
 fn track(relative: &str) -> Option<(usize, String)> {
     MUSIC.iter().enumerate().find_map(|(rank, folder)| {
-        let name = relative.get(folder.len()..).filter(|name| !name.is_empty())?;
+        let name = relative
+            .get(folder.len()..)
+            .filter(|name| !name.is_empty())?;
         relative[..folder.len()]
             .eq_ignore_ascii_case(folder)
             .then(|| (rank, name.to_lowercase()))
@@ -613,7 +616,8 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
         match choices.terms(folder) {
             Ok(terms) => {
                 let (_, all, hext) = &mut pending[slot];
-                hext.get_or_insert_with(Vec::new).extend(terms.iter().cloned());
+                hext.get_or_insert_with(Vec::new)
+                    .extend(terms.iter().cloned());
                 all.get_or_insert_with(Vec::new).extend(terms);
             }
             // 7th Heaven applies an active Conditional's Hext whatever its
@@ -763,7 +767,15 @@ fn hext_options(layers: &[HextLayer<'_>], files: &mut Vec<String>) -> Vec<ModOpt
     // that ship it.
     type Shipped<'f> = Vec<(usize, &'f String)>;
     let mut names: Vec<(String, (usize, usize), Shipped<'_>)> = Vec::new();
-    for (layer, HextLayer { folder, files: hext, .. }) in layers.iter().enumerate() {
+    for (
+        layer,
+        HextLayer {
+            folder,
+            files: hext,
+            ..
+        },
+    ) in layers.iter().enumerate()
+    {
         for (place, path) in hext.iter().enumerate() {
             let name = under(path, folder)["hext/".len()..].to_lowercase();
             match names.iter_mut().find(|(known, ..)| *known == name) {
@@ -951,8 +963,7 @@ fn relations(manifest: &Manifest, notes: &mut Vec<String>) -> Relations {
             // A requirement holds one comparison, not a list of versions. The
             // least of them is the closest bound that keeps every one.
             several => {
-                let Some((least, written)) = several.iter().min_by_key(|(at, _)| dotted(at))
-                else {
+                let Some((least, written)) = several.iter().min_by_key(|(at, _)| dotted(at)) else {
                     continue;
                 };
                 let listed: Vec<&str> = several.iter().map(|(_, text)| *text).collect();
@@ -1064,7 +1075,9 @@ fn version(text: &str) -> Option<String> {
 
 /// The parts of a version [`version`] wrote, to compare.
 fn dotted(text: &str) -> Vec<u64> {
-    text.split('.').filter_map(|part| part.parse().ok()).collect()
+    text.split('.')
+        .filter_map(|part| part.parse().ok())
+        .collect()
 }
 
 /// An `<FFNxConfig>` value as `FFNx.toml` writes it. 7th Heaven converts the
@@ -1257,6 +1270,32 @@ mod tests {
                 { "id": "Layer2", "when": [{}], "files": ["layer2/d.txt"] },
             ])
         );
+    }
+
+    /// The English release's files are what the game file follows, so a folder
+    /// for another language never holds.
+    #[test]
+    fn a_folder_of_one_language_goes_with_the_english_release() {
+        let xml = r#"<ModInfo><Name>Words</Name>
+            <GameLanguage>EN, FR</GameLanguage>
+            <ConfigOption><Type>Bool</Type><Default>1</Default><ID>Fix</ID></ConfigOption>
+            <ModFolder Folder="en"><ActiveWhen><And><Option>Fix = 1</Option><GameLanguage>EN</GameLanguage></And></ActiveWhen></ModFolder>
+            <ModFolder Folder="fr"><ActiveWhen><GameLanguage>FR</GameLanguage></ActiveWhen></ModFolder>
+            <ModFolder Folder="all"><ActiveWhen><GameLanguage>any</GameLanguage></ActiveWhen></ModFolder>
+          </ModInfo>"#;
+        let compiled = run(xml, &["en/a", "fr/b", "all/c"]);
+        assert_eq!(
+            compiled["option"],
+            serde_json::json!([
+                { "id": "en", "when": [{ "Fix": ["1"] }], "files": ["en/a"] },
+                { "id": "all", "when": [{}], "files": ["all/c"] },
+            ])
+        );
+        let french = run(
+            r#"<ModInfo><Name>Mots</Name><GameLanguage>FR</GameLanguage><ModFolder Folder="a"/></ModInfo>"#,
+            &["a/b"],
+        );
+        assert_eq!(french["notes"].as_array().map(Vec::len), Some(1));
     }
 
     #[test]
