@@ -50,7 +50,7 @@ fn add(
     package.add_export(export)
 }
 
-fn merge_file(manifest: &str) -> Vec<u8> {
+pub fn merge_file(manifest: &str) -> Vec<u8> {
     let mut out = b"M3MM\x01".to_vec();
     put(&mut out, manifest.len() as i32 + 1);
     out.extend(manifest.as_bytes());

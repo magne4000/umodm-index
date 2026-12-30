@@ -291,7 +291,8 @@ pub struct Package {
     pub exports: Vec<Export>,
     header: Header,
     source: Source,
-    by_name: HashMap<Box<str>, i32>,
+    /// Made when something looks for a name: most packages are only read from.
+    by_name: RefCell<Option<HashMap<Box<str>, i32>>>,
     by_path: RefCell<Option<HashMap<Box<str>, i32>>>,
     children: RefCell<Option<HashMap<i32, Vec<i32>>>>,
 }
@@ -499,11 +500,8 @@ impl Package {
         let tables = source.read(name_at, tables_end - name_at)?;
         let mut r = Reader::new(&tables, 0);
         let mut names = Vec::with_capacity(name_count);
-        let mut by_name = HashMap::with_capacity(name_count);
-        for i in 0..name_count {
-            let name = r.string()?;
-            by_name.insert(name.to_ascii_lowercase().into_boxed_str(), i as i32);
-            names.push(Rc::from(name));
+        for _ in 0..name_count {
+            names.push(Rc::from(r.string()?));
         }
         r.at = import_at - name_at;
         let mut imports = Vec::with_capacity(import_count);
@@ -566,7 +564,7 @@ impl Package {
                 cooked_with,
             },
             source,
-            by_name,
+            by_name: RefCell::default(),
             by_path: RefCell::default(),
             children: RefCell::default(),
         };
@@ -574,13 +572,17 @@ impl Package {
     }
 
     pub fn find_name(&self, text: &str) -> Option<i32> {
-        let lower = text.bytes().any(|b| b.is_ascii_uppercase());
-        if lower {
-            self.by_name
-                .get(text.to_ascii_lowercase().as_str())
-                .copied()
+        let mut table = self.by_name.borrow_mut();
+        let table = table.get_or_insert_with(|| {
+            let names = self.names.iter().zip(0..);
+            names
+                .map(|(name, index)| (name.to_ascii_lowercase().into_boxed_str(), index))
+                .collect()
+        });
+        if text.bytes().any(|b| b.is_ascii_uppercase()) {
+            table.get(text.to_ascii_lowercase().as_str()).copied()
         } else {
-            self.by_name.get(text).copied()
+            table.get(text).copied()
         }
     }
 
@@ -590,7 +592,9 @@ impl Package {
         }
         let index = self.names.len() as i32;
         self.names.push(text.into());
-        self.by_name.insert(text.to_ascii_lowercase().into(), index);
+        if let Some(table) = self.by_name.get_mut() {
+            table.insert(text.to_ascii_lowercase().into(), index);
+        }
         index
     }
 

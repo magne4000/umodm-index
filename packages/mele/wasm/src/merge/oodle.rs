@@ -158,44 +158,59 @@ impl<'a> Finder<'a> {
         }
     }
 
-    fn hash(&self, at: usize) -> usize {
-        let word = u32::from_le_bytes(self.data[at..at + 4].try_into().unwrap());
+    /// The four bytes at `at`, as one number.
+    #[inline]
+    fn word(&self, at: usize) -> u32 {
+        let bytes = self.data[at..].first_chunk();
+        u32::from_le_bytes(*bytes.expect("four bytes are left"))
+    }
+
+    #[inline]
+    fn hash(word: u32) -> usize {
         (word.wrapping_mul(0x9E37_79B1) >> (32 - HASH_BITS)) as usize
     }
 
     /// Makes every position before `end` findable.
     fn fill(&mut self, end: usize) {
         let end = end.min(self.data.len().saturating_sub(3));
-        while self.hashed < end {
-            let hash = self.hash(self.hashed);
-            self.chain[self.hashed] = self.head[hash];
+        if self.hashed >= end {
+            return;
+        }
+        let words = self.data[self.hashed..end + 3].array_windows();
+        for (word, before) in words.zip(&mut self.chain[self.hashed..end]) {
+            let head = &mut self.head[Self::hash(u32::from_le_bytes(*word))];
             self.hashed += 1;
-            self.head[hash] = self.hashed as u32;
+            *before = *head;
+            *head = self.hashed as u32;
         }
     }
 
+    /// How many bytes from `from` on are those from `at` on, up to `end`.
+    #[inline]
     fn matching(&self, from: usize, at: usize, end: usize) -> usize {
-        let (a, b) = (&self.data[from..], &self.data[at..end]);
-        let mut n = 0;
-        while n + 8 <= b.len() {
-            let x = u64::from_le_bytes(a[n..n + 8].try_into().unwrap())
-                ^ u64::from_le_bytes(b[n..n + 8].try_into().unwrap());
+        let b = &self.data[at..end];
+        let a = &self.data[from..from + b.len()];
+        let ((many, rest), (others, last)) = (a.as_chunks::<16>(), b.as_chunks::<16>());
+        for (n, (x, y)) in many.iter().zip(others).enumerate() {
+            let x = u128::from_le_bytes(*x) ^ u128::from_le_bytes(*y);
             if x != 0 {
-                return n + (x.trailing_zeros() / 8) as usize;
+                return 16 * n + (x.trailing_zeros() / 8) as usize;
             }
-            n += 8;
         }
-        while n < b.len() && a[n] == b[n] {
-            n += 1;
-        }
-        n
+        let same = rest.iter().zip(last).take_while(|(x, y)| x == y).count();
+        16 * many.len() + same
     }
 
     /// The best match at `at`, that ends by `end`: its length and distance.
     fn best(&mut self, at: usize, end: usize, recent: &[usize; 3]) -> Option<(usize, usize)> {
         let mut best = (0, 0, 0);
+        if at + 4 > end {
+            return self.near(at, end, recent);
+        }
+        let word = self.word(at);
         for &distance in recent {
-            if distance <= at {
+            // Its first three bytes tell most of those that do not match.
+            if distance <= at && (self.word(at - distance) ^ word) << 8 == 0 {
                 let length = self.matching(at - distance, at, end);
                 // A recent distance costs no offset.
                 if length >= 3 && length + 3 > best.0 {
@@ -203,9 +218,9 @@ impl<'a> Finder<'a> {
                 }
             }
         }
-        if best.1 < ENOUGH && at + 4 <= end {
+        if best.1 < ENOUGH {
             self.fill(at);
-            let mut next = self.head[self.hash(at)] as usize;
+            let mut next = self.head[Self::hash(word)] as usize;
             for _ in 0..DEPTH {
                 if next == 0 {
                     break;
@@ -213,7 +228,15 @@ impl<'a> Finder<'a> {
                 let from = next - 1;
                 next = self.chain[from] as usize;
                 let distance = at - from;
-                if distance < 8 {
+                // A longer one than the best so far has the same byte there too.
+                let past = at + best.0;
+                if past >= end {
+                    break;
+                }
+                if distance < 8
+                    || self.data[from + best.0] != self.data[past]
+                    || self.word(from) != word
+                {
                     continue;
                 }
                 let length = self.matching(from, at, end);
@@ -228,6 +251,18 @@ impl<'a> Finder<'a> {
             }
         }
         (best.1 > 0).then_some((best.1, best.2))
+    }
+
+    /// [`Finder::best`] for the last bytes, too few to look for.
+    fn near(&self, at: usize, end: usize, recent: &[usize; 3]) -> Option<(usize, usize)> {
+        let mut best = (0, 0);
+        for &distance in recent.iter().filter(|&&distance| distance <= at) {
+            let length = self.matching(at - distance, at, end);
+            if length >= 3 && length > best.0 {
+                best = (length, distance);
+            }
+        }
+        (best.0 > 0).then_some(best)
     }
 
     /// Codes the bytes of one half. False: it has nothing to gain.

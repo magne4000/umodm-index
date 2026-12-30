@@ -3,7 +3,7 @@
 //! the engine lies in the file.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use super::package::{Name, Package, Reader};
@@ -91,13 +91,100 @@ type Properties = Rc<Vec<Property>>;
 /// Where each class, struct and enum of some packages is described.
 #[derive(Default)]
 pub struct Types {
-    classes: HashMap<String, Rc<Shape>>,
-    structs: HashMap<String, Rc<Shape>>,
-    enums: HashMap<String, Rc<Vec<Name>>>,
+    /// Packages whose classes are read when something asks for them: the games'
+    /// own hold thousands, and a merge asks for a few.
+    below: Rc<Vec<Package>>,
+    /// Where each of theirs lies, by its name.
+    places: Places,
+    classes: RefCell<Shapes>,
+    structs: RefCell<Shapes>,
+    enums: HashSet<String>,
     lists: RefCell<HashMap<(String, bool), Properties>>,
+    /// Why one of those below does not read, once one did not.
+    broken: RefCell<Option<String>>,
+}
+
+type Shapes = HashMap<String, Rc<Shape>>;
+
+#[derive(Default)]
+struct Places {
+    classes: HashMap<String, (usize, i32)>,
+    structs: HashMap<String, (usize, i32)>,
+    enums: HashSet<String>,
+}
+
+/// Each class, struct and enum of `package`, with what it is of the three.
+fn described(package: &Package) -> impl Iterator<Item = (i32, &str)> {
+    let all = (1..=package.exports.len() as i32).map(|index| (index, package.class_name(index)));
+    all.filter(|&(index, of)| {
+        matches!(of, "Class" | "ScriptStruct" | "Enum")
+            && !package.export(index).is_some_and(|e| e.is_default())
+    })
+}
+
+fn named(package: &Package, index: i32) -> String {
+    let mut name = package.object_name(index).to_string();
+    name.make_ascii_lowercase();
+    name
+}
+
+fn unread(package: &Package, index: i32) -> impl FnOnce(String) -> String {
+    move |error| format!("{} in {}: {error}", package.path(index), package.file)
 }
 
 impl Types {
+    /// What `below` holds. A later package's hides an earlier's.
+    pub fn over(below: Rc<Vec<Package>>) -> Self {
+        let mut places = Places::default();
+        for (at, package) in below.iter().enumerate() {
+            for (index, of) in described(package) {
+                let name = named(package, index);
+                match of {
+                    "Class" => drop(places.classes.insert(name, (at, index))),
+                    "Enum" => drop(places.enums.insert(name)),
+                    _ => drop(places.structs.insert(name, (at, index))),
+                }
+            }
+        }
+        Self {
+            below,
+            places,
+            ..Self::default()
+        }
+    }
+
+    /// The shape of `name` in `known`, else in `places`.
+    fn shape(
+        &self,
+        known: &RefCell<Shapes>,
+        places: &HashMap<String, (usize, i32)>,
+        name: &str,
+    ) -> Option<Rc<Shape>> {
+        let name = name.to_ascii_lowercase();
+        if let Some(shape) = known.borrow().get(&name) {
+            return Some(shape.clone());
+        }
+        let &(at, index) = places.get(&name)?;
+        let package = &self.below[at];
+        match shape(package, index, true).map_err(unread(package, index)) {
+            Ok(shape) => {
+                let shape = Rc::new(shape);
+                known.borrow_mut().insert(name, shape.clone());
+                Some(shape)
+            }
+            Err(error) => {
+                self.broken.borrow_mut().get_or_insert(error);
+                None
+            }
+        }
+    }
+
+    /// Fails when something asked for a class that does not read: what was made
+    /// without it is wrong.
+    pub fn check(&self) -> Result<(), String> {
+        self.broken.borrow().clone().map_or(Ok(()), Err)
+    }
+
     /// Reads every class of `package`. A later package's hides an earlier's.
     pub fn add(&mut self, package: &Package) -> Result<(), String> {
         self.add_all(package, true)
@@ -111,15 +198,9 @@ impl Types {
 
     fn add_all(&mut self, package: &Package, replace: bool) -> Result<(), String> {
         self.lists.get_mut().clear();
-        for index in 1..=package.exports.len() as i32 {
-            let of = package.class_name(index);
-            let default = package.export(index).is_some_and(|e| e.is_default());
-            if default || !matches!(of, "Class" | "ScriptStruct" | "Enum") {
-                continue;
-            }
-            let of = of.to_owned();
-            self.read(package, index, &of, replace)
-                .map_err(|error| format!("{} in {}: {error}", package.path(index), package.file))?;
+        for (index, of) in described(package) {
+            self.read(package, index, of, replace)
+                .map_err(unread(package, index))?;
         }
         Ok(())
     }
@@ -144,61 +225,43 @@ impl Types {
         of: &str,
         replace: bool,
     ) -> Result<(), String> {
-        let name = package.object_name(index).to_string().to_ascii_lowercase();
-        if !replace && (self.structs.contains_key(&name) || self.enums.contains_key(&name)) {
-            return Ok(());
-        }
-        let data = package.data(index)?;
-        let start = super::props::end(package, index, &data)?;
-        // The base, then the next field.
-        let mut r = Reader::new(&data, start + 8);
-        if of == "Enum" {
-            let count = r.count()?;
-            let names = (0..count).map(|_| Ok(package.name([r.i32()?, r.i32()?])));
-            self.enums
-                .insert(name, Rc::new(names.collect::<Result<_, String>>()?));
-            return Ok(());
-        }
-        let mut next = r.i32()?;
-        let base = package.export(index).map_or(0, |e| e.superclass);
-        let mut shape = Shape {
-            base: package.object_name(base).to_string(),
-            own: Vec::new(),
+        let name = named(package, index);
+        let known = |name: &String| {
+            self.places.structs.contains_key(name)
+                || self.places.enums.contains(name)
+                || self.structs.borrow().contains_key(name)
+                || self.enums.contains(name)
         };
-        while next > 0 {
-            let (property, after) = match property(package, next) {
-                // A part of a class still names the rest it was taken from.
-                Err(_) if !replace => break,
-                read => read?,
-            };
-            shape.own.extend(property);
-            next = after;
+        if !replace && known(&name) {
+            return Ok(());
         }
-        if let Some(known) = self.classes.get(&name).filter(|_| !replace) {
+        if of == "Enum" {
+            enumeration(package, index)?;
+            self.enums.insert(name);
+            return Ok(());
+        }
+        let mut shape = shape(package, index, replace)?;
+        if !replace && let Some(known) = self.class(&name) {
             shape.base.clone_from(&known.base);
             let new = |p: &Property| known.own.iter().all(|k| k.name != p.name);
             shape.own.retain(new);
             shape.own.extend(known.own.iter().cloned());
         }
-        let shape = Rc::new(shape);
-        if of == "Class" {
-            self.classes.insert(name, shape);
+        let kind = if of == "Class" {
+            &self.classes
         } else {
-            self.structs.insert(name, shape);
-        }
+            &self.structs
+        };
+        kind.borrow_mut().insert(name, Rc::new(shape));
         Ok(())
     }
 
-    pub fn class(&self, name: &str) -> Option<&Rc<Shape>> {
-        self.classes.get(&name.to_ascii_lowercase())
+    pub fn class(&self, name: &str) -> Option<Rc<Shape>> {
+        self.shape(&self.classes, &self.places.classes, name)
     }
 
-    pub fn structure(&self, name: &str) -> Option<&Rc<Shape>> {
-        self.structs.get(&name.to_ascii_lowercase())
-    }
-
-    pub fn enumeration(&self, name: &str) -> Option<&Rc<Vec<Name>>> {
-        self.enums.get(&name.to_ascii_lowercase())
+    fn structure(&self, name: &str) -> Option<Rc<Shape>> {
+        self.shape(&self.structs, &self.places.structs, name)
     }
 
     /// Whether `class` is `base` or extends it.
@@ -218,17 +281,18 @@ impl Types {
 
     /// The property `name` of a class, or of a struct, or of what it extends.
     pub fn property(&self, of: &str, name: &Name) -> Option<Property> {
-        for table in [&self.classes, &self.structs] {
-            let mut at = table.get(&of.to_ascii_lowercase());
+        let find = |table: &dyn Fn(&str) -> Option<Rc<Shape>>| {
+            let mut at = table(of);
             for _ in 0..64 {
-                let Some(shape) = at else { break };
+                let shape = at?;
                 if let Some(found) = shape.own.iter().find(|p| p.name == *name) {
                     return Some(found.clone());
                 }
-                at = table.get(&shape.base.to_ascii_lowercase());
+                at = table(&shape.base);
             }
-        }
-        None
+            None
+        };
+        find(&|name| self.class(name)).or_else(|| find(&|name| self.structure(name)))
     }
 
     /// The values of a plain struct in the order they lie in the file: its
@@ -240,19 +304,49 @@ impl Types {
             return Some(known.clone());
         }
         let mut values = Vec::new();
-        let mut at = self.structs.get(&key.0);
-        at?;
+        let mut at = Some(self.structure(&key.0)?);
         while let Some(shape) = at {
             let own = shape.own.iter().filter(|p| transients || !p.transient);
             for property in own {
                 values.extend(std::iter::repeat_n(property.clone(), property.count));
             }
-            at = self.structs.get(&shape.base.to_ascii_lowercase());
+            at = self.structure(&shape.base);
         }
         let values = Rc::new(values);
         self.lists.borrow_mut().insert(key, values.clone());
         Some(values)
     }
+}
+
+/// Reads the class or the struct `index`. `whole`: all it names must be there; a
+/// part of a class still names the rest it was taken from.
+fn shape(package: &Package, index: i32, whole: bool) -> Result<Shape, String> {
+    let data = package.data(index)?;
+    // The base, then the next field.
+    let mut r = Reader::new(&data, super::props::end(package, index, &data)? + 8);
+    let mut next = r.i32()?;
+    let base = package.export(index).map_or(0, |e| e.superclass);
+    let mut shape = Shape {
+        base: package.object_name(base).to_string(),
+        own: Vec::new(),
+    };
+    while next > 0 {
+        let (property, after) = match property(package, next) {
+            Err(_) if !whole => break,
+            read => read?,
+        };
+        shape.own.extend(property);
+        next = after;
+    }
+    Ok(shape)
+}
+
+/// Checks that the enum `index` reads.
+fn enumeration(package: &Package, index: i32) -> Result<(), String> {
+    let data = package.data(index)?;
+    let mut r = Reader::new(&data, super::props::end(package, index, &data)? + 8);
+    let count = r.count()?;
+    r.take(count.saturating_mul(8)).map(drop)
 }
 
 /// Reads one field of a class or struct, and which comes after it.

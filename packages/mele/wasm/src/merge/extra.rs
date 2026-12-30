@@ -189,9 +189,8 @@ impl Parts {
         package.write()
     }
 
-    /// The packages the game loads first, in order, and what they hold.
-    fn below(&self) -> Result<(Vec<Package>, Types), String> {
-        let mut types = Types::default();
+    /// The packages the game loads first, in order.
+    fn below(&self) -> Result<Rc<Vec<Package>>, String> {
         let mut below = Vec::new();
         let folder = format!(
             "game:{}/BioGame/CookedPCConsole",
@@ -200,20 +199,17 @@ impl Parts {
         for name in loaded(self.game) {
             let path = format!("{folder}/{name}.pcc").to_lowercase();
             if let Some(bytes) = self.inputs.get(&path) {
-                let package = Package::read(name, bytes.as_slice().into())?;
-                types.add(&package)?;
-                below.push(package);
+                below.push(Package::read(name, bytes.as_slice().into())?);
             }
         }
-        Ok((below, types))
+        Ok(Rc::new(below))
     }
 
     /// The package of conditions and transitions the game loads at its start.
     fn startup(&self, outfits: &[Outfit]) -> Result<Vec<u8>, String> {
         let name = format!("Startup_{FOLDER}");
         let package = Package::read(&name, self.own(&format!("{name}.pcc"))?.into())?;
-        let (below, types) = self.below()?;
-        let mut target = Target::new(package, Rc::new(below), types)?;
+        let mut target = Target::new(package, self.below()?)?;
         let emails = self.emails()?;
         emails::transitions(&mut target.package, &emails)?;
         let mut functions = emails::functions(&emails);
@@ -226,6 +222,7 @@ impl Parts {
             &format!("PlotManager{FOLDER}.BioAutoConditionals"),
             &functions,
         )?;
+        target.types.check()?;
         target.package.write()
     }
 
@@ -234,8 +231,9 @@ impl Parts {
         let templates = "103Message_Templates_LE2";
         let bytes = self.own(&format!("{templates}.pcc"))?;
         let templates = Package::read(templates, bytes.into())?;
-        let (_, types) = self.below()?;
+        let types = Types::over(self.below()?);
         emails::terminal(&mut package, &templates, &types, &self.emails()?)?;
+        types.check()?;
         package.write()
     }
 

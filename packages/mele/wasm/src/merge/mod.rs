@@ -23,4 +23,6 @@ pub mod transform;
 pub mod types;
 
 #[cfg(test)]
+mod made_up;
+#[cfg(test)]
 mod tests;

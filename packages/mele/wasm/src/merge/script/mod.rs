@@ -1865,6 +1865,15 @@ pub fn add_holder(package: &mut Package, name: &str) -> i32 {
     index
 }
 
+/// Adds the class all others come from.
+#[cfg(test)]
+pub fn object_class(package: &mut Package) {
+    let object = new_export(package, 0, 0, "Object", Vec::new());
+    let mut data = ClassData::blank(package);
+    data.defaults = object;
+    data.write(package, object);
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::package::Game;
@@ -1874,10 +1883,7 @@ mod tests {
     /// A package with the class all others come from.
     fn with_object(game: Game) -> Package {
         let mut package = empty(game, "SFXGame");
-        let object = new_export(&mut package, 0, 0, "Object", Vec::new());
-        let mut data = ClassData::blank(&mut package);
-        data.defaults = object;
-        data.write(&mut package, object);
+        object_class(&mut package);
         package
     }
 

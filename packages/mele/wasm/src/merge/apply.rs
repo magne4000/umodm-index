@@ -22,13 +22,9 @@ pub struct Target {
 }
 
 impl Target {
-    /// `below`: the packages the game loads before this one, in order, with
-    /// `types`, what they hold.
-    pub fn new(
-        package: Package,
-        below: Rc<Vec<Package>>,
-        mut types: Types,
-    ) -> Result<Self, String> {
+    /// `below`: the packages the game loads before this one, in order.
+    pub fn new(package: Package, below: Rc<Vec<Package>>) -> Result<Self, String> {
+        let mut types = Types::over(below.clone());
         types.add(&package)?;
         Ok(Self {
             package,
@@ -74,6 +70,7 @@ impl Target {
             let compiler = self.compiler()?;
             compiler.renumber(&mut self.package, &self.types)?;
         }
+        self.types.check()?;
         self.package.write()
     }
 

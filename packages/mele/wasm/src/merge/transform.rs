@@ -11,7 +11,6 @@ use super::config::{self, Config};
 use super::extra::{self, Manifest, Parts};
 use super::m3m::Merge;
 use super::package::{Game, Package};
-use super::types::Types;
 use super::{global_shaders, plots, tables, textures};
 
 /// The fields of a `merge_package` effect a merge needs (SPEC §7).
@@ -131,17 +130,14 @@ fn package(
     game_files: Vec<(String, Vec<u8>)>,
 ) -> Result<Vec<u8>, String> {
     let name = stem(file);
-    let mut types = Types::default();
     let mut below = Vec::new();
     for (path, bytes) in game_files {
         if stem(&path).eq_ignore_ascii_case(name) {
             break;
         }
-        let package = Package::read(stem(&path), bytes.into())?;
-        types.add(&package)?;
-        below.push(package);
+        below.push(Package::read(stem(&path), bytes.into())?);
     }
-    let mut to = Target::new(Package::read(name, prior.into())?, Rc::new(below), types)?;
+    let mut to = Target::new(Package::read(name, prior.into())?, Rc::new(below))?;
     for effect in effects {
         for member in effect.of("m3m", members) {
             let (name, bytes) = member?;
