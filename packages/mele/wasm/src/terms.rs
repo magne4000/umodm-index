@@ -14,6 +14,10 @@ pub fn never() -> Terms {
     Vec::new()
 }
 
+pub fn is_always(terms: &Terms) -> bool {
+    terms.iter().any(BTreeMap::is_empty)
+}
+
 /// Holds while `id` has the value `value`.
 pub fn is(id: &str, value: &str) -> Terms {
     vec![BTreeMap::from([(id.to_owned(), vec![value.to_owned()])])]
@@ -39,7 +43,7 @@ pub fn and(a: &Terms, b: &Terms) -> Terms {
 
 /// Holds while one of them does.
 pub fn or(mut a: Terms, b: Terms) -> Terms {
-    if a.iter().chain(&b).any(BTreeMap::is_empty) {
+    if is_always(&a) || is_always(&b) {
         return always();
     }
     for term in b {

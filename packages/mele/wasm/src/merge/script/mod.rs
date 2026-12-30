@@ -103,22 +103,38 @@ impl Compiler {
         Ok(Outer::State(*state.ok_or_else(missing)?))
     }
 
-    /// Adds a member to the class `index`, or replaces the one of its name.
-    pub fn member(
+    /// Adds members to the class `index`, each in the place of the one of its
+    /// name if any. `texts`: what each is, for an error, and its script.
+    pub fn members<'t>(
         &mut self,
         package: &mut Package,
         below: &[Package],
         index: i32,
+        texts: impl IntoIterator<Item = (&'t str, &'t str)>,
+    ) -> Result {
+        let Outer::Class(class) = self.holder(package, index)? else {
+            return Err("only a class takes a member".into());
+        };
+        let data = ClassData::read(package, index)?;
+        let mut members = Members::read(package, &data)?;
+        for (name, text) in texts {
+            self.member(package, below, (class, index), &mut members, text)
+                .map_err(|error| format!("{name}: {error}"))?;
+        }
+        self.finish(package, class, index, data, members)
+    }
+
+    fn member(
+        &mut self,
+        package: &mut Package,
+        below: &[Package],
+        (class, index): (ClassId, i32),
+        members: &mut Members,
         text: &str,
     ) -> Result {
         let source = Source::read(text)?;
         let decl = Outline::new(&source).member()?;
-        let Outer::Class(class) = self.holder(package, index)? else {
-            return Err("only a class takes a member".into());
-        };
         let slot = class.0 as usize;
-        let data = ClassData::read(package, index)?;
-        let mut members = Members::read(package, &data)?;
         match decl {
             Member::Var(decl) => {
                 let id = self.declare_var(&source, &decl, Outer::Class(class))?;
@@ -197,7 +213,7 @@ impl Compiler {
                 return Err("a script replaces no default property of a class".into());
             }
         }
-        self.finish(package, class, index, data, members)
+        Ok(())
     }
 
     /// Adds the class a script holds below `outer`, or replaces it.

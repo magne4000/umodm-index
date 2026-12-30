@@ -11,7 +11,7 @@ use super::types::Types;
 
 /// The packages the game always has loaded, in the order it loads them:
 /// each may point at what the ones before it hold.
-fn loaded(game: Game) -> &'static [&'static str] {
+pub fn loaded(game: Game) -> &'static [&'static str] {
     match game {
         Game::Le1 => &[
             "Core",
@@ -149,6 +149,27 @@ impl<'a> Port<'a> {
         };
         if children && port.from.class_name(source) == "Package" {
             port.children(source, added)?;
+        }
+        port.finish()?;
+        Ok(added)
+    }
+
+    /// Adds a copy of `source` and of all that lies in it below `outer`.
+    pub fn graft(
+        from: &'a Package,
+        to: &'a mut Package,
+        types: &'a Types,
+        source: i32,
+        outer: i32,
+    ) -> Result<i32, String> {
+        let mut port = Self::new(from, to, types, true);
+        let added = port.export(source, outer)?;
+        let mut open = vec![(source, added)];
+        while let Some((source, added)) = open.pop() {
+            for child in from.children(source) {
+                let copy = port.export(child, added)?;
+                open.push((child, copy));
+            }
         }
         port.finish()?;
         Ok(added)

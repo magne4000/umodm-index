@@ -4,8 +4,37 @@ game = "mele"
 [tree]
 files = [
   "Game/ME3/BioGame/CookedPCConsole/Startup.pcc",
-  "Game/ME3/BioGame/DLC/DLC_HEN_PR/Mount.dlc",
+  "Game/ME3/BioGame/DLC/DLC_HEN_PR/CookedPCConsole/Mount.dlc",
 ]
+
+# The loaders are there already.
+[[hook]]
+id = "le1_bink_proxy"
+present = true
+
+[[hook]]
+id = "le1_autotoc"
+present = true
+
+[[hook]]
+id = "le2_bink_proxy"
+present = true
+
+[[hook]]
+id = "le2_autotoc"
+present = true
+
+[[hook]]
+id = "le3_bink_proxy"
+present = true
+
+[[hook]]
+id = "le3_autotoc"
+present = true
+
+[[hook]]
+id = "le1_autoload_enabler"
+present = true
 
 # As the moddesc format reads them: each file with its place, and each mount
 # file with its priority.
@@ -14,9 +43,9 @@ id = "late"
 name = "Late"
 contract = "mele/moddesc"
 provides = ["DLC_MOD_Late@1.0"]
-metadata = { "DLC_MOD_Late/Mount.dlc" = { MountPriority = 5200 } }
+metadata = { "DLC_MOD_Late/CookedPCConsole/Mount.dlc" = { MountPriority = 5200 } }
 files = [
-  { file = "DLC_MOD_Late/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_Late/Mount.dlc" },
+  { file = "DLC_MOD_Late/CookedPCConsole/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_Late/CookedPCConsole/Mount.dlc" },
   { file = "BASEGAME/Startup.pcc", to = "game:Game/ME3/BioGame/CookedPCConsole/Startup.pcc" },
 ]
 
@@ -25,9 +54,9 @@ id = "early"
 name = "Early"
 contract = "mele/moddesc"
 provides = ["DLC_MOD_Early@1.0"]
-metadata = { "DLC_MOD_Early/Mount.dlc" = { MountPriority = 4500 } }
+metadata = { "DLC_MOD_Early/CookedPCConsole/Mount.dlc" = { MountPriority = 4500 } }
 files = [
-  { file = "DLC_MOD_Early/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_Early/Mount.dlc" },
+  { file = "DLC_MOD_Early/CookedPCConsole/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_Early/CookedPCConsole/Mount.dlc" },
 ]
 
 # Another build of Early, and a mod of the first game.
@@ -35,9 +64,9 @@ files = [
 id = "early_beta"
 name = "Early Beta"
 contract = "mele/moddesc"
-metadata = { "DLC_MOD_Early/Mount.dlc" = { MountPriority = 4501 } }
+metadata = { "DLC_MOD_Early/CookedPCConsole/Mount.dlc" = { MountPriority = 4501 } }
 files = [
-  { file = "DLC_MOD_Early/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_Early/Mount.dlc" },
+  { file = "DLC_MOD_Early/CookedPCConsole/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_Early/CookedPCConsole/Mount.dlc" },
 ]
 
 [[mod]]
@@ -48,3 +77,41 @@ metadata = { "DLC_MOD_First/AutoLoad.ini" = { MountPriority = 3310 } }
 files = [
   { file = "DLC_MOD_First/AutoLoad.ini", to = "game:Game/ME1/BioGame/DLC/DLC_MOD_First/AutoLoad.ini" },
 ]
+
+# Settings of its own, and a list of changes to them that a choice adds.
+[[mod]]
+id = "painted"
+name = "Painted"
+contract = "mele/moddesc"
+metadata = { "DLC_MOD_Painted/CookedPCConsole/Mount.dlc" = { MountPriority = 600 } }
+
+[[mod.choice]]
+id = "blue"
+name = "Blue"
+default = "yes"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.option]]
+id = "dlc"
+when = [{}]
+files = [
+  { file = "DLC_MOD_Painted/CookedPCConsole/Mount.dlc", to = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/Mount.dlc" },
+  { file = "DLC_MOD_Painted/CookedPCConsole/BIOUI.ini", to = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/BIOUI.ini" },
+]
+
+[[mod.option]]
+id = "blue"
+when = [{ blue = ["yes"] }]
+files = [
+  { file = "Blue.m3cd", to = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/ConfigDelta-Blue.m3cd" },
+]
+
+[[mod.merge]]
+target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/BIOUI.ini"
+records = ["DLC_MOD_Painted/ConfigDelta-Blue.m3cd"]
+members = ["Blue.m3cd"]
+when = [{ blue = ["yes"] }]
+
+[bytes]
+"painted:DLC_MOD_Painted/CookedPCConsole/BIOUI.ini" = "bytes/BIOUI.ini"
+"painted:Blue.m3cd" = "bytes/Blue.m3cd"

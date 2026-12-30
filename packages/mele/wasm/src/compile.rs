@@ -8,8 +8,8 @@
 //! plan decides again whenever the profile changes. An archive with no
 //! `moddesc.ini` is its DLC folders, each for the game its mount file is for.
 //!
-//! What only Mod Manager can do is named in `notes`: above all merge mods
-//! (`.m3m`), which change objects inside the game's own packages.
+//! What it merges into files other mods change too becomes the mod's merges
+//! (`merges`), which the `merge` transform applies.
 //!
 //! The format's own documentation says what each descriptor means:
 //! https://github.com/ME3Tweaks/ME3TweaksModManager/tree/staticfiles/documentation
@@ -19,6 +19,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Serialize;
 
 use crate::ini::{Ini, Struct, list, structs};
+use crate::merges::{Installed, Merge, Merges, Starts};
 use crate::mount::{self, Game, is_mount};
 use crate::terms::{self, Terms, always, and, is, never, not, or};
 
@@ -45,6 +46,8 @@ pub struct Mod {
     pub needs: Vec<Need>,
     #[serde(rename = "option", skip_serializing_if = "Vec::is_empty")]
     pub options: Vec<ModOption>,
+    #[serde(rename = "merge", skip_serializing_if = "Vec::is_empty")]
+    pub merges: Vec<Merge>,
 }
 
 /// A file of the artifact and the game path it lands at.
@@ -111,12 +114,14 @@ const NO: &str = "no";
 const PRESENT: &str = "present";
 const MISSING: &str = "missing";
 
-/// Files Mod Manager merges into a DLC of its own once a mod is installed.
-const MERGED: [&str; 7] = ["pmu", "sqm", "emm", "m3da", "m3cd", "m3gs", "m3to"];
-
 /// Reads the artifact whose files are `paths`. `None`: it is no Mass Effect
-/// mod, or an installer, which umodm reads (PLUGINS.md §7.1).
-pub fn compile(paths: &[String], read: &Bytes<'_>) -> Result<Option<Mod>, String> {
+/// mod, or an installer, which umodm reads (PLUGINS.md §7.1). While `starts`
+/// wants more, what it returns is not the whole mod yet.
+pub fn compile(
+    paths: &[String],
+    read: &Bytes<'_>,
+    starts: &Starts<'_>,
+) -> Result<Option<Mod>, String> {
     let mut found: Vec<&String> = paths
         .iter()
         .filter(|path| file_name(path).eq_ignore_ascii_case("moddesc.ini"))
@@ -137,7 +142,7 @@ pub fn compile(paths: &[String], read: &Bytes<'_>) -> Result<Option<Mod>, String
         [moddesc, ..] => {
             let bytes = read(moddesc).ok_or("moddesc.ini lies too deep in the archive")?;
             let root = &moddesc[..moddesc.len() - "moddesc.ini".len()];
-            described(paths, root, &Ini::parse(bytes), read).map(Some)
+            described(paths, root, &Ini::parse(bytes), read, starts).map(Some)
         }
     }
 }
@@ -156,14 +161,14 @@ fn has_installer(paths: &[String]) -> bool {
 fn bare(paths: &[String], read: &Bytes<'_>) -> Result<Option<Mod>, String> {
     let mut mounts: BTreeMap<String, (&str, &str, Game)> = BTreeMap::new();
     for path in paths {
-        let Some((folder, file)) = path.rsplit_once('/') else {
+        let Some(folder) = mount::mounted(path) else {
             continue;
         };
         let dlc = file_name(folder);
-        if !is_mount(file) || !is_dlc(dlc) {
+        if !is_dlc(dlc) {
             continue;
         }
-        let game = if file.eq_ignore_ascii_case("Mount.dlc") {
+        let game = if file_name(path).eq_ignore_ascii_case("Mount.dlc") {
             mount::game_of(read(path).unwrap_or_default())
         } else if folder_files(paths, folder)
             .any(|rel| rel.to_ascii_lowercase().starts_with("cookedpc/"))
@@ -191,17 +196,34 @@ fn bare(paths: &[String], read: &Bytes<'_>) -> Result<Option<Mod>, String> {
         first.clone_into(&mut compiled.name);
         compiled.id = slug(first);
     }
-    let mut games = BTreeSet::new();
     for &(folder, dlc, game) in mounts.values() {
+        let mut installed = Vec::new();
         for rel in folder_files(paths, folder) {
             let file = format!("{folder}/{rel}");
             let to = format!("{}/{rel}", dlc_folder(game, dlc));
-            compiled.files.push(Placed { file, to });
+            let when = always();
+            installed.push(Installed {
+                placed: Placed { file, to },
+                when,
+            });
         }
+        let values = BTreeMap::new();
+        let mut merges = Merges {
+            game,
+            installed: &installed,
+            values: &values,
+            any_name: false,
+            read,
+            out: Vec::new(),
+            notes: Vec::new(),
+        };
+        merges.in_folders();
+        compiled.merges.append(&mut merges.out);
+        compiled.notes.append(&mut merges.notes);
+        compiled
+            .files
+            .extend(installed.into_iter().map(|file| file.placed));
         compiled.provides.push(dlc.to_owned());
-        if games.insert(game.folder()) {
-            compiled.notes.push(loader_note(game));
-        }
     }
     compiled.files.sort_by(|a, b| a.file.cmp(&b.file));
     priorities(&compiled.files.clone(), read, &mut compiled.metadata)?;
@@ -247,10 +269,18 @@ struct Reader<'a> {
     values: BTreeMap<String, Vec<String>>,
     base: Vec<Placement>,
     changes: Vec<Placement>,
+    /// The merge files, in the order they apply, each while what holds.
+    merges: Vec<(String, Terms)>,
     out: Mod,
 }
 
-fn described(paths: &[String], root: &str, ini: &Ini, read: &Bytes<'_>) -> Result<Mod, String> {
+fn described(
+    paths: &[String],
+    root: &str,
+    ini: &Ini,
+    read: &Bytes<'_>,
+    starts: &Starts<'_>,
+) -> Result<Mod, String> {
     let game = match ini.get("ModInfo", "game").unwrap_or("ME3") {
         "LE1" => Game::Le1,
         "LE2" => Game::Le2,
@@ -274,6 +304,7 @@ fn described(paths: &[String], root: &str, ini: &Ini, read: &Bytes<'_>) -> Resul
         values: BTreeMap::new(),
         base: Vec::new(),
         changes: Vec::new(),
+        merges: Vec::new(),
         out: Mod {
             id: slug(name),
             name: name.to_owned(),
@@ -286,7 +317,7 @@ fn described(paths: &[String], root: &str, ini: &Ini, read: &Bytes<'_>) -> Resul
     reader.alternates()?;
     reader.relations();
     reader.unsupported();
-    reader.finish(read)
+    reader.finish(read, starts)
 }
 
 impl<'a> Reader<'a> {
@@ -395,6 +426,35 @@ impl<'a> Reader<'a> {
                     self.install("basegame", self.file(&source)?, self.target(target));
                 }
             }
+        }
+        self.merge_files(&ini.list("BASEGAME", "mergemods"), &always(), None)
+    }
+
+    /// Merges the files `names` of the mod's `MergeMods` folder. They are
+    /// placed where no game looks, as only the transform reads them.
+    fn merge_files(
+        &mut self,
+        names: &[&str],
+        when: &Terms,
+        by: Option<&str>,
+    ) -> Result<(), String> {
+        for name in names {
+            let file = self.file(&format!("MergeMods/{name}"))?;
+            let to = self.target(&format!("MergeMods/{}", clean(name)));
+            let placement = Placement {
+                by: by.unwrap_or("merges").to_owned(),
+                placed: Placed {
+                    file: file.to_owned(),
+                    to,
+                },
+                when: when.clone(),
+            };
+            // Several alternates may merge one file.
+            match self.merges.iter_mut().find(|(known, _)| known == file) {
+                Some((_, known)) => *known = or(std::mem::take(known), when.clone()),
+                None => self.merges.push((file.to_owned(), when.clone())),
+            }
+            self.base.push(placement);
         }
         Ok(())
     }
@@ -711,8 +771,8 @@ impl<'a> Reader<'a> {
                 }
             }
             "OP_APPLY_MERGEMODS" => {
-                let merges = list(get("MergeFiles"));
-                self.merge_note(&merges, Some(alternate.name()));
+                let files = list(get("MergeFiles"));
+                self.merge_files(&files, &alternate.picked, Some(&alternate.id))?;
             }
             other => self.out.notes.push(format!(
                 "{:?} does {other}, which umodm does not know: left out",
@@ -804,21 +864,9 @@ impl<'a> Reader<'a> {
         }
     }
 
-    fn merge_note(&mut self, merges: &[&str], by: Option<&str>) {
-        if !merges.is_empty() {
-            self.out.notes.push(format!(
-                "{}{} changes objects inside the game's own packages, which only ME3Tweaks Mod \
-                 Manager does: that part of the mod is missing",
-                by.map(|by| format!("{by:?}: ")).unwrap_or_default(),
-                merges.join(", ")
-            ));
-        }
-    }
-
     /// Names what only Mod Manager does.
     fn unsupported(&mut self) {
         let ini = self.ini;
-        self.merge_note(&ini.list("BASEGAME", "mergemods"), None);
         for header in ini.headers() {
             let known = [
                 "ModManager",
@@ -834,29 +882,9 @@ impl<'a> Reader<'a> {
                 ));
             }
         }
-        let mut merged: Vec<&str> = self
-            .base
-            .iter()
-            .chain(&self.changes)
-            .map(|placement| file_name(&placement.placed.to))
-            .filter(|name| {
-                name.rsplit_once('.')
-                    .is_some_and(|(_, end)| MERGED.iter().any(|m| end.eq_ignore_ascii_case(m)))
-            })
-            .collect();
-        merged.sort_unstable();
-        merged.dedup();
-        if !merged.is_empty() {
-            let note = format!(
-                "ME3Tweaks Mod Manager merges {} with other mods' once installed; umodm does not, \
-                 so the game does not see it",
-                merged.join(", ")
-            );
-            self.out.notes.push(note);
-        }
     }
 
-    fn finish(mut self, read: &Bytes<'_>) -> Result<Mod, String> {
+    fn finish(mut self, read: &Bytes<'_>, starts: &Starts<'_>) -> Result<Mod, String> {
         let mut placements = self.changes;
         placements.append(&mut self.base);
         placements.retain(|placement| !placement.when.is_empty());
@@ -868,6 +896,29 @@ impl<'a> Reader<'a> {
         }
         let files: Vec<Placed> = placements.iter().map(|p| p.placed.clone()).collect();
         priorities(&files, read, &mut self.out.metadata)?;
+
+        let made_for = self.ini.get("ModManager", "cmmver");
+        let made_for = made_for.and_then(|version| version.trim().parse::<f32>().ok());
+        let installed: Vec<Installed> = placements
+            .iter()
+            .map(|p| Installed {
+                placed: p.placed.clone(),
+                when: p.when.clone(),
+            })
+            .collect();
+        let mut merges = Merges {
+            game: self.game,
+            installed: &installed,
+            values: &self.values,
+            any_name: made_for.is_some_and(|version| version >= 9.2),
+            read,
+            out: Vec::new(),
+            notes: Vec::new(),
+        };
+        merges.merge_files(&self.merges, starts);
+        merges.in_folders();
+        self.out.merges = merges.out;
+        self.out.notes.append(&mut merges.notes);
 
         let version = self.ini.get("ModInfo", "modver").filter(|version| {
             let mut parts = version.split('.');
@@ -889,7 +940,6 @@ impl<'a> Reader<'a> {
                 });
             }
         }
-        self.out.notes.push(loader_note(self.game));
 
         if self.out.choices.is_empty() && placements.iter().all(|p| p.when == always()) {
             let mut seen = BTreeSet::new();
@@ -980,25 +1030,13 @@ fn priorities(
     Ok(())
 }
 
-fn loader_note(game: Game) -> String {
-    let (plugins, folder) = match game {
-        Game::Le1 => ("AutoTOC and Autoload Enabler plugins", "ME1"),
-        Game::Le2 => ("AutoTOC plugin", "ME2"),
-        Game::Le3 => ("AutoTOC plugin", "ME3"),
-    };
-    format!(
-        "the game finds its files through LE Bink Proxy and the {plugins} in \
-         Game/{folder}/Binaries/Win64, which umodm does not install: ME3Tweaks Mod Manager does"
-    )
-}
-
 /// The game path of the DLC folder `dlc`, or of a path in it.
 fn dlc_folder(game: Game, dlc: &str) -> String {
     format!("game:{}/BioGame/DLC/{dlc}", game.folder())
 }
 
 /// The DLC folder a game path lies in, and its path there.
-fn in_dlc(to: &str) -> Option<(&str, &str)> {
+pub fn in_dlc(to: &str) -> Option<(&str, &str)> {
     let (_, rest) = to.split_once("/BioGame/DLC/")?;
     rest.split_once('/')
 }
@@ -1020,7 +1058,7 @@ fn name_of(alternate: &Struct) -> &str {
     alternate.get("FriendlyName").unwrap_or("an alternate")
 }
 
-fn file_name(path: &str) -> &str {
+pub fn file_name(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
@@ -1054,21 +1092,65 @@ fn slug(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
+
     use super::*;
 
     /// A `Mount.dlc` of the third game.
     const MOUNT: &[u8] = &[1, 0, 0, 0, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x88, 0x13];
 
+    /// Reads files whole, the start of one of `contents` too.
+    fn compile(paths: &[String], read: &Bytes<'_>) -> Result<Option<Mod>, String> {
+        let starts = Starts {
+            sizes: &|_| 0,
+            read: &|_| None,
+            wanted: RefCell::default(),
+        };
+        super::compile(paths, read, &starts)
+    }
+
     /// Compiles a mod of `ini` and `files`, each `Mount.dlc` being [`MOUNT`].
     fn read(ini: &str, files: &[&str]) -> Result<Mod, String> {
+        let files: Vec<_> = files.iter().map(|&file| (file, &b""[..])).collect();
+        holding(ini, &files)
+    }
+
+    /// The same, each file with its bytes.
+    fn holding(ini: &str, files: &[(&str, &[u8])]) -> Result<Mod, String> {
         let mut paths = vec!["moddesc.ini".to_owned()];
-        paths.extend(files.iter().map(|file| (*file).to_owned()));
+        paths.extend(files.iter().map(|(file, _)| (*file).to_owned()));
         let ini = format!("[ModInfo]\ngame=LE3\nmodname=M\n{ini}");
+        let known = |path: &str| files.iter().find(|(file, _)| *file == path);
         let bytes = |path: &str| match path {
             "moddesc.ini" => Some(ini.as_bytes()),
-            path => is_mount(file_name(path)).then_some(MOUNT),
+            path if mount::mounted(path).is_some() => Some(MOUNT),
+            path => known(path).map(|&(_, bytes)| bytes),
         };
-        compile(&paths, &bytes).map(Option::unwrap)
+        let starts = Starts {
+            sizes: &|path| known(path).map_or(0, |(_, bytes)| bytes.len() as u64),
+            read: &|path| known(path).map(|&(_, bytes)| bytes),
+            wanted: RefCell::default(),
+        };
+        super::compile(&paths, &bytes, &starts).map(Option::unwrap)
+    }
+
+    /// A merge file's start, up to its manifest's end.
+    fn merge_file(manifest: &str) -> Vec<u8> {
+        let mut out = b"M3MM\x01".to_vec();
+        out.extend((manifest.len() as i32 + 1).to_le_bytes());
+        out.extend(manifest.as_bytes());
+        out.push(0);
+        out
+    }
+
+    /// `<target> <records> <members>` of each merge, `?` for an optional one.
+    fn merged(m: &Mod) -> Vec<String> {
+        let line = |merge: &Merge| {
+            let optional = if merge.optional { "?" } else { "" };
+            let (records, members) = (merge.records.join("+"), merge.members.join("+"));
+            format!("{}{optional} {records} {members}", &merge.target[22..])
+        };
+        m.merges.iter().map(line).collect()
     }
 
     /// `<file> -> <path in the game's folder>` of each option, by its id.
@@ -1091,7 +1173,12 @@ mod tests {
              altdlc=(Condition=COND_SPECIFIC_DLC_SETUP,ConditionalDLC=+DLC_MOD_X;-DLC_MOD_Y,\
              FriendlyName=three,ModOperation=OP_ADD_FOLDERFILES_TO_CUSTOMDLC,ModAltDLC=alt,\
              ModDestDLC=DLC_MOD_A)\n",
-            &["src/Mount.dlc", "src/a.pcc", "src/b.pcc", "alt/a1.pcc"],
+            &[
+                "src/CookedPCConsole/Mount.dlc",
+                "src/a.pcc",
+                "src/b.pcc",
+                "alt/a1.pcc",
+            ],
         )
         .unwrap();
         assert_eq!(
@@ -1101,13 +1188,125 @@ mod tests {
                 "three: alt/a1.pcc -> BioGame/DLC/DLC_MOD_A/a1.pcc",
                 "dlc: src/a.pcc -> BioGame/DLC/DLC_MOD_A/a.pcc",
                 "dlc-2: src/b.pcc -> BioGame/DLC/DLC_MOD_A/b.pcc",
-                "dlc-3: src/Mount.dlc -> BioGame/DLC/DLC_MOD_A/Mount.dlc",
+                "dlc-3: src/CookedPCConsole/Mount.dlc -> BioGame/DLC/DLC_MOD_A/CookedPCConsole/Mount.dlc",
             ]
         );
         let (x, y) = ("dlc/dlc_mod_x", "dlc/dlc_mod_y");
         assert_eq!(m.options[0].when, is(x, MISSING));
         assert_eq!(m.options[1].when, and(&is(x, PRESENT), &is(y, MISSING)));
         assert_eq!(m.options[3].when, and(&is(x, MISSING), &is(y, MISSING)));
+    }
+
+    #[test]
+    fn merge_files_change_packages_under_their_choice() {
+        let always_on = merge_file(
+            r#"{"game":"LE3","files":[{"filename":"SFXGame.pcc","changes":[
+                {"entryname":"B.C"},{"entryname":"A","addtoclassorreplace":
+                {"scriptfilenames":["F.uc"]}}]}]}"#,
+        );
+        let picked = merge_file(
+            r#"{"game":"LE3","files":[{"filename":"Startup_INT.pcc",
+                "applytoalllocalizations":true,"changes":[{"entryname":"T"}]}]}"#,
+        );
+        let other = merge_file(r#"{"game":"LE2","files":[]}"#);
+        let ini = "[BASEGAME]\nmergemods=a.m3m;c.m3m\n\
+                   altfiles=(Condition=COND_MANUAL,FriendlyName=More,\
+                   ModOperation=OP_APPLY_MERGEMODS,MergeFiles=b.m3m)\n";
+        let files = [
+            ("MergeMods/a.m3m", &*always_on),
+            ("MergeMods/b.m3m", &*picked),
+            ("MergeMods/c.m3m", &*other),
+        ];
+        let m = holding(ini, &files).unwrap();
+        let shown = merged(&m);
+        assert_eq!(shown.len(), 9);
+        assert_eq!(
+            shown[0],
+            "CookedPCConsole/SFXGame.pcc A.F+B.C MergeMods/a.m3m"
+        );
+        assert_eq!(m.merges[0].when, None);
+        assert_eq!(
+            shown[1],
+            "CookedPCConsole/Startup_DEU.pcc? T MergeMods/b.m3m"
+        );
+        assert_eq!(m.merges[1].when, Some(is("more", YES)));
+        assert_eq!(m.notes, ["c.m3m is left out: it is for Le2, another game"]);
+        assert!(m.options.iter().any(|option| {
+            option.files[0].to == "game:Game/ME3/MergeMods/b.m3m" && option.when == is("more", YES)
+        }));
+    }
+
+    #[test]
+    fn a_merge_file_is_read_up_to_its_manifest_s_end() {
+        let file = merge_file(&format!(
+            "{{\"game\":\"LE3\",\"files\":[]{}}}",
+            " ".repeat(70_000)
+        ));
+        let paths = ["moddesc.ini", "MergeMods/a.m3m"].map(str::to_owned);
+        let ini = b"[ModInfo]\ngame=LE3\nmodname=M\n[BASEGAME]\nmergemods=a.m3m\n";
+        let mut size = 0;
+        for next in [65_536, file.len(), 0] {
+            let starts = Starts {
+                sizes: &|_| file.len() as u64 + 9,
+                read: &|_| Some(&file[..size]),
+                wanted: RefCell::default(),
+            };
+            super::compile(&paths, &|_| Some(&ini[..]), &starts).unwrap();
+            let wanted = starts.wanted.take();
+            assert_eq!(wanted.first().map_or(0, |&(_, size)| size as usize), next);
+            size = next;
+        }
+    }
+
+    #[test]
+    fn a_dlc_s_files_merge_while_they_are_the_ones_installed() {
+        let delta = b"[BioUI.ini SFXGame.X]\n+a=b\n";
+        let textures = br#"{"game":"LE3","textures":[
+            {"sourcepackage":"TO_A.pcc","textureifp":"A.B"},]}"#;
+        let outfits = br#"{"game":"LE3","outfits":[
+            {"henchname":"Liara","henchpackage":"BioH_Liara_9"}]}"#;
+        let ini = "[ModManager]\ncmmver=9.0\n[CUSTOMDLC]\nsourcedirs=src\ndestdirs=DLC_MOD_A\n\
+                   altfiles=((Condition=COND_MANUAL,FriendlyName=Other,ModOperation=OP_SUBSTITUTE,\
+                   ModFile=src/CookedPCConsole/ConfigDelta-1.m3cd,AltFile=alt.m3cd),\
+                   (Condition=COND_MANUAL,FriendlyName=Suit,ModOperation=OP_INSTALL,\
+                   ModFile=src/CookedPCConsole/BioH_Liara_9.pcc,AltFile=suit.pcc))\n";
+        let files: [(&str, &[u8]); 10] = [
+            ("alt.m3cd", delta),
+            ("suit.pcc", b""),
+            ("src/CookedPCConsole/Mount.dlc", b""),
+            ("src/CookedPCConsole/ConfigDelta-1.m3cd", delta),
+            ("src/CookedPCConsole/SFXHenchImages_DLC_MOD_A.pcc", b""),
+            ("src/CookedPCConsole/SquadmateMergeInfo.sqm", outfits),
+            ("src/CookedPCConsole/TO_A.pcc", b""),
+            ("src/CookedPCConsole/TextureOverride-1.m3to", textures),
+            // Of any name only from Mod Manager 9.2 on, and of another game.
+            ("src/CookedPCConsole/Other.sqm", outfits),
+            ("src/CookedPCConsole/PlotManagerUpdate.pmu", b""),
+        ];
+        let m = holding(ini, &files).unwrap();
+        let mut shown = merged(&m);
+        assert!(m.notes.is_empty(), "{:?}", m.notes);
+        let own =
+            "DLC/DLC_MOD_A/CookedPCConsole/Default_DLC_MOD_A.bin DLC_MOD_A/ConfigDelta-1.m3cd";
+        let picked = |value| Some(is("other", value));
+        assert_eq!(shown[0], format!("{own} alt.m3cd"));
+        assert_eq!(m.merges[0].when, picked(YES));
+        assert_eq!(
+            shown[1],
+            format!("{own} src/CookedPCConsole/ConfigDelta-1.m3cd")
+        );
+        assert_eq!(m.merges[1].when, picked(NO));
+        assert_eq!(
+            shown.pop().unwrap(),
+            "DLC/DLC_MOD_A/CombinedTextureOverrides.btp DLC_MOD_A/TextureOverride-1.m3to \
+             src/CookedPCConsole/TextureOverride-1.m3to+src/CookedPCConsole/TO_A.pcc"
+        );
+        // The mount, eight languages, the streams, conditions and settings.
+        assert_eq!(shown.len(), 2 + 12);
+        assert!(shown[2..].iter().all(|line| {
+            line.starts_with("DLC/DLC_MOD_M3_MERGE/") && line.ends_with("SquadmateMergeInfo.sqm")
+        }));
+        assert_eq!(m.merges[2].when, Some(is("suit", YES)));
     }
 
     #[test]
@@ -1119,7 +1318,7 @@ mod tests {
              (Condition=COND_MANUAL,FriendlyName=Extra,OptionKey=extra,ModOperation=OP_NOTHING,\
              DependsOnKeys=+core,DependsOnMetAction=ACTION_ALLOW_SELECT_CHECKED,\
              DependsOnNotMetAction=ACTION_DISALLOW_SELECT))",
-            &["DLC_MOD_A/Mount.dlc"],
+            &["DLC_MOD_A/CookedPCConsole/Mount.dlc"],
         )
         .unwrap();
         assert_eq!(m.choices[0].default.as_deref(), Some(YES));
@@ -1156,7 +1355,7 @@ mod tests {
             "requireddlc=DLC_MOD_EGM[minversion=0.99,optionkey=[option=A,uistring='a']];\
              DLC_HEN_PR;?DLC_MOD_P;?DLC_MOD_Q\n[CUSTOMDLC]\nsourcedirs=DLC_MOD_A\n\
              outdatedcustomdlc=DLC_MOD_A;DLC_MOD_Old\n[TEXTUREMODS]\nfiles=x.mem\n",
-            &["DLC_MOD_A/Mount.dlc"],
+            &["DLC_MOD_A/CookedPCConsole/Mount.dlc"],
         )
         .unwrap();
         assert_eq!(m.depends, ["DLC_MOD_EGM@>=0.99"]);
@@ -1186,7 +1385,7 @@ mod tests {
             (
                 "[BASEGAME]\nmergemods=a.m3m",
                 &[][..],
-                "a.m3m changes objects",
+                "names MergeMods/a.m3m",
             ),
             (
                 "[CUSTOMDLC]\nsourcedirs=DLC_MOD_A",
@@ -1206,7 +1405,7 @@ mod tests {
         let paths = |list: &[&str]| -> Vec<String> { list.iter().map(|p| p.to_string()).collect() };
         // The original trilogy's DLC, and what is no Mass Effect mod.
         let old = |_: &str| Some(&[0u8, 0, 0, 0][..]);
-        let error = compile(&paths(&["DLC_MOD_B/Mount.dlc"]), &old).unwrap_err();
+        let error = compile(&paths(&["DLC_MOD_B/CookedPC/Mount.dlc"]), &old).unwrap_err();
         assert!(error.contains("the original Mass Effect 2"), "{error}");
         let old = paths(&["DLC_MOD_C/AutoLoad.ini", "DLC_MOD_C/CookedPC/a.sfm"]);
         let error = compile(&old, &none).unwrap_err();

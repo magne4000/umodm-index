@@ -11,7 +11,7 @@ status = "refused"
 reason = "two mods ship DLC_MOD_Early"
 
 [[expect.conflict]]
-target = "game:Game/ME3/BioGame/DLC/DLC_MOD_Early/Mount.dlc"
+target = "game:Game/ME3/BioGame/DLC/DLC_MOD_Early/CookedPCConsole/Mount.dlc"
 plane = "le3_dlc"
 resolution = "error"
 contenders = ["early", "early_beta"]

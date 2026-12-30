@@ -154,23 +154,53 @@ pub fn manifest(bytes: &[u8]) -> Result<String, String> {
     start(&mut Reader::new(bytes, 0)).map(|(_, manifest)| manifest)
 }
 
+/// How much of a merge file its manifest ends in, by its first bytes; none
+/// when they are too few to tell. One that is no merge file needs no more.
+pub fn start_size(bytes: &[u8]) -> Option<u64> {
+    let int = |at: usize| {
+        let bytes = bytes.get(at..at + 4)?;
+        Some(i32::from_le_bytes(bytes.try_into().ok()?))
+    };
+    int(9)?;
+    Some(match bytes[4] {
+        // Text of one byte a letter, or of two.
+        1 => {
+            9 + int(5).map_or(0, |size| {
+                if size < 0 {
+                    -2 * i64::from(size)
+                } else {
+                    size.into()
+                }
+            })
+        }
+        2 => 13 + i64::from(int(9)?),
+        _ => 0,
+    } as u64)
+}
+
+/// What a manifest changes: the game, and its packages.
+pub fn files(manifest: &str) -> Result<(Game, Vec<File>), String> {
+    let manifest: Manifest = serde_json::from_str(manifest.trim_start_matches('\u{feff}'))
+        .map_err(|error| format!("its manifest: {error}"))?;
+    let game = match &manifest.game {
+        Value::String(game) => Game::parse(game),
+        Value::Number(game) => match game.as_i64() {
+            Some(4) => Some(Game::Le1),
+            Some(5) => Some(Game::Le2),
+            Some(6) => Some(Game::Le3),
+            _ => None,
+        },
+        _ => None,
+    };
+    let game = game.ok_or_else(|| format!("it is for the game {}", manifest.game))?;
+    Ok((game, manifest.files))
+}
+
 impl<'a> Merge<'a> {
     pub fn read(bytes: &'a [u8]) -> Result<Self, String> {
         let mut r = Reader::new(bytes, 0);
         let (version, manifest) = start(&mut r)?;
-        let manifest: Manifest = serde_json::from_str(manifest.trim_start_matches('\u{feff}'))
-            .map_err(|error| format!("its manifest: {error}"))?;
-        let game = match &manifest.game {
-            Value::String(game) => Game::parse(game),
-            Value::Number(game) => match game.as_i64() {
-                Some(4) => Some(Game::Le1),
-                Some(5) => Some(Game::Le2),
-                Some(6) => Some(Game::Le3),
-                _ => None,
-            },
-            _ => None,
-        };
-        let game = game.ok_or_else(|| format!("it is for the game {}", manifest.game))?;
+        let (game, files) = files(&manifest)?;
         let mut assets = HashMap::new();
         for _ in 0..r.count()? {
             if r.take(4)? != b"MMV1" {
@@ -192,7 +222,7 @@ impl<'a> Merge<'a> {
         }
         Ok(Self {
             game,
-            files: manifest.files,
+            files,
             assets,
         })
     }
@@ -258,6 +288,27 @@ impl<'a> Merge<'a> {
 }
 
 impl File {
+    /// The packages these changes are for, and whether the game may lack
+    /// them, as it does for the languages that are not installed.
+    pub fn targets(&self, game: Game) -> Vec<(String, bool)> {
+        const FIRST: [&str; 13] = [
+            "INT", "ES", "DE", "RA", "FR", "IT", "PLPC", "JA", "GE", "RU", "FE", "IE", "PL",
+        ];
+        const OTHERS: [&str; 8] = ["INT", "ESN", "DEU", "RUS", "FRA", "ITA", "POL", "JPN"];
+        let languages: &[&str] = if game == Game::Le1 { &FIRST } else { &OTHERS };
+        let name = &self.filename;
+        let (stem, end) = name.rsplit_once('.').unwrap_or((name, "pcc"));
+        let before = stem.rsplit_once('_').map(|(before, _)| before);
+        let localized = before.filter(|_| self.all_languages && self.is_for(name));
+        let Some(before) = localized else {
+            return vec![(name.clone(), false)];
+        };
+        let all = languages
+            .iter()
+            .map(|language| (format!("{before}_{language}.{end}"), true));
+        all.collect()
+    }
+
     /// Whether these changes are for the package `file`, `SFXGame.pcc` for
     /// one.
     pub fn is_for(&self, file: &str) -> bool {

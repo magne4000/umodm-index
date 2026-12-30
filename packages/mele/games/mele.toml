@@ -8,8 +8,11 @@ schema = 1
 # profile orders them, and undo puts the shipped file back.
 # https://github.com/ME3Tweaks/LegendaryExplorer/tree/Beta/LegendaryExplorer/LegendaryExplorerCore/GameFilesystem
 #
-# Many mods also change objects inside the game's packages (merge mods). No
-# code here does that yet: the format names them as missing.
+# Many mods also change objects inside the game's own files, or bring lines for
+# them: merge files (.m3m), and what ME3Tweaks Mod Manager reads in a DLC folder
+# (.m3cd, .m3da, .m3gs, .m3to, .pmu, .sqm, .emm). The package's transform applies
+# them all, in the order the DLC folders mount: the last wins.
+# https://github.com/ME3Tweaks/ME3TweaksModManager/tree/staticfiles/documentation
 
 [game]
 id = "mele"
@@ -42,7 +45,14 @@ order = "metadata"
 carrier = "metadata:Game/ME1/BioGame/DLC/DLC_*/AutoLoad.ini#MountPriority"
 write = false
 semantics = "mount_priority_ascending"
+# A folder's settings, and its textures that take the place of the game's, are
+# changed right in it. Its textures' file is made from all of its lists.
+transform = "mele/merge"
+transform_inputs = ["game:Game/ME1/BioGame/DLC/*/CookedPCConsole/*.m3to"]
 
+# What a merge points at lies in the packages the game always has loaded, in
+# this order. The merge files themselves lie where no game looks, and stay in
+# the library.
 [[plane]]
 id = "le1_game"
 substance = "binary"
@@ -52,6 +62,19 @@ order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
+route = [{ glob = "MergeMods/**", as = "skip" }, { glob = "**", as = "link" }]
+record_collision = "override"
+transform = "mele/merge"
+transform_inputs = [
+  "game:Game/ME1/BioGame/CookedPCConsole/Core.pcc",
+  "game:Game/ME1/BioGame/CookedPCConsole/Engine.pcc",
+  "game:Game/ME1/BioGame/CookedPCConsole/GFxUI.pcc",
+  "game:Game/ME1/BioGame/CookedPCConsole/PlotManagerMap.pcc",
+  "game:Game/ME1/BioGame/CookedPCConsole/SFXOnlineFoundation.pcc",
+  "game:Game/ME1/BioGame/CookedPCConsole/SFXGame.pcc",
+  "game:Game/ME1/BioGame/CookedPCConsole/SFXStrategicAI.pcc",
+  "game:Game/ME1/BioGame/CookedPCConsole/SFXGameContent_Powers.pcc",
+]
 
 [[plane]]
 id = "le2_dlc"
@@ -59,9 +82,40 @@ substance = "content"
 root = "game:Game/ME2/BioGame/DLC"
 collision = "error"
 order = "metadata"
-carrier = "metadata:Game/ME2/BioGame/DLC/DLC_*/Mount.dlc#MountPriority"
+carrier = "metadata:Game/ME2/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority"
 write = false
 semantics = "mount_priority_ascending"
+transform = "mele/merge"
+transform_inputs = ["game:Game/ME2/BioGame/DLC/*/CookedPCConsole/*.m3to"]
+
+# The folder Mod Manager makes for the squad's outfits and the messages of the
+# private terminal: its files come from every mod's (.sqm, .emm) together, and
+# from the one the game would load otherwise. Its Mount.dlc says which that is.
+[[plane]]
+id = "le2_merge"
+substance = "content"
+root = "game:Game/ME2/BioGame/DLC/DLC_MOD_M3_MERGE"
+collision = "accumulate"
+transform = "mele/merge"
+transform_inputs = [
+  "game:Game/ME2/BioGame/CookedPCConsole/Core.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/Engine.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/GFxUI.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/WwiseAudio.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/SFXOnlineFoundation.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/PlotManagerMap.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/SFXGame.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/BioP_Global.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/BioP_EndGm_StuntHench.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/{name}",
+  "game:Game/ME2/BioGame/DLC/*/CookedPCConsole/BioP_Global.pcc",
+  "game:Game/ME2/BioGame/DLC/*/CookedPCConsole/BioP_EndGm_StuntHench.pcc",
+  "game:Game/ME2/BioGame/DLC/*/CookedPCConsole/{name}",
+  "game:Game/ME2/BioGame/DLC/*/CookedPCConsole/Mount.dlc",
+  "game:Game/ME2/BioGame/DLC/*/CookedPCConsole/*.sqm",
+  "game:Game/ME2/BioGame/DLC/*/CookedPCConsole/*.emm",
+  "game:Game/ME2/ME3TweaksCore/*",
+]
 
 [[plane]]
 id = "le2_game"
@@ -72,6 +126,19 @@ order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
+route = [{ glob = "MergeMods/**", as = "skip" }, { glob = "**", as = "link" }]
+record_collision = "override"
+transform = "mele/merge"
+transform_inputs = [
+  "game:Game/ME2/BioGame/CookedPCConsole/Core.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/Engine.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/GFxUI.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/WwiseAudio.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/SFXOnlineFoundation.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/PlotManagerMap.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/SFXGame.pcc",
+  "game:Game/ME2/BioGame/CookedPCConsole/Startup_INT.pcc",
+]
 
 [[plane]]
 id = "le3_dlc"
@@ -79,9 +146,24 @@ substance = "content"
 root = "game:Game/ME3/BioGame/DLC"
 collision = "error"
 order = "metadata"
-carrier = "metadata:Game/ME3/BioGame/DLC/DLC_*/Mount.dlc#MountPriority"
+carrier = "metadata:Game/ME3/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority"
 write = false
 semantics = "mount_priority_ascending"
+transform = "mele/merge"
+transform_inputs = ["game:Game/ME3/BioGame/DLC/*/CookedPCConsole/*.m3to"]
+
+[[plane]]
+id = "le3_merge"
+substance = "content"
+root = "game:Game/ME3/BioGame/DLC/DLC_MOD_M3_MERGE"
+collision = "accumulate"
+transform = "mele/merge"
+transform_inputs = [
+  "game:Game/ME3/BioGame/CookedPCConsole/BioP_Global.pcc",
+  "game:Game/ME3/BioGame/DLC/*/CookedPCConsole/BioP_Global.pcc",
+  "game:Game/ME3/BioGame/DLC/*/CookedPCConsole/Mount.dlc",
+  "game:Game/ME3/BioGame/DLC/*/CookedPCConsole/*.sqm",
+]
 
 [[plane]]
 id = "le3_game"
@@ -92,6 +174,167 @@ order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
+route = [{ glob = "MergeMods/**", as = "skip" }, { glob = "**", as = "link" }]
+record_collision = "override"
+transform = "mele/merge"
+transform_inputs = [
+  "game:Game/ME3/BioGame/CookedPCConsole/Core.pcc",
+  "game:Game/ME3/BioGame/CookedPCConsole/Engine.pcc",
+  "game:Game/ME3/BioGame/CookedPCConsole/GameFramework.pcc",
+  "game:Game/ME3/BioGame/CookedPCConsole/GFxUI.pcc",
+  "game:Game/ME3/BioGame/CookedPCConsole/WwiseAudio.pcc",
+  "game:Game/ME3/BioGame/CookedPCConsole/SFXOnlineFoundation.pcc",
+  "game:Game/ME3/BioGame/CookedPCConsole/SFXGame.pcc",
+]
+
+# The games read no loose or changed file on their own: LE Bink Proxy, in the
+# place of the video library, turns off the check and loads the plugins of ASI/;
+# AutoTOC then tells the game each file that is there. Mod Manager installs both
+# with every mod. The proxy's authors keep it in their repository, with no
+# release; the library it passes calls on to is their own newer one.
+# https://github.com/ME3Tweaks/ME3TweaksCore/blob/785da007c3526e616c21f7ba3519b742ed8a9064/ME3TweaksCore/Targets/Bink.cs
+[[hook]]
+id = "le1_bink_proxy"
+name = "LE Bink Proxy (ME1)"
+kind = "asi_loader"
+class = "managed"
+files = ["Game/ME1/Binaries/Win64/bink2w64.dll", "Game/ME1/Binaries/Win64/bink2w64_original.dll"]
+writes = ["Game/ME1/Binaries/Win64/Logs/bink2w64_proxy.log"]
+needed_by = ["Game/ME1/BioGame/**"]
+[hook.fetch]
+source = "github"
+project = "ME3Tweaks/ME3TweaksCore"
+commit = { id = "785da007c3526e616c21f7ba3519b742ed8a9064", version = "2.0.0.14" }
+folder = "ME3TweaksCore/GameFilesystem/Bink/64"
+at = "Game/ME1/Binaries/Win64"
+names = { "bink2w64_enhanced.dll" = "bink2w64_original.dll" }
+
+[[hook]]
+id = "le2_bink_proxy"
+name = "LE Bink Proxy (ME2)"
+kind = "asi_loader"
+class = "managed"
+files = ["Game/ME2/Binaries/Win64/bink2w64.dll", "Game/ME2/Binaries/Win64/bink2w64_original.dll"]
+writes = ["Game/ME2/Binaries/Win64/Logs/bink2w64_proxy.log"]
+needed_by = ["Game/ME2/BioGame/**"]
+[hook.fetch]
+source = "github"
+project = "ME3Tweaks/ME3TweaksCore"
+commit = { id = "785da007c3526e616c21f7ba3519b742ed8a9064", version = "2.0.0.14" }
+folder = "ME3TweaksCore/GameFilesystem/Bink/64"
+at = "Game/ME2/Binaries/Win64"
+names = { "bink2w64_enhanced.dll" = "bink2w64_original.dll" }
+
+[[hook]]
+id = "le3_bink_proxy"
+name = "LE Bink Proxy (ME3)"
+kind = "asi_loader"
+class = "managed"
+files = ["Game/ME3/Binaries/Win64/bink2w64.dll", "Game/ME3/Binaries/Win64/bink2w64_original.dll"]
+writes = ["Game/ME3/Binaries/Win64/Logs/bink2w64_proxy.log"]
+needed_by = ["Game/ME3/BioGame/**"]
+[hook.fetch]
+source = "github"
+project = "ME3Tweaks/ME3TweaksCore"
+commit = { id = "785da007c3526e616c21f7ba3519b742ed8a9064", version = "2.0.0.14" }
+folder = "ME3TweaksCore/GameFilesystem/Bink/64"
+at = "Game/ME3/Binaries/Win64"
+names = { "bink2w64_enhanced.dll" = "bink2w64_original.dll" }
+
+[[hook]]
+id = "le1_autotoc"
+name = "AutoTOC (ME1)"
+kind = "asi_plugin"
+class = "managed"
+files = ["Game/ME1/Binaries/Win64/ASI/AutoTOC_LE-v*.asi"]
+needed_by = ["Game/ME1/BioGame/**"]
+fetch = { source = "github", project = "ME3Tweaks/AutoTOC-asi", file = "AutoTOC_LE-v*.asi", at = "Game/ME1/Binaries/Win64/ASI" }
+
+[[hook]]
+id = "le2_autotoc"
+name = "AutoTOC (ME2)"
+kind = "asi_plugin"
+class = "managed"
+files = ["Game/ME2/Binaries/Win64/ASI/AutoTOC_LE-v*.asi"]
+needed_by = ["Game/ME2/BioGame/**"]
+fetch = { source = "github", project = "ME3Tweaks/AutoTOC-asi", file = "AutoTOC_LE-v*.asi", at = "Game/ME2/Binaries/Win64/ASI" }
+
+[[hook]]
+id = "le3_autotoc"
+name = "AutoTOC (ME3)"
+kind = "asi_plugin"
+class = "managed"
+files = ["Game/ME3/Binaries/Win64/ASI/AutoTOC_LE-v*.asi"]
+needed_by = ["Game/ME3/BioGame/**"]
+fetch = { source = "github", project = "ME3Tweaks/AutoTOC-asi", file = "AutoTOC_LE-v*.asi", at = "Game/ME3/Binaries/Win64/ASI" }
+
+# The first game lost its DLC system: this plugin mounts the folders.
+[[hook]]
+id = "le1_autoload_enabler"
+name = "LE1 Autoload Enabler"
+kind = "asi_plugin"
+class = "managed"
+files = ["Game/ME1/Binaries/Win64/ASI/LE1AutoloadEnabler-v*.asi"]
+needed_by = ["Game/ME1/BioGame/DLC/**"]
+fetch = { source = "github", project = "ME3Tweaks/LExASIs", file = "LE1AutoloadEnabler-v*.asi", at = "Game/ME1/Binaries/Win64/ASI" }
+writes = ["Game/ME1/Binaries/Win64/Logs/AutoloadEnabler.log"]
+
+# Each reads the CombinedTextureOverrides.btp of a DLC folder, made from its
+# .m3to lists, or shipped ready.
+[[hook]]
+id = "le1_texture_override"
+name = "LE1 Texture Override"
+kind = "asi_plugin"
+class = "managed"
+files = ["Game/ME1/Binaries/Win64/ASI/LE1TextureOverride-v*.asi"]
+needed_by = ["Game/ME1/BioGame/DLC/*/*.btp"]
+fetch = { source = "github", project = "ME3Tweaks/LExASIs", file = "LE1TextureOverride-v*.asi", at = "Game/ME1/Binaries/Win64/ASI" }
+writes = ["Game/ME1/Binaries/Win64/Logs/TextureOverride.log"]
+
+[[hook]]
+id = "le2_texture_override"
+name = "LE2 Texture Override"
+kind = "asi_plugin"
+class = "managed"
+files = ["Game/ME2/Binaries/Win64/ASI/LE2TextureOverride-v*.asi"]
+needed_by = ["Game/ME2/BioGame/DLC/*/*.btp"]
+fetch = { source = "github", project = "ME3Tweaks/LExASIs", file = "LE2TextureOverride-v*.asi", at = "Game/ME2/Binaries/Win64/ASI" }
+writes = ["Game/ME2/Binaries/Win64/Logs/TextureOverride.log"]
+
+[[hook]]
+id = "le3_texture_override"
+name = "LE3 Texture Override"
+kind = "asi_plugin"
+class = "managed"
+files = ["Game/ME3/Binaries/Win64/ASI/LE3TextureOverride-v*.asi"]
+needed_by = ["Game/ME3/BioGame/DLC/*/*.btp"]
+fetch = { source = "github", project = "ME3Tweaks/LExASIs", file = "LE3TextureOverride-v*.asi", at = "Game/ME3/Binaries/Win64/ASI" }
+writes = ["Game/ME3/Binaries/Win64/Logs/TextureOverride.log"]
+
+# Three files of Mod Manager's own that go into the folder it makes: the
+# sequences one message of the terminal needs, the squad's menu with room for
+# more outfits, and the package for their conditions. No game reads them there.
+[[hook]]
+id = "le2_merge_files"
+name = "ME3Tweaks' templates for squad outfits and messages"
+kind = "merge_templates"
+class = "managed"
+files = [
+  "Game/ME2/ME3TweaksCore/103Message_Templates_LE2.pcc",
+  "Game/ME2/ME3TweaksCore/Startup_DLC_MOD_M3_MERGE.pcc",
+  "Game/ME2/ME3TweaksCore/TeamSelect.swf",
+]
+needed_by = ["Game/ME2/BioGame/DLC/DLC_MOD_M3_MERGE/**"]
+[hook.fetch]
+source = "github"
+project = "ME3Tweaks/ME3TweaksCore"
+commit = { id = "785da007c3526e616c21f7ba3519b742ed8a9064", version = "2.0.0.14" }
+folder = "ME3TweaksCore/ME3Tweaks/M3Merge"
+at = "Game/ME2/ME3TweaksCore"
+[hook.fetch.names]
+"Game2Email/LE2/103Message_Templates_LE2.pcc" = "103Message_Templates_LE2.pcc"
+"Startup/LE2/Startup_DLC_MOD_M3_MERGE.pcc" = "Startup_DLC_MOD_M3_MERGE.pcc"
+"Squadmate/LE2/TeamSelect.swf" = "TeamSelect.swf"
 
 # The format gives every file its game path, so the rule places none.
 [[install]]

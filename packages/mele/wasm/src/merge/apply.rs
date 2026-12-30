@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use super::m3m::{AssetUpdate, Change, Merge, PropertyUpdate, SequenceSkip};
-use super::package::{Name, Package};
+use super::package::{FLAG_PUBLIC, Name, Package};
 use super::port::Port;
 use super::props::{self, Tag, Value};
 use super::script::{self, Compiler};
@@ -61,6 +61,40 @@ impl Target {
         Ok(())
     }
 
+    /// Puts conditions of a plot in `holder`, the class that holds the
+    /// others, each a function named `F` and its number.
+    pub fn plots(&mut self, holder: &str, functions: &[(String, String)]) -> Result<(), String> {
+        let class = self
+            .package
+            .find_export(holder)
+            .ok_or("it holds no conditions")?;
+        let known = self.package.children(class).into_iter();
+        let mut known = known.filter_map(|child| self.package.export(child));
+        let public = known.any(|known| known.flags & FLAG_PUBLIC != 0);
+        let mut compiler = self.compiler()?;
+        let mut new = Vec::new();
+        for (name, text) in functions {
+            match self.package.find_export(&format!("{holder}.{name}")) {
+                Some(known) => compiler
+                    .function(&mut self.package, known, text)
+                    .map_err(|error| format!("{name}: {error}"))?,
+                None => new.push((&**name, &**text)),
+            }
+        }
+        if !new.is_empty() {
+            let names: Vec<&str> = new.iter().map(|&(name, _)| name).collect();
+            compiler.members(&mut self.package, &self.below, class, new)?;
+            for name in names.into_iter().filter(|_| public) {
+                // As the others are.
+                if let Some(index) = self.package.find_export(&format!("{holder}.{name}")) {
+                    self.package.exports[index as usize - 1].flags |= FLAG_PUBLIC;
+                }
+            }
+        }
+        self.compiler = Some(compiler);
+        Ok(())
+    }
+
     fn change(
         &mut self,
         merge: &Merge<'_>,
@@ -89,11 +123,9 @@ impl Target {
         }
         if let Some(update) = &change.members {
             let mut compiler = self.compiler()?;
-            for (name, text) in merge.member_texts(update)? {
-                compiler
-                    .member(&mut self.package, &self.below, export, &text)
-                    .map_err(|error| format!("{name}: {error}"))?;
-            }
+            let texts = merge.member_texts(update)?;
+            let texts = texts.iter().map(|(name, text)| (&**name, &**text));
+            compiler.members(&mut self.package, &self.below, export, texts)?;
             self.compiler = Some(compiler);
             self.types.refresh(&self.package, export)?;
         }

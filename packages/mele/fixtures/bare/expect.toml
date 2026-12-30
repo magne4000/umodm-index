@@ -10,12 +10,8 @@ contract = "mele/moddesc"
 files = [
   { file = "DLC_MOD_One/AutoLoad.ini", to = "game:Game/ME1/BioGame/DLC/DLC_MOD_One/AutoLoad.ini" },
   { file = "DLC_MOD_One/CookedPCConsole/One.pcc", to = "game:Game/ME1/BioGame/DLC/DLC_MOD_One/CookedPCConsole/One.pcc" },
+  { file = "DLC_MOD_Two/CookedPCConsole/Mount.dlc", to = "game:Game/ME2/BioGame/DLC/DLC_MOD_Two/CookedPCConsole/Mount.dlc" },
   { file = "DLC_MOD_Two/CookedPCConsole/Two.pcc", to = "game:Game/ME2/BioGame/DLC/DLC_MOD_Two/CookedPCConsole/Two.pcc" },
-  { file = "DLC_MOD_Two/Mount.dlc", to = "game:Game/ME2/BioGame/DLC/DLC_MOD_Two/Mount.dlc" },
 ]
 provides = ["DLC_MOD_One", "DLC_MOD_Two"]
-notes = [
-  "the game finds its files through LE Bink Proxy and the AutoTOC and Autoload Enabler plugins in Game/ME1/Binaries/Win64, which umodm does not install: ME3Tweaks Mod Manager does",
-  "the game finds its files through LE Bink Proxy and the AutoTOC plugin in Game/ME2/Binaries/Win64, which umodm does not install: ME3Tweaks Mod Manager does",
-]
-metadata = { "DLC_MOD_One/AutoLoad.ini" = { MountPriority = 3310 }, "DLC_MOD_Two/Mount.dlc" = { MountPriority = 700 } }
+metadata = { "DLC_MOD_One/AutoLoad.ini" = { MountPriority = 3310 }, "DLC_MOD_Two/CookedPCConsole/Mount.dlc" = { MountPriority = 700 } }

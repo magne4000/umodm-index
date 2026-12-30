@@ -1,0 +1,51 @@
+schema = 1
+
+# A choice adds a list of changes to the settings of the mod's own folder: the
+# transform writes them into its BIOUI.ini.
+
+[profile]
+name = "settings-merge"
+mods = ["painted"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "painted:DLC_MOD_Painted/CookedPCConsole/Mount.dlc"
+target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/Mount.dlc"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "painted:DLC_MOD_Painted/CookedPCConsole/BIOUI.ini"
+target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/BIOUI.ini"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "painted:Blue.m3cd"
+target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/ConfigDelta-Blue.m3cd"
+
+[[expect.effect]]
+seq = 3
+kind = "merge_package"
+src = "painted"
+target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/BIOUI.ini"
+records = ["DLC_MOD_Painted/ConfigDelta-Blue.m3cd"]
+members = ["Blue.m3cd"]
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "le2_dlc"
+carrier = "metadata:Game/ME2/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority"
+write = false
+entries = ["DLC_MOD_Painted"]
+
+[[expect.file]]
+path = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/BIOUI.ini"
+text = "[SFXGame.MadeUp]\r\nColour=blue\r\nSize=1\r\n+Shape=round\r\n"

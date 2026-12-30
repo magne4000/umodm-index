@@ -102,6 +102,17 @@ interface transform {
     inputs: list<input>, params: string) -> result<list<u8>, string>;
 }
 
+/// Merges, repacks and compiles several effects of one target in one call:
+/// optional, for a transform whose target is slow to read or to write.
+interface transform-all {
+  use transform.{input};
+  /// `effects`: each effect as JSON (SPEC §7), in the plan's order. What each
+  /// gives is the next one's prior bytes; `prior` is the first one's. The
+  /// rest is as `transform`'s, each input given once.
+  apply: func(name: string, effects: list<string>, prior: option<list<u8>>,
+    inputs: list<input>, params: string) -> result<list<u8>, string>;
+}
+
 /// A patch op (SPEC §7).
 interface patch {
   /// What overlap detection compares.
@@ -119,5 +130,6 @@ world plugin {
   export order;
   export writer;
   export transform;
+  export transform-all;
   export patch;
 }
