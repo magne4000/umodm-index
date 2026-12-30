@@ -22,8 +22,16 @@ id = "louder_guns"
 name = "Louder Guns"
 files = ["9ba626afa44a3aa3.patch_1", "9ba626afa44a3aa3.patch_1.stream"]
 
-# Built against the same archive with the same first patch number.
+# Built against the same archive with the same first patch number, as nearly
+# every mod is.
 [[mod]]
 id = "quiet_hellpods"
 name = "Quiet Hellpods"
 files = ["9ba626afa44a3aa3.patch_0", "9ba626afa44a3aa3.patch_0.stream"]
+
+# A patch of the same archive and one of another: each archive has its own
+# numbers.
+[[mod]]
+id = "menu_music"
+name = "Menu Music"
+files = ["9ba626afa44a3aa3.patch_0", "2e24ba9dd702da5c.patch_0"]

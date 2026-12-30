@@ -1,0 +1,15 @@
+schema = 1
+
+# A modlet, with a copy of the game's own items.xml beside it. The game reads
+# that file under every mod's patches, so umodm leaves it out and says so.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Mods/MadeUp/Config/items.xml", to = "game:Mods/MadeUp/Config/items.xml" },
+  { file = "Mods/MadeUp/ModInfo.xml", to = "game:Mods/MadeUp/ModInfo.xml" },
+]
+notes = [
+  "not installed: Data/",
+  "Data/Config/items.xml would replace a file of the game's own, which 7 Days to Die patches itself from each mod's folder: umodm never replaces it",
+]

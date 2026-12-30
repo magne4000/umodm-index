@@ -1,19 +1,73 @@
 schema = 1
 
-# Two mods ship 9ba626afa44a3aa3.patch_0: one would overwrite the other in
-# data/. The plan refuses the pair rather than pick one.
+# Three mods ship 9ba626afa44a3aa3.patch_0: each takes the next number, so all
+# of them install and the last wins. The other archive's numbers are its own.
 
 [profile]
 name = "same-patch-name"
-mods = ["armor_recolor", "quiet_hellpods"]
+mods = ["armor_recolor", "quiet_hellpods", "menu_music"]
 
 [expect]
-status = "refused"
-reason = "two mods ship data/9ba626afa44a3aa3.patch_0 on a plane whose collision policy is error"
+status = "ready"
+verification = "static"
+undo = "reversible"
 
-[[expect.conflict]]
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "armor_recolor:9ba626afa44a3aa3.patch_0"
 target = "game:data/9ba626afa44a3aa3.patch_0"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "armor_recolor:9ba626afa44a3aa3.patch_0.gpu_resources"
+target = "game:data/9ba626afa44a3aa3.patch_0.gpu_resources"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "quiet_hellpods:9ba626afa44a3aa3.patch_0"
+target = "game:data/9ba626afa44a3aa3.patch_1"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "quiet_hellpods:9ba626afa44a3aa3.patch_0.stream"
+target = "game:data/9ba626afa44a3aa3.patch_1.stream"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "menu_music:9ba626afa44a3aa3.patch_0"
+target = "game:data/9ba626afa44a3aa3.patch_2"
+
+[[expect.effect]]
+seq = 5
+kind = "place_file"
+src = "menu_music:2e24ba9dd702da5c.patch_0"
+target = "game:data/2e24ba9dd702da5c.patch_0"
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
 plane = "data"
-resolution = "error"
-contenders = ["armor_recolor", "quiet_hellpods"]
-reason = "both mods ship 9ba626afa44a3aa3.patch_0"
+carrier = "profile"
+write = false
+entries = ["armor_recolor", "quiet_hellpods", "menu_music"]
+
+[[expect.file]]
+path = "game:data/9ba626afa44a3aa3.patch_0"
+text = "armor_recolor:9ba626afa44a3aa3.patch_0\n"
+
+[[expect.file]]
+path = "game:data/9ba626afa44a3aa3.patch_1"
+text = "quiet_hellpods:9ba626afa44a3aa3.patch_0\n"
+
+[[expect.file]]
+path = "game:data/9ba626afa44a3aa3.patch_2"
+text = "menu_music:9ba626afa44a3aa3.patch_0\n"
+
+[[expect.file]]
+path = "game:data/2e24ba9dd702da5c.patch_0"
+text = "menu_music:2e24ba9dd702da5c.patch_0\n"

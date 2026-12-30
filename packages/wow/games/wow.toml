@@ -24,12 +24,24 @@ instance = "%INSTANCE%"
 dir = "_retail_"
 base = { game = "retail", loader = "none" }
 
-# An addon is the folder that holds its .toc, which must have the folder's
-# name. An archive may hold several.
+# An addon is the folder that holds its .toc, and the client loads it only when
+# the two have one name. An archive may hold several, one with no folder, or
+# GitHub's <addon>-main: the .toc names the folder, less the suffix that says
+# which client it is for. The suffixes after a `-` are the packager's.
 # https://warcraft.wiki.gg/wiki/TOC_format
+# https://github.com/BigWigsMods/packager/blob/master/release.sh
 [[layout]]
 find = ["*.toc"]
 at = "instance:Interface/AddOns/{folder}"
+named = [
+  "*_Standard.toc", "*_Forever.toc", "*_Plunderstorm.toc", "*_WoWLabs.toc",
+  "*_WoWHack.toc", "*_Mainline.toc", "*_Classic.toc", "*_Vanilla.toc",
+  "*_BCC.toc", "*_TBC.toc", "*_Wrath.toc", "*_WOTLKC.toc",
+  "*_Cata.toc", "*_Mists.toc", "*_Camelot.toc", "*-Mainline.toc",
+  "*-Classic.toc", "*-Vanilla.toc", "*-BCC.toc", "*-TBC.toc",
+  "*-Wrath.toc", "*-WOTLKC.toc", "*-Cata.toc", "*-Mists.toc",
+  "*-Camelot.toc", "*.toc",
+]
 
 # Two addons that ship one path are two versions of one addon: the plan
 # refuses the pair instead of letting one overwrite the other.

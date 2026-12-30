@@ -1,0 +1,12 @@
+schema = 1
+
+# A download of an addon's GitHub repository, whose folder is the branch's.
+# The client loads the addon only as MadeUp, the name its .toc files share.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp-main/MadeUp.lua", to = "instance:Interface/AddOns/MadeUp/MadeUp.lua" },
+  { file = "MadeUp-main/MadeUp_Mainline.toc", to = "instance:Interface/AddOns/MadeUp/MadeUp_Mainline.toc" },
+  { file = "MadeUp-main/MadeUp_Vanilla.toc", to = "instance:Interface/AddOns/MadeUp/MadeUp_Vanilla.toc" },
+]

@@ -1,6 +1,7 @@
 schema = 1
 
-# Two colours of one mod, whose patches share a name: the user picks. The
+# Two colours of one mod, whose patches share a name: the user picks. With both
+# on, the plan numbers red's patch after blue's, so the last by name wins. The
 # manifest is left out.
 [[mod]]
 id = "artifact"
@@ -27,15 +28,15 @@ default = "no"
 values = [{ id = "yes" }, { id = "no" }]
 
 [[mod.option]]
-id = "red"
-when = [{ red = ["yes"] }]
-files = [
-  { file = "Red/0123456789abcdef.patch_0", to = "game:data/0123456789abcdef.patch_0" },
-]
-
-[[mod.option]]
 id = "blue"
 when = [{ blue = ["yes"] }]
 files = [
   { file = "Blue/0123456789abcdef.patch_0", to = "game:data/0123456789abcdef.patch_0" },
+]
+
+[[mod.option]]
+id = "red"
+when = [{ red = ["yes"] }]
+files = [
+  { file = "Red/0123456789abcdef.patch_0", to = "game:data/0123456789abcdef.patch_0" },
 ]

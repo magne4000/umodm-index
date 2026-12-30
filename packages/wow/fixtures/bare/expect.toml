@@ -1,0 +1,10 @@
+schema = 1
+
+# An addon with no folder around it: its .toc names the folder it needs.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp.lua", to = "instance:Interface/AddOns/MadeUp/MadeUp.lua" },
+  { file = "MadeUp.toc", to = "instance:Interface/AddOns/MadeUp/MadeUp.toc" },
+]
