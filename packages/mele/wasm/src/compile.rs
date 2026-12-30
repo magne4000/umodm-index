@@ -454,10 +454,14 @@ impl<'a> Reader<'a> {
                 },
                 when: when.clone(),
             };
-            // Several alternates may merge one file.
-            match self.merges.iter_mut().find(|(known, _)| known == file) {
-                Some((_, known)) => *known = or(std::mem::take(known), when.clone()),
-                None => self.merges.push((file.to_owned(), when.clone())),
+            // Several alternates may merge one file, each in its own order:
+            // it is merged once, for the first of those that hold.
+            let known = self.merges.iter().filter(|(known, _)| known == file);
+            let new = known.fold(when.clone(), |new, (_, known)| {
+                and(&new, &not(known, &self.values))
+            });
+            if !new.is_empty() {
+                self.merges.push((file.to_owned(), new));
             }
             self.base.push(placement);
         }
