@@ -23,8 +23,10 @@ steam = "892970"
 [store.steam]
 also = ["896660"]
 
+# https://www.nexusmods.com/games/valheim
 [sources]
 thunderstore = "valheim"
+nexus = "valheim"
 
 # The programs the mod pack's own start scripts for Linux name.
 [native.linux]
@@ -150,10 +152,11 @@ collision = "copy_once"
 
 # BepInEx goes into the game root whole, from its own releases. The Windows
 # one serves Proton too. Mods ask for it by the name of the pack their
-# author used, on Thunderstore; the packs hold the same loader and a
-# config made for the game, which `settings` sets: plugins start with the first
-# object the game makes.
+# author used, on Thunderstore or on Nexus Mods; the packs hold the same loader
+# and a config made for the game, which `settings` sets: plugins start with the
+# first object the game makes.
 # https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/
+# https://www.nexusmods.com/valheim/mods/3605
 [[hook]]
 id = "bepinex"
 kind = "preloader"
@@ -166,6 +169,7 @@ provides = [
   "thunderstore/1F31A-BepInEx_Valheim_Full",
   "thunderstore/BepInEx-BepInExPack",
   "thunderstore/bbepis-BepInExPack",
+  "nexus/3605",
 ]
 settings = [
   { file = "BepInEx/config/BepInEx.cfg", op = "ini", expr = "[Preloader.Entrypoint] Type = GameObject" },
@@ -188,6 +192,7 @@ provides = [
   "thunderstore/1F31A-BepInEx_Valheim_Full",
   "thunderstore/BepInEx-BepInExPack",
   "thunderstore/bbepis-BepInExPack",
+  "nexus/3605",
 ]
 settings = [
   { file = "BepInEx/config/BepInEx.cfg", op = "ini", expr = "[Preloader.Entrypoint] Type = GameObject" },
