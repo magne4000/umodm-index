@@ -76,6 +76,9 @@ semantics = "priority_asc"
 # https://github.com/Ortham/libloadorder/blob/master/src/load_order/timestamp_based.rs
 # The game reads the list from its own folder instead when Oblivion.ini there
 # says bUseMyGamesDirectory=0 (the same file): umodm does not follow that.
+# The list is in the code page of the player's Windows, as Mod Organizer 2
+# writes it.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/gamebryo/gamebryogameplugins.cpp
 [[plane]]
 id = "plugins"
 substance = "data"
@@ -87,7 +90,7 @@ write = true
 semantics = "masters_first"
 semantics_params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"] }
 file_times = true
-writer_params = { line_ending = "crlf", encoding = "windows_1252" }
+writer_params = { line_ending = "crlf", encoding = "ansi" }
 
 # The game reads a loose file instead of an archive's only with these keys set,
 # and an archive of nothing first in its list: what Mod Organizer 2 does for it,

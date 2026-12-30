@@ -72,6 +72,9 @@ route = [
 
 # Every active plugin is in the list, the game's own too.
 # https://github.com/Ortham/libloadorder/blob/master/src/load_order/timestamp_based.rs
+# The list is in the code page of the player's Windows, as Mod Organizer 2
+# writes it.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/morrowind/morrowindgameplugins.cpp
 [[plane]]
 id = "plugins"
 substance = "data"
@@ -84,7 +87,7 @@ semantics = "masters_first"
 semantics_params = { dir = "Data Files", plugins = ["esm", "esp"], masters = ["esm"] }
 file_times = true
 writer = "ini_list"
-writer_params = { section = "Game Files", key = "GameFile{n}", encoding = "windows_1252" }
+writer_params = { section = "Game Files", key = "GameFile{n}", encoding = "ansi" }
 
 # The game reads Morrowind.bsa without being told, and the others only when
 # they are listed. A mod's come after the game's, in the order of the mods.
@@ -101,7 +104,7 @@ semantics = "masters_first"
 semantics_params = { dir = "Data Files", plugins = ["bsa"], masters = [] }
 file_times = true
 writer = "ini_list"
-writer_params = { section = "Archives", key = "Archive {n}", skip = ["Morrowind.bsa"], encoding = "windows_1252" }
+writer_params = { section = "Archives", key = "Archive {n}", skip = ["Morrowind.bsa"], encoding = "ansi" }
 
 # MGE XE loads it. Its updater puts MWSE.dll beside the game.
 # https://mwse.github.io/MWSE
