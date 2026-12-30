@@ -26,6 +26,7 @@ mod bindings {
 
 mod compile;
 mod ini;
+pub mod merge;
 mod mount;
 mod terms;
 
