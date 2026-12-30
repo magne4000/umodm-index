@@ -24,6 +24,7 @@ nexus = "starfield"
 [roots]
 game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Starfield"
+settings = "%DOCUMENTS%/My Games/Starfield"
 
 # What a mod's files look like: a plugin, an archive, or a folder of Data/.
 # Mod Organizer 2 looks for the names up to aaf/, Vortex for those after it
@@ -54,6 +55,12 @@ find = ["*.ini", "*.modgroups"]
 take = ["*.ini", "*.modgroups"]
 at = "game:Data"
 
+# The game reads loose files from two folders: its own, and one beside the
+# player's settings. What the second has of a folder such as Textures hides all
+# of that folder in the first, and the game keeps its photos and the message of
+# the day in the second's Textures: there a mod's textures go.
+# https://stepmodifications.org/forum/topic/19038-starfield-mod-installation
+# https://modding.wiki/en/starfield/users/loose-file-modding
 [[plane]]
 id = "content"
 substance = "content"
@@ -64,11 +71,15 @@ order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
+elsewhere = [{ folder = "Textures", at = "settings:Data/Textures" }]
 
 # A master loads before its dependants. The game loads its own masters
 # without listing them, and reads a plugin as active when its line starts
 # with `*`. Its own masters, as LOOT's libloadorder lists them:
 # https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs
+# The list is in the code page of the player's Windows, as Mod Organizer 2
+# writes it; LOOT writes Windows-1252, the one of Western European languages.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/starfield/starfieldgameplugins.cpp
 [[plane]]
 id = "plugins"
 substance = "data"
@@ -79,7 +90,7 @@ carrier = "userdata:Plugins.txt"
 write = true
 semantics = "masters_first"
 semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"] }
-writer_params = { prefix = "*", skip = [
+writer_params = { prefix = "*", encoding = "ansi", skip = [
   "Starfield.esm",
   "Constellation.esm",
   "OldMars.esm",
@@ -93,6 +104,20 @@ writer_params = { prefix = "*", skip = [
   "SFBGS047.esm",
   "SFBGS050.esm",
 ] }
+
+# The game reads a loose file instead of an archive's only with these keys set,
+# which its own settings leave out: Mod Organizer 2 sets both, and Vortex too.
+# StarfieldCustom.ini is the player's: the game never writes it, and reads it last.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/starfield/starfieldbsainvalidation.cpp
+# https://github.com/Nexus-Mods/Vortex/blob/master/extensions/gamebryo-archive-invalidation/src/index.ts
+[[hook]]
+id = "archive_invalidation"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "StarfieldCustom.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
+  { root = "settings", file = "StarfieldCustom.ini", op = "ini", expr = "[Archive] sResourceDataDirsFinal=" },
+]
 
 [[hook]]
 id = "sfse"

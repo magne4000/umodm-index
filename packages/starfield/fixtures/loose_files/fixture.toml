@@ -1,0 +1,30 @@
+schema = 1
+game = "starfield"
+
+# The game, with settings the player wrote themselves, and a photo they took,
+# which the game keeps where a mod's textures go. The mod is made up: a plugin
+# with accents in its name, and loose files.
+[tree]
+files = [
+  "Starfield.exe",
+  "Data/Starfield.esm",
+  "Data/Constellation.esm",
+  "sfse_loader.exe",
+]
+
+[bytes]
+"settings:StarfieldCustom.ini" = "StarfieldCustom.ini"
+"settings:Data/Textures/Photos/Photo.png" = "photo.txt"
+
+[[hook]]
+id = "sfse"
+present = true
+
+[[mod]]
+id = "armour"
+name = "Made Up Armour"
+files = [
+  "Data/Armure étoilée.esp",
+  "Data/meshes/madeup/a.nif",
+  "Data/textures/madeup/a.dds",
+]

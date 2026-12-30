@@ -34,6 +34,22 @@ target = "game:Data/ShipParts - Main.ba2"
 
 [[expect.effect]]
 seq = 3
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:StarfieldCustom.ini"
+op = "ini"
+expr = "[Archive] bInvalidateOlderFiles=1"
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:StarfieldCustom.ini"
+op = "ini"
+expr = "[Archive] sResourceDataDirsFinal="
+
+[[expect.effect]]
+seq = 5
 kind = "write_order"
 plane = "content"
 carrier = "profile"
@@ -41,7 +57,7 @@ write = false
 entries = ["outpost_tweaks", "ship_parts"]
 
 [[expect.effect]]
-seq = 4
+seq = 6
 kind = "write_order"
 plane = "plugins"
 carrier = "userdata:Plugins.txt"
@@ -64,3 +80,7 @@ note = "game:sfse_loader.exe not found"
 [[expect.file]]
 path = "userdata:Plugins.txt"
 text = "*ShipParts.esm\n*OutpostTweaks.esp\n"
+
+[[expect.file]]
+path = "settings:StarfieldCustom.ini"
+text = "[Archive]\nbInvalidateOlderFiles=1\nsResourceDataDirsFinal=\n"
