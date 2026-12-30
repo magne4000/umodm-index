@@ -1,0 +1,25 @@
+schema = 1
+
+# The pak goes where it belongs, and the plan says why UE4SS does not come with
+# it.
+
+[profile]
+name = "no-loader"
+mods = ["menu"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "menu:LogicMods/MadeUpMenu.pak"
+target = "game:MarvelGame/Marvel/Content/Paks/LogicMods/MadeUpMenu.pak"
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "warning"
+hook = "ue4ss"
+note = "umodm does not install it, since the game's anti-cheat detects the code it injects, and accounts are banned for it: see https://www.marvelrivals.com/announcements/20261015/40955_1316797.html"

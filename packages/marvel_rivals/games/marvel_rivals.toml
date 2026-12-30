@@ -56,6 +56,20 @@ write = false
 semantics = "chunk_prefix_ascending"
 order_glob = "~mods/*.pak"
 
+# UE4SS would load blueprint mods from LogicMods, but it injects code, which the
+# publisher bans accounts for. So umodm never installs it: the plan says that
+# such a mod does nothing without it, and why. A pak in ~mods needs no loader.
+# https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-marvelrivals/index.js
+[[hook]]
+id = "ue4ss"
+name = "UE4SS"
+kind = "ue4ss"
+class = "verified"
+requires = "MarvelGame/Marvel/Binaries/Win64/ue4ss/UE4SS.dll"
+needed_by = ["MarvelGame/Marvel/Content/Paks/LogicMods/**"]
+why = "umodm does not install it, since the game's anti-cheat detects the code it injects, and accounts are banned for it"
+page = "https://www.marvelrivals.com/announcements/20261015/40955_1316797.html"
+
 [verify]
 mode = "static"
 

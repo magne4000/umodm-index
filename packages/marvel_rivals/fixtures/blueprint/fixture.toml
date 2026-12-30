@@ -1,0 +1,22 @@
+schema = 1
+game = "marvel_rivals"
+
+# A copy as Steam installs it.
+[tree]
+dirs = ["MarvelGame/Marvel/Content/Paks"]
+files = [
+  "MarvelGame/Marvel.exe",
+  "MarvelGame/Marvel/Binaries/Win64/Marvel-Win64-Shipping.exe",
+]
+
+[[hook]]
+id = "ue4ss"
+present = false
+
+# A blueprint mod, which UE4SS would load.
+[[mod]]
+id = "menu"
+name = "Made Up Menu"
+files = [
+  "LogicMods/MadeUpMenu.pak",
+]
