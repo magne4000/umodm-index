@@ -224,7 +224,7 @@ impl<'a> Port<'a> {
                 What::Name => self.to.add_name(from.text(index)),
                 What::Object => self.object(index)?,
                 // It is set once the package is written.
-                What::Offset(_) => continue,
+                What::Offset(_) | What::Place => continue,
             };
             data[at].copy_from_slice(&index.to_le_bytes());
         }

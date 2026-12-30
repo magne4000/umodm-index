@@ -1,7 +1,7 @@
 //! Which bytes of a compiled script name something or point at an object.
 
 use super::package::{Game, Reader};
-use super::props::Walker;
+use super::props::{Field, Walker, What};
 
 const END_OF_PARAMETERS: u8 = 0x16;
 
@@ -170,6 +170,10 @@ fn expression(w: &mut Walker<'_>, r: &mut Reader<'_>, deep: u32) -> Result<u8, S
         }
         0x65 if third => {
             w.name(r)?;
+            w.fields.push(Field {
+                at: r.at,
+                what: What::Place,
+            });
             r.u16()?;
             parameters(w, r, deep)?;
         }

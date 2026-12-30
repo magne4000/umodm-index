@@ -7,7 +7,7 @@ use super::m3m::{AssetUpdate, Change, Merge, PropertyUpdate, SequenceSkip};
 use super::package::{FLAG_PUBLIC, Name, Package};
 use super::port::Port;
 use super::props::{self, Tag, Value};
-use super::script::{self, Compiler};
+use super::script::{self, Compiler, Moved};
 use super::types::Types;
 
 pub struct Target {
@@ -17,6 +17,8 @@ pub struct Target {
     below: Rc<Vec<Package>>,
     /// Knows every class, once a script asks for it.
     compiler: Option<Compiler>,
+    /// What an older compiler changed.
+    moved: Vec<Moved>,
 }
 
 impl Target {
@@ -33,13 +35,18 @@ impl Target {
             types,
             below,
             compiler: None,
+            moved: Vec::new(),
         })
     }
 
     fn compiler(&mut self) -> Result<Compiler, String> {
         match self.compiler.take() {
             Some(compiler) => Ok(compiler),
-            None => Compiler::new(&self.below, &self.package),
+            None => {
+                let mut compiler = Compiler::new(&self.below, &self.package)?;
+                compiler.moved = std::mem::take(&mut self.moved);
+                Ok(compiler)
+            }
         }
     }
 
@@ -59,6 +66,15 @@ impl Target {
             }
         }
         Ok(())
+    }
+
+    /// The package once all is merged.
+    pub fn write(mut self) -> Result<Vec<u8>, String> {
+        if self.compiler.is_some() || !self.moved.is_empty() {
+            let compiler = self.compiler()?;
+            compiler.renumber(&mut self.package, &self.types)?;
+        }
+        self.package.write()
     }
 
     /// Puts conditions of a plot in `holder`, the class that holds the
@@ -295,7 +311,9 @@ impl Target {
             assets.insert(update.asset.clone(), package);
         }
         // The object may be a class, or a part of one.
-        self.compiler = None;
+        if let Some(old) = self.compiler.take() {
+            self.moved = old.moved;
+        }
         let from = &assets[&update.asset];
         let source = from
             .find_export(&update.entry)

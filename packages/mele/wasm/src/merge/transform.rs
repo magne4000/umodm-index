@@ -163,7 +163,7 @@ fn package(
                 .map_err(effect.fail(name))?;
         }
     }
-    to.package.write()
+    to.write()
 }
 
 fn table(

@@ -12,9 +12,12 @@ mod outline;
 mod tree;
 mod values;
 
+use std::collections::HashMap;
 use std::rc::Rc;
 
-use super::package::{EXPORT_FORCED, FLAG_PUBLIC, FLAGS_LOADED, Game, Name, Package, put};
+use super::package::{EXPORT_FORCED, FLAG_PUBLIC, FLAGS_LOADED, Game, Name, Package, Reader, put};
+use super::props::What;
+use super::types::Types;
 use body::{Body, Code};
 use defaults::Defaults;
 use emit::{Emitter, Finder, Script};
@@ -36,6 +39,15 @@ const FLAG_NATIVE: u64 = 0x0400_0000_0000_0000;
 /// What the packages hold, ready for a script that changes one of them.
 pub struct Compiler {
     lib: Library,
+    /// The functions of the classes that changed, each where it was before.
+    pub moved: Vec<Moved>,
+}
+
+/// A place a function of the third game had in the table of its class.
+pub struct Moved {
+    class: String,
+    name: String,
+    place: usize,
 }
 
 /// A function read from a script, and what is known of it.
@@ -61,7 +73,10 @@ impl Compiler {
         for package in below.iter().chain([package]) {
             lib.load(package, None)?;
         }
-        Ok(Self { lib })
+        Ok(Self {
+            lib,
+            moved: Vec::new(),
+        })
     }
 
     /// Replaces the code of the function `index`.
@@ -1063,6 +1078,7 @@ impl Compiler {
         };
         let id = match self.lib.find_class(&decl.name) {
             Some(id) => {
+                self.change_table(id, Vec::new());
                 self.lib.classes[id.0 as usize] = class;
                 id
             }
@@ -1103,8 +1119,75 @@ impl Compiler {
                 .zip(&above)
                 .all(|(a, b)| a.eq_ignore_ascii_case(b));
         if !same {
-            self.lib.classes[id.0 as usize].table = table;
+            self.change_table(id, table);
         }
+    }
+
+    fn change_table(&mut self, id: ClassId, table: Vec<String>) {
+        let class = &mut self.lib.classes[id.0 as usize];
+        let old = std::mem::replace(&mut class.table, table);
+        let moved = old.into_iter().enumerate().map(|(place, name)| Moved {
+            class: class.name.clone(),
+            name,
+            place,
+        });
+        self.moved.extend(moved);
+    }
+
+    /// Corrects the calls that still have a function in the place it had
+    /// before its class changed: they would reach another one. Mod Manager
+    /// leaves that to the mods.
+    pub fn renumber(&self, package: &mut Package, types: &Types) -> Result {
+        // None once two classes disagree on one.
+        let mut places: HashMap<(String, usize), Option<usize>> = HashMap::new();
+        for Moved { class, name, place } in &self.moved {
+            let Some(class) = self.lib.find_class(class) else {
+                continue;
+            };
+            let mut table = self.lib.class(class).table.iter();
+            let now = table.position(|known| known.eq_ignore_ascii_case(name));
+            if now == Some(*place) {
+                continue;
+            }
+            let mut ids = (0..self.lib.classes.len()).map(|id| ClassId(id as u32));
+            let elsewhere = ids.any(|id| {
+                let known = self.lib.class(id).table.get(*place);
+                known.is_some_and(|known| known.eq_ignore_ascii_case(name))
+                    && !self.lib.parents(id).any(|above| above == class)
+            });
+            let now = now.filter(|_| !elsewhere);
+            places
+                .entry((name.to_ascii_lowercase(), *place))
+                .and_modify(|known| *known = known.filter(|_| *known == now))
+                .or_insert(now);
+        }
+        if places.is_empty() {
+            return Ok(());
+        }
+        for index in 1..=package.exports.len() as i32 {
+            if !matches!(package.class_name(index), "Function" | "State") {
+                continue;
+            }
+            let mut data = package.data(index)?.into_owned();
+            let mut changed = false;
+            for field in super::binary::fields(package, types, index, &data)? {
+                if field.what != What::Place {
+                    continue;
+                }
+                let mut r = Reader::new(&data, field.at - 8);
+                let name = package.name([r.i32()?, r.i32()?]).to_string();
+                let place = usize::from(r.u16()?);
+                if let Some(&Some(now)) = places.get(&(name.to_ascii_lowercase(), place)) {
+                    let now = u16::try_from(now).map_err(|_| "a class has too many functions")?;
+                    data[field.at..field.at + 2].copy_from_slice(&now.to_le_bytes());
+                    changed = true;
+                }
+            }
+            if changed {
+                package.set_data(index, data);
+            }
+        }
+        Ok(())
     }
 
     /// Writes a class once its members are there.
@@ -1788,13 +1871,46 @@ mod tests {
     use super::super::tests::empty;
     use super::*;
 
-    #[test]
-    fn a_new_class_points_at_its_own_members_whatever_their_order() {
-        let mut package = empty(Game::Le1, "SFXGame");
+    /// A package with the class all others come from.
+    fn with_object(game: Game) -> Package {
+        let mut package = empty(game, "SFXGame");
         let object = new_export(&mut package, 0, 0, "Object", Vec::new());
         let mut data = ClassData::blank(&mut package);
         data.defaults = object;
         data.write(&mut package, object);
+        package
+    }
+
+    #[test]
+    fn a_call_follows_a_function_whose_place_changes() {
+        let mut package = with_object(Game::Le3);
+        let mut compiler = Compiler::new(&[], &package).unwrap();
+        let mut class = |package: &mut Package, known: Option<i32>, name: &str, text: &str| {
+            compiler.class(package, &[], 0, known, name, text).unwrap()
+        };
+        let old = "class Thing; function First() {} function Second() {}";
+        let thing = class(&mut package, None, "Thing", old);
+        let text = "class Other; function Go(Thing T) { T.Second(); }";
+        class(&mut package, None, "Other", text);
+        let new = "class Thing; function Second() {} function First() {}";
+        class(&mut package, Some(thing), "Thing", new);
+        let place = |package: &Package| {
+            let go = package.find_export("Other.Go").unwrap();
+            let mut call = vec![0x65];
+            put(&mut call, package.find_name("Second").unwrap());
+            put(&mut call, 0);
+            let data = package.data(go).unwrap();
+            let at = data.windows(9).position(|part| part == call).unwrap();
+            data[at + 9]
+        };
+        assert_eq!(place(&package), 1);
+        compiler.renumber(&mut package, &Types::default()).unwrap();
+        assert_eq!(place(&package), 0);
+    }
+
+    #[test]
+    fn a_new_class_points_at_its_own_members_whatever_their_order() {
+        let mut package = with_object(Game::Le1);
         let text = "class Thing;
             var array<Part> Parts;
             struct Part { var int Size; };

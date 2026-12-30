@@ -13,6 +13,9 @@ pub enum What {
     Object,
     /// Where another byte of this data lies in the file.
     Offset(usize),
+    /// A function's place in the table of its class, in two bytes. The
+    /// function's name lies before it.
+    Place,
 }
 
 #[derive(Clone, Copy, Debug)]
