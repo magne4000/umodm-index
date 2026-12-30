@@ -9,6 +9,11 @@ schema = 1
 id = "valheim"
 title = "Valheim"
 family = "unity_loader"
+exe = "valheim.exe"
+# The dedicated server, which Steam has as a tool of its own. These names and
+# those for Linux below:
+# https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/valheim.yml
+exe_also = ["valheim_server.exe"]
 
 [stores]
 steam = "892970"
@@ -16,9 +21,9 @@ steam = "892970"
 [sources]
 thunderstore = "valheim"
 
-# The program the mod pack's own start script for Linux names.
+# The programs the mod pack's own start scripts for Linux name.
 [native.linux]
-exe = ["valheim.x86_64"]
+exe = ["valheim.x86_64", "valheim_server.x86_64"]
 
 [roots]
 game = "%GAME%"
