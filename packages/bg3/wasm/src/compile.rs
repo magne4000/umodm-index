@@ -7,8 +7,8 @@
 //! - `.pak` files, which go in `Mods/` under the user's local app data and
 //!   load in `modsettings.lsx`'s order. Each pak's `Mods/<Folder>/meta.lsx`
 //!   names its module: the mod provides the module's UUID at its version,
-//!   depends on the modules its `Dependencies` list (Larian's own left out),
-//!   and keeps the module's fields as metadata, which the `modsettings`
+//!   depends on the modules its `Dependencies` list (Larian's own left out)
+//!   and on the Script Extender when a pak holds scripts for it, and keeps the module's fields as metadata, which the `modsettings`
 //!   writer reads ([`crate::writer`]). A pak without a meta.lsx is an
 //!   override pak, placed but never listed.
 //! - Loose files under the game's `Data/` folder, as texture replacers ship
@@ -42,7 +42,7 @@ use std::collections::BTreeMap;
 
 use serde::Serialize;
 
-use crate::bg3pak::{self, Dependency, ModMeta, is_larian_module};
+use crate::bg3pak::{self, Dependency, ModMeta, PakInfo, is_larian_module};
 
 /// The Mod JSON this format returns.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
@@ -59,7 +59,8 @@ pub struct Mod {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub provides: Vec<String>,
     /// The modules the paks need, each at least at the version their
-    /// meta.lsx names; a variant's count whichever is chosen.
+    /// meta.lsx names, and the Script Extender for scripts; a variant's count
+    /// whichever is chosen.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub depends: Vec<String>,
     /// Each module's UUID again: the game loads a module once, so another
@@ -125,9 +126,12 @@ pub mod field {
     pub const ORDER: &str = "Order";
 }
 
+/// The name a mod with scripts asks for the Script Extender by: one its hook
+/// `provides` in the game file.
+const SCRIPT_EXTENDER: &str = "bg3se";
+
 /// The loaders' own files, by file name: they are hooks (the game file's
-/// `[[hook]]`s, id and name), staged as their hooks' artifacts, never as a
-/// mod's.
+/// `[[hook]]`s, id and name), which umodm installs itself, never a mod's.
 const HOOK_FILES: [(&str, &str, &str); 3] = [
     ("DWrite.dll", "bg3se", "BG3 Script Extender"),
     ("bink2w64.dll", "native_mod_loader", "Native Mod Loader"),
@@ -221,7 +225,8 @@ pub fn compile(
             .find(|(hook_file, ..)| file.eq_ignore_ascii_case(hook_file))
         {
             notes.push(format!(
-                "{path} is the {name}'s (hook {id}): left out; stage it as that hook's artifact"
+                "{path} is the {name}'s (hook {id}): left out, umodm installs it with the mods \
+                 that need it"
             ));
             hooks.push((id, name));
             continue;
@@ -268,7 +273,8 @@ pub fn compile(
     if members.is_empty() {
         if let Some((id, name)) = hooks.first() {
             return Err(format!(
-                "this is the {name} (hook {id}), not a mod: stage it as that hook's artifact"
+                "this is the {name} (hook {id}), not a mod: umodm installs it by itself with the \
+                 mods that need it"
             ));
         }
         if !notes.is_empty() {
@@ -283,11 +289,14 @@ pub fn compile(
         .filter(|m| extension(&m.path).eq_ignore_ascii_case("pak"))
         .collect();
     let mut modules: Vec<(String, ModMeta)> = Vec::new();
+    let mut scripts = false;
     for pak in &paks {
         if part_of(&pak.path, &paks).is_some() {
             continue;
         }
-        match read_module(&pak.path, range) {
+        let read = read_pak(&pak.path, range);
+        scripts |= read.as_ref().is_ok_and(|read| read.scripts);
+        match read.and_then(|read| read.meta.map_err(|error| error.to_string())) {
             Ok(Some(meta)) if !is_larian_module(&meta.uuid) => {
                 modules.push((pak.path.clone(), meta));
             }
@@ -332,6 +341,9 @@ pub fn compile(
         ..Mod::default()
     };
     relations(&modules, &mut compiled);
+    if scripts {
+        compiled.depends.push(SCRIPT_EXTENDER.to_owned());
+    }
     // Variants of one module are one module: Order ranks distinct ones.
     let ranked = compiled.provides.len() > 1;
     for (index, (path, meta)) in modules.iter().enumerate() {
@@ -678,10 +690,10 @@ pub fn version(v64: i64) -> String {
 /// The module of the pak at `path`, its other parts (`<name>_<n>.pak`)
 /// read from beside it: three ranges, its header, its file list and its
 /// meta.lsx.
-pub fn read_module(path: &str, range: &Range<'_>) -> Result<Option<ModMeta>, String> {
+pub fn read_pak(path: &str, range: &Range<'_>) -> Result<PakInfo, String> {
     let (dir, stem) = split_stem(path);
     let file = path.rsplit('/').next().unwrap_or(path);
-    bg3pak::read_meta_from(Some(file), |part, offset, len| {
+    bg3pak::read_info_from(Some(file), |part, offset, len| {
         if part == 0 {
             return range(path, offset, len);
         }

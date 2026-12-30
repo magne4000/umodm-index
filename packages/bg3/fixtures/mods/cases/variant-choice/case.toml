@@ -16,24 +16,12 @@ undo = "journaled_backup"
 
 [[expect.effect]]
 seq = 0
-kind = "install_hook"
-hook = "bg3se"
-files = ["game:bin/DWrite.dll"]
-
-[[expect.effect]]
-seq = 1
-kind = "install_hook"
-hook = "native_mod_loader"
-files = ["game:bin/bink2w64.dll", "game:bin/bink2w64_original.dll"]
-
-[[expect.effect]]
-seq = 2
 kind = "place_file"
 src = "lanterns:Dim/Lanterns.pak"
 target = "userdata:Mods/Lanterns.pak"
 
 [[expect.effect]]
-seq = 3
+seq = 1
 kind = "write_order"
 plane = "mods"
 carrier = "userdata:PlayerProfiles/Public/modsettings.lsx"

@@ -1,0 +1,54 @@
+schema = 1
+
+# A mod whose pak holds scripts asks for the Script Extender, which goes in
+# beside the executable. Nothing asks for the Native Mod Loader.
+
+[profile]
+name = "scripts"
+mods = ["torches", "spells"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "bg3se"
+files = ["game:bin/DWrite.dll"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "spells:Spells.pak"
+target = "userdata:Mods/Spells.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "torches:Data/Generated/Public/Shared/Assets/Torch.dds"
+target = "game:Data/Generated/Public/Shared/Assets/Torch.dds"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "mods"
+carrier = "userdata:PlayerProfiles/Public/modsettings.lsx"
+write = true
+entries = ["spells"]
+metadata = [
+  { "Spells.pak" = { UUID = "f1c7a2e0-0000-4000-8000-0000000005c2", Folder = "Spells", Name = "Spells", Version64 = "36028797018963968" } },
+]
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "data"
+carrier = "profile"
+write = false
+entries = ["torches"]
+
+[[expect.file]]
+path = "game:bin/DWrite.dll"
+text = "hook bg3se bin/DWrite.dll\n"

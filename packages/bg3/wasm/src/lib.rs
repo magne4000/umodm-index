@@ -120,7 +120,7 @@ impl format::Guest for Package {
         }
         for pak in compile::module_paks(&names) {
             // Its error, if any, comes again from `compile` below.
-            let _ = compile::read_module(pak, &range);
+            let _ = compile::read_pak(pak, &range);
         }
         let pending = pending.take();
         if !pending.is_empty() {

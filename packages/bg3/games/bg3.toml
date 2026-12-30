@@ -10,8 +10,9 @@ schema = 1
 # The package's `pak` format reads each pak's meta.lsx into the mod's
 # metadata, so the plane's order file lists every module from the library
 # alone, and turns the meta.lsx dependencies into the mod's: a dependency
-# loads before its dependents. Two loaders hook the game, and both replace or
-# add DLLs beside its executable: the journal keeps what they replace.
+# loads before its dependents. The game loads paks and loose files by itself.
+# Two loaders beside its executable do the rest, each for the mods that need
+# it: the journal keeps what they replace.
 
 [game]
 id = "bg3"
@@ -119,13 +120,20 @@ place = [
 # Baldurs Gate 3\bin directory"
 # (https://github.com/Norbyte/bg3se/releases/tag/v33; the Nexus Mods App's
 # notes). Its artifact is staged as the game folder holds it,
-# bin/DWrite.dll.
+# bin/DWrite.dll. It runs the scripts of each mod that has a
+# Mods/<Folder>/ScriptExtender/Config.json
+# (https://github.com/Norbyte/bg3se/blob/main/Docs/API.md): in a pak, the `pak`
+# format finds it and has the mod ask for `bg3se`.
+# https://www.nexusmods.com/baldursgate3/mods/2172
 [[hook]]
 id = "bg3se"
+name = "BG3 Script Extender"
 kind = "script_extender"
 class = "managed"
 files = ["bin/DWrite.dll"]
+needed_by = ["Data/Mods/*/ScriptExtender/Config.json"]
 fetch = { source = "github", project = "Norbyte/bg3se", file = "BG3SE-Updater-*.zip", at = "bin" }
+provides = ["bg3se", "nexus/2172"]
 
 # The Native Mod Loader, which loads bin/NativeMods/: "Extract both
 # bink2w64.dll and bink2w64_original.dll from archive file into your game's
@@ -133,12 +141,17 @@ fetch = { source = "github", project = "Norbyte/bg3se", file = "BG3SE-Updater-*.
 # the game's own bink2w64.dll, which the first replaces and forwards to
 # (https://www.nexusmods.com/baldursgate3/mods/944; source
 # https://github.com/gottyduke/NativeModLoader, whose exports are Bink's).
-# The journal keeps the game's bink2w64.dll and puts it back on undo.
+# The journal keeps the game's bink2w64.dll and puts it back on undo. Its
+# author publishes it on Nexus Mods alone.
 [[hook]]
 id = "native_mod_loader"
+name = "Native Mod Loader"
 kind = "native_mod_loader"
 class = "managed"
 files = ["bin/bink2w64.dll", "bin/bink2w64_original.dll"]
+needed_by = ["bin/NativeMods/**.dll"]
+fetch = { source = "nexus", project = "944" }
+provides = ["nexus/944"]
 # https://github.com/gottyduke/NativeModLoader/blob/main/src/PCH.h
 writes = ["bin/NativeMods/NativeModLoader.log"]
 

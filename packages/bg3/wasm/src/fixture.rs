@@ -93,11 +93,13 @@ pub(crate) const LIB_UUID: &str = "f1c7a2e0-0000-4000-8000-00000000011b";
 pub(crate) const GUSTAVX_UUID: &str = "cb555efe-2d9e-131f-8195-a89329d218ea";
 
 pub(crate) const TORCHES_UUID: &str = "f1c7a2e0-0000-4000-8000-0000000007c4";
+pub(crate) const SCRIPTED_UUID: &str = "f1c7a2e0-0000-4000-8000-0000000005c1";
 
 /// The fixtures' paks, by path under `packages/bg3/fixtures`: in `pak`, a
 /// module that needs a made-up library and the game, and an override pak
 /// with no meta.lsx; in `variants`, two variants of one module in folders
-/// of their own, Bright at 1.0 and Dim at 1.1.
+/// of their own, Bright at 1.0 and Dim at 1.1; in `scripts`, a module with
+/// scripts for the Script Extender.
 fn paks() -> Vec<(&'static str, Vec<u8>)> {
     let torches = |version64| {
         let meta = meta_lsx(TORCHES_UUID, "Torches", "Torches", version64, &[]);
@@ -121,6 +123,20 @@ fn paks() -> Vec<(&'static str, Vec<u8>)> {
         (
             "variants/artifact/Dim/Torches.pak",
             torches(v64(1, 1, 0, 0)),
+        ),
+        (
+            "scripts/artifact/Scripted.pak",
+            pak(&[
+                (
+                    "Mods/Scripted/meta.lsx",
+                    meta_lsx(SCRIPTED_UUID, "Scripted", "Scripted", v64(1, 0, 0, 0), &[])
+                        .as_bytes(),
+                ),
+                (
+                    "Mods/Scripted/ScriptExtender/Config.json",
+                    br#"{"RequiredVersion": 1, "ModTable": "Scripted", "FeatureFlags": ["Lua"]}"#,
+                ),
+            ]),
         ),
         (
             "pak/artifact/FixtureMod/FixtureMod.pak",
@@ -202,6 +218,12 @@ fn the_variants_fixture_compiles_to_a_choice() {
     assert_eq!(compiled.options.len(), 2);
     assert_eq!(compiled.provides, [format!("{TORCHES_UUID}@1.0.0.0")]);
     println!("{}", serde_json::to_string_pretty(&compiled).unwrap());
+}
+
+#[test]
+fn the_scripts_fixture_asks_for_the_script_extender() {
+    assert_eq!(compile_fixture("scripts").depends, ["bg3se"]);
+    assert_eq!(compile_fixture("variants").depends, [""; 0]);
 }
 
 #[test]

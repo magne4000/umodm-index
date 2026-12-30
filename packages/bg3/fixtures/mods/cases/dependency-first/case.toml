@@ -4,9 +4,8 @@ schema = 1
 # Fixture Lib, so the library loads first: before it in the pak plane's
 # order, and so in modsettings.lsx, which the package's writer renders from
 # that order and each mod's metadata. With no modsettings.lsx yet, the file
-# starts as Patch 8's, GustavX first. Both loaders go in first: the Script
-# Extender's DWrite.dll beside the executable, and the Native Mod Loader's
-# Bink library over the game's, which the journal keeps.
+# starts as Patch 8's, GustavX first. The game loads both by itself: no loader
+# goes in.
 
 [profile]
 name = "dependency-first"
@@ -19,30 +18,18 @@ undo = "journaled_backup"
 
 [[expect.effect]]
 seq = 0
-kind = "install_hook"
-hook = "bg3se"
-files = ["game:bin/DWrite.dll"]
-
-[[expect.effect]]
-seq = 1
-kind = "install_hook"
-hook = "native_mod_loader"
-files = ["game:bin/bink2w64.dll", "game:bin/bink2w64_original.dll"]
-
-[[expect.effect]]
-seq = 2
 kind = "place_file"
 src = "fixture-lib:FixtureLib.pak"
 target = "userdata:Mods/FixtureLib.pak"
 
 [[expect.effect]]
-seq = 3
+seq = 1
 kind = "place_file"
 src = "fixture-mod:FixtureMod.pak"
 target = "userdata:Mods/FixtureMod.pak"
 
 [[expect.effect]]
-seq = 4
+seq = 2
 kind = "write_order"
 plane = "mods"
 carrier = "userdata:PlayerProfiles/Public/modsettings.lsx"
@@ -56,10 +43,6 @@ metadata = [
 [[expect.file]]
 path = "userdata:Mods/FixtureMod.pak"
 text = "fixture-mod:FixtureMod.pak\n"
-
-[[expect.file]]
-path = "game:bin/bink2w64.dll"
-text = "hook native_mod_loader bin/bink2w64.dll\n"
 
 [[expect.file]]
 path = "userdata:PlayerProfiles/Public/modsettings.lsx"

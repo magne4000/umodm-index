@@ -148,6 +148,16 @@ file name contains. This crate first drops metas in Larian module folders
 first. Dropping Larian folders first is this crate's refinement, not
 BG3ModManager's behaviour.
 
+### Scripts for the Script Extender
+
+A mod whose scripts Norbyte's Script Extender runs holds
+`Mods/<Folder>/ScriptExtender/Config.json`, which names the version it requires
+(https://github.com/Norbyte/bg3se/blob/main/Docs/API.md, "Create a file at
+`Mods\YourMod\ScriptExtender\Config.json`"). The extender looks there and
+nowhere else: `"Mods/" + dir + "/ScriptExtender/Config.json"`
+(https://github.com/Norbyte/bg3se/blob/main/BG3Extender/Extender/Shared/ExtensionState.cpp).
+The file list tells whether a pak has one, so nothing more is read.
+
 ## meta.lsx
 
 LSX is XML: `<save><version .../><region id="Config"><node id="root"><children>`

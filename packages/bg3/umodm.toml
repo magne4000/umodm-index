@@ -1,11 +1,11 @@
 id = "bg3"
-version = "0.4.1"
-api = "1.17"
+version = "0.5.0"
+api = "1.18"
 games = ["bg3"]
 
 # A Baldur's Gate 3 mod, from an archive or a folder: its paks and their
-# meta.lsx modules and dependencies, loose data and Native Mod Loader
-# plugins. It reads BG3 Modder's Multitool's info.json whole, and each pak
+# meta.lsx modules and dependencies, whether they hold scripts for the Script
+# Extender, loose data and Native Mod Loader plugins. It reads BG3 Modder's Multitool's info.json whole, and each pak
 # by range (its header, file list and meta.lsx), so a pak of any size reads.
 # umodm runs a FOMOD installer, and asks it what the installed paks are.
 [[provides]]

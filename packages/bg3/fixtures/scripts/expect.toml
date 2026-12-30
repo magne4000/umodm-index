@@ -1,0 +1,19 @@
+schema = 1
+
+# A made-up mod whose pak holds Mods/Scripted/ScriptExtender/Config.json: its
+# scripts run in the Script Extender alone, so the mod asks for it by the name
+# the hook provides. The pak is generated (wasm/src/fixture.rs).
+[[mod]]
+id = "scripted"
+name = "Scripted"
+contract = "bg3/pak"
+files = ["Scripted.pak"]
+provides = ["f1c7a2e0-0000-4000-8000-0000000005c1@1.0.0.0"]
+depends = ["bg3se"]
+conflicts = ["f1c7a2e0-0000-4000-8000-0000000005c1"]
+
+[mod.metadata."Scripted.pak"]
+UUID = "f1c7a2e0-0000-4000-8000-0000000005c1"
+Folder = "Scripted"
+Name = "Scripted"
+Version64 = "36028797018963968"

@@ -261,8 +261,16 @@ pub fn locate_meta(
     list: &[u8],
     pak_name: Option<&str>,
 ) -> Result<Option<MetaLocation>> {
-    let entries = parse_file_list(header, list)?;
-    let Some(entry) = find_meta(&entries, pak_name) else {
+    locate_among(header, &parse_file_list(header, list)?, pak_name)
+}
+
+/// [`locate_meta`], in the file list's `entries`.
+fn locate_among(
+    header: &PakHeader,
+    entries: &[PakEntry],
+    pak_name: Option<&str>,
+) -> Result<Option<MetaLocation>> {
+    let Some(entry) = find_meta(entries, pak_name) else {
         return Ok(None);
     };
     let folder = meta_folder(&entry.path).unwrap_or_default().to_owned();
@@ -398,12 +406,31 @@ pub fn read_meta(pak: &[u8]) -> Result<Option<ModMeta>> {
     decode_meta(&loc, slice(pak, loc.offset, loc.len, "meta.lsx")?).map(Some)
 }
 
-/// Reads the module info through `fetch(part, offset, len)`, which returns
-/// `len` bytes at `offset` of archive part `part` (0: the pak, N:
+/// Whether the entry at `path` has the Script Extender run the scripts beside
+/// it: `Mods/<Folder>/ScriptExtender/Config.json` (NOTES.md).
+fn is_script_config(path: &str) -> bool {
+    let parts: Vec<&str> = path.split(['/', '\\']).collect();
+    matches!(parts[..], [mods, _, extender, file]
+        if mods.eq_ignore_ascii_case("Mods")
+            && extender.eq_ignore_ascii_case("ScriptExtender")
+            && file.eq_ignore_ascii_case("Config.json"))
+}
+
+/// What a pak says of itself.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PakInfo {
+    /// Whether it holds scripts, which the Script Extender alone runs.
+    pub scripts: bool,
+    /// Its module's info, or why its meta.lsx cannot be read.
+    pub meta: Result<Option<ModMeta>>,
+}
+
+/// Reads what a pak says of itself through `fetch(part, offset, len)`, which
+/// returns `len` bytes at `offset` of archive part `part` (0: the pak, N:
 /// `<name>_N.pak`), fewer only where the file ends. Three fetches: the
 /// header, the file list, the meta.lsx bytes. `pak_name` is the pak's file
 /// name, used to choose among several meta.lsx ([`find_meta`]).
-pub fn read_meta_from<F, E>(pak_name: Option<&str>, mut fetch: F) -> Result<Option<ModMeta>>
+pub fn read_info_from<F, E>(pak_name: Option<&str>, mut fetch: F) -> Result<PakInfo>
 where
     F: FnMut(u32, u64, u64) -> Result<Vec<u8>, E>,
     E: fmt::Display,
@@ -412,12 +439,19 @@ where
         |part, offset, len| fetch(part, offset, len).map_err(|e| Error::Fetch(e.to_string()));
     let header = parse_header(&get(0, 0, HEADER_LEN as u64)?)?;
     let list = get(0, header.file_list_offset, u64::from(header.file_list_size))?;
-    let Some(loc) = locate_meta(&header, &list, pak_name)? else {
-        return Ok(None);
-    };
-    drop(list);
-    let bytes = get(loc.archive_part, loc.offset, loc.len)?;
-    decode_meta(&loc, &bytes).map(Some)
+    let entries = parse_file_list(&header, &list)?;
+    let meta = locate_among(&header, &entries, pak_name).and_then(|loc| {
+        let Some(loc) = loc else {
+            return Ok(None);
+        };
+        let bytes = get(loc.archive_part, loc.offset, loc.len)?;
+        decode_meta(&loc, &bytes).map(Some)
+    });
+    let scripts = |entry: &PakEntry| !entry.is_deletion() && is_script_config(&entry.path);
+    Ok(PakInfo {
+        scripts: entries.iter().any(scripts),
+        meta,
+    })
 }
 
 fn slice<'a>(b: &'a [u8], offset: u64, len: u64, what: &'static str) -> Result<&'a [u8]> {
@@ -561,7 +595,7 @@ mod tests {
 
         let mut fetched = 0;
         let mut calls = 0;
-        let got = read_meta_from(Some("Waypoint"), |part, offset, len| {
+        let got = read_info_from(Some("Waypoint"), |part, offset, len| {
             assert_eq!(part, 0);
             calls += 1;
             fetched += len;
@@ -570,7 +604,8 @@ mod tests {
             Ok::<_, String>(pak[start..end].to_vec())
         })
         .unwrap();
-        assert_eq!(got, Some(expected()));
+        assert_eq!(got.meta, Ok(Some(expected())));
+        assert!(!got.scripts);
         assert_eq!(calls, 3);
         assert!(
             fetched < 8 * 1024,
@@ -581,7 +616,7 @@ mod tests {
 
     #[test]
     fn fetch_errors_and_parts_reach_the_caller() {
-        let err = read_meta_from(None, |_, _, _| Err::<Vec<u8>, _>("disk gone")).unwrap_err();
+        let err = read_info_from(None, |_, _, _| Err::<Vec<u8>, _>("disk gone")).unwrap_err();
         assert_eq!(err, Error::Fetch("disk gone".into()));
 
         let mut list = files(Compression::Lz4);
@@ -592,6 +627,30 @@ mod tests {
         let list_bytes = &pak[header.file_list_offset as usize..];
         let loc = locate_meta(&header, list_bytes, None).unwrap().unwrap();
         assert_eq!((loc.archive_part, loc.folder.as_str()), (1, "Waypoint"));
+    }
+
+    #[test]
+    fn tells_a_pak_that_has_scripts() {
+        let scripts = |path: &str, deleted: bool| {
+            let mut list = files(Compression::Lz4);
+            list.push(TestFile {
+                deleted,
+                ..TestFile::new(path, b"{}", Compression::Lz4)
+            });
+            let pak = build(18, &list, false);
+            let fetch = |_: u32, o: u64, l: u64| {
+                Ok::<_, String>(pak[o as usize..(o + l).min(pak.len() as u64) as usize].to_vec())
+            };
+            read_info_from(None, fetch).unwrap().scripts
+        };
+        assert!(scripts("Mods/Waypoint/ScriptExtender/Config.json", false));
+        assert!(scripts("mods/waypoint/scriptextender/config.json", false));
+        assert!(!scripts("Mods/Waypoint/ScriptExtender/Config.json", true));
+        assert!(!scripts("Mods/Waypoint/Config.json", false));
+        assert!(!scripts(
+            "Public/Mods/Waypoint/ScriptExtender/Config.json",
+            false
+        ));
     }
 
     #[test]
@@ -622,7 +681,9 @@ mod tests {
             Ok::<_, String>(pak[o as usize..(o + l).min(pak.len() as u64) as usize].to_vec())
         };
         assert_eq!(
-            read_meta_from(Some("Other_v2"), fetch)
+            read_info_from(Some("Other_v2"), fetch)
+                .unwrap()
+                .meta
                 .unwrap()
                 .unwrap()
                 .folder,

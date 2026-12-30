@@ -5,7 +5,7 @@
 //!   pak without one.
 //! - [`parse_header`], [`locate_meta`] and [`decode_meta`] do the same in
 //!   three steps, each on a small slice of the pak, so a host never needs the
-//!   whole pak in memory; [`read_meta_from`] chains them over a fetch
+//!   whole pak in memory; [`read_info_from`] chains them over a fetch
 //!   callback.
 //! - [`render_modsettings`] writes `PlayerProfiles/Public/modsettings.lsx`
 //!   from a load order, keeping the prior file's header and base module;
@@ -28,8 +28,8 @@ use std::fmt;
 pub use meta::{Dependency, LARIAN_MODULES, ModMeta, is_larian_module, parse_meta_lsx};
 pub use modsettings::{BaseModule, read_modsettings, render_modsettings, render_modsettings_with};
 pub use pak::{
-    Compression, HEADER_LEN, MAX_META_SIZE, MetaLocation, PakEntry, PakHeader, Storage,
-    decode_meta, find_meta, locate_meta, parse_file_list, parse_header, read_meta, read_meta_from,
+    Compression, HEADER_LEN, MAX_META_SIZE, MetaLocation, PakEntry, PakHeader, PakInfo, Storage,
+    decode_meta, find_meta, locate_meta, parse_file_list, parse_header, read_info_from, read_meta,
 };
 
 /// What went wrong.
