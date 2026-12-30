@@ -4,7 +4,8 @@
 #
 # `files` are what the folder holds. `given` is the folder a player gives, in
 # it, and `taken` the one umodm must keep: both the folder itself when absent.
-# `on` is the only system umodm takes the folder on, any when absent.
+# `on` is the only system umodm takes the folder on, any when absent. `server` is
+# whether it is the dedicated server's.
 
 [[copy]]
 game = "7dtd"
@@ -24,12 +25,19 @@ files = ["7DaysToDie.app/Contents/MacOS/7DaysToDie", "Data/Config/items.xml"]
 [[copy]]
 game = "7dtd"
 what = "server for Windows"
+server = true
 files = ["7DaysToDieServer.exe", "startdedicated.bat"]
 
 [[copy]]
 game = "7dtd"
 what = "server for Linux"
+server = true
 files = ["7DaysToDieServer.x86_64", "startserver.sh"]
+
+[[copy]]
+game = "7dtd"
+what = "Steam, with the server's program beside the game's"
+files = ["7DaysToDie.exe", "7DaysToDieServer.exe"]
 
 [[copy]]
 game = "bannerlord"
@@ -52,6 +60,7 @@ files = [
 [[copy]]
 game = "bannerlord"
 what = "server"
+server = true
 files = [
   "bin/Win64_Shipping_Server/DedicatedCustomServer.Starter.exe",
   "Modules/Native/SubModule.xml",
@@ -115,11 +124,13 @@ files = ["gamelaunchhelper.exe", "Pal/Binaries/WinGDK/Palworld-WinGDK-Shipping.e
 [[copy]]
 game = "palworld"
 what = "server for Windows"
+server = true
 files = ["PalServer.exe", "Pal/Binaries/Win64/PalServer-Win64-Shipping.exe"]
 
 [[copy]]
 game = "palworld"
 what = "server for Linux"
+server = true
 files = ["PalServer.sh", "Pal/Binaries/Linux/PalServer-Linux-Shipping"]
 
 [[copy]]
@@ -140,6 +151,7 @@ files = ["ReadyOrNotEGS.exe", "ReadyOrNot/Binaries/Win64/ReadyOrNotEGS-Win64-Shi
 [[copy]]
 game = "ready_or_not"
 what = "server"
+server = true
 files = ["ReadyOrNotServer.exe"]
 
 [[copy]]
@@ -223,3 +235,25 @@ files = ["config.json", "Mods/enabled.json"]
 [[wrong]]
 what = "another game with the same anti-cheat, from Xbox"
 files = ["start_protected_game.exe", "gamelaunchhelper.exe", "UnityPlayer.dll"]
+
+[[copy]]
+game = "valheim"
+what = "Steam, for Windows"
+files = ["valheim.exe", "UnityPlayer.dll"]
+
+[[copy]]
+game = "valheim"
+what = "Steam, for Linux"
+files = ["valheim.x86_64", "UnityPlayer.so"]
+
+[[copy]]
+game = "valheim"
+what = "server for Windows"
+server = true
+files = ["valheim_server.exe", "start_headless_server.bat"]
+
+[[copy]]
+game = "valheim"
+what = "server for Linux"
+server = true
+files = ["valheim_server.x86_64", "start_server.sh"]

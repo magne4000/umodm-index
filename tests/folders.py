@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks that umodm knows each game of `folders.toml` by its folder: it takes
-every copy listed for its own game, and refuses it for every other, naming the
-program it lacks.
+every copy listed for its own game, tells the game's dedicated server from the
+game, and refuses it for every other, naming the program it lacks.
 
     python3 tests/folders.py [UMODM]
 
@@ -10,69 +10,30 @@ temporary folder.
 """
 
 import json
-import os
-import subprocess
 import sys
 import tempfile
-import tomllib
 from pathlib import Path
 
-INDEX = Path(__file__).resolve().parent.parent
-UMODM = sys.argv[1] if len(sys.argv) > 1 else "umodm"
-
-
-def toml(path: Path) -> dict:
-    return tomllib.loads(path.read_text(encoding="utf-8"))
-
-
-def lay(folder: Path, files: list[str]) -> Path:
-    for file in files:
-        path = folder / file
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.touch()
-    return folder
+from app import INDEX, App, game_file, lay, toml
 
 
 def main() -> int:
     listed = toml(INDEX / "tests/folders.toml")
     copies = [c for c in listed["copy"] if c.get("on", sys.platform) == sys.platform]
-    games = {
-        game: toml(INDEX / f"packages/{game}/games/{game}.toml")
-        for game in sorted({copy["game"] for copy in copies})
-    }
+    games = {game: game_file(game) for game in sorted({copy["game"] for copy in copies})}
     problems = []
     with tempfile.TemporaryDirectory() as temp:
         base = Path(temp).resolve()
-        home = lay(base / "home", ["empty"])
-        env = os.environ | {
-            "UMODM_DATA_DIR": str(base / "data"),
-            "HOME": str(home),
-            "USERPROFILE": str(home),
-        }
-
-        def umodm(*args: str) -> dict:
-            run = subprocess.run(
-                [UMODM, "--json", *args], env=env, capture_output=True, text=True, encoding="utf-8"
-            )
-            lines = run.stdout.splitlines()
-            if not lines:
-                sys.exit(f"umodm {' '.join(args)}: {run.stderr}")
-            return json.loads(lines[-1])
+        app = App(base, list(games))
 
         def add(name: str, game: str, folder: Path) -> dict:
-            """Adds `folder` as a copy of `game`, its other folders elsewhere."""
-            roots = list(games[game]["roots"])
-            primary = next(root for root in ("game", "instance") if root in roots)
-            places = [f"{root}={folder if root == primary else home}" for root in roots]
-            args = [arg for place in places for arg in ("--root", place)]
-            reply = umodm("installation", "add", name, "-g", game, *args, "--build", "1")
+            roots = app.roots(game, folder)
+            reply = app.call("installation", "add", name, "-g", game, *roots, "--build", "1")
             if "installation" in reply:
-                return {"taken": Path(reply["installation"]["roots"][primary])}
+                added = reply["installation"]
+                primary = "instance" if "instance" in added["roots"] else "game"
+                return {"taken": Path(added["roots"][primary]), "side": added["side"]}
             return {"refused": reply["error"].get("reason", json.dumps(reply["error"]))}
-
-        umodm("package", "dev", "on")
-        for game in games:
-            umodm("package", "local", "add", str(INDEX / "packages" / game))
 
         for index, copy in enumerate(copies):
             what = f"{copy['game']}, {copy['what']}"
@@ -82,6 +43,8 @@ def main() -> int:
             wanted = folder / copy.get("taken", ".")
             if not answer.get("taken") or not answer["taken"].samefile(wanted):
                 problems.append(f"{what}: {answer}, not {wanted}")
+            elif (answer["side"] == "server") != copy.get("server", False):
+                problems.append(f"{what}: taken as {answer['side']}")
 
         others = [(copy["game"], copy) for copy in copies]
         others += [(None, wrong) for wrong in listed["wrong"]]

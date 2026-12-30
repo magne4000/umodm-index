@@ -16,10 +16,15 @@ family = "xml_patch"
 exe = "7DaysToDie.exe"
 # The dedicated server, which Steam has as a tool of its own.
 # https://github.com/WindowsGSM/WindowsGSM/blob/master/WindowsGSM/GameServer/SDTD.cs
-exe_also = ["7DaysToDieServer.exe"]
+exe_server = ["7DaysToDieServer.exe"]
 
 [stores]
 steam = "251570"
+
+# The dedicated server.
+# https://api.steamcmd.net/v1/info/294420
+[store.steam]
+also = ["294420"]
 
 [sources]
 nexus = "7daystodie"
@@ -28,7 +33,8 @@ nexus = "7daystodie"
 # https://api.steamcmd.net/v1/info/251570
 # https://github.com/GameServerManagers/LinuxGSM/blob/master/lgsm/config-default/config-lgsm/sdtdserver/_default.cfg
 [native.linux]
-exe = ["7DaysToDie.sh", "7DaysToDieServer.x86_64"]
+exe = ["7DaysToDie.sh"]
+exe_server = ["7DaysToDieServer.x86_64"]
 
 # https://github.com/aliceblackrose/cirrova/blob/HEAD/src/Cirrova/Services/ProfileGameLauncher.cs
 [native.macos]

@@ -14,19 +14,25 @@ family = "ue_pak"
 # https://github.com/Nexus-Mods/game-palworld/blob/main/src/common.ts
 exe = "Palworld.exe"
 # The Xbox copy, whose starter, gamelaunchhelper.exe, other games there have
-# too, then the dedicated server, which Steam has as a tool of its own.
+# too.
 # https://github.com/oMaN-Rod/palstudio/blob/HEAD/ps-core/src/mods/layout.rs
+exe_also = ["Pal/Binaries/WinGDK/Palworld-WinGDK-Shipping.exe"]
+# The dedicated server, which Steam has as a tool of its own.
 # https://api.steamcmd.net/v1/info/2394010
-exe_also = ["Pal/Binaries/WinGDK/Palworld-WinGDK-Shipping.exe", "PalServer.exe"]
+exe_server = ["PalServer.exe"]
 
 [stores]
 steam = "1623730"
 xbox = "PocketpairInc.Palworld"
 
+# The dedicated server.
+[store.steam]
+also = ["2394010"]
+
 # The dedicated server alone: Steam runs the game with Proton.
 # https://api.steamcmd.net/v1/info/2394010
 [native.linux]
-exe = ["PalServer.sh"]
+exe_server = ["PalServer.sh"]
 
 [sources]
 nexus = "palworld"
