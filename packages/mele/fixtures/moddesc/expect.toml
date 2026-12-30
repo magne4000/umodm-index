@@ -6,7 +6,7 @@ schema = 1
 # with a rival. A merge file changes two of the game's packages, one in every
 # language, and a list in its folder changes the folder's own settings.
 [[mod]]
-id = "made-up-mod"
+id = "made-up-mod-le3"
 name = "Made Up Mod"
 contract = "mele/moddesc"
 provides = ["DLC_MOD_MadeUp@1.2", "DLC_MOD_MadeUpEGM@1.2"]

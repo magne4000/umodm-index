@@ -76,7 +76,13 @@ pub fn structs(value: &str) -> Result<Vec<Struct>, String> {
     let inner = |text: &'_ str| -> Option<String> {
         Some(text.trim().strip_prefix('(')?.strip_suffix(')')?.to_owned())
     };
-    let whole = inner(value).ok_or_else(bad)?;
+    // Some lists lack the parentheses around them.
+    let bare = split(value, ',').len() > 1;
+    let whole = if bare {
+        value.to_owned()
+    } else {
+        inner(value).ok_or_else(bad)?
+    };
     if !whole.trim_start().starts_with('(') {
         return Ok(vec![one(&whole)]);
     }
@@ -152,6 +158,8 @@ mod tests {
             ["DLC_X(0.9)", "DLC_Y[a=1,b=2]"]
         );
         assert!(two[1].is("C"));
+        let bare = structs("(A=1, B=c),(A=2)").unwrap();
+        assert_eq!((bare.len(), bare[1].get("A")), (2, Some("2")));
         assert!(structs("A=1").is_err());
     }
 }

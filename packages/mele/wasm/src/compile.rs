@@ -306,7 +306,7 @@ fn described(
         changes: Vec::new(),
         merges: Vec::new(),
         out: Mod {
-            id: slug(name),
+            id: game_slug(name, game),
             name: name.to_owned(),
             ..Mod::default()
         },
@@ -647,14 +647,15 @@ impl<'a> Reader<'a> {
         if let Some(keys) = descriptor.get("DependsOnKeys") {
             let mut met = always();
             for key in list(keys) {
-                let (wanted, key) = match key.strip_prefix('-') {
-                    Some(key) => (false, key),
-                    None => (true, key.strip_prefix('+').unwrap_or(key)),
-                };
-                let other = alternates
-                    .iter()
-                    .find(|other| option_key(&other.descriptor).eq_ignore_ascii_case(key.trim()))
+                let (wanted, key) = wanted(key);
+                let other = known_as(alternates, key)
                     .ok_or_else(|| format!("moddesc.ini depends on {key}, an option it lacks"))?;
+                // Of options that each follow the other, as two that leave
+                // each other out do, only the later follows.
+                if other > at && follows(alternates, other, at) {
+                    continue;
+                }
+                let other = &alternates[other];
                 let other = if wanted {
                     other.picked.clone()
                 } else {
@@ -1051,6 +1052,37 @@ fn folder_files<'a>(paths: &'a [String], folder: &'a str) -> impl Iterator<Item 
         .filter_map(move |path| path.strip_prefix(folder)?.strip_prefix('/'))
 }
 
+/// A key of `DependsOnKeys`, and whether it is to be picked.
+fn wanted(key: &str) -> (bool, &str) {
+    match key.strip_prefix('-') {
+        Some(key) => (false, key.trim()),
+        None => (true, key.strip_prefix('+').unwrap_or(key).trim()),
+    }
+}
+
+fn known_as(alternates: &[Alternate], key: &str) -> Option<usize> {
+    let known = |other: &Alternate| option_key(&other.descriptor).eq_ignore_ascii_case(key);
+    alternates.iter().position(known)
+}
+
+/// Whether the alternate `from` depends on `to`, itself or through others.
+fn follows(alternates: &[Alternate], from: usize, to: usize) -> bool {
+    let mut seen = vec![false; alternates.len()];
+    let mut open = vec![from];
+    while let Some(at) = open.pop() {
+        if at == to {
+            return true;
+        }
+        if std::mem::replace(&mut seen[at], true) {
+            continue;
+        }
+        let keys = alternates[at].descriptor.get("DependsOnKeys");
+        let keys = list(keys.unwrap_or_default()).into_iter();
+        open.extend(keys.filter_map(|key| known_as(alternates, wanted(key).1)));
+    }
+    false
+}
+
 /// What other alternates know an alternate by: its key, else the CRC-32 of its
 /// name and its group's, as Mod Manager makes it.
 fn option_key(alternate: &Struct) -> String {
@@ -1098,6 +1130,20 @@ fn unique(taken: &mut BTreeSet<String>, id: &str) -> String {
         n += 1;
     }
     name
+}
+
+/// An id for the mod `name`: many a mod has one name in each of the games.
+fn game_slug(name: &str, game: Game) -> String {
+    let id = slug(name);
+    let game = match game {
+        Game::Le1 => "le1",
+        Game::Le2 => "le2",
+        Game::Le3 => "le3",
+    };
+    if id.split('-').any(|word| word == game) {
+        return id;
+    }
+    format!("{id}-{game}").trim_start_matches('-').to_owned()
 }
 
 fn slug(text: &str) -> String {
@@ -1344,6 +1390,27 @@ mod tests {
         assert_eq!(extra.values[0].when, Some(is("core", YES)));
         assert_eq!(extra.values[0].default_when, Some(is("core", YES)));
         assert_eq!(extra.values[1].when, None);
+    }
+
+    #[test]
+    fn of_two_options_that_leave_each_other_out_the_later_follows() {
+        let one = |key: &str, other: &str| {
+            format!(
+                "(Condition=COND_MANUAL,FriendlyName={key},OptionKey={key},DependsOnKeys=-{other},\
+                 DependsOnMetAction=ACTION_ALLOW_SELECT,\
+                 DependsOnNotMetAction=ACTION_DISALLOW_SELECT,ModOperation=OP_NOTHING)"
+            )
+        };
+        let ini = format!(
+            "[CUSTOMDLC]\nsourcedirs=DLC_MOD_A\naltdlc=({},{})\n",
+            one("alt", "classic"),
+            one("classic", "alt")
+        );
+        let m = read(&ini, &["DLC_MOD_A/a.pcc"]).unwrap();
+        assert_eq!(m.id, "m-le3");
+        let when = |choice: usize| m.choices[choice].values[0].when.clone();
+        assert_eq!(when(0), None);
+        assert_eq!(when(1), Some(is("alt", NO)));
     }
 
     #[test]
