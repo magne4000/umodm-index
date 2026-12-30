@@ -73,6 +73,12 @@ semantics = "priority_asc"
 # https://github.com/Strackeror/MHW-QuestLoader/blob/master/Plugins/QuestLoader/dllmain.cpp
 # https://github.com/Ezekial711/MonsterHunterWorldModding/wiki/Creating-a-custom-Subspecies-using-the-Subspecies-Loader
 # Its releases on GitHub stop at 2.3; 4.0, for today's game, is on Nexus Mods.
+# It needs no other plugin. Some pages still ask for Performance Booster, whose
+# CRC bypass had the game accept changed files: the game no longer checks them,
+# its author says there, and custom quests run on 15.23 with Stracker's Loader
+# alone, as a player tried.
+# https://www.nexusmods.com/monsterhunterworld/mods/3473?tab=posts
+# https://www.nexusmods.com/monsterhunterworld/mods/1982?comment_id=144960168&tab=posts
 # SharpPluginLoader's docs override dinput8 to run it beside Stracker's:
 # https://fexty12573.github.io/SharpPluginLoader/Install/Installation.html
 [[hook]]
