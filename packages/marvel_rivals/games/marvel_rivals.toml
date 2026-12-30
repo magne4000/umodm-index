@@ -19,6 +19,7 @@ risk = "ban"
 # the ids below:
 # https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-marvelrivals/index.js
 exe = "MarvelGame/Marvel.exe"
+runs = ["MarvelGame/Marvel/Binaries/*/Marvel-*-Shipping.exe"]
 
 [stores]
 steam = "2767030"

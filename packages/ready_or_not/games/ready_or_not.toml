@@ -17,6 +17,8 @@ exe_also = ["ReadyOrNotEGS.exe"]
 # The dedicated server, which Steam has as a tool of its own.
 # https://api.steamcmd.net/v1/info/950290
 exe_server = ["ReadyOrNotServer.exe"]
+# What each of them starts, by the same extension.
+runs = ["ReadyOrNot/Binaries/*/ReadyOrNot*-Shipping*.exe"]
 
 [stores]
 steam = "1144200"

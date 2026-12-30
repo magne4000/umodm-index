@@ -80,8 +80,9 @@ Most games need data only.
    verification and undo (SPEC §2 to §12). Name the game's program, `exe`, by
    which umodm knows the game's folder, with those of its builds for other
    systems, of the stores whose copy has another, and, as `exe_server`, of its
-   dedicated server.
-   Take each from a source you name, and none that another game has too. Pick
+   dedicated server. Where such a program only starts the game, name what the
+   game then runs as, `runs`: umodm changes nothing while that runs. Take each
+   from a source you name, and no `exe` that another game has too. Pick
    install contracts, order
    semantics and writers from umodm's built-ins, by name (PLUGINS §6). Give
    the game's id in each store that sells it: umodm finds the installed copies

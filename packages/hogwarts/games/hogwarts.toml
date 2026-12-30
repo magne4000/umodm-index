@@ -13,6 +13,9 @@ family = "ue_pak"
 # This and the ids below:
 # https://github.com/Nexus-Mods/game-hogwartslegacy/blob/main/src/common.ts
 exe = "HogwartsLegacy.exe"
+# What it starts, by the crash reports of players:
+# https://learn.microsoft.com/en-us/answers/questions/2350769/hogwarts-legacy-fails-to-launch
+runs = ["Phoenix/Binaries/*/HogwartsLegacy.exe"]
 
 [stores]
 steam = "990080"

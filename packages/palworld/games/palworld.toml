@@ -20,6 +20,9 @@ exe_also = ["Pal/Binaries/WinGDK/Palworld-WinGDK-Shipping.exe"]
 # The dedicated server, which Steam has as a tool of its own.
 # https://api.steamcmd.net/v1/info/2394010
 exe_server = ["PalServer.exe"]
+# What each of them starts.
+# https://github.com/GameServerManagers/LinuxGSM/blob/master/lgsm/config-default/config-lgsm/pwserver/_default.cfg
+runs = ["Pal/Binaries/*/Pal*-Shipping*"]
 
 [stores]
 steam = "1623730"

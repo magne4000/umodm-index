@@ -17,6 +17,9 @@ id = "ff7"
 title = "Final Fantasy VII (1998)"
 family = "package_merge"
 exe = "ff7_en.exe"
+# One per language, which the launcher picks from.
+# https://github.com/julianxhokaxhiu/FF78Launcher/blob/master/src/winmain.cpp
+runs = ["ff7_??.exe"]
 
 [stores]
 steam = "39140"

@@ -17,6 +17,8 @@ title = "Mass Effect Legendary Edition"
 family = "package_merge"
 # The launcher, which starts each of the three.
 exe = "Game/Launcher/MassEffectLauncher.exe"
+# https://github.com/ME3Tweaks/LegendaryExplorer/blob/Beta/LegendaryExplorer/LegendaryExplorerCore/GameFilesystem/ME1Directory.cs
+runs = ["Game/ME?/Binaries/Win64/MassEffect?.exe"]
 
 [stores]
 steam = "1328670"

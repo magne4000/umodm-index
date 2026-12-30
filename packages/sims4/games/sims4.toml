@@ -13,6 +13,9 @@ family = "overlay"
 # The same in every store's copy. This and the ids below:
 # https://github.com/ModOrganizer2/modorganizer-basic_games/blob/master/games/game_sims4.py
 exe = "Game/Bin/TS4_x64.exe"
+# On a graphics card too old for the first.
+# https://github.com/ToastyToast25/sims4-updater/blob/HEAD/src/sims4_updater/core/process.py
+runs = ["Game/Bin/TS4_DX9_x64.exe"]
 
 # The EA app's id: the first contentID of the game's
 # __Installer/installerdata.xml.

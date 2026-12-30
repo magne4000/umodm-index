@@ -22,6 +22,7 @@ family = "archive_stack"
 # either starts the game through Steam, which runs Larian's launcher (the
 # Nexus Mods App's notes above).
 exe = "bin/bg3.exe"
+runs = ["bin/bg3_dx11.exe"]
 
 # https://store.steampowered.com/app/1086940/ and
 # https://www.gogdb.org/product/1456460669

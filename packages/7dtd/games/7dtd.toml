@@ -17,6 +17,9 @@ exe = "7DaysToDie.exe"
 # The dedicated server, which Steam has as a tool of its own.
 # https://github.com/WindowsGSM/WindowsGSM/blob/master/WindowsGSM/GameServer/SDTD.cs
 exe_server = ["7DaysToDieServer.exe"]
+# What the script below starts, by the names Mesa knows the game by.
+# https://gitlab.freedesktop.org/mesa/mesa/-/blob/main/src/util/00-radv-defaults.conf
+runs = ["7DaysToDie.x86_64", "7DaysToDie.x86"]
 
 [stores]
 steam = "251570"
