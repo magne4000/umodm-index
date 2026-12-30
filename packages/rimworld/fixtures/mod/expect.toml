@@ -14,6 +14,7 @@ files = [
 ]
 provides = ["nobody.madeup@1.2.0"]
 depends = ["brrainz.harmony"]
+titles = { "brrainz.harmony" = "Harmony" }
 conflicts = ["nobody.madeup", "nobody.rival"]
 load_after = ["nobody.framework"]
 

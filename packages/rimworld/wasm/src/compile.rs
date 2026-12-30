@@ -11,7 +11,7 @@
 //! dependency, an expansion a need of the game's own files, and `loadAfter`
 //! and `loadBefore` are order hints.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{Map, Value, json};
 
@@ -180,6 +180,9 @@ pub fn compile(
     out.insert("conflicts".into(), json!(conflicts));
     out.insert("load_after".into(), json!(asks.after));
     out.insert("load_before".into(), json!(asks.before));
+    if !asks.titles.is_empty() {
+        out.insert("titles".into(), json!(asks.titles));
+    }
     out.insert("notes".into(), json!(notes));
     out.insert("metadata".into(), Value::Object(metadata));
     out.insert("choice".into(), Value::Array(choices));
@@ -200,6 +203,8 @@ struct Asks {
     conflicts: Vec<String>,
     after: Vec<String>,
     before: Vec<String>,
+    /// What the `About.xml`s call the mods of `depends`.
+    titles: BTreeMap<String, String>,
     facts: Vec<Value>,
     needs: Vec<Value>,
     notes: Vec<String>,
@@ -216,7 +221,12 @@ impl Asks {
                 continue;
             }
             match &need.ids[..] {
-                [id] if expansion(id).is_none() => push(&mut self.depends, id),
+                [id] if expansion(id).is_none() => {
+                    push(&mut self.depends, id);
+                    if need.name != *id {
+                        self.titles.insert(id.clone(), need.name.clone());
+                    }
+                }
                 // An expansion is the game's own folder, and a mod that others
                 // may stand in for is any one of their folders.
                 ids => {
@@ -366,6 +376,7 @@ mod tests {
         let compiled = run(&files, Some("1.5.4104 rev435")).unwrap().unwrap();
         assert_eq!(compiled["provides"], json!(["me.mod"]));
         assert_eq!(compiled["depends"], json!(["brrainz.harmony"]));
+        assert_eq!(compiled["titles"], json!({ "brrainz.harmony": "Harmony" }));
         assert_eq!(compiled["conflicts"], json!(["me.mod", "bad.mod"]));
         assert_eq!(compiled["load_after"], json!(["unlimitedhugs.hugslib"]));
         assert_eq!(

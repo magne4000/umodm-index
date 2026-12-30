@@ -64,6 +64,9 @@ pub struct Mod {
     /// The mods it sits below in 7th Heaven's list, which win over it.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub load_before: Vec<String>,
+    /// What the manifest calls the mods of `depends`, by GUID.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub titles: BTreeMap<String, String>,
     /// One choice per `<ConfigOption>`.
     #[serde(rename = "choice", skip_serializing_if = "Vec::is_empty")]
     pub choices: Vec<Choice>,
@@ -728,6 +731,7 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
         conflicts: relations.conflicts,
         load_after: relations.load_after,
         load_before: relations.load_before,
+        titles: relations.titles,
         choices: choices.json,
         options,
         patches,
@@ -898,6 +902,8 @@ struct Relations {
     load_after: Vec<String>,
     /// [`Mod::load_before`].
     load_before: Vec<String>,
+    /// [`Mod::titles`].
+    titles: BTreeMap<String, String>,
 }
 
 /// What `manifest` says of the other mods, as umodm's dependencies,
@@ -948,6 +954,10 @@ fn relations(manifest: &Manifest, notes: &mut Vec<String>) -> Relations {
             continue;
         };
         required.push(id.clone());
+        if !entry.description.is_empty() {
+            let title = entry.description.clone();
+            relations.titles.entry(id.clone()).or_insert(title);
+        }
         // Each version, as umodm reads it and as written.
         let mut versions: Vec<(String, &str)> = Vec::new();
         for text in entry.versions.iter().flatten() {

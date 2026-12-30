@@ -67,6 +67,9 @@ pub struct Mod {
     /// mod that ships it cannot load beside this one.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub conflicts: Vec<String>,
+    /// What the paks call the modules of `depends`, by UUID.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub titles: BTreeMap<String, String>,
     /// One choice per set of variants.
     #[serde(rename = "choice", skip_serializing_if = "Vec::is_empty")]
     pub choices: Vec<Choice>,
@@ -382,7 +385,10 @@ fn classify(parts: &[&str], natives: &[(String, String)]) -> Kind {
             };
         }
         if part.eq_ignore_ascii_case(EXTENDER_FOLDER) {
-            return Kind::Placed(wrapper, format!("userdata:{EXTENDER_FOLDER}/{}", rest(i + 1)));
+            return Kind::Placed(
+                wrapper,
+                format!("userdata:{EXTENDER_FOLDER}/{}", rest(i + 1)),
+            );
         }
         if part.eq_ignore_ascii_case("NativeMods") {
             return Kind::Placed(wrapper, format!("game:bin/NativeMods/{}", rest(i + 1)));
@@ -440,7 +446,10 @@ pub fn place(path: &str, strip: &[String]) -> Option<Target> {
     } else if DATA_FOLDERS.iter().any(|f| top(f)) {
         Some(format!("game:Data/{rest}"))
     } else if top(EXTENDER_FOLDER) {
-        Some(format!("userdata:{EXTENDER_FOLDER}/{}", parts[1..].join("/")))
+        Some(format!(
+            "userdata:{EXTENDER_FOLDER}/{}",
+            parts[1..].join("/")
+        ))
     } else if parts.len() == 1 {
         Some(format!("game:bin/NativeMods/{rest}"))
     } else {
@@ -645,6 +654,16 @@ fn relations(modules: &[(String, ModMeta)], compiled: &mut Mod) {
         let uuid = dep.uuid.trim().to_ascii_lowercase();
         if is_larian_module(&uuid) || modules.iter().any(|(_, m)| same_uuid(&m.uuid, &uuid)) {
             continue;
+        }
+        if let Some(name) = [&dep.name, &dep.folder]
+            .into_iter()
+            .flatten()
+            .find(|name| !name.trim().is_empty())
+        {
+            let titles = &mut compiled.titles;
+            titles
+                .entry(uuid.clone())
+                .or_insert_with(|| name.trim().to_owned());
         }
         let at_least = dep.version64.unwrap_or(0).max(0);
         match needs.iter_mut().find(|(u, _)| *u == uuid) {
@@ -1254,6 +1273,10 @@ mod tests {
         assert_eq!(m.name, "Odd Mod");
         assert_eq!(m.provides, [format!("{A}@1.0.0.0")]);
         assert_eq!(m.depends, [format!("{B}@>=1.0.0.0")]);
+        assert_eq!(
+            m.titles,
+            BTreeMap::from([(B.to_owned(), "Core".to_owned())])
+        );
         assert!(
             m.notes[0].starts_with("Odd.pak's meta.lsx cannot be read"),
             "{:?}",

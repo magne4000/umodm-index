@@ -22,6 +22,7 @@ files = ["FixtureMod/FixtureMod.pak", "FixtureMod/FixtureOverride.pak"]
 strip = ["FixtureMod"]
 provides = ["f1c7a2e0-0000-4000-8000-0000000000b3@1.2.3.4"]
 depends = ["f1c7a2e0-0000-4000-8000-00000000011b@>=1.0.0.0"]
+titles = { f1c7a2e0-0000-4000-8000-00000000011b = "FixtureLib" }
 conflicts = ["f1c7a2e0-0000-4000-8000-0000000000b3"]
 notes = [
   "FixtureMod/FixtureOverride.pak holds no module (no meta.lsx of its own): the game loads it from Mods without a modsettings.lsx entry, so its load order cannot be set",
