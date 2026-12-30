@@ -1,0 +1,57 @@
+schema = 1
+
+# DOOM + DOOM II, the 2024 release on the KEX engine that replaced DOOM (1993)
+# on Steam. The game loads the mods its arguments name, in their order, the
+# last winning: umodm places them in a folder of their own, starts the game
+# with that list, and changes no file of the game's. Started from Steam, the
+# game runs without them.
+
+[game]
+id = "doom"
+title = "DOOM (1993)"
+family = "args"
+exe = "rerelease/DOOM.exe"
+
+# https://store.steampowered.com/app/2280/. GOG's copy starts by another
+# program, doom_gog.exe, beside the WADs instead of in rerelease/, so it is not
+# this definition's (https://www.gogdb.org/product/1413291984).
+[stores]
+steam = "2280"
+
+[roots]
+game = "%GAME%"
+
+# A mod is one or more WADs, or DeHackEd patches. The package's `wad` format
+# reads them first; this says the same to an installer, and to the search for
+# where a mod starts in its archive.
+[[layout]]
+find = ["*.wad", "*.deh", "*.bex"]
+take = ["*.wad", "*.deh", "*.bex"]
+at = "game:mods/{folder}"
+
+# "-file "C:\WADS\mycoolmappack.wad" "C:\WADS\awesomeguns.wad"", each by its
+# whole path (https://steamcommunity.com/sharedfiles/filedetails?id=3315047615),
+# and "-file btsx_e1a.wad btsx_e1b.wad -deh btsx_e1.deh"
+# (https://steamcommunity.com/app/2280/discussions/0/592889900452361191). The
+# mods' own `-iwad` follows: with -file alone, the game opens The Ultimate
+# Doom, whichever game the maps are for.
+[[plane]]
+id = "wads"
+substance = "archive"
+root = "game:mods"
+collision = "override"
+install = ["raw_layout"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+launch_files = [
+  { files = ["**.wad"], args = ["-file"] },
+  { files = ["**.deh", "**.bex"], args = ["-deh"] },
+]
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

@@ -1,0 +1,38 @@
+schema = 1
+
+# One WAD in a folder, with the text file its author wrote for idgames. Its
+# map is named as DOOM II's, and the text says which of the games with such
+# names it is for. The WAD goes in a folder of the mod's own; the text file is
+# not the game's to read.
+[[mod]]
+id = "artifact"
+name = "Made Up Maps"
+contract = "doom/wad"
+files = [{ file = "MadeUp/madeup.wad", to = "game:mods/madeup/madeup.wad" }]
+
+[[mod.choice]]
+id = "game"
+name = "The game to start"
+default = "plutonia"
+values = [
+  { id = "doom", name = "The Ultimate DOOM" },
+  { id = "doom2", name = "DOOM II" },
+  { id = "tnt", name = "TNT: Evilution" },
+  { id = "plutonia", name = "The Plutonia Experiment" },
+]
+
+[[mod.launch]]
+args = ["-iwad", "doom.wad"]
+when = [{ game = ["doom"] }]
+
+[[mod.launch]]
+args = ["-iwad", "doom2.wad"]
+when = [{ game = ["doom2"] }]
+
+[[mod.launch]]
+args = ["-iwad", "tnt.wad"]
+when = [{ game = ["tnt"] }]
+
+[[mod.launch]]
+args = ["-iwad", "plutonia.wad"]
+when = [{ game = ["plutonia"] }]

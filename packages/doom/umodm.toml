@@ -1,0 +1,12 @@
+id = "doom"
+version = "0.1.0"
+api = "1.8"
+games = ["doom"]
+
+# A Doom mod: its WADs and DeHackEd patches. It reads each WAD's list of lumps
+# by range, so a WAD of any size reads, and the text file that ships beside
+# them.
+[[provides]]
+kind = "format"
+name = "wad"
+reads = ["*.txt", "**/*.txt"]

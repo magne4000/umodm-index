@@ -1,0 +1,32 @@
+schema = 1
+game = "doom"
+
+# The game with its WADs beside its program, and three made-up mods, each as
+# the `wad` format reads one: DOOM II maps, a HUD that runs on any of the
+# games, and DOOM maps.
+[tree]
+files = ["rerelease/DOOM.exe", "rerelease/doom.wad", "rerelease/doom2.wad"]
+
+[[mod]]
+id = "maps"
+name = "Maps"
+files = [
+  { file = "maps.wad", to = "game:mods/maps/maps.wad" },
+  { file = "maps.deh", to = "game:mods/maps/maps.deh" },
+]
+
+[[mod.launch]]
+args = ["-iwad", "doom2.wad"]
+
+[[mod]]
+id = "hud"
+name = "HUD"
+files = [{ file = "hud.wad", to = "game:mods/hud/hud.wad" }]
+
+[[mod]]
+id = "episode"
+name = "Episode"
+files = [{ file = "episode.wad", to = "game:mods/episode/episode.wad" }]
+
+[[mod.launch]]
+args = ["-iwad", "doom.wad"]

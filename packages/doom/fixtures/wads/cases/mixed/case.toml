@@ -1,0 +1,53 @@
+schema = 1
+
+# Maps for DOOM II and for DOOM in one profile: the game starts one of the two,
+# the last mod's, and the plan says whose maps it leaves out.
+[profile]
+name = "mixed"
+mods = ["maps", "episode"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "maps:maps.wad"
+target = "game:mods/maps/maps.wad"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "maps:maps.deh"
+target = "game:mods/maps/maps.deh"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "episode:episode.wad"
+target = "game:mods/episode/episode.wad"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "wads"
+carrier = "profile"
+write = false
+entries = ["maps", "episode"]
+
+[[expect.effect]]
+seq = 4
+kind = "set_launch"
+exe = "game:rerelease/DOOM.exe"
+args = [
+  "-file", "{game}/mods/maps/maps.wad", "{game}/mods/episode/episode.wad",
+  "-deh", "{game}/mods/maps/maps.deh",
+  "-iwad", "doom.wad",
+]
+
+[[expect.finding]]
+status = "incompatible"
+severity = "warning"
+mod = "maps"

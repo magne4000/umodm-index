@@ -1,0 +1,63 @@
+schema = 1
+
+# A HUD and a DeHackEd patch, without a map: both load, and either can be left
+# out. The mod runs on whichever game the other mods are for, unless the user
+# picks one. What only a source port reads is named.
+[[mod]]
+id = "artifact"
+name = "artifact"
+contract = "doom/wad"
+files = []
+notes = [
+  "hud.wad holds DECORATE, which only source ports such as GZDoom read: the game passes over it",
+]
+
+[[mod.choice]]
+id = "hud.wad"
+name = "Load hud.wad"
+default = "yes"
+values = [{ id = "yes", name = "Yes" }, { id = "no", name = "No" }]
+
+[[mod.choice]]
+id = "guns.deh"
+name = "Load guns.deh"
+default = "yes"
+values = [{ id = "yes", name = "Yes" }, { id = "no", name = "No" }]
+
+[[mod.choice]]
+id = "game"
+name = "The game to start"
+default = "any"
+values = [
+  { id = "any", name = "The one the other mods are for" },
+  { id = "doom", name = "The Ultimate DOOM" },
+  { id = "doom2", name = "DOOM II" },
+  { id = "tnt", name = "TNT: Evilution" },
+  { id = "plutonia", name = "The Plutonia Experiment" },
+]
+
+[[mod.option]]
+id = "hud.wad"
+files = [{ file = "hud.wad", to = "game:mods/hud/hud.wad" }]
+when = [{ "hud.wad" = ["yes"] }]
+
+[[mod.option]]
+id = "guns.deh"
+files = [{ file = "guns.deh", to = "game:mods/hud/guns.deh" }]
+when = [{ "guns.deh" = ["yes"] }]
+
+[[mod.launch]]
+args = ["-iwad", "doom.wad"]
+when = [{ game = ["doom"] }]
+
+[[mod.launch]]
+args = ["-iwad", "doom2.wad"]
+when = [{ game = ["doom2"] }]
+
+[[mod.launch]]
+args = ["-iwad", "tnt.wad"]
+when = [{ game = ["tnt"] }]
+
+[[mod.launch]]
+args = ["-iwad", "plutonia.wad"]
+when = [{ game = ["plutonia"] }]

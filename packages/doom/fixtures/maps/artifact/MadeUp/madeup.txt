@@ -1,0 +1,8 @@
+===========================================================================
+Title                   : Made Up Maps
+Author                  : Nobody
+
+* Play Information *
+
+Game                    : DOOM2
+IWAD needed             : Plutonia.wad

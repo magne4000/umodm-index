@@ -1,0 +1,49 @@
+schema = 1
+
+# The profile's order is the arguments': the HUD comes last, so it wins. The
+# paths are the files' own, whole.
+[profile]
+name = "doom2"
+mods = ["hud", "maps"]
+order = { wads = ["maps", "hud"] }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "maps:maps.wad"
+target = "game:mods/maps/maps.wad"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "maps:maps.deh"
+target = "game:mods/maps/maps.deh"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "hud:hud.wad"
+target = "game:mods/hud/hud.wad"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "wads"
+carrier = "profile"
+write = false
+entries = ["maps", "hud"]
+
+[[expect.effect]]
+seq = 4
+kind = "set_launch"
+exe = "game:rerelease/DOOM.exe"
+args = [
+  "-file", "{game}/mods/maps/maps.wad", "{game}/mods/hud/hud.wad",
+  "-deh", "{game}/mods/maps/maps.deh",
+  "-iwad", "doom2.wad",
+]
