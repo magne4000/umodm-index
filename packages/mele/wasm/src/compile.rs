@@ -267,6 +267,8 @@ struct Reader<'a> {
     root: usize,
     /// What each choice and fact can be.
     values: BTreeMap<String, Vec<String>>,
+    /// The DLC folders the mod itself brings.
+    own: Vec<String>,
     base: Vec<Placement>,
     changes: Vec<Placement>,
     /// The merge files, in the order they apply, each while what holds.
@@ -302,6 +304,7 @@ fn described(
             .collect(),
         root: root.len(),
         values: BTreeMap::new(),
+        own: Vec::new(),
         base: Vec::new(),
         changes: Vec::new(),
         merges: Vec::new(),
@@ -311,6 +314,8 @@ fn described(
             ..Mod::default()
         },
     };
+    let folders = reader.dlc_folders().into_iter();
+    reader.own = folders.map(|(_, folder)| clean(folder)).collect();
     reader.custom_dlc()?;
     reader.basegame()?;
     reader.localization()?;
@@ -474,8 +479,17 @@ impl<'a> Reader<'a> {
         Ok(())
     }
 
-    /// The fact that says whether the DLC folder `dlc` is there.
+    fn is_own(&self, dlc: &str) -> bool {
+        self.own.iter().any(|own| own.eq_ignore_ascii_case(dlc))
+    }
+
+    /// The fact that says whether the DLC folder `dlc` is there. The mod's own
+    /// never is: a condition on it asks for an older version, to update it in
+    /// place, and umodm always installs a mod on the game as shipped.
     fn present(&mut self, dlc: &str) -> Terms {
+        if self.is_own(dlc) {
+            return never();
+        }
         let id = format!("dlc/{}", dlc.to_ascii_lowercase());
         if !self.values.contains_key(&id) {
             self.values
@@ -497,7 +511,7 @@ impl<'a> Reader<'a> {
     /// as it asks: there, or with a `-`, not there.
     fn asks(&mut self, item: &str) -> Terms {
         let dlc = Dlc::parse(item);
-        if dlc.more {
+        if dlc.more && !self.is_own(dlc.name) {
             self.out.notes.push(format!(
                 "it asks for a version or an option of {}: umodm only checks that it is there",
                 dlc.name
@@ -1411,6 +1425,27 @@ mod tests {
         let when = |choice: usize| m.choices[choice].values[0].when.clone();
         assert_eq!(when(0), None);
         assert_eq!(when(1), Some(is("alt", NO)));
+    }
+
+    #[test]
+    fn a_mod_is_always_installed_afresh() {
+        let one = |condition: &str, file: &str| {
+            format!(
+                "(Condition={condition},ConditionalDLC=DLC_MOD_A[maxversion=1.0],\
+                 FriendlyName={file},OptionGroup=Update,ModOperation=OP_INSTALL,\
+                 ModFile={file},AltFile={file})"
+            )
+        };
+        let ini = format!(
+            "[CUSTOMDLC]\nsourcedirs=DLC_MOD_A\ndestdirs=DLC_MOD_A\n[BASEGAME]\naltfiles=({},{})\n",
+            one("COND_DLC_PRESENT", "old.pcc"),
+            one("COND_DLC_NOT_PRESENT", "new.pcc")
+        );
+        let m = read(&ini, &["DLC_MOD_A/a.pcc", "old.pcc", "new.pcc"]).unwrap();
+        assert!(m.facts.is_empty());
+        let values = &m.choices[0].values;
+        assert_eq!(values[0].when, Some(never()));
+        assert_eq!(values[1].when, None);
     }
 
     #[test]
