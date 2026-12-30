@@ -131,6 +131,10 @@ impl Parts {
             let Some(folder) = path.strip_suffix(&end) else {
                 continue;
             };
+            // Its own files come from the others'.
+            if folder.ends_with(&format!("/dlc/{}", FOLDER.to_lowercase())) {
+                continue;
+            }
             let priority = if folder.contains("/dlc/") {
                 let Some(mounts) = self
                     .inputs

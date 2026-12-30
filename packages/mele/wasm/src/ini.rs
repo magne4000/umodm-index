@@ -70,26 +70,42 @@ impl Struct {
     }
 }
 
-/// The structs of `value`: a list of them, or one.
+/// The structs of `value`: a list of them, or one. As Mod Manager reads it, a
+/// list may lack the parentheses around it, and the commas between.
 pub fn structs(value: &str) -> Result<Vec<Struct>, String> {
     let bad = || format!("{value:?} is not a list of structs");
-    let inner = |text: &'_ str| -> Option<String> {
-        Some(text.trim().strip_prefix('(')?.strip_suffix(')')?.to_owned())
-    };
-    // Some lists lack the parentheses around them.
-    let bare = split(value, ',').len() > 1;
-    let whole = if bare {
-        value.to_owned()
-    } else {
-        inner(value).ok_or_else(bad)?
-    };
-    if !whole.trim_start().starts_with('(') {
-        return Ok(vec![one(&whole)]);
+    let value = value.trim();
+    let inner = value
+        .strip_prefix('(')
+        .and_then(|value| value.strip_suffix(')'));
+    let listed = inner
+        .filter(|inner| inner.trim_start().starts_with('(') && inner.trim_end().ends_with(')'));
+    let mut structs = Vec::new();
+    let (mut depth, mut quoted, mut from) = (0_usize, false, 0);
+    let text = listed.unwrap_or(value);
+    for (index, c) in text.char_indices() {
+        match c {
+            '"' => quoted = !quoted,
+            _ if quoted => {}
+            '(' => {
+                if depth == 0 {
+                    from = index + 1;
+                }
+                depth += 1;
+            }
+            ')' => {
+                depth = depth.checked_sub(1).ok_or_else(bad)?;
+                if depth == 0 {
+                    structs.push(one(&text[from..index]));
+                }
+            }
+            _ => {}
+        }
     }
-    split(&whole, ',')
-        .into_iter()
-        .map(|item| inner(item).map(|item| one(&item)).ok_or_else(bad))
-        .collect()
+    if structs.is_empty() || depth > 0 {
+        return Err(bad());
+    }
+    Ok(structs)
 }
 
 fn one(text: &str) -> Struct {
@@ -158,8 +174,10 @@ mod tests {
             ["DLC_X(0.9)", "DLC_Y[a=1,b=2]"]
         );
         assert!(two[1].is("C"));
-        let bare = structs("(A=1, B=c),(A=2)").unwrap();
-        assert_eq!((bare.len(), bare[1].get("A")), (2, Some("2")));
+        for bare in ["(A=1, B=c),(A=2)", "(A=(1)) (A=2)", "((A=1)\t(A=2))"] {
+            let bare = structs(bare).unwrap();
+            assert_eq!((bare.len(), bare[1].get("A")), (2, Some("2")));
+        }
         assert!(structs("A=1").is_err());
     }
 }

@@ -225,6 +225,15 @@ fn outfits_of_two_mods_follow_the_game_s_own() {
             format!("{dlc}/DLC_Y/CookedPCConsole/Mount.dlc"),
             mount(4000),
         ),
+        // What the merge made of it before.
+        (
+            format!("{dlc}/DLC_MOD_M3_MERGE/CookedPCConsole/BioP_Global.pcc"),
+            b"made".to_vec(),
+        ),
+        (
+            format!("{dlc}/DLC_MOD_M3_MERGE/CookedPCConsole/Mount.dlc"),
+            mount(45824),
+        ),
         // The game does not load it: the folder has no mount file.
         (
             format!("{dlc}/DLC_Z/CookedPCConsole/BioP_Global.pcc"),
