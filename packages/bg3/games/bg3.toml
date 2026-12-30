@@ -95,10 +95,29 @@ route = [
   { glob = "**", as = "link" },
 ]
 
+# The files scripts read by the Script Extender's `Ext.IO`, and the settings they
+# write there, which are the player's once written.
+# https://github.com/Norbyte/bg3se/blob/main/Docs/API.md
+[[plane]]
+id = "script_files"
+substance = "content"
+root = "userdata:Script Extender"
+collision = "override"
+route = [
+  { glob = "**.json", as = "copy_once" },
+  { glob = "**.ini", as = "copy_once" },
+  { glob = "**", as = "link" },
+]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
 # Where the `pak` format's members land, once the folders wrapping them are
 # stripped: a pak in Mods; loose data under Data/, as shipped (`Data/...`)
 # or as a pak's own tree starts (Public/, Generated/, Localization/, Mods/:
-# https://bg3.wiki/wiki/Modding:Folder_Structure); Native Mod Loader plugins
+# https://bg3.wiki/wiki/Modding:Folder_Structure); what scripts read, in Script
+# Extender/ as shipped; Native Mod Loader plugins
 # under bin/NativeMods/, as shipped or as a bare DLL and its config. The
 # format places nothing else, and mirrors these rules (wasm/src/compile.rs,
 # `place`).
@@ -113,6 +132,7 @@ place = [
   { glob = "Generated/**", at = "game:Data" },
   { glob = "Localization/**", at = "game:Data" },
   { glob = "Mods/**", at = "game:Data" },
+  { glob = "Script Extender/**", at = "userdata:" },
   { glob = "*", at = "game:bin/NativeMods" },
 ]
 

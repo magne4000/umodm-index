@@ -145,6 +145,9 @@ const HOOK_FILES: [(&str, &str, &str); 3] = [
 /// The folders a pak's file tree starts with, which `Data/` overrides.
 const DATA_FOLDERS: [&str; 4] = ["Public", "Generated", "Localization", "Mods"];
 
+/// The user's folder scripts read their files from, and write their settings to.
+const EXTENDER_FOLDER: &str = "Script Extender";
+
 /// A native plugin's config beside its DLL.
 const CONFIG_EXTENSIONS: [&str; 3] = ["toml", "ini", "json"];
 
@@ -209,6 +212,8 @@ pub fn compile(
     let mut members = Vec::new();
     let mut notes = Vec::new();
     let mut hooks: Vec<(&str, &str)> = Vec::new();
+    // What the game reads nowhere, by the folder at the top that holds it.
+    let mut others: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     let mut sorted: Vec<&String> = paths.iter().collect();
     sorted.sort();
 
@@ -242,11 +247,16 @@ pub fn compile(
                  left out"
             )),
             Kind::Other if is_doc(path) => {}
-            Kind::Other => notes.push(format!(
-                "{path} lies outside Data/, bin/NativeMods/ and the Mods folder: left out"
-            )),
+            Kind::Other => others.entry(parts[0]).or_default().push(path),
         }
     }
+    notes.extend(others.iter().map(|(top, files)| {
+        let what = match files[..] {
+            [file] => format!("{file} lies"),
+            _ => format!("{top}/ ({} files) lies", files.len()),
+        };
+        format!("{what} outside Data/, bin/NativeMods/ and the Mods folder: left out")
+    }));
 
     // Leaving a member out can drop a folder from `strip`, which moves the
     // others: check again until nothing changes. Members that land on one
@@ -371,6 +381,9 @@ fn classify(parts: &[&str], natives: &[(String, String)]) -> Kind {
                 Kind::Bin
             };
         }
+        if part.eq_ignore_ascii_case(EXTENDER_FOLDER) {
+            return Kind::Placed(wrapper, format!("userdata:{EXTENDER_FOLDER}/{}", rest(i + 1)));
+        }
         if part.eq_ignore_ascii_case("NativeMods") {
             return Kind::Placed(wrapper, format!("game:bin/NativeMods/{}", rest(i + 1)));
         }
@@ -401,8 +414,8 @@ fn classify(parts: &[&str], natives: &[(String, String)]) -> Kind {
 /// folder of `strip` holding it is taken off. Its rules, in order:
 /// `*.pak` at `userdata:Mods`; `Data/**`, `bin/NativeMods/**` at the game's
 /// root; `NativeMods/**` at `game:bin`; `Public/**`, `Generated/**`,
-/// `Localization/**`, `Mods/**` at `game:Data`; `*` at
-/// `game:bin/NativeMods`.
+/// `Localization/**`, `Mods/**` at `game:Data`; `Script Extender/**` at
+/// `userdata:`; `*` at `game:bin/NativeMods`.
 pub fn place(path: &str, strip: &[String]) -> Option<Target> {
     let rest = strip
         .iter()
@@ -426,6 +439,8 @@ pub fn place(path: &str, strip: &[String]) -> Option<Target> {
         Some(format!("game:bin/{rest}"))
     } else if DATA_FOLDERS.iter().any(|f| top(f)) {
         Some(format!("game:Data/{rest}"))
+    } else if top(EXTENDER_FOLDER) {
+        Some(format!("userdata:{EXTENDER_FOLDER}/{}", parts[1..].join("/")))
     } else if parts.len() == 1 {
         Some(format!("game:bin/NativeMods/{rest}"))
     } else {
@@ -998,6 +1013,25 @@ mod tests {
                 "game:bin/NativeMods/WASD.dll"
             ]
         );
+    }
+
+    #[test]
+    fn what_scripts_read_lands_in_the_user_s_folder() {
+        let shipped = compiled(&[
+            ("appdata/Script Extender/Talk/words.lua", vec![]),
+            ("Script Extender/Talk/config.json", vec![]),
+            ("Extras/one.lua", vec![]),
+            ("Extras/two.lua", vec![]),
+        ]);
+        assert_eq!(
+            targets(&shipped),
+            [
+                "userdata:Script Extender/Talk/config.json",
+                "userdata:Script Extender/Talk/words.lua"
+            ]
+        );
+        assert_eq!(shipped.notes.len(), 1, "{:?}", shipped.notes);
+        assert!(shipped.notes[0].starts_with("Extras/ (2 files) lies outside"));
     }
 
     #[test]
