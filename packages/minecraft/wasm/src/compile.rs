@@ -67,23 +67,6 @@ pub fn read(file: &Ranges<'_>) -> Jar {
                     .filter(|loader| !loader.is_empty())
                     .collect();
             }
-            // Each loader reads its own file, and what the profile runs is not
-            // known here.
-            let families: BTreeSet<&str> = jar
-                .loaders
-                .iter()
-                .map(|loader| if *loader == "quilt" { "fabric" } else { loader })
-                .collect();
-            if families.len() > 1 {
-                for declared in &mut jar.declared {
-                    declared.depends.clear();
-                    declared.breaks.clear();
-                }
-                jar.notes.push(format!(
-                    "it is made for {}, so umodm does not check what it needs",
-                    jar.loaders.join(" and ")
-                ));
-            }
         }
         Err(Unread::Pending) => {}
         Err(Unread::Bad(why)) => jar.notes.push(format!("umodm did not read the jar: {why}")),
@@ -100,9 +83,9 @@ fn loaders(entries: &[Entry]) -> Vec<&'static str> {
         .collect()
 }
 
-/// What the jar's own file declares: the first there is of Fabric's, which
-/// Quilt reads too, Quilt's, NeoForge's and Forge's. A jar of Forge's or
-/// NeoForge's may have none and only hold others.
+/// What the jar's own files declare: Fabric's, which Quilt reads too, or
+/// Quilt's, then NeoForge's and Forge's. A jar of Forge's or NeoForge's may have
+/// none and only hold others.
 fn own(file: &Ranges<'_>, entries: &[Entry], notes: &mut Vec<String>) -> Vec<Declared> {
     let get = |name: &str| {
         let entry = entries.iter().find(|entry| entry.name == name)?;
@@ -112,14 +95,22 @@ fn own(file: &Ranges<'_>, entries: &[Entry], notes: &mut Vec<String>) -> Vec<Dec
         Some(Ok(list)) => declared::jarjar(&list),
         _ => Vec::new(),
     };
+    let mut all: Vec<Declared> = Vec::new();
+    let mut pending = false;
     for (name, loader) in FILES {
+        if name == QUILT && all.iter().any(|own| own.loader == "fabric") {
+            continue;
+        }
         let Some(bytes) = get(name) else {
             continue;
         };
         // Asked for together.
         let beside = matches!(name, NEOFORGE | FORGE).then(|| (get(MANIFEST), jarjar()));
         let declared = match bytes {
-            Err(Unread::Pending) => return Vec::new(),
+            Err(Unread::Pending) => {
+                pending = true;
+                continue;
+            }
             Err(Unread::Bad(why)) => Err(why.to_owned()),
             Ok(bytes) => match (name, beside) {
                 (FABRIC, _) => declared::fabric(&bytes).map(|own| vec![own]),
@@ -141,10 +132,16 @@ fn own(file: &Ranges<'_>, entries: &[Entry], notes: &mut Vec<String>) -> Vec<Dec
                 for own in &mut declared {
                     own.loader = loader;
                 }
-                return declared;
+                all.extend(declared);
             }
             Err(why) => notes.push(format!("umodm did not read its {name}: {why}")),
         }
+    }
+    if pending {
+        return Vec::new();
+    }
+    if !all.is_empty() {
+        return all;
     }
     match jarjar() {
         jars if jars.is_empty() => Vec::new(),
@@ -168,9 +165,10 @@ fn inside(
     if depth == DEEPEST {
         return;
     }
-    let listed: Vec<&Entry> = declared
-        .iter()
-        .flat_map(|own| &own.jars)
+    // Two loaders' files may list the same ones.
+    let jars: BTreeSet<&String> = declared.iter().flat_map(|own| &own.jars).collect();
+    let listed: Vec<&Entry> = jars
+        .into_iter()
         .filter_map(|jar| entries.iter().find(|entry| entry.name == *jar))
         .collect();
     if listed.iter().map(|entry| entry.packed()).sum::<u64>() > INSIDE {
@@ -265,24 +263,34 @@ pub fn compile(jars: Vec<(String, Jar)>) -> Option<Compiled> {
                 }
             }
         }
-        let asked = |asks: Vec<(String, Asks)>| {
-            asks.into_iter()
-                .filter(|(id, _)| is_name(id))
-                .map(|(id, asks)| match asks {
-                    Asks::Any => id,
-                    Asks::This(requirement) => format!("{id}@{requirement}"),
-                })
-        };
+        let several = jar
+            .declared
+            .iter()
+            .any(|own| own.loader != jar.declared[0].loader);
         for own in jar.declared {
-            compiled.notes.extend(
-                own.sided
-                    .iter()
-                    .filter(|(id, _)| !names.contains(id))
-                    .map(|(id, side)| format!("on a {side} it also needs {id}")),
-            );
+            // Each loader reads its own file.
+            let on = if several {
+                format!("[{}] ", own.loader)
+            } else {
+                String::new()
+            };
+            let asked = |asks: Vec<(String, Asks)>| {
+                asks.into_iter()
+                    .filter(|(id, _)| is_name(id))
+                    .map(|(id, asks)| match asks {
+                        Asks::Any => format!("{on}{id}"),
+                        Asks::This(requirement) => format!("{on}{id}@{requirement}"),
+                    })
+            };
+            let sided = own.sided.iter().filter(|(id, _)| !names.contains(id));
+            let sided = sided.map(|(id, side)| format!("on a {side} it also needs {id}"));
+            for note in sided.chain(own.notes) {
+                if !compiled.notes.contains(&note) {
+                    compiled.notes.push(note);
+                }
+            }
             compiled.depends.extend(asked(own.depends));
             compiled.conflicts.extend(asked(own.breaks));
-            compiled.notes.extend(own.notes);
         }
     }
     compiled.provides = provided.into_iter().collect();
@@ -482,7 +490,7 @@ mod tests {
         assert_eq!(lamps.conflicts, ["rust@<2.0"]);
         assert_eq!(lamps.notes, ["on a client it also needs menu"]);
 
-        // For two loaders at once, which one reads it is not known.
+        // For two loaders at once, each with needs of its own.
         let mut both = files.to_vec();
         both.push((
             FABRIC,
@@ -490,8 +498,18 @@ mod tests {
         ));
         let lamps = compiled("lamps.jar", &both);
         assert_eq!(lamps.loaders, ["fabric", "neoforge"]);
-        assert!(lamps.depends.is_empty() && lamps.conflicts.is_empty());
-        assert_eq!(lamps.notes.len(), 1);
+        assert_eq!(
+            lamps.depends,
+            [
+                "[fabric] fabricloader",
+                "[neoforge] neoforge@>=21.1.80",
+                "[neoforge] glow@>=1.21-3 <1.22",
+                "[neoforge] minecraft@=1.21.1"
+            ]
+        );
+        assert_eq!(lamps.conflicts, ["[neoforge] rust@<2.0"]);
+        assert_eq!(lamps.provides, ["lamps@1.4.0", "lamps_api@2.0", "shine@3"]);
+        assert_eq!(lamps.notes, ["on a client it also needs menu"]);
     }
 
     #[test]
