@@ -47,6 +47,29 @@ find = ["*.ytd", "*.ydd", "*.yft", "*.ydr", "*.ymt", "*.ybn", "*.ycd"]
 take = ["*.ytd", "*.ydd", "*.yft", "*.ydr", "*.ymt", "*.ybn", "*.ycd"]
 at = "game:lml/stream"
 
+# A script plugin lies beside the game's program, with the files and folders it
+# reads. A script for Script Hook RDR2 .NET lies in scripts/, its libraries too.
+# https://www.dev-c.com/rdr2/scripthookrdr2/
+# https://github.com/Halen84/ScriptHookRDR2DotNet-V2
+[[layout]]
+find = ["*.asi"]
+take = [
+  "*.asi", "*.dll", "*.ini", "*.toml", "*.cfg", "*.json", "*.xml", "*.dat", "*/**",
+]
+at = "game:"
+
+[[layout]]
+find = ["scripts/**"]
+take = ["scripts/**"]
+at = "game:"
+
+[[layout]]
+find = ["*.dll", "*.cs", "*.vb"]
+take = [
+  "*.dll", "*.cs", "*.vb", "*.ini", "*.toml", "*.cfg", "*.json", "*.xml", "*/**",
+]
+at = "game:scripts"
+
 # No file records an order: when two mods ship one path, the manager's order
 # picks the file LML serves.
 [[plane]]
@@ -55,6 +78,27 @@ substance = "content"
 root = "game:lml"
 collision = "override"
 install = ["raw_layout"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# What lies beside the game's program and in scripts/. A plugin reads its
+# settings there: they are the player's once written.
+[[plane]]
+id = "plugins"
+substance = "binary"
+root = "game:"
+collision = "override"
+route = [
+  { glob = "*.ini", as = "copy_once" },
+  { glob = "*.toml", as = "copy_once" },
+  { glob = "*.cfg", as = "copy_once" },
+  { glob = "scripts/**.ini", as = "copy_once" },
+  { glob = "scripts/**.toml", as = "copy_once" },
+  { glob = "scripts/**.cfg", as = "copy_once" },
+  { glob = "**", as = "link" },
+]
 order = "manager"
 carrier = "profile"
 write = false
@@ -71,6 +115,8 @@ name = "Ultimate ASI Loader"
 kind = "asi"
 files = ["dinput8.dll"]
 instead = ["version.dll"]
+# The same loader by its other name, which mods bring.
+bundled = ["version.dll"]
 fetch = { source = "github", project = "ThirteenAG/Ultimate-ASI-Loader", file = "Ultimate-ASI-Loader-NoPDB_x64.zip" }
 
 # LML itself, from the one site its author publishes it on, which answers no
@@ -89,9 +135,35 @@ files = [
   "ModManager.NativeInterop.dll",
   "NLog.dll",
 ]
+needed_by = ["lml/**"]
 instead = ["vfs.asi"]
 writes = ["vfs.log", "ModManager.log"]
 fetch = { source = "page", project = "https://www.rdr2mods.com/downloads/rdr2/tools/76-lennys-mod-loader-rdr/", file = "lml_rdr_*.zip", folder = "**ModLoader" }
+
+# What nearly every plugin calls the game's own functions by, from its author's
+# page, which takes no program. The Script Hook in the archive comes with an ASI
+# loader and a trainer, which stay there.
+# https://www.dev-c.com/rdr2/scripthookrdr2/
+[[hook]]
+id = "scripthookrdr2"
+name = "Script Hook RDR2"
+kind = "asi"
+files = ["ScriptHookRDR2.dll"]
+needed_by = ["*.asi", "scripts/**", "!vfs.asi"]
+bundled = ["NativeTrainer.asi"]
+writes = ["ScriptHookRDR2.log", "asiloader.log"]
+fetch = { source = "page", project = "https://www.dev-c.com/rdr2/scripthookrdr2/", file = "ScriptHookRDR2_*.zip", folder = "**bin" }
+
+# What runs the scripts of scripts/: the build its authors still keep up.
+# https://github.com/Halen84/ScriptHookRDR2DotNet-V2
+[[hook]]
+id = "scripthookrdr2dotnet"
+name = "Script Hook RDR2 .NET"
+kind = "asi"
+files = ["ScriptHookRDRDotNet.asi", "ScriptHookRDRDotNet.ini", "ScriptHookRDRNetAPI.dll"]
+needed_by = ["scripts/**"]
+writes = ["ScriptHookRDRDotNet.log"]
+fetch = { source = "github", project = "Halen84/ScriptHookRDR2DotNet-V2", file = "ScriptHookRDR2DotNet-V2.rar" }
 
 [verify]
 mode = "static"

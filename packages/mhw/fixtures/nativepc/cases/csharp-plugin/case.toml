@@ -1,0 +1,36 @@
+schema = 1
+
+# A plugin written in C# needs SharpPluginLoader, and not Stracker's Loader.
+
+[profile]
+name = "csharp"
+mods = ["party_finder"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "sharp_plugin_loader"
+files = [
+  "game:winmm.dll",
+  "game:nativePC/plugins/CSharp/Loader/Default.bin",
+  "game:nativePC/plugins/CSharp/Loader/SharpPluginLoader.Core.dll",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "party_finder:nativePC/plugins/CSharp/PartyFinder/PartyFinder.dll"
+target = "game:nativePC/plugins/CSharp/PartyFinder/PartyFinder.dll"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "nativepc"
+carrier = "profile"
+write = false
+entries = ["party_finder"]

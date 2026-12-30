@@ -9,6 +9,15 @@ files = ["MonsterHunterWorld.exe", "chunk/chunkG0.bin"]
 id = "stracker_loader"
 present = false
 
+[[hook]]
+id = "sharp_plugin_loader"
+present = false
+artifact = [
+  "winmm.dll",
+  "nativePC/plugins/CSharp/Loader/Default.bin",
+  "nativePC/plugins/CSharp/Loader/SharpPluginLoader.Core.dll",
+]
+
 [[mod]]
 id = "red_armor"
 name = "Red Leather Armor"
@@ -36,6 +45,12 @@ files = ["nativePC/quest/questData_90210.mib"]
 id = "health_bars"
 name = "Health Bars"
 files = ["nativePC/plugins/HealthBars.dll"]
+
+# A plugin written in C#, which another loader loads.
+[[mod]]
+id = "party_finder"
+name = "Party Finder"
+files = ["nativePC/plugins/CSharp/PartyFinder/PartyFinder.dll"]
 
 # A ReShade preset, beside the game's executable.
 [[mod]]

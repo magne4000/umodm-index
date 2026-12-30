@@ -1,0 +1,16 @@
+schema = 1
+
+# A plugin with what it reads, beside the game's program. The ASI loader it brings
+# is umodm's to install.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp.asi", to = "game:MadeUp.asi" },
+  { file = "MadeUp.config.json", to = "game:MadeUp.config.json" },
+  { file = "MadeUp/words/en.txt", to = "game:MadeUp/words/en.txt" },
+]
+notes = [
+  "it bundles Ultimate ASI Loader, which is not installed: umodm installs its own",
+  "not installed: README.md",
+]

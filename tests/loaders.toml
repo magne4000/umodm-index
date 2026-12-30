@@ -103,6 +103,21 @@ stracker_loader = [
 ]
 
 [[loader]]
+game = "mhw"
+has = ["MonsterHunterWorld.exe", "chunk/chunkG0.bin"]
+mod = "game:nativePC/plugins/CSharp/Lamps/Lamps.dll"
+wrote = ["SharpPluginLoader.log", "nativePC/plugins/CSharp/Loader/NativeAddressCache.json"]
+
+[loader.hooks]
+sharp_plugin_loader = [
+  "winmm.dll",
+  "nativePC/plugins/CSharp/Loader/Default.bin",
+  "nativePC/plugins/CSharp/Loader/SharpPluginLoader.Bootstrapper.dll",
+  "nativePC/plugins/CSharp/Loader/SharpPluginLoader.Core.dll",
+  "nativePC/plugins/CSharp/Loader/SharpPluginLoader.runtimeconfig.json",
+]
+
+[[loader]]
 game = "rdr2"
 has = ["RDR2.exe", "x64/data.rpf"]
 mod = "game:lml/Lamps/install.xml"
@@ -116,6 +131,21 @@ lml = [
   "ModManager.Core.dll",
   "ModManager.NativeInterop.dll",
   "NLog.dll",
+]
+
+[[loader]]
+game = "rdr2"
+has = ["RDR2.exe"]
+mod = "game:scripts/Lamps.dll"
+wrote = ["ScriptHookRDR2.log", "asiloader.log", "ScriptHookRDRDotNet.log"]
+
+[loader.hooks]
+asi_loader = ["dinput8.dll"]
+scripthookrdr2 = ["ScriptHookRDR2.dll"]
+scripthookrdr2dotnet = [
+  "ScriptHookRDRDotNet.asi",
+  "ScriptHookRDRDotNet.ini",
+  "ScriptHookRDRNetAPI.dll",
 ]
 
 [[loader]]
@@ -254,6 +284,23 @@ has = ["GTA5_Enhanced.exe", "update/update.rpf"]
 hooks = { asi_loader = ["xinput1_4.dll"], rageopenv = ["RageOpenV.asi"] }
 mod = "game:mods/update/x64/dlcpacks/lamps/dlc.rpf"
 wrote = ["RageOpenV.ini", "RageOpenV.log"]
+
+[[loader]]
+game = "gta5"
+has = ["GTA5_Enhanced.exe", "update/update.rpf"]
+mod = "game:scripts/Lamps.dll"
+wrote = ["ScriptHookV.log", "asiloader.log", "ScriptHookVDotNet.log"]
+
+[loader.hooks]
+asi_loader = ["xinput1_4.dll"]
+scripthookv = ["ScriptHookV.dll"]
+scripthookvdotnet = [
+  "ScriptHookVDotNet.asi",
+  "ScriptHookVDotNet.ini",
+  "ScriptHookVDotNet2.dll",
+  "ScriptHookVDotNet3.dll",
+  "MinHook.x64.dll",
+]
 
 [[loader]]
 game = "oblivion"

@@ -1,0 +1,29 @@
+schema = 1
+game = "rdr2"
+
+[tree]
+files = ["RDR2.exe"]
+
+[[hook]]
+id = "asi_loader"
+present = false
+
+[[hook]]
+id = "lml"
+present = false
+
+[[hook]]
+id = "scripthookrdr2"
+present = false
+
+[[hook]]
+id = "scripthookrdr2dotnet"
+present = false
+
+[[mod]]
+id = "weather"
+name = "Weather"
+files = [
+  { file = "Weather.asi", to = "game:Weather.asi" },
+  { file = "Weather.ini", to = "game:Weather.ini" },
+]

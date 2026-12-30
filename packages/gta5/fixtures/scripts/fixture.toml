@@ -1,0 +1,29 @@
+schema = 1
+game = "gta5"
+
+[tree]
+files = ["GTA5_Enhanced.exe", "update/update.rpf"]
+
+[[hook]]
+id = "asi_loader"
+present = false
+
+[[hook]]
+id = "rageopenv"
+present = false
+
+[[hook]]
+id = "scripthookv"
+present = false
+
+[[hook]]
+id = "scripthookvdotnet"
+present = false
+
+[[mod]]
+id = "garage"
+name = "Garage"
+files = [
+  { file = "Garage.dll", to = "game:scripts/Garage.dll" },
+  { file = "Garage.ini", to = "game:scripts/Garage.ini" },
+]

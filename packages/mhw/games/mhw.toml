@@ -100,6 +100,24 @@ provides = ["nexus/1982"]
 # https://github.com/Strackeror/MHW-QuestLoader/blob/master/MHWLoader/log.cpp
 writes = ["loader.log"]
 
+# What loads the plugins written in C#. It runs on the .NET Desktop Runtime,
+# which is the player's to install, and tells when it is missing.
+# https://github.com/Fexty12573/SharpPluginLoader
+# https://fexty12573.github.io/SharpPluginLoader/Install/Installation.html
+[[hook]]
+id = "sharp_plugin_loader"
+name = "SharpPluginLoader"
+kind = "sharp_plugin_loader"
+class = "managed"
+files = ["winmm.dll", "nativePC/plugins/CSharp/Loader/**"]
+needed_by = ["nativePC/plugins/CSharp/**"]
+fetch = { source = "github", project = "Fexty12573/SharpPluginLoader", file = "SharpPluginLoader-*-win32.zip" }
+# https://github.com/Fexty12573/SharpPluginLoader/blob/master/mhw-cs-plugin-loader/Config.h
+writes = [
+  "SharpPluginLoader.log",
+  "nativePC/plugins/CSharp/Loader/NativeAddressCache.json",
+]
+
 [verify]
 mode = "static"
 

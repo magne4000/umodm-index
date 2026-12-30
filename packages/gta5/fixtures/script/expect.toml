@@ -1,0 +1,11 @@
+schema = 1
+
+# A script for Script Hook V .NET without scripts/ above it.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp 1.2/MadeUp.dll", to = "game:scripts/MadeUp.dll" },
+  { file = "MadeUp 1.2/MadeUp.ini", to = "game:scripts/MadeUp.ini" },
+]
+notes = ["not installed: MadeUp 1.2/readme.txt"]

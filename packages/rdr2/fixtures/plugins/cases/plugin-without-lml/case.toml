@@ -1,0 +1,45 @@
+schema = 1
+
+# A plugin needs the ASI loader and Script Hook RDR2, and not Lenny's Mod Loader,
+# whose page the player would have to open.
+
+[profile]
+name = "plugin"
+mods = ["weather"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "asi_loader"
+files = ["game:dinput8.dll"]
+
+[[expect.effect]]
+seq = 1
+kind = "install_hook"
+hook = "scripthookrdr2"
+files = ["game:ScriptHookRDR2.dll"]
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "weather:Weather.asi"
+target = "game:Weather.asi"
+
+[[expect.effect]]
+seq = 3
+kind = "seed_config"
+src = "weather:Weather.ini"
+target = "game:Weather.ini"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "plugins"
+carrier = "profile"
+write = false
+entries = ["weather"]

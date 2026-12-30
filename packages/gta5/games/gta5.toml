@@ -40,6 +40,29 @@ find = ["update/**.rpf", "x64/**.rpf"]
 take = ["update/**.rpf", "x64/**.rpf"]
 at = "game:mods"
 
+# A script plugin lies beside the game's program, with the files and folders it
+# reads. A script for Script Hook V .NET lies in scripts/, its libraries too.
+# https://www.dev-c.com/gtav/scripthookv/
+# https://github.com/Chiheb-Bacha/ScriptHookVDotNetEnhanced
+[[layout]]
+find = ["*.asi"]
+take = [
+  "*.asi", "*.dll", "*.ini", "*.toml", "*.cfg", "*.json", "*.xml", "*.dat", "*/**",
+]
+at = "game:"
+
+[[layout]]
+find = ["scripts/**"]
+take = ["scripts/**"]
+at = "game:"
+
+[[layout]]
+find = ["*.dll", "*.cs", "*.vb"]
+take = [
+  "*.dll", "*.cs", "*.vb", "*.ini", "*.toml", "*.cfg", "*.json", "*.xml", "*/**",
+]
+at = "game:scripts"
+
 # A mod ships whole archives, edited copies of the shipped ones. No file
 # records an order: when two mods ship one archive, the manager's order picks
 # the copy the game reads, and the other mod's edits are lost.
@@ -59,6 +82,28 @@ semantics = "priority_asc"
 # https://support.rockstargames.com/articles/3XfrNcY1EJFkCi7LanUvR1/battleye-is-required-to-play-gta-online-alert-screen
 launch_args = ["-nobattleye"]
 
+# What lies beside the game's program and in scripts/. A plugin reads its
+# settings there: they are the player's once written.
+[[plane]]
+id = "plugins"
+substance = "binary"
+root = "game:"
+collision = "override"
+route = [
+  { glob = "*.ini", as = "copy_once" },
+  { glob = "*.toml", as = "copy_once" },
+  { glob = "*.cfg", as = "copy_once" },
+  { glob = "scripts/**.ini", as = "copy_once" },
+  { glob = "scripts/**.toml", as = "copy_once" },
+  { glob = "scripts/**.cfg", as = "copy_once" },
+  { glob = "**", as = "link" },
+]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+launch_args = ["-nobattleye"]
+
 # What loads RageOpenV, by the name of a library the game loads as it starts:
 # this edition does not load dinput8.dll, as Legacy does, and crashes later with
 # a loader of that name. The others it loads are those another loader of the
@@ -70,6 +115,8 @@ id = "asi_loader"
 name = "Ultimate ASI Loader"
 kind = "asi"
 files = ["xinput1_4.dll"]
+# Many plugins bring one as Legacy takes it, with which this edition crashes.
+bundled = ["dinput8.dll"]
 instead = ["dsound.dll", "version.dll", "winmm.dll", "wininet.dll"]
 fetch = { source = "github", project = "ThirteenAG/Ultimate-ASI-Loader", file = "Ultimate-ASI-Loader-NoPDB_x64.zip", names = { "dinput8.dll" = "xinput1_4.dll" } }
 
@@ -83,10 +130,45 @@ id = "rageopenv"
 name = "RageOpenV"
 kind = "asi"
 files = ["RageOpenV.asi"]
+needed_by = ["mods/**"]
 instead = ["OpenRPF.asi"]
 writes = ["RageOpenV.ini", "RageOpenV.log"]
 settings = [{ file = "OpenIV.asi", op = "absent", expr = "" }]
 fetch = { source = "github", project = "Chiheb-Bacha/RageOpenV", file = "RageOpenV.zip" }
+
+# What nearly every plugin calls the game's own functions by, for both editions,
+# from its author's page, which takes no program. The Script Hook in the archive
+# comes with an ASI loader and a trainer, which stay there.
+# https://www.dev-c.com/gtav/scripthookv/
+[[hook]]
+id = "scripthookv"
+name = "Script Hook V"
+kind = "asi"
+files = ["ScriptHookV.dll"]
+needed_by = ["*.asi", "scripts/**", "!RageOpenV.asi"]
+bundled = ["NativeTrainer.asi"]
+writes = ["ScriptHookV.log", "asiloader.log"]
+fetch = { source = "page", project = "https://www.dev-c.com/gtav/scripthookv/", file = "ScriptHookV_*.zip", folder = "**bin" }
+
+# What runs the scripts of scripts/, those made for Legacy too: the one build of
+# it for this edition.
+# https://github.com/Chiheb-Bacha/ScriptHookVDotNetEnhanced
+[[hook]]
+id = "scripthookvdotnet"
+name = "Script Hook V .NET Enhanced"
+kind = "asi"
+files = [
+  "ScriptHookVDotNet.asi",
+  "ScriptHookVDotNet.ini",
+  "ScriptHookVDotNet2.dll",
+  "ScriptHookVDotNet3.dll",
+  "MinHook.x64.dll",
+]
+needed_by = ["scripts/**"]
+# What the build for Legacy alone holds besides.
+bundled = ["ScriptHookVDotNet.dll", "ScriptHookVDotNet-Loader.asi"]
+writes = ["ScriptHookVDotNet.log"]
+fetch = { source = "github", project = "Chiheb-Bacha/ScriptHookVDotNetEnhanced", file = "ScriptHookVDotNetEnhanced-v*.zip" }
 
 [verify]
 mode = "static"
