@@ -58,7 +58,8 @@ at = "game:Data"
 # The game reads loose files from two folders: its own, and one beside the
 # player's settings. What the second has of a folder such as Textures hides all
 # of that folder in the first, and the game keeps its photos and the message of
-# the day in the second's Textures: there a mod's textures go.
+# the day in the second's Textures: there a mod's textures go. Any other folder
+# the player has there takes the mods' files of it too.
 # https://stepmodifications.org/forum/topic/19038-starfield-mod-installation
 # https://modding.wiki/en/starfield/users/loose-file-modding
 [[plane]]
@@ -71,7 +72,10 @@ order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
-elsewhere = [{ folder = "Textures", at = "settings:Data/Textures" }]
+elsewhere = [
+  { folder = "Textures", at = "settings:Data/Textures" },
+  { folder = "*", at = "settings:Data" },
+]
 
 # A master loads before its dependants. The game loads its own masters
 # without listing them, and reads a plugin as active when its line starts
@@ -80,6 +84,11 @@ elsewhere = [{ folder = "Textures", at = "settings:Data/Textures" }]
 # The list is in the code page of the player's Windows, as Mod Organizer 2
 # writes it; LOOT writes Windows-1252, the one of Western European languages.
 # https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/starfield/starfieldgameplugins.cpp
+# The game writes it again as it starts: a comment first, and without its
+# blueprint plugins, which their header's flag 0x800 tells. BlueprintShips-A.esm
+# is one by its name alone, and loads when A.esm does.
+# https://blog.ortham.net/posts/2024-07-30-blueprint-plugins
+# https://blog.ortham.net/posts/2026-05-04-starfield-blueprintships-plugins
 [[plane]]
 id = "plugins"
 substance = "data"
@@ -91,6 +100,7 @@ write = true
 semantics = "masters_first"
 semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"] }
 writer_params = { prefix = "*", encoding = "ansi", skip = [
+  "BlueprintShips-*",
   "Starfield.esm",
   "Constellation.esm",
   "OldMars.esm",
@@ -103,7 +113,7 @@ writer_params = { prefix = "*", encoding = "ansi", skip = [
   "SFBGS00D.esm",
   "SFBGS047.esm",
   "SFBGS050.esm",
-] }
+], game_writes = { comment = "#", leaves_out = 0x800 } }
 
 # The game reads a loose file instead of an archive's only with these keys set,
 # which its own settings leave out: Mod Organizer 2 sets both, and Vortex too.
@@ -117,6 +127,28 @@ class = "managed"
 settings = [
   { root = "settings", file = "StarfieldCustom.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
   { root = "settings", file = "StarfieldCustom.ini", op = "ini", expr = "[Archive] sResourceDataDirsFinal=" },
+]
+
+# A plugin named by a test file key is tested: the game loads it, and ignores
+# Plugins.txt. It reads the settings of its own folder, then those of its
+# language, then the player's.
+# https://github.com/Ortham/libloadorder/blob/master/src/ini.rs
+[[hook]]
+id = "plugin_list"
+kind = "setting"
+class = "managed"
+settings = [
+  { file = "Starfield.ini", op = "ini_clear", expr = "[General] sTestFile*" },
+  { root = "settings", file = "Starfield_de.INI", op = "ini_clear", expr = "[General] sTestFile*" },
+  { root = "settings", file = "Starfield_en.INI", op = "ini_clear", expr = "[General] sTestFile*" },
+  { root = "settings", file = "Starfield_es.INI", op = "ini_clear", expr = "[General] sTestFile*" },
+  { root = "settings", file = "Starfield_fr.INI", op = "ini_clear", expr = "[General] sTestFile*" },
+  { root = "settings", file = "Starfield_it.INI", op = "ini_clear", expr = "[General] sTestFile*" },
+  { root = "settings", file = "Starfield_ja.INI", op = "ini_clear", expr = "[General] sTestFile*" },
+  { root = "settings", file = "Starfield_pl.INI", op = "ini_clear", expr = "[General] sTestFile*" },
+  { root = "settings", file = "Starfield_ptbr.INI", op = "ini_clear", expr = "[General] sTestFile*" },
+  { root = "settings", file = "Starfield_zhhans.INI", op = "ini_clear", expr = "[General] sTestFile*" },
+  { root = "settings", file = "StarfieldCustom.ini", op = "ini_clear", expr = "[General] sTestFile*" },
 ]
 
 [[hook]]

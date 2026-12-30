@@ -2,7 +2,8 @@ schema = 1
 
 # The profile lists the master last; it loads before the .esp all the same.
 # The game's own masters come first in the plan and stay out of the file,
-# which lives under LocalAppData.
+# which lives under LocalAppData. So does the plugin of the mod's ships, which
+# the game takes out of the file and loads with the one it is named after.
 
 [profile]
 name = "masters-first"
@@ -29,16 +30,14 @@ target = "game:Data/ShipParts.esm"
 [[expect.effect]]
 seq = 2
 kind = "place_file"
-src = "ship_parts:Data/ShipParts - Main.ba2"
-target = "game:Data/ShipParts - Main.ba2"
+src = "ship_parts:Data/BlueprintShips-ShipParts.esm"
+target = "game:Data/BlueprintShips-ShipParts.esm"
 
 [[expect.effect]]
 seq = 3
-kind = "set_setting"
-hook = "archive_invalidation"
-target = "settings:StarfieldCustom.ini"
-op = "ini"
-expr = "[Archive] bInvalidateOlderFiles=1"
+kind = "place_file"
+src = "ship_parts:Data/ShipParts - Main.ba2"
+target = "game:Data/ShipParts - Main.ba2"
 
 [[expect.effect]]
 seq = 4
@@ -46,10 +45,18 @@ kind = "set_setting"
 hook = "archive_invalidation"
 target = "settings:StarfieldCustom.ini"
 op = "ini"
-expr = "[Archive] sResourceDataDirsFinal="
+expr = "[Archive] bInvalidateOlderFiles=1"
 
 [[expect.effect]]
 seq = 5
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:StarfieldCustom.ini"
+op = "ini"
+expr = "[Archive] sResourceDataDirsFinal="
+
+[[expect.effect]]
+seq = 6
 kind = "write_order"
 plane = "content"
 carrier = "profile"
@@ -57,7 +64,7 @@ write = false
 entries = ["outpost_tweaks", "ship_parts"]
 
 [[expect.effect]]
-seq = 6
+seq = 7
 kind = "write_order"
 plane = "plugins"
 carrier = "userdata:Plugins.txt"
@@ -68,6 +75,7 @@ entries = [
   "OldMars.esm",
   "SFBGS003.esm",
   "ShipParts.esm",
+  "BlueprintShips-ShipParts.esm",
   "OutpostTweaks.esp",
 ]
 

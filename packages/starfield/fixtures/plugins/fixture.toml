@@ -24,4 +24,4 @@ files = ["Data/OutpostTweaks.esp"]
 [[mod]]
 id = "ship_parts"
 name = "Ship Parts"
-files = ["Data/ShipParts.esm", "Data/ShipParts - Main.ba2"]
+files = ["Data/ShipParts.esm", "Data/BlueprintShips-ShipParts.esm", "Data/ShipParts - Main.ba2"]

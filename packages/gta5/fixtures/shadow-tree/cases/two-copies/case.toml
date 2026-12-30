@@ -35,6 +35,14 @@ target = "game:mods/update/update.rpf"
 
 [[expect.effect]]
 seq = 3
+kind = "set_setting"
+hook = "rageopenv"
+target = "game:OpenIV.asi"
+op = "absent"
+expr = ""
+
+[[expect.effect]]
+seq = 4
 kind = "write_order"
 plane = "mods"
 carrier = "profile"
@@ -42,7 +50,7 @@ write = false
 entries = ["car_pack", "realistic_handling"]
 
 [[expect.effect]]
-seq = 4
+seq = 5
 kind = "set_launch"
 exe = "game:GTA5_Enhanced.exe"
 args = ["-nobattleye"]

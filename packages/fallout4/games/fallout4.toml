@@ -80,6 +80,7 @@ semantics = "priority_asc"
 # https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs
 # The list is in the code page of the player's Windows, as Mod Organizer 2
 # writes it; LOOT writes Windows-1252, the one of Western European languages.
+# The game writes it again as it starts, with a comment of its own first.
 # https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/creation/creationgameplugins.cpp
 [[plane]]
 id = "plugins"
@@ -100,7 +101,7 @@ writer_params = { prefix = "*", encoding = "ansi", skip = [
   "DLCworkshop03.esm",
   "DLCNukaWorld.esm",
   "DLCUltraHighResolution.esm",
-] }
+], game_writes = { comment = "#" } }
 
 # The game reads a loose file instead of an archive's only with these keys set,
 # which its own settings leave out: Mod Organizer 2 sets both, and Vortex too.
@@ -114,6 +115,18 @@ class = "managed"
 settings = [
   { root = "settings", file = "Fallout4Custom.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
   { root = "settings", file = "Fallout4Custom.ini", op = "ini", expr = "[Archive] sResourceDataDirsFinal=" },
+]
+
+# A plugin named by a test file key is tested: the game loads it, and ignores
+# Plugins.txt.
+# https://github.com/Ortham/libloadorder/blob/master/src/ini.rs
+[[hook]]
+id = "plugin_list"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "Fallout4.ini", op = "ini_clear", expr = "[General] sTestFile*" },
+  { root = "settings", file = "Fallout4Custom.ini", op = "ini_clear", expr = "[General] sTestFile*" },
 ]
 
 [[hook]]

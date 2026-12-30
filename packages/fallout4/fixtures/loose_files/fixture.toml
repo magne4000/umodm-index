@@ -1,7 +1,7 @@
 schema = 1
 game = "fallout4"
 
-# The game, with settings the player wrote themselves. The mod is made up:
+# The game, with settings the player wrote themselves, which test plugins. The mod is made up:
 # a plugin with accents in its name, and loose files.
 [tree]
 files = [
@@ -12,6 +12,7 @@ files = [
 ]
 
 [bytes]
+"settings:Fallout4.ini" = "Fallout4.ini"
 "settings:Fallout4Custom.ini" = "Fallout4Custom.ini"
 
 [[hook]]

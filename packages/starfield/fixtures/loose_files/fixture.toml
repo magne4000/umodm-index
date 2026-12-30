@@ -1,8 +1,9 @@
 schema = 1
 game = "starfield"
 
-# The game, with settings the player wrote themselves, and a photo they took,
-# which the game keeps where a mod's textures go. The mod is made up: a plugin
+# The game, with settings the player wrote themselves, which test a plugin, a
+# photo they took, which the game keeps where a mod's textures go, and a mesh they
+# put beside it. The mod is made up: a plugin
 # with accents in its name, and loose files.
 [tree]
 files = [
@@ -15,6 +16,7 @@ files = [
 [bytes]
 "settings:StarfieldCustom.ini" = "StarfieldCustom.ini"
 "settings:Data/Textures/Photos/Photo.png" = "photo.txt"
+"settings:Data/Meshes/own/b.nif" = "mesh.txt"
 
 [[hook]]
 id = "sfse"

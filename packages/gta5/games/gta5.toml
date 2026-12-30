@@ -72,8 +72,9 @@ files = ["xinput1_4.dll"]
 instead = ["dsound.dll", "version.dll", "winmm.dll", "wininet.dll"]
 fetch = { source = "github", project = "ThirteenAG/Ultimate-ASI-Loader", file = "Ultimate-ASI-Loader-NoPDB_x64.zip", names = { "dinput8.dll" = "xinput1_4.dll" } }
 
-# OpenIV.asi does not work in this edition. OpenRPF does the same job, and the
-# two do not go together. The settings file only says what is logged.
+# OpenIV.asi does not work in this edition, and RageOpenV's author says to delete
+# it. OpenRPF does the same job, and the two do not go together. The settings
+# file only says what is logged.
 # https://github.com/Chiheb-Bacha/RageOpenV
 # https://www.gta5-mods.com/tools/openrpf-openiv-asi-for-gta-v-enhanced
 [[hook]]
@@ -83,6 +84,7 @@ kind = "asi"
 files = ["RageOpenV.asi"]
 instead = ["OpenRPF.asi"]
 writes = ["RageOpenV.ini", "RageOpenV.log"]
+settings = [{ file = "OpenIV.asi", op = "absent", expr = "" }]
 fetch = { source = "github", project = "Chiheb-Bacha/RageOpenV", file = "RageOpenV.zip" }
 
 [verify]

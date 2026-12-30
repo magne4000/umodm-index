@@ -1,7 +1,9 @@
 schema = 1
 
-# The player's own settings stay, and the game now reads loose files. The
-# textures go beside the player's photo: there they hide those of the game's folder.
+# The player's own settings stay, but the one that tests a plugin: with it, the
+# game ignores Plugins.txt. It now reads loose files. The textures go beside the
+# player's photo, and the meshes beside their mesh: there they hide those of the
+# game's folder.
 
 [profile]
 name = "own-settings"
@@ -22,7 +24,7 @@ target = "game:Data/Armure étoilée.esp"
 seq = 1
 kind = "place_file"
 src = "armour:Data/meshes/madeup/a.nif"
-target = "game:Data/meshes/madeup/a.nif"
+target = "settings:Data/Meshes/madeup/a.nif"
 
 [[expect.effect]]
 seq = 2
@@ -48,6 +50,14 @@ expr = "[Archive] sResourceDataDirsFinal="
 
 [[expect.effect]]
 seq = 5
+kind = "set_setting"
+hook = "plugin_list"
+target = "settings:StarfieldCustom.ini"
+op = "ini_clear"
+expr = "[General] sTestFile*"
+
+[[expect.effect]]
+seq = 6
 kind = "write_order"
 plane = "content"
 carrier = "profile"
@@ -55,7 +65,7 @@ write = false
 entries = ["armour"]
 
 [[expect.effect]]
-seq = 6
+seq = 7
 kind = "write_order"
 plane = "plugins"
 carrier = "userdata:Plugins.txt"
@@ -76,6 +86,7 @@ path = "settings:StarfieldCustom.ini"
 text = """
 [General]
 bEnableMessageOfTheDay=0
+sTestFile1=
 
 [Archive]
 bInvalidateOlderFiles=1

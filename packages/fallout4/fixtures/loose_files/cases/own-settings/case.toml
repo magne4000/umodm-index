@@ -1,6 +1,7 @@
 schema = 1
 
-# The player's own settings stay, and the game now reads loose files.
+# The player's own settings stay, but those that test plugins: with one, the game
+# ignores Plugins.txt. It now reads loose files.
 
 [profile]
 name = "own-settings"
@@ -47,6 +48,22 @@ expr = "[Archive] sResourceDataDirsFinal="
 
 [[expect.effect]]
 seq = 5
+kind = "set_setting"
+hook = "plugin_list"
+target = "settings:Fallout4.ini"
+op = "ini_clear"
+expr = "[General] sTestFile*"
+
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "plugin_list"
+target = "settings:Fallout4Custom.ini"
+op = "ini_clear"
+expr = "[General] sTestFile*"
+
+[[expect.effect]]
+seq = 7
 kind = "write_order"
 plane = "content"
 carrier = "profile"
@@ -54,7 +71,7 @@ write = false
 entries = ["armour"]
 
 [[expect.effect]]
-seq = 6
+seq = 8
 kind = "write_order"
 plane = "plugins"
 carrier = "userdata:Plugins.txt"
@@ -73,6 +90,9 @@ sha256 = "55a9f3e1afd8c3bee9b8c915194e81df797b456d21e26e3e221440f52e7de70d"
 [[expect.file]]
 path = "settings:Fallout4Custom.ini"
 text = """
+[General]
+sTestFile1=
+
 [Display]
 fDefaultWorldFOV=90
 
@@ -80,6 +100,10 @@ fDefaultWorldFOV=90
 bInvalidateOlderFiles=1
 sResourceDataDirsFinal=
 """
+
+[[expect.file]]
+path = "settings:Fallout4.ini"
+text = "[General]\nsLanguage=en\nsTestFile1=\nsTestFile2=\n"
 
 [[expect.file]]
 path = "game:Data/textures/madeup/a.dds"

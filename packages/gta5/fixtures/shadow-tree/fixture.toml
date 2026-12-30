@@ -3,9 +3,10 @@ game = "gta5"
 
 [tree]
 dirs = ["mods", "update/x64/dlcpacks"]
-files = ["GTA5_Enhanced.exe", "update/update.rpf", "x64a.rpf"]
+files = ["GTA5_Enhanced.exe", "update/update.rpf", "x64a.rpf", "OpenIV.asi"]
 
-# The player has an ASI loader, such as Script Hook V's.
+# The player has an ASI loader, such as Script Hook V's, and what loaded mods in
+# the older edition, which does not go with RageOpenV.
 [[hook]]
 id = "asi_loader"
 present = true
