@@ -18,6 +18,10 @@ files = [
 "Data/DeadMoney.esm" = "2011-07-01T12:00:00Z"
 "Data/HonestHearts.esm" = "2011-07-01T12:01:00Z"
 
+# The settings the game wrote, with the archives it reads.
+[bytes]
+"settings:Fallout.ini" = "Fallout.ini"
+
 [[hook]]
 id = "nvse"
 present = true

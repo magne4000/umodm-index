@@ -40,6 +40,7 @@ nexus = "fallout3"
 [roots]
 game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Fallout3"
+settings = "%DOCUMENTS%/My Games/Fallout3"
 
 # What a mod's files look like: a plugin, an archive, or a folder of Data/, as
 # Mod Organizer 2 looks for them, with the last two folders of Vortex's.
@@ -90,7 +91,23 @@ write = true
 semantics = "masters_first"
 semantics_params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"] }
 file_times = true
-writer_params = { line_ending = "crlf" }
+writer_params = { line_ending = "crlf", encoding = "windows_1252" }
+
+# The game reads a loose file instead of an archive's only with these keys set,
+# and an archive of nothing first in its list: what Mod Organizer 2 does for it,
+# with the same archive, which holds one empty file.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/fallout3/fallout3bsainvalidation.cpp
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/gamebryo/gamebryobsainvalidation.cpp
+[[hook]]
+id = "archive_invalidation"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "Fallout.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
+  { root = "settings", file = "Fallout.ini", op = "ini", expr = "[Archive] SInvalidationFile=" },
+  { root = "settings", file = "Fallout.ini", op = "ini_first", expr = "[Archive] SArchiveList=Fallout - Invalidation.bsa" },
+  { file = "Data/Fallout - Invalidation.bsa", op = "base64", expr = "QlNBAGgAAAAkAAAAAwAAAAEAAAABAAAAAQAAAAoAAAACAAAAAAAAAAAAAAABAAAAPgAAAAD57QVk/cZQjgAAAABSAAAAZHVtbXkuZGRzAAAAAAA=" },
+]
 
 [[hook]]
 id = "fose"

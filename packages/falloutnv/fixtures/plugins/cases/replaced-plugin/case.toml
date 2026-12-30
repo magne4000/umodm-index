@@ -20,6 +20,38 @@ target = "game:Data/DeadMoney.esm"
 
 [[expect.effect]]
 seq = 1
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout.ini"
+op = "ini"
+expr = "[Archive] bInvalidateOlderFiles=1"
+
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout.ini"
+op = "ini"
+expr = "[Archive] SInvalidationFile="
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout.ini"
+op = "ini_first"
+expr = "[Archive] SArchiveList=Fallout - Invalidation.bsa"
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "game:Data/Fallout - Invalidation.bsa"
+op = "base64"
+expr = "QlNBAGgAAAAkAAAAAwAAAAEAAAABAAAAAQAAAAoAAAACAAAAAAAAAAAAAAABAAAAPgAAAAD57QVk/cZQjgAAAABSAAAAZHVtbXkuZGRzAAAAAAA="
+
+[[expect.effect]]
+seq = 5
 kind = "write_order"
 plane = "content"
 carrier = "profile"
@@ -27,7 +59,7 @@ write = false
 entries = ["patch"]
 
 [[expect.effect]]
-seq = 2
+seq = 6
 kind = "write_order"
 plane = "plugins"
 carrier = "userdata:Plugins.txt"
@@ -39,7 +71,7 @@ entries = [
 ]
 
 [[expect.effect]]
-seq = 3
+seq = 7
 kind = "set_time"
 target = "game:Data/DeadMoney.esm"
 time = "2010-10-01T12:01:00Z"
@@ -47,3 +79,15 @@ time = "2010-10-01T12:01:00Z"
 [[expect.file]]
 path = "userdata:Plugins.txt"
 text = "FalloutNV.esm\r\nDeadMoney.esm\r\nHonestHearts.esm\r\n"
+
+[[expect.file]]
+path = "settings:Fallout.ini"
+text = """
+[Display]
+iSize W=1920
+
+[Archive]
+bInvalidateOlderFiles=1
+SInvalidationFile=
+SArchiveList=Fallout - Invalidation.bsa, Fallout - Textures.bsa, Fallout - Textures2.bsa, Fallout - Meshes.bsa, Fallout - Voices1.bsa, Fallout - Sound.bsa, Fallout - Misc.bsa
+"""

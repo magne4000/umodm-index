@@ -27,10 +27,10 @@ also = ["22490"]
 
 # The Epic and Xbox copies hold the game once per language, each in a folder
 # (the same file): the user gives another language's by path. The Epic
-# copy keeps its load order in a folder of its own
+# copy keeps its plugin list and its settings in folders of its own
 # (https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs).
 [store.epic]
-roots = { game = "%GAME%/Fallout New Vegas English", userdata = "%LOCALAPPDATA%/FalloutNV_Epic" }
+roots = { game = "%GAME%/Fallout New Vegas English", userdata = "%LOCALAPPDATA%/FalloutNV_Epic", settings = "%DOCUMENTS%/My Games/FalloutNV_Epic" }
 
 [store.xbox]
 roots = { game = "%GAME%/Fallout New Vegas English" }
@@ -41,6 +41,7 @@ nexus = "newvegas"
 [roots]
 game = "%GAME%"
 userdata = "%LOCALAPPDATA%/FalloutNV"
+settings = "%DOCUMENTS%/My Games/FalloutNV"
 
 # What a mod's files look like: a plugin, an archive, or a folder of Data/, as
 # Mod Organizer 2 looks for them, with the last two folders of Vortex's.
@@ -92,7 +93,23 @@ write = true
 semantics = "masters_first"
 semantics_params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"] }
 file_times = true
-writer_params = { line_ending = "crlf" }
+writer_params = { line_ending = "crlf", encoding = "windows_1252" }
+
+# The game reads a loose file instead of an archive's only with these keys set,
+# and an archive of nothing first in its list: what Mod Organizer 2 does for it,
+# with the same archive, which holds one empty file.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/falloutnv/falloutnvbsainvalidation.cpp
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/gamebryo/gamebryobsainvalidation.cpp
+[[hook]]
+id = "archive_invalidation"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "Fallout.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
+  { root = "settings", file = "Fallout.ini", op = "ini", expr = "[Archive] SInvalidationFile=" },
+  { root = "settings", file = "Fallout.ini", op = "ini_first", expr = "[Archive] SArchiveList=Fallout - Invalidation.bsa" },
+  { file = "Data/Fallout - Invalidation.bsa", op = "base64", expr = "QlNBAGgAAAAkAAAAAwAAAAEAAAABAAAAAQAAAAoAAAACAAAAAAAAAAAAAAABAAAAPgAAAAD57QVk/cZQjgAAAABSAAAAZHVtbXkuZGRzAAAAAAA=" },
+]
 
 [[hook]]
 id = "nvse"

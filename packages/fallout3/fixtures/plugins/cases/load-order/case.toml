@@ -33,6 +33,38 @@ target = "game:Data/Houses.esp"
 
 [[expect.effect]]
 seq = 3
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout.ini"
+op = "ini"
+expr = "[Archive] bInvalidateOlderFiles=1"
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout.ini"
+op = "ini"
+expr = "[Archive] SInvalidationFile="
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout.ini"
+op = "ini_first"
+expr = "[Archive] SArchiveList=Fallout - Invalidation.bsa"
+
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "game:Data/Fallout - Invalidation.bsa"
+op = "base64"
+expr = "QlNBAGgAAAAkAAAAAwAAAAEAAAABAAAAAQAAAAoAAAACAAAAAAAAAAAAAAABAAAAPgAAAAD57QVk/cZQjgAAAABSAAAAZHVtbXkuZGRzAAAAAAA="
+
+[[expect.effect]]
+seq = 7
 kind = "write_order"
 plane = "content"
 carrier = "profile"
@@ -40,7 +72,7 @@ write = false
 entries = ["lanterns", "houses"]
 
 [[expect.effect]]
-seq = 4
+seq = 8
 kind = "write_order"
 plane = "plugins"
 carrier = "userdata:Plugins.txt"
@@ -55,19 +87,19 @@ entries = [
 ]
 
 [[expect.effect]]
-seq = 5
+seq = 9
 kind = "set_time"
 target = "game:Data/Lanterns.esm"
 time = "2009-10-01T12:02:00Z"
 
 [[expect.effect]]
-seq = 6
+seq = 10
 kind = "set_time"
 target = "game:Data/Houses.esp"
 time = "2009-10-01T12:03:00Z"
 
 [[expect.effect]]
-seq = 7
+seq = 11
 kind = "set_time"
 target = "game:Data/Lanterns.esp"
 time = "2009-10-01T12:04:00Z"
@@ -75,3 +107,15 @@ time = "2009-10-01T12:04:00Z"
 [[expect.file]]
 path = "userdata:Plugins.txt"
 text = "Fallout3.esm\r\nAnchorage.esm\r\nThePitt.esm\r\nLanterns.esm\r\nHouses.esp\r\nLanterns.esp\r\n"
+
+[[expect.file]]
+path = "settings:Fallout.ini"
+text = """
+[Display]
+iSize W=1920
+
+[Archive]
+bInvalidateOlderFiles=1
+SInvalidationFile=
+SArchiveList=Fallout - Invalidation.bsa, Fallout - Textures.bsa, Fallout - Meshes.bsa, Fallout - Voices.bsa, Fallout - Sound.bsa, Fallout - MenuVoices.bsa, Fallout - Misc.bsa
+"""

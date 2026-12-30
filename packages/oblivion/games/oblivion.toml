@@ -35,6 +35,7 @@ nexus = "oblivion"
 [roots]
 game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Oblivion"
+settings = "%DOCUMENTS%/My Games/Oblivion"
 
 # What a mod's files look like: a plugin, an archive, or a folder of Data/, as
 # Mod Organizer 2 looks for them, with the last two folders of Vortex's.
@@ -86,7 +87,23 @@ write = true
 semantics = "masters_first"
 semantics_params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"] }
 file_times = true
-writer_params = { line_ending = "crlf" }
+writer_params = { line_ending = "crlf", encoding = "windows_1252" }
+
+# The game reads a loose file instead of an archive's only with these keys set,
+# and an archive of nothing first in its list: what Mod Organizer 2 does for it,
+# with the same archive, which holds one empty file.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/oblivion/oblivionbsainvalidation.cpp
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/gamebryo/gamebryobsainvalidation.cpp
+[[hook]]
+id = "archive_invalidation"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "Oblivion.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
+  { root = "settings", file = "Oblivion.ini", op = "ini", expr = "[Archive] SInvalidationFile=" },
+  { root = "settings", file = "Oblivion.ini", op = "ini_first", expr = "[Archive] SArchiveList=Oblivion - Invalidation.bsa" },
+  { file = "Data/Oblivion - Invalidation.bsa", op = "base64", expr = "QlNBAGcAAAAkAAAAAwAAAAEAAAABAAAAAQAAAAoAAAACAAAAAAAAAAAAAAABAAAAPgAAAAD57QVk/cZQjgAAAABSAAAAZHVtbXkuZGRzAAAAAAA=" },
+]
 
 [[hook]]
 id = "obse"

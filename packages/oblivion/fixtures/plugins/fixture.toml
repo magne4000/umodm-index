@@ -18,6 +18,10 @@ files = [
 "Data/DLCShiveringIsles.esp" = "2007-04-28T09:00:00Z"
 "Data/Knights.esp" = "2006-11-20T20:36:50Z"
 
+# The settings the game wrote, with the archives it reads.
+[bytes]
+"settings:Oblivion.ini" = "Oblivion.ini"
+
 [[hook]]
 id = "obse"
 present = true

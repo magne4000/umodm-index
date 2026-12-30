@@ -33,6 +33,38 @@ target = "game:Data/Houses.esp"
 
 [[expect.effect]]
 seq = 3
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Oblivion.ini"
+op = "ini"
+expr = "[Archive] bInvalidateOlderFiles=1"
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Oblivion.ini"
+op = "ini"
+expr = "[Archive] SInvalidationFile="
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Oblivion.ini"
+op = "ini_first"
+expr = "[Archive] SArchiveList=Oblivion - Invalidation.bsa"
+
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "game:Data/Oblivion - Invalidation.bsa"
+op = "base64"
+expr = "QlNBAGcAAAAkAAAAAwAAAAEAAAABAAAAAQAAAAoAAAACAAAAAAAAAAAAAAABAAAAPgAAAAD57QVk/cZQjgAAAABSAAAAZHVtbXkuZGRzAAAAAAA="
+
+[[expect.effect]]
+seq = 7
 kind = "write_order"
 plane = "content"
 carrier = "profile"
@@ -40,7 +72,7 @@ write = false
 entries = ["lanterns", "houses"]
 
 [[expect.effect]]
-seq = 4
+seq = 8
 kind = "write_order"
 plane = "plugins"
 carrier = "userdata:Plugins.txt"
@@ -55,19 +87,19 @@ entries = [
 ]
 
 [[expect.effect]]
-seq = 5
+seq = 9
 kind = "set_time"
 target = "game:Data/Lanterns.esm"
 time = "2006-03-06T09:43:20Z"
 
 [[expect.effect]]
-seq = 6
+seq = 10
 kind = "set_time"
 target = "game:Data/Houses.esp"
 time = "2007-04-28T09:01:00Z"
 
 [[expect.effect]]
-seq = 7
+seq = 11
 kind = "set_time"
 target = "game:Data/Lanterns.esp"
 time = "2007-04-28T09:02:00Z"
@@ -75,3 +107,15 @@ time = "2007-04-28T09:02:00Z"
 [[expect.file]]
 path = "userdata:Plugins.txt"
 text = "Oblivion.esm\r\nLanterns.esm\r\nKnights.esp\r\nDLCShiveringIsles.esp\r\nHouses.esp\r\nLanterns.esp\r\n"
+
+[[expect.file]]
+path = "settings:Oblivion.ini"
+text = """
+[Display]
+iSize W=1920
+
+[Archive]
+bInvalidateOlderFiles=1
+SInvalidationFile=
+SArchiveList=Oblivion - Invalidation.bsa, Oblivion - Meshes.bsa, Oblivion - Textures - Compressed.bsa, Oblivion - Sounds.bsa, Oblivion - Voices1.bsa, Oblivion - Voices2.bsa, Oblivion - Misc.bsa
+"""
