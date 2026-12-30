@@ -404,7 +404,7 @@ ue4ss = [
 game = "mele"
 has = ["Game/Launcher/MassEffectLauncher.exe", "Game/ME1/Binaries/Win64/MassEffect1.exe", "Game/ME1/Binaries/Win64/bink2w64.dll"]
 mod = "game:Game/ME1/BioGame/DLC/DLC_MOD_Lamps/CombinedTextureOverrides.btp"
-wrote = ["Game/ME1/Binaries/Win64/Logs/bink2w64_proxy.log", "Game/ME1/Binaries/Win64/Logs/TextureOverride.log", "Game/ME1/Binaries/Win64/Logs/AutoloadEnabler.log"]
+wrote = ["Game/ME1/BioGame/DLC/LoadOrder.Txt", "Game/ME1/Binaries/Win64/Logs/bink2w64_proxy.log", "Game/ME1/Binaries/Win64/Logs/TextureOverride.log", "Game/ME1/Binaries/Win64/Logs/AutoloadEnabler.log"]
 
 [loader.hooks]
 le1_bink_proxy = ["Game/ME1/Binaries/Win64/bink2w64.dll", "Game/ME1/Binaries/Win64/bink2w64_original.dll"]

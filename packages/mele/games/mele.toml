@@ -342,6 +342,7 @@ files = ["Game/ME1/Binaries/Win64/ASI/LE1AutoloadEnabler-v*.asi"]
 needed_by = ["Game/ME1/BioGame/DLC/**"]
 fetch = { source = "github", project = "ME3Tweaks/LExASIs", file = "LE1AutoloadEnabler-v*.asi", at = "Game/ME1/Binaries/Win64/ASI" }
 writes = ["Game/ME1/Binaries/Win64/Logs/AutoloadEnabler.log"]
+settings = [{ file = "Game/ME1/BioGame/DLC/LoadOrder.Txt", op = "rewritten", expr = "" }]
 
 # Each reads the CombinedTextureOverrides.btp of a DLC folder, made from its
 # .m3to lists, or shipped ready.
