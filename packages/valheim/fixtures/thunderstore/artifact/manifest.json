@@ -1,0 +1,10 @@
+{
+  "name": "Made_Up",
+  "version_number": "1.0.0",
+  "website_url": "",
+  "description": "Made up",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2333",
+    "MadeUp-Lib-2.1.0"
+  ]
+}

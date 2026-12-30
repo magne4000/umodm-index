@@ -1,0 +1,19 @@
+schema = 1
+
+# A Thunderstore package: MelonLoader's folders go to the game root, and the
+# rest to a folder of the mod's own under Mods, as it is.
+[[mod]]
+id = "artifact"
+name = "Made Up"
+files = [
+  { file = "MadeUp.dll", to = "game:Mods/Made_Up/MadeUp.dll" },
+  { file = "MadeUp/art/madeup.png", to = "game:Mods/Made_Up/MadeUp/art/madeup.png" },
+  { file = "Mods/MadeUp.Extra.dll", to = "game:Mods/MadeUp.Extra.dll" },
+  { file = "Plugins/MadeUp.Plugin.dll", to = "game:Plugins/MadeUp.Plugin.dll" },
+  { file = "README.md", to = "game:Mods/Made_Up/README.md" },
+  { file = "UserLibs/MadeUp.Lib.dll", to = "game:UserLibs/MadeUp.Lib.dll" },
+  { file = "icon.png", to = "game:Mods/Made_Up/icon.png" },
+  { file = "manifest.json", to = "game:Mods/Made_Up/manifest.json" },
+  { file = "userdata/MadeUp/config.json", to = "game:UserData/MadeUp/config.json" },
+]
+depends = ["thunderstore/LavaGang-MelonLoader@>=0.7.0"]

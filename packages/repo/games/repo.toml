@@ -42,6 +42,35 @@ at = "game:BepInEx"
 find = ["*.dll", "*.repobundle"]
 at = "game:BepInEx/plugins/{folder}"
 
+# How the managers made for Thunderstore install a package: a folder named after
+# one of BepInEx's goes there, in a folder of the mod's own, and any other file
+# goes beside the mod's plugin by its name alone. Authors try their packages so.
+# https://github.com/thunderstore-io/ecosystem-schema/tree/master/games
+# https://github.com/ebkr/r2modmanPlus/blob/develop/src/installers/InstallRulePluginInstaller.ts
+[[thunderstore]]
+at = "game:BepInEx/plugins/{folder}"
+
+[[thunderstore]]
+folder = "plugins"
+at = "game:BepInEx/plugins/{folder}"
+
+[[thunderstore]]
+folder = "core"
+at = "game:BepInEx/core/{folder}"
+
+[[thunderstore]]
+folder = "patchers"
+at = "game:BepInEx/patchers/{folder}"
+
+[[thunderstore]]
+folder = "monomod"
+files = ["*.mm.dll"]
+at = "game:BepInEx/monomod/{folder}"
+
+[[thunderstore]]
+folder = "config"
+at = "game:BepInEx/config"
+
 # Each plugin has a folder of its own, so two mods rarely ship one path; when
 # they do, the manager's order picks the winner.
 [[plane]]
@@ -66,19 +95,46 @@ carrier = "profile"
 write = false
 semantics = "priority_asc"
 
+# Libraries plugins share, each in a folder beside the loader's own.
+[[plane]]
+id = "core"
+substance = "content"
+root = "game:BepInEx/core"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Patches of the game's code that the MonoMod loader applies.
+[[plane]]
+id = "monomod"
+substance = "content"
+root = "game:BepInEx/monomod"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
 [[plane]]
 id = "config"
 substance = "data"
 root = "game:BepInEx/config"
 collision = "copy_once"
 
-# BepInEx is an artifact the manager installs into the game root, whole: a
-# BepInEx 5 release or a Thunderstore BepInExPack. Its Windows entry point
-# serves Proton too.
+# BepInEx goes into the game root whole, from its own releases: its Windows
+# entry point serves Proton too. Mods ask for it by the name of the pack their
+# author used, on Thunderstore; the packs hold the same loader.
 [[hook]]
 id = "bepinex"
 kind = "preloader"
-files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/**"]
+files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
+fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_win_x64_5.*.zip" }
+provides = [
+  "thunderstore/BepInEx-BepInExPack",
+  "thunderstore/bbepis-BepInExPack",
+]
 
 # BepInEx's log says which plugins loaded.
 [verify]

@@ -45,6 +45,30 @@ find = ["*.cfg", "*.ini"]
 take = ["*.cfg", "*.ini"]
 at = "game:UserData"
 
+# A Thunderstore package holds MelonLoader's folders, which go to the game root
+# as its author means them to, and other files, which go to a folder of the
+# mod's own: MelonLoader reads every folder under Mods since 0.7.
+# https://github.com/ebkr/r2modmanPlus/blob/develop/src/installers/RecursiveMelonLoaderInstaller.ts
+[[thunderstore]]
+at = "game:Mods/{folder}"
+keep = true
+
+[[thunderstore]]
+folder = "Mods"
+at = "game:Mods"
+
+[[thunderstore]]
+folder = "Plugins"
+at = "game:Plugins"
+
+[[thunderstore]]
+folder = "UserLibs"
+at = "game:UserLibs"
+
+[[thunderstore]]
+folder = "UserData"
+at = "game:UserData"
+
 # Two mods rarely ship one file; when they do, the manager's order picks the
 # winner.
 [[plane]]
@@ -84,13 +108,14 @@ substance = "data"
 root = "game:UserData"
 collision = "copy_once"
 
-# MelonLoader is an artifact the manager installs into the game root, whole:
-# a MelonLoader release or its Thunderstore package. Its Windows entry point
-# serves Proton too.
+# MelonLoader goes into the game root whole, from its own releases: its Windows
+# entry point serves Proton too. Mods ask for it by its name on Thunderstore.
 [[hook]]
 id = "melonloader"
 kind = "melonloader"
 files = ["winhttp.dll", "MelonLoader/**"]
+fetch = { source = "github", project = "LavaGang/MelonLoader", file = "MelonLoader.x64.zip" }
+provides = ["thunderstore/LavaGang-MelonLoader"]
 
 # MelonLoader's log says which mods loaded.
 [verify]

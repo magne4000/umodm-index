@@ -33,6 +33,14 @@ target = "game:BepInEx/plugins/BuildCamera/BuildCamera.dll"
 
 [[expect.effect]]
 seq = 2
+kind = "set_setting"
+hook = "bepinex"
+target = "game:BepInEx/config/BepInEx.cfg"
+op = "ini"
+expr = "[Preloader.Entrypoint] Type = GameObject"
+
+[[expect.effect]]
+seq = 3
 kind = "write_order"
 plane = "plugins"
 carrier = "profile"

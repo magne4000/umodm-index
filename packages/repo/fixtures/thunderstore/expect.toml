@@ -1,0 +1,21 @@
+schema = 1
+
+# A Thunderstore package, as its managers install it: BepInEx's folders, in a
+# folder of the mod's own but for configs, and every other file beside its
+# plugin by its name alone.
+[[mod]]
+id = "artifact"
+name = "Made Up"
+files = [
+  { file = "BepInEx/config/madeup.cfg", to = "game:BepInEx/config/madeup.cfg" },
+  { file = "BepInEx/core/MadeUp.Core.dll", to = "game:BepInEx/core/Made_Up/MadeUp.Core.dll" },
+  { file = "BepInEx/patchers/MadeUp.Patcher.dll", to = "game:BepInEx/patchers/Made_Up/MadeUp.Patcher.dll" },
+  { file = "MadeUp.Patch.mm.dll", to = "game:BepInEx/monomod/Made_Up/MadeUp.Patch.mm.dll" },
+  { file = "MadeUp/MadeUp.dll", to = "game:BepInEx/plugins/Made_Up/MadeUp.dll" },
+  { file = "MadeUp/assets/madeup.repobundle", to = "game:BepInEx/plugins/Made_Up/madeup.repobundle" },
+  { file = "README.md", to = "game:BepInEx/plugins/Made_Up/README.md" },
+  { file = "icon.png", to = "game:BepInEx/plugins/Made_Up/icon.png" },
+  { file = "manifest.json", to = "game:BepInEx/plugins/Made_Up/manifest.json" },
+  { file = "plugins/art/madeup.png", to = "game:BepInEx/plugins/Made_Up/art/madeup.png" },
+]
+depends = ["thunderstore/BepInEx-BepInExPack@>=5.4.2100", "thunderstore/MadeUp-Lib@>=2.1.0"]
