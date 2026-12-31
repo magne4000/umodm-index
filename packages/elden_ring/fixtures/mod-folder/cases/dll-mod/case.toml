@@ -40,17 +40,17 @@ target = "game:Game/mod/parts/am_m_1000.partsbnd.dcx"
 
 [[expect.effect]]
 seq = 3
+kind = "seed_config"
+src = "seamless_coop:SeamlessCoop/ersc_settings.ini"
+target = "game:Game/mod/SeamlessCoop/ersc_settings.ini"
+
+[[expect.effect]]
+seq = 4
 kind = "set_setting"
 hook = "modengine2"
 target = "game:Game/config_eldenring.toml"
 op = "ini"
 expr = '[modengine] external_dlls = ["mod/SeamlessCoop/ersc.dll"]'
-
-[[expect.effect]]
-seq = 4
-kind = "seed_config"
-src = "seamless_coop:SeamlessCoop/ersc_settings.ini"
-target = "game:Game/mod/SeamlessCoop/ersc_settings.ini"
 
 [[expect.effect]]
 seq = 5

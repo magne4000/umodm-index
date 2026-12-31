@@ -1,0 +1,11 @@
+schema = 1
+
+# Textures for Mass Effect Modder beside a plugin are left out, and the note says
+# why.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Game/ME1/Binaries/Win64/ASI/madeup.asi", to = "game:Game/ME1/Binaries/Win64/ASI/madeup.asi" },
+]
+notes = ["not installed: Textures/: it is a texture package, which the program Mass Effect Modder writes into the game's own files by steps umodm cannot run"]

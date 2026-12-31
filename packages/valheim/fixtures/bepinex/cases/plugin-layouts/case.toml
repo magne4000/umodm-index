@@ -45,17 +45,17 @@ target = "game:BepInEx/patchers/SturdyShipsPatcher.dll"
 
 [[expect.effect]]
 seq = 4
+kind = "seed_config"
+src = "sturdy_ships:BepInEx/config/com.example.sturdyships.cfg"
+target = "game:BepInEx/config/com.example.sturdyships.cfg"
+
+[[expect.effect]]
+seq = 5
 kind = "set_setting"
 hook = "bepinex"
 target = "game:BepInEx/config/BepInEx.cfg"
 op = "ini"
 expr = "[Preloader.Entrypoint] Type = GameObject"
-
-[[expect.effect]]
-seq = 5
-kind = "seed_config"
-src = "sturdy_ships:BepInEx/config/com.example.sturdyships.cfg"
-target = "game:BepInEx/config/com.example.sturdyships.cfg"
 
 [[expect.effect]]
 seq = 6

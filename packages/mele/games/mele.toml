@@ -39,6 +39,13 @@ pages = ["https://me3tweaks.com/modmanager"]
 [roots]
 game = "%GAME%"
 
+# Textures for Mass Effect Modder, which writes them into the game's own
+# packages, after every other mod. A mod of loose textures comes as a DLC folder.
+# https://github.com/MassEffectModder/MassEffectModderLegendary
+[[layout]]
+find = ["*.mem"]
+refused = "it is a texture package, which the program Mass Effect Modder writes into the game's own files by steps umodm cannot run"
+
 # The first game lost its DLC system: ME3Tweaks' plugins mount these folders by
 # the ModMount of their AutoLoad.ini.
 # https://www.me3tweaks.com/blog/modding/dlc-modding-for-mass-effect-1-legendary-edition

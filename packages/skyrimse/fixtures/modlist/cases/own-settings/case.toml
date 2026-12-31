@@ -39,17 +39,17 @@ target = "game:enbseries/madeup.fx"
 
 [[expect.effect]]
 seq = 4
+kind = "seed_config"
+src = "list_files:settings/Skyrim.ini"
+target = "settings:Skyrim.ini"
+
+[[expect.effect]]
+seq = 5
 kind = "set_setting"
 hook = "archive_invalidation"
 target = "settings:SkyrimCustom.ini"
 op = "ini"
 expr = "[Archive] bInvalidateOlderFiles=1"
-
-[[expect.effect]]
-seq = 5
-kind = "seed_config"
-src = "list_files:settings/Skyrim.ini"
-target = "settings:Skyrim.ini"
 
 [[expect.effect]]
 seq = 6

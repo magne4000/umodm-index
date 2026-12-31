@@ -45,17 +45,17 @@ target = "game:BepInEx/patchers/SilkSpeedPatcher.dll"
 
 [[expect.effect]]
 seq = 4
+kind = "seed_config"
+src = "silk_speed:BepInEx/config/com.example.silkspeed.cfg"
+target = "game:BepInEx/config/com.example.silkspeed.cfg"
+
+[[expect.effect]]
+seq = 5
 kind = "set_setting"
 hook = "bepinex"
 target = "game:BepInEx/config/BepInEx.cfg"
 op = "ini"
 expr = "[Chainloader] HideManagerGameObject = true"
-
-[[expect.effect]]
-seq = 5
-kind = "seed_config"
-src = "silk_speed:BepInEx/config/com.example.silkspeed.cfg"
-target = "game:BepInEx/config/com.example.silkspeed.cfg"
 
 [[expect.effect]]
 seq = 6
