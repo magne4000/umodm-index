@@ -1,0 +1,9 @@
+schema = 1
+
+# A mod built with the last tModLoader for Terraria 1.4.3: the plan says that it is
+# made for that one.
+[[mod]]
+id = "artifact"
+name = "artifact"
+builds = ["1.4.3"]
+files = [{ file = "MadeUpMod.tmod", to = "userdata:Mods/MadeUpMod.tmod" }]

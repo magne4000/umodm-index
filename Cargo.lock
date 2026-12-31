@@ -877,6 +877,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "umodm-package-terraria"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "wit-bindgen",
+]
+
+[[package]]
 name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"

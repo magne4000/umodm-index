@@ -1,4 +1,11 @@
 id = "terraria"
-version = "1.4.0"
-api = "1.41"
+version = "1.5.0"
+api = "1.42"
 games = ["terraria"]
+
+# What Terraria a mod is made for, from the start of its .tmod files: tModLoader
+# loads none made for another.
+[[provides]]
+kind = "format"
+name = "tmod"
+reads = []
