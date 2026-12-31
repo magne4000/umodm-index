@@ -31,6 +31,7 @@ steam = "251570"
 also = ["294420"]
 
 [sources]
+wabbajack = "SevenDaysToDie"
 nexus = "7daystodie"
 
 # The script is what Steam starts, the last one the dedicated server.
@@ -72,6 +73,23 @@ substance = "data"
 root = "game:Data/Config"
 collision = "accumulate"
 patched_by = "game"
+
+# What lies beside the game's program, such as libraries that load with it. A mod
+# says so only in a modlist, which knows where each file goes.
+[[plane]]
+id = "game_folder"
+substance = "binary"
+root = "game:"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
+# with it: their own files show it.
+[mod_organizer]
+mods = "game:Mods"
 
 [verify]
 mode = "static"

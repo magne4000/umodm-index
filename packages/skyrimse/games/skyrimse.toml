@@ -37,6 +37,7 @@ roots = { userdata = "%LOCALAPPDATA%/Skyrim Special Edition EPIC", settings = "%
 roots = { userdata = "%LOCALAPPDATA%/Skyrim Special Edition MS", settings = "%DOCUMENTS%/My Games/Skyrim Special Edition MS" }
 
 [sources]
+wabbajack = "SkyrimSpecialEdition"
 nexus = "skyrimspecialedition"
 
 [roots]
@@ -109,6 +110,27 @@ semantics = "masters_first"
 semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"] }
 writer_params = { prefix = "*", encoding = "ansi", skip = ["Skyrim.esm", "Update.esm", "Dawnguard.esm", "HearthFires.esm", "Dragonborn.esm"] }
 
+# What lies beside the game's program: ENB and ReShade, and the libraries that load
+# with it. A mod says so only in a modlist, which knows where each file goes.
+[[plane]]
+id = "game_folder"
+substance = "binary"
+root = "game:"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The game's settings, which a modlist brings its own of: each profile keeps its
+# own copy of them, and the player's come back with the profile's leaving.
+[[plane]]
+id = "settings"
+substance = "data"
+root = "settings:"
+collision = "copy_once"
+route = [{ glob = "**", as = "copy_once" }]
+
 # The game reads a loose file instead of an archive's with this key set, which is
 # its default. A player's own settings may say otherwise, and players of the Xbox
 # copy had to set it, so umodm does, as Vortex does. SkyrimCustom.ini is the
@@ -150,6 +172,13 @@ fetch = [
   { source = "nexus", project = "30379", folder = "skse64_*" },
 ]
 provides = ["nexus/30379"]
+
+# How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
+# with it: their own files show it.
+[mod_organizer]
+mods = "game:Data"
+settings = ["settings:Skyrim.ini", "settings:SkyrimPrefs.ini", "settings:SkyrimCustom.ini"]
+plugins = "plugins"
 
 [verify]
 mode = "static"

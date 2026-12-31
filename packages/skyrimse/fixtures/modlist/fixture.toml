@@ -1,0 +1,41 @@
+schema = 1
+game = "skyrimse"
+
+# What a modlist made with Mod Organizer 2 becomes: one mod for each of its
+# folders, whose files say where they go, and one more with what lies beside the
+# game's program and the settings of its profile. All of it is made up.
+[tree]
+files = [
+  "SkyrimSE.exe",
+  "Data/Skyrim.esm",
+  "Data/Update.esm",
+  "Data/Dawnguard.esm",
+  "Data/HearthFires.esm",
+  "Data/Dragonborn.esm",
+]
+
+[bytes]
+"settings:Skyrim.ini" = "Skyrim.ini"
+
+[[mod]]
+id = "list_files"
+name = "Made Up List files"
+files = [
+  { file = "d3d11.dll", to = "game:d3d11.dll" },
+  { file = "enbseries/madeup.fx", to = "game:enbseries/madeup.fx" },
+  { file = "settings/Skyrim.ini", to = "settings:Skyrim.ini" },
+]
+
+[[mod]]
+id = "armour"
+name = "Made Up Armour"
+files = ["Data/Armour.esp"]
+
+# An .esp whose header makes it a master, which the list's own order has last.
+[[mod]]
+id = "patch"
+name = "Made Up Patch"
+files = ["Data/Patch.esp"]
+
+[mod.metadata."Data/Patch.esp"]
+Master = 1

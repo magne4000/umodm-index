@@ -38,6 +38,7 @@ epic = "Ginger"
 also = ["77f2b98e2cef40c8a7437518bf420e47"]
 
 [sources]
+wabbajack = "Cyberpunk2077"
 nexus = "cyberpunk2077"
 
 [roots]
@@ -126,6 +127,11 @@ order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
+
+# How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
+# with it: their own files show it.
+[mod_organizer]
+mods = "game:"
 
 [verify]
 mode = "static"

@@ -20,6 +20,7 @@ xbox = "ConcernedApe.StardewValleyPC"
 
 # https://www.nexusmods.com/stardewvalley
 [sources]
+wabbajack = "StardewValley"
 nexus = "stardewvalley"
 
 [roots]
@@ -59,6 +60,17 @@ route = [
 id = "stardew/manifest"
 place = [{ glob = "**", at = "plane" }]
 
+# What lies beside the game's program, such as libraries that load with it. A mod
+# says so only in a modlist, which knows where each file goes.
+[[plane]]
+id = "game_folder"
+substance = "binary"
+root = "game:"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
 # SMAPI is an artifact the manager installs beside the game, not a dependency
 # it only checks. Its release is an installer: what it copies beside the game
 # is the archive internal/<system>/install.dat holds, which umodm unpacks; the
@@ -120,6 +132,12 @@ writes = [
 provides = ["nexus/2400", "pathoschild.smapi", "smapi.consolecommands", "smapi.savebackup"]
 
 # SMAPI's log says which mods loaded, and which it skipped and why.
+
+# How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
+# with it: their own files show it.
+[mod_organizer]
+mods = "game:Mods"
+
 [verify]
 mode = "runtime_log"
 

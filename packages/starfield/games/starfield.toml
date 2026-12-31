@@ -20,6 +20,7 @@ steam = "1716740"
 xbox = "BethesdaSoftworks.ProjectGold"
 
 [sources]
+wabbajack = "Starfield"
 nexus = "starfield"
 
 [roots]
@@ -121,6 +122,27 @@ writer_params = { prefix = "*", encoding = "ansi", skip = [
   "SFBGS050.esm",
 ], game_writes = { comment = "#", leaves_out = 0x800 } }
 
+# What lies beside the game's program: ENB and ReShade, and the libraries that load
+# with it. A mod says so only in a modlist, which knows where each file goes.
+[[plane]]
+id = "game_folder"
+substance = "binary"
+root = "game:"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The game's settings, which a modlist brings its own of: each profile keeps its
+# own copy of them, and the player's come back with the profile's leaving.
+[[plane]]
+id = "settings"
+substance = "data"
+root = "settings:"
+collision = "copy_once"
+route = [{ glob = "**", as = "copy_once" }]
+
 # The game reads a loose file instead of an archive's only with these keys set,
 # which its own settings leave out: Mod Organizer 2 sets both, and Vortex too.
 # StarfieldCustom.ini is the player's: the game never writes it, and reads it last.
@@ -174,6 +196,13 @@ files = ["sfse_loader.exe", "sfse_{game}.dll"]
 launch = { exe = "sfse_loader.exe" }
 fetch = { source = "nexus", project = "106", folder = "sfse_*" }
 provides = ["nexus/106"]
+
+# How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
+# with it: their own files show it.
+[mod_organizer]
+mods = "game:Data"
+settings = ["settings:StarfieldPrefs.ini", "settings:StarfieldCustom.ini"]
+plugins = "plugins"
 
 [verify]
 mode = "static"

@@ -37,6 +37,7 @@ roots = { game = "%GAME%/Fallout New Vegas English", userdata = "%LOCALAPPDATA%/
 roots = { game = "%GAME%/Fallout New Vegas English" }
 
 [sources]
+wabbajack = "FalloutNewVegas"
 nexus = "newvegas"
 
 [roots]
@@ -99,6 +100,27 @@ semantics_params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"] }
 file_times = true
 writer_params = { line_ending = "crlf", encoding = "ansi" }
 
+# What lies beside the game's program: ENB and ReShade, and the libraries that load
+# with it. A mod says so only in a modlist, which knows where each file goes.
+[[plane]]
+id = "game_folder"
+substance = "binary"
+root = "game:"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The game's settings, which a modlist brings its own of: each profile keeps its
+# own copy of them, and the player's come back with the profile's leaving.
+[[plane]]
+id = "settings"
+substance = "data"
+root = "settings:"
+collision = "copy_once"
+route = [{ glob = "**", as = "copy_once" }]
+
 # The game reads a loose file instead of an archive's only with these keys set,
 # and an archive of nothing first in its list: what Mod Organizer 2 does for it,
 # with the same archive, which holds one empty file.
@@ -139,6 +161,13 @@ launch = { exe = "nvse_loader.exe" }
 writes = ["nvse.log", "nvse_loader.log", "nvse_steam_loader.log", "nvse_editor.log"]
 fetch = { source = "github", project = "xNVSE/NVSE", file = "nvse_*.7z" }
 provides = ["nexus/67883"]
+
+# How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
+# with it: their own files show it.
+[mod_organizer]
+mods = "game:Data"
+settings = ["settings:Fallout.ini", "settings:FalloutPrefs.ini", "settings:FalloutCustom.ini"]
+plugins = "plugins"
 
 [verify]
 mode = "static"

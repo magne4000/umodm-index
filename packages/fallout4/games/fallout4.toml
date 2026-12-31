@@ -31,6 +31,7 @@ roots = { userdata = "%LOCALAPPDATA%/Fallout4 EPIC", settings = "%DOCUMENTS%/My 
 roots = { userdata = "%LOCALAPPDATA%/Fallout4 MS", settings = "%DOCUMENTS%/My Games/Fallout4 MS" }
 
 [sources]
+wabbajack = "Fallout4"
 nexus = "fallout4"
 
 [roots]
@@ -109,6 +110,27 @@ writer_params = { prefix = "*", encoding = "ansi", skip = [
   "DLCUltraHighResolution.esm",
 ], game_writes = { comment = "#" } }
 
+# What lies beside the game's program: ENB and ReShade, and the libraries that load
+# with it. A mod says so only in a modlist, which knows where each file goes.
+[[plane]]
+id = "game_folder"
+substance = "binary"
+root = "game:"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The game's settings, which a modlist brings its own of: each profile keeps its
+# own copy of them, and the player's come back with the profile's leaving.
+[[plane]]
+id = "settings"
+substance = "data"
+root = "settings:"
+collision = "copy_once"
+route = [{ glob = "**", as = "copy_once" }]
+
 # The game reads a loose file instead of an archive's only with these keys set,
 # which its own settings leave out: Mod Organizer 2 sets both, and Vortex too.
 # Fallout4Custom.ini is the player's: the game never writes it, and reads it last.
@@ -157,6 +179,13 @@ fetch = [
   { source = "nexus", project = "42147", folder = "f4se_*" },
 ]
 provides = ["nexus/42147"]
+
+# How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
+# with it: their own files show it.
+[mod_organizer]
+mods = "game:Data"
+settings = ["settings:Fallout4.ini", "settings:Fallout4Prefs.ini", "settings:Fallout4Custom.ini"]
+plugins = "plugins"
 
 [verify]
 mode = "static"

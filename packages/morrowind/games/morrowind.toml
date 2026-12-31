@@ -32,6 +32,7 @@ xbox = "BethesdaSoftworks.TESMorrowind-PC"
 roots = { game = "%GAME%/Morrowind GOTY English" }
 
 [sources]
+wabbajack = "Morrowind"
 nexus = "morrowind"
 
 [roots]
@@ -116,6 +117,17 @@ substance = "data"
 root = "game:mge3/MGE.ini"
 collision = "copy_once"
 
+# What lies beside the game's program: ENB and ReShade, and the libraries that load
+# with it. A mod says so only in a modlist, which knows where each file goes.
+[[plane]]
+id = "game_folder"
+substance = "binary"
+root = "game:"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
 # MWSE runs the Lua mods of Data Files/MWSE. Its authors publish it as one
 # release on GitHub whose file is replaced several times a week, the one its own
 # updater takes.
@@ -191,6 +203,12 @@ class = "verified"
 requires = "mcpatch/installed"
 page = "https://www.nexusmods.com/morrowind/mods/19510"
 needed_by = ["Data Files/MWSE/**"]
+
+# How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
+# with it: their own files show it.
+[mod_organizer]
+mods = "game:Data Files"
+plugins = "plugins"
 
 [verify]
 mode = "static"
