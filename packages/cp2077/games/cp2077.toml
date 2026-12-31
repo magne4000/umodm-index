@@ -120,7 +120,7 @@ write = true
 writer_params = { line_ending = "crlf" }
 semantics = "folder_priority_desc"
 launch_args = ["-modded"]
-tool = { exe = "tools/redmod/bin/redMod.exe", args = ["deploy", "-reportProgress", "-root", "{game}", "-rttiSchemaPath={game}/tools/redmod/metadata.json", "-modlist={game}/tools/redmod/modlist.txt"], outputs = ["r6/cache/modded"] }
+tool = { name = "REDmod", how = "Install REDmod, a free DLC of Cyberpunk 2077.", page = "https://www.cyberpunk.net/en/modding-support", exe = "tools/redmod/bin/redMod.exe", args = ["deploy", "-reportProgress", "-root", "{game}", "-rttiSchemaPath={game}/tools/redmod/metadata.json", "-modlist={game}/tools/redmod/modlist.txt"], outputs = ["r6/cache/modded"] }
 
 # Which loose file wins is in no game file: the manager holds that priority.
 [[plane]]

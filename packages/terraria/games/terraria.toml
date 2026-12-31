@@ -38,8 +38,10 @@ userdata = "%DOCUMENTS%/My Games/Terraria/tModLoader"
 exe = ["start-tModLoader.sh"]
 roots = { userdata = "%DATA%/Terraria/tModLoader" }
 
+# https://github.com/tModLoader/tModLoader/wiki/Basic-tModLoader-Usage-Guide
 [native.macos]
 exe = ["start-tModLoader.sh"]
+roots = { userdata = "%HOME%/Library/Application Support/Terraria/tModLoader" }
 
 [instance]
 dir = "tModLoader"

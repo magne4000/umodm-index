@@ -27,9 +27,11 @@ ea = "1011164"
 
 # An application, "The Sims 4.app", as a crash report tells:
 # https://forums.ea.com/discussions/the-sims-4-technical-issues-mac-en/fixed-problems-playing-sims-4-on-the-16-macbook-pro/11036973/replies/11037337
+# Its Mods folder is among the user's documents, as on Windows:
+# https://help.ea.com/en/articles/the-sims/the-sims-4/how-to-install-mods-the-sims-4
 [native.macos]
 exe = ["The Sims 4"]
-roots = { game = "%GAME%/Contents/MacOS" }
+roots = { game = "%GAME%/Contents/MacOS", userdata = "%HOME%/Documents/Electronic Arts/The Sims 4" }
 
 [sources]
 curseforge = "sims4"

@@ -1,4 +1,4 @@
 id = "sims4"
-version = "0.8.0"
-api = "1.35"
+version = "0.9.0"
+api = "1.41"
 games = ["sims4"]
