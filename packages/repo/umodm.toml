@@ -1,4 +1,4 @@
 id = "repo"
-version = "0.7.1"
+version = "0.7.2"
 api = "1.36"
 games = ["repo"]
