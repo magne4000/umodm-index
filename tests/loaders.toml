@@ -541,7 +541,7 @@ keeps = ["openstarbound/storage/player/a.player", "openstarbound/storage/starbou
 game = "starbound"
 on = "linux"
 has = ["linux/starbound", "assets/packed.pak", "mods/mods_go_here"]
-hooks = { openstarbound-linux = ["openstarbound/assets/opensb.pak", "openstarbound/linux/starbound", "openstarbound/linux/libsteam_api.so", "openstarbound/linux/sbinit.config", "openstarbound/linux/steam_appid.txt"] }
+hooks = { openstarbound-linux = ["openstarbound/assets/opensb.pak", "openstarbound/linux/starbound", "openstarbound/linux/libsteam_api.so", "openstarbound/linux/.icon/openstarbound.png", "openstarbound/linux/sbinit.config", "openstarbound/linux/steam_appid.txt"] }
 engine = "openstarbound"
 mod = "game:openstarbound/mods/lamps.pak"
 wrote = ["openstarbound/logs/starbound.log", "openstarbound/logs/starbound.log.1", "openstarbound/linux/imgui.ini"]
