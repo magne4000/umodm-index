@@ -1,0 +1,33 @@
+schema = 1
+
+# The mod's settings are set in the player's file, whose others stay.
+[profile]
+name = "settings"
+mods = ["fog", "clear"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "clear:Clear_P.pak"
+target = "game:Pal/Content/Paks/~mods/Clear_P.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "set_setting"
+src = "fog:Engine.ini"
+target = "appdata:Pal/Saved/Config/Windows/Engine.ini"
+op = "ini"
+expr = "[SystemSettings] r.MadeUpFog=0"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "paks"
+carrier = "derived:filename"
+write = false
+entries = ["Clear_P.pak"]

@@ -1,0 +1,12 @@
+schema = 1
+
+# The mod's Scalability.ini, and a darker one beside it, which is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+notes = ["not installed: Darker/"]
+
+[[mod.setting]]
+member = "Scalability.ini"
+target = "appdata:Marvel/Saved/Config/Windows/Scalability.ini"
+expr = "[ShadowQuality@0] r.MadeUpShadows=0"

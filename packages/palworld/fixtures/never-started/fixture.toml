@@ -1,0 +1,24 @@
+schema = 1
+game = "palworld"
+
+# Its Wine prefix is not made yet.
+lacks = ["appdata"]
+
+[tree]
+dirs = ["Pal/Content/Paks"]
+files = ["Palworld.exe"]
+
+# Settings of the engine's, which go in the player's Engine.ini.
+[[mod]]
+id = "fog"
+name = "Made Up Fog"
+
+[[mod.setting]]
+member = "Engine.ini"
+target = "appdata:Pal/Saved/Config/Windows/Engine.ini"
+expr = "[SystemSettings] r.MadeUpFog=0"
+
+[[mod]]
+id = "clear"
+name = "Made Up Clear"
+files = [{ file = "Clear_P.pak", to = "game:Pal/Content/Paks/~mods/Clear_P.pak" }]

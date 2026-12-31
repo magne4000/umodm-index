@@ -42,3 +42,13 @@ name = "Made Up Eggs"
 files = [
   { file = "MadeUpEggs/items/eggs.json", to = "game:Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/MadeUpEggs/items/eggs.json" },
 ]
+
+# Settings of the engine's, which this copy keeps in a folder of its own.
+[[mod]]
+id = "fog"
+name = "Made Up Fog"
+
+[[mod.setting]]
+member = "Engine.ini"
+target = "appdata:Pal/Saved/Config/Windows/Engine.ini"
+expr = "[SystemSettings] r.MadeUpFog=0"

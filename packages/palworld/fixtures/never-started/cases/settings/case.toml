@@ -1,0 +1,31 @@
+schema = 1
+
+# The settings wait for the folder, and the rest does not.
+[profile]
+name = "settings"
+mods = ["fog", "clear"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "clear:Clear_P.pak"
+target = "game:Pal/Content/Paks/~mods/Clear_P.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "write_order"
+plane = "paks"
+carrier = "derived:filename"
+write = false
+entries = ["Clear_P.pak"]
+
+[[expect.finding]]
+status = "no_folder"
+severity = "warning"
+mod = "fog"
+note = "Made Up Fog changes settings of Palworld (Engine.ini), and the folder for them is not there: the game makes it as it first starts"

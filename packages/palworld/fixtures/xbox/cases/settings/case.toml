@@ -1,0 +1,18 @@
+schema = 1
+
+[profile]
+name = "settings"
+mods = ["fog"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "set_setting"
+src = "fog:Engine.ini"
+target = "appdata:Pal/Saved/Config/WinGDK/Engine.ini"
+op = "ini"
+expr = "[SystemSettings] r.MadeUpFog=0"

@@ -48,12 +48,23 @@ provides = ["nexus/2017"]
 
 [roots]
 game = "%GAME%"
+appdata = "%LOCALAPPDATA%"
 
 # A profile for UEVR holds scripts as UE4SS's mods do.
 # https://github.com/praydog/UEVR/blob/master/src/Framework.cpp
 [[layout]]
 find = ["cameras.txt", "cvars_data.txt", "cvars_standard.txt", "user_script.txt"]
 refused = "it is a profile for UEVR, which plays the game in VR: import it there"
+
+# The game's own settings, which mods ship as whole files to put over the
+# player's: what each sets is set in the player's.
+# https://dev.epicgames.com/documentation/unreal-engine/configuration-files-in-unreal-engine
+# https://www.pcgamingwiki.com/wiki/Palworld
+[[layout]]
+find = ["Engine.ini", "Scalability.ini", "GameUserSettings.ini", "DeviceProfiles.ini", "Game.ini", "Input.ini"]
+take = ["Engine.ini", "Scalability.ini", "GameUserSettings.ini", "DeviceProfiles.ini", "Game.ini", "Input.ini"]
+at = "appdata:Pal/Saved/Config/Windows"
+settings = true
 
 # ~mods/ and LogicMods/ as they lie under Paks: UE4SS loads blueprint mods
 # from LogicMods. A loose pak goes to ~mods.
@@ -314,6 +325,12 @@ writes = [
 [[moved]]
 folder = "Pal/Binaries/Win64"
 at = "Pal/Binaries/WinGDK"
+when = "Pal/Binaries/WinGDK/*.exe"
+
+# https://www.pcgamingwiki.com/wiki/Palworld
+[[moved]]
+folder = "appdata:Pal/Saved/Config/Windows"
+at = "appdata:Pal/Saved/Config/WinGDK"
 when = "Pal/Binaries/WinGDK/*.exe"
 
 [[moved]]

@@ -44,6 +44,17 @@ provides = ["nexus/10322"]
 
 [roots]
 game = "%GAME%"
+appdata = "%LOCALAPPDATA%"
+
+# The game's own settings, which mods ship as whole files to put over the
+# player's: what each sets is set in the player's.
+# https://dev.epicgames.com/documentation/unreal-engine/configuration-files-in-unreal-engine
+# https://www.nexusmods.com/marvelrivals/mods/273
+[[layout]]
+find = ["Engine.ini", "Scalability.ini", "GameUserSettings.ini", "DeviceProfiles.ini", "Game.ini", "Input.ini"]
+take = ["Engine.ini", "Scalability.ini", "GameUserSettings.ini", "DeviceProfiles.ini", "Game.ini", "Input.ini"]
+at = "appdata:Marvel/Saved/Config/Windows"
+settings = true
 
 # ~mods/ as it lies under Paks, and loose paks, which go there.
 # https://www.nexusmods.com/marvelrivals/articles/95

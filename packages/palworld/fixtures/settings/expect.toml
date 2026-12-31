@@ -1,0 +1,18 @@
+schema = 1
+
+# A whole Engine.ini to put over the player's: each key is set in theirs. The
+# engine's own list, which it writes there, stays as they have it.
+[[mod]]
+id = "artifact"
+name = "artifact"
+notes = [
+  "not installed: Made Up/preview.png",
+  "Made Up/Engine.ini gives several values to [Core.System] Paths: umodm sets one, so it leaves yours",
+]
+
+[[mod.setting]]
+member = "Made Up/Engine.ini"
+target = "appdata:Pal/Saved/Config/Windows/Engine.ini"
+expr = """
+[SystemSettings] r.MadeUpFog=0
+[SystemSettings] r.MadeUpShadows=1"""
