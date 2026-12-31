@@ -177,6 +177,22 @@ files = ["Contents/MacOS/The Sims 4"]
 taken = "Contents/MacOS"
 
 [[copy]]
+game = "ff7"
+what = "Steam, the 2013 edition"
+files = ["ff7_en.exe", "ff7_fr.exe", "FF7_Launcher.exe", "data/field/flevel.lgp"]
+
+# The 1.02 program is there once umodm, FFNx or 7th Heaven put it there.
+[[copy]]
+game = "ff7"
+what = "Steam, the 2026 edition"
+files = ["FFVII.exe", "FFVII_LAUNCHER.exe", "ff7/resources/ff7_1.02/ff7_en", "ff7/workingdir/ff7_en.exe"]
+
+[[copy]]
+game = "ff7"
+what = "GOG, the 2026 edition"
+files = ["FFVII.exe", "goggame-1698970154.info", "ff7/resources/ff7_1.02/ff7_en"]
+
+[[copy]]
 game = "terraria"
 what = "tModLoader from Steam"
 files = ["start-tModLoader.bat", "start-tModLoader.sh", "tModLoader.dll"]

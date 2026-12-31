@@ -1,0 +1,61 @@
+schema = 1
+game = "ff7"
+store = "steam"
+
+# The 2026 edition, as Steam installs it: its own program at the top, the 1.02
+# program as a file it reads, and the game's data under ff7/workingdir/. Mods and
+# FFNx go there, and the 1.02 program with them.
+[tree]
+files = [
+  "FFVII.exe",
+  "FFVII_LAUNCHER.exe",
+  "ff7/resources/ff7_1.02/ff7_en",
+  "ff7/resources/ff7_1.02/ff7_ja",
+  "ff7/workingdir/data/battle/battle.lgp",
+  "ff7/workingdir/data/lang-en/kernel/kernel.bin",
+  "ff7/workingdir/data/lang-ja/kernel/window.bin",
+  "ff7/workingdir/data/music_ogg/aseri.ogg",
+]
+
+[bytes]
+"tree:ff7/resources/ff7_1.02/ff7_en" = "ff7_en"
+
+[[hook]]
+id = "ffnx"
+present = false
+artifact = [
+  "AF3DN.P",
+  "FFNx.toml",
+  "data/FFNx.multibyte.toml",
+  "hext/ff7/en/FFNx._GLOBALS.txt",
+]
+
+# From an .iro, as the seventh_heaven format compiles it.
+[[mod]]
+id = "hardcore"
+name = "Hardcore Gameplay"
+contract = "ff7/seventh_heaven"
+files = ["battle.lgp/rtaa", "hext/hardcore.txt", "kernel/kernel.bin", "mod.xml"]
+
+[[mod.patch]]
+member = "mod.xml"
+target = "game:FFNx.toml"
+op = "ini"
+expr = "enable_uncrop = true"
+
+# A soundtrack and a whole archive, copied over the 2013 edition by hand.
+[[mod]]
+id = "ost"
+name = "Soundtrack"
+files = [
+  { file = "battle.lgp", to = "game:override/battle/battle.lgp" },
+  { file = "music_ogg/aseri.ogg", to = "game:data/music_ogg/aseri.ogg" },
+]
+
+# What FFNx reads from data/ alone: an intro this edition lacks, the sound of a
+# movie, and a window.bin, which stays in the place of the one umodm would copy.
+[[mod]]
+id = "logos"
+name = "Intro Logos"
+contract = "ff7/seventh_heaven"
+files = ["kernel/window.bin", "movies/eidoslogo.avi", "movies/opening.ogg", "movies/sqlogo.avi"]

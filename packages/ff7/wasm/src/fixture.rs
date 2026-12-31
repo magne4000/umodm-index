@@ -77,6 +77,6 @@ fn the_fixture_artifact_is_what_this_generator_builds() {
     let stored = &built[lzma.offset as usize..(lzma.offset + lzma.length) as usize];
     assert_eq!(iro::decode(&lzma.path, stored).expect("decodes"), LZMA_TEXT);
     let paths: Vec<String> = entries.iter().map(|e| e.path.clone()).collect();
-    let compiled = compile::compile(&paths, Some(MOD_XML.as_bytes())).expect("compiles");
+    let compiled = compile::compile(&paths, "", MOD_XML.as_bytes()).expect("compiles");
     assert_eq!(compiled.options.len(), 2, "{compiled:#?}");
 }

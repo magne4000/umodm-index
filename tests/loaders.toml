@@ -7,7 +7,8 @@
 # adds to the settings `rewrote`. `keeps` is the player's: the undo leaves it.
 # `build` is the game's version, where the loader is for one, and `settings` the
 # files of the game's settings folder umodm changes.
-# `on` is the only system the loader is for, any when absent.
+# `on` is the only system the loader is for, any when absent. `programs` are those
+# of `has` that umodm reads as the programs they are.
 
 [[loader]]
 game = "lethal_company"
@@ -207,6 +208,31 @@ has = ["ff7_en.exe", "data/field/flevel.lgp"]
 hooks = { ffnx = ["AF3DN.P", "FFNx.toml", "shaders/FFNx.frag"] }
 mod = "game:direct/battle/lamps"
 wrote = ["FFNx.log"]
+
+# The 2026 edition, whose loader and the program it starts are in a folder of it.
+[[loader]]
+game = "ff7"
+has = [
+  "FFVII.exe",
+  "ff7/resources/ff7_1.02/ff7_en",
+  "ff7/workingdir/data/field/flevel.lgp",
+  "ff7/workingdir/data/lang-ja/kernel/window.bin",
+  "ff7/workingdir/ff7input.cfg",
+]
+programs = ["ff7/resources/ff7_1.02/ff7_en"]
+hooks = { ffnx = ["AF3DN.P", "FFNx.toml", "shaders/FFNx.frag"] }
+mod = "game:direct/battle/lamps"
+wrote = [
+  "ff7/workingdir/FFNx.log",
+  "ff7/workingdir/APP.LOG",
+  "ff7/workingdir/s2d.p",
+  "ff7/workingdir/sgt3d.p",
+  "ff7/workingdir/t2d.p",
+  "ff7/workingdir/tg3d.p",
+  "ff7/workingdir/vkd3d-proton.cache",
+  "ff7/workingdir/vkd3d-proton.cache.write",
+]
+keeps = ["ff7/workingdir/save/save00.ff7"]
 
 [[loader]]
 game = "bg3"

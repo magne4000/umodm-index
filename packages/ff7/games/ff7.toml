@@ -11,10 +11,16 @@ schema = 1
 #
 # Language files follow the English release: 7th Heaven's Hext targets the
 # English 1.02 executable.
+#
+# The 2026 edition plays in a program of its own, FFVII.exe, for 64 bits, which
+# loads no mod. It ships the 1.02 program too, as a file it reads, and the data
+# of the 2013 edition, all in ff7/workingdir/. FFNx starts that program there, as
+# its install guide says and as 7th Heaven does, so every mod works in both.
+# https://github.com/julianxhokaxhiu/FFNx/blob/master/docs/how_to_install.md
 
 [game]
 id = "ff7"
-title = "Final Fantasy VII (1998)"
+title = "Final Fantasy VII"
 picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/39140/library_600x900_2x.jpg"
 family = "package_merge"
 exe = "ff7_en.exe"
@@ -22,8 +28,26 @@ exe = "ff7_en.exe"
 # https://github.com/julianxhokaxhiu/FF78Launcher/blob/master/src/winmain.cpp
 runs = ["ff7_??.exe"]
 
+# GOG and Microsoft sell the 2026 edition alone.
+# https://github.com/julianxhokaxhiu/FFNx/blob/master/src/common.cpp
 [stores]
 steam = "39140"
+gog = "1698970154"
+xbox = "39EA002F.FINALFANTASYVII"
+
+[store.steam]
+also = ["3837340"]
+
+[[edition]]
+id = "2013"
+title = "Final Fantasy VII (2013)"
+exe = "ff7_en.exe"
+
+[[edition]]
+id = "2026"
+title = "Final Fantasy VII (2026)"
+exe = "FFVII.exe"
+at = "ff7/workingdir"
 
 [sources]
 nexus = "finalfantasy7"
@@ -33,6 +57,12 @@ nexus = "finalfantasy7"
 name = "7th Heaven"
 provides = ["github/tsunamods-codes/7th-Heaven"]
 pages = ["https://7thheaven.rocks/"]
+
+# It has the 2026 edition's own program read a mod's files from mods/. FFNx reads
+# the same files: a mod made for this one needs nothing.
+[[manager]]
+name = "FFVIISE Mod Loader"
+provides = ["nexus/157"]
 
 [roots]
 game = "%GAME%"
@@ -67,6 +97,33 @@ semantics = "priority_asc"
 id = "override"
 substance = "data"
 root = "game:override"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# What FFNx reads from data/ alone, in both editions. It looks in override/ for no
+# file the copy has nowhere in data/, and the 2026 edition lacks sqlogo.avi; it
+# looks for the sound of the shipped movies beside them. That edition gets the
+# window.bin FFNx draws text with in data/kernel/, where the game looks before
+# data/lang-en/.
+# https://github.com/julianxhokaxhiu/FFNx/blob/master/src/redirect.cpp
+# https://github.com/julianxhokaxhiu/FFNx/blob/master/src/movies.cpp
+[[plane]]
+id = "movies"
+substance = "content"
+root = "game:data/movies"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "window"
+substance = "data"
+root = "game:data/kernel"
 collision = "override"
 order = "manager"
 carrier = "profile"
@@ -218,6 +275,8 @@ place = [
   { glob = "widescreen/**", at = "primary" },
   { glob = "**.dds", at = "game:mods/Textures" },
   { glob = "**.png", at = "game:mods/Textures" },
+  { glob = "kernel/window.bin", at = "game:data" },
+  { glob = "lang-en/kernel/window.bin", at = "game:data", strip = 1 },
   { glob = "kernel/*.bin", at = "game:override/lang-en" },
   { glob = "battle/scene.bin", at = "game:override/lang-en" },
   { glob = "battle/camdat0.bin", at = "game:override/lang-en" },
@@ -226,10 +285,169 @@ place = [
   { glob = "battle/co.bin", at = "game:override/lang-en" },
   { glob = "movies/ending2.avi", at = "game:override/lang-en" },
   { glob = "movies/jenova_e.avi", at = "game:override/lang-en" },
+  { glob = "movies/sqlogo.avi", at = "game:data" },
+  { glob = "movies/*.ogg", at = "game:data" },
   { glob = "movies/**", at = "game:override" },
   { glob = "lang-*/**", at = "game:override" },
+  { glob = "battle/*.lgp", at = "game:override" },
+  { glob = "cd/*.lgp", at = "game:override" },
+  { glob = "field/*.lgp", at = "game:override" },
+  { glob = "menu/*.lgp", at = "game:override" },
+  { glob = "midi/*.lgp", at = "game:override" },
+  { glob = "minigame/*.lgp", at = "game:override" },
+  { glob = "wm/*.lgp", at = "game:override" },
   { glob = "**", at = "game:direct" },
 ]
+
+# A mod without a mod.xml is copied over the game's folder by hand. What such
+# archives hold, by the names of the game's own files; the folders of the planes
+# and of the install contract above come by themselves.
+
+[[layout]]
+find = ["*.ff7"]
+take = ["*.ff7"]
+refused = "it is a saved game: put it among yours by hand"
+
+[[layout]]
+find = ["*.iro"]
+take = ["*.iro"]
+refused = "it is a mod by itself: unpack the archive it came in, and add this file"
+
+[[layout]]
+find = ["*.irop"]
+take = ["*.irop"]
+refused = "it patches an .iro in 7th Heaven's own library: get the whole mod instead"
+
+[[layout]]
+find = ["mods_loader.ini"]
+take = ["mods_loader.ini", "*.dll", "plugins/**"]
+refused = "it loads mods in the place of FFNx, which umodm installs: add the mods made for it, without it"
+
+[[layout]]
+find = ["*.exe"]
+take = ["*.exe"]
+refused = "it is a program: umodm neither runs one for a mod nor puts one in the place of the game's"
+
+[[layout]]
+find = ["*.dll"]
+take = ["*.dll", "*.ini"]
+refused = "it adds code to the program the game starts with by itself. With mods it starts with FFNx, which loads none"
+
+[[layout]]
+find = ["*.ips"]
+take = ["*.ips"]
+refused = "it patches ff7.exe, the program of 1998, which these editions do not have"
+
+[[layout]]
+find = ["*.ct"]
+take = ["*.ct"]
+refused = "it is a table for Cheat Engine, which changes the game while it runs"
+
+# Square Enix's own driver draws them, which FFNx takes the place of.
+[[layout]]
+find = ["data/png/**", "png/buttons*.png"]
+take = ["data/png/**", "png/buttons*.png"]
+refused = "it changes the pictures of buttons the game shows by itself. With mods it starts with FFNx, which shows none of them"
+
+# The game's data/ folder, or a part of it. FFNx opens a whole LGP archive, as
+# any file of data/, from override/ first.
+[[layout]]
+find = ["data/**"]
+take = ["data/**"]
+at = "game:override"
+strip = 1
+
+[[layout]]
+find = ["battle.lgp", "magic.lgp"]
+take = ["battle.lgp", "magic.lgp"]
+at = "game:override/battle"
+
+[[layout]]
+find = ["char.lgp", "flevel.lgp"]
+take = ["char.lgp", "flevel.lgp"]
+at = "game:override/field"
+
+[[layout]]
+find = ["menu_us.lgp"]
+take = ["menu_us.lgp"]
+at = "game:override/menu"
+
+[[layout]]
+find = ["world_us.lgp"]
+take = ["world_us.lgp"]
+at = "game:override/wm"
+
+[[layout]]
+find = ["chocobo.lgp", "coaster.lgp", "condor.lgp", "high-us.lgp", "snowboard-us.lgp", "sub.lgp"]
+take = ["chocobo.lgp", "coaster.lgp", "condor.lgp", "high-us.lgp", "snowboard-us.lgp", "sub.lgp"]
+at = "game:override/minigame"
+
+[[layout]]
+find = ["cr_us.lgp", "disc_us.lgp", "moviecam.lgp"]
+take = ["cr_us.lgp", "disc_us.lgp", "moviecam.lgp"]
+at = "game:override/cd"
+
+[[layout]]
+find = ["window.bin"]
+take = ["window.bin"]
+at = "game:data/kernel"
+
+[[layout]]
+find = ["kernel.bin", "kernel2.bin"]
+take = ["kernel.bin", "kernel2.bin"]
+at = "game:override/lang-en/kernel"
+
+[[layout]]
+find = ["scene.bin", "camdat?.bin", "co.bin"]
+take = ["scene.bin", "camdat?.bin", "co.bin"]
+at = "game:override/lang-en/battle"
+
+[[layout]]
+find = ["sqlogo.avi"]
+take = ["sqlogo.avi"]
+at = "game:data/movies"
+
+[[layout]]
+find = ["*.avi"]
+take = ["*.avi"]
+at = "game:override/movies"
+
+[[layout]]
+find = ["*.ogg"]
+take = ["*.ogg"]
+at = "game:data/music_ogg"
+
+# Members of an LGP archive, in a folder with its name: the contract tells the
+# pictures, which are textures. FFNx looks for a model's parts right in there.
+[[layout]]
+find = [
+  "*.lgp/**", "field/**.dds", "field/**.png", "chocobo/**", "coaster/**", "condor/**", "cr/**",
+  "disc/**", "flevel/**", "high/**", "magic/**", "menu/**", "midi/**", "moviecam/**",
+  "snowboard/**", "sub/**", "world/**", "battle/*", "battle/**.dds", "battle/**.png", "char/*",
+  "char/**.dds", "char/**.png",
+]
+take = [
+  "*.lgp/**", "field/**.dds", "field/**.png", "chocobo/**", "coaster/**", "condor/**", "cr/**",
+  "disc/**", "flevel/**", "high/**", "magic/**", "menu/**", "midi/**", "moviecam/**",
+  "snowboard/**", "sub/**", "world/**", "battle/*", "battle/**.dds", "battle/**.png", "char/*",
+  "char/**.dds", "char/**.png",
+]
+
+# The same without the folder, by how the members of each are called.
+[[layout]]
+find = ["????.hrc", "????.rsd"]
+take = ["????.hrc", "????.rsd", "*.p", "*.a", "*.tex"]
+at = "game:direct/char"
+
+[[layout]]
+find = ["rt??"]
+take = ["????"]
+at = "game:direct/battle"
+
+[[layout]]
+find = ["STAGE??_T??_??.png", "STAGE??_T??_??.dds"]
+take = ["STAGE??_T??_??.png", "STAGE??_T??_??.dds"]
+at = "game:mods/Textures/battle"
 
 # FFNx, the game's driver: direct mode, textures, audio and Hext all come
 # from it. Its Steam release is extracted whole beside the executable, as its
@@ -245,7 +463,11 @@ class = "managed"
 files = ["AF3DN.P", "FFNx.toml", "**"]
 fetch = { source = "github", project = "julianxhokaxhiu/FFNx", file = "FFNx-Steam-*.zip" }
 # https://github.com/julianxhokaxhiu/FFNx/blob/master/src/common.cpp
-writes = ["FFNx.log"]
+# The 1.02 program leaves its own log and the states of its graphics; Proton, the
+# cache of its Direct3D 12.
+writes = [
+  "FFNx.log", "APP.LOG", "s*2d.p", "s*3d.p", "t*2d.p", "t*3d.p", "vkd3d-proton.cache*",
+]
 settings = [
   { file = "FFNx.toml", op = "ini", expr = 'direct_mode_path = "direct"' },
   { file = "FFNx.toml", op = "ini", expr = 'mod_path = "mods/Textures"' },
@@ -259,6 +481,25 @@ settings = [
   { file = "FFNx.toml", op = "ini", expr = 'external_lighting_path = "lighting"' },
   { file = "FFNx.toml", op = "ini", expr = 'external_mesh_path = "mesh"' },
 ]
+
+# What FFNx's install guide has the player do by hand in the 2026 edition: the
+# 1.02 program and the font it lacks are copied from where the edition keeps them,
+# and that program is what starts the game with mods. It gets 4 GB of memory, which
+# FFNx advises for mods with large pictures and 7th Heaven gives it as well.
+# https://github.com/julianxhokaxhiu/FFNx#features
+[[hook]]
+id = "ff7_102"
+name = "Final Fantasy VII 1.02"
+kind = "program"
+class = "managed"
+edition = "2026"
+launch = { exe = "ff7_en.exe" }
+settings = [
+  { file = "ff7_en.exe", op = "copy", expr = "ff7/resources/ff7_1.02/ff7_en" },
+  { file = "ff7_en.exe", op = "large_address", expr = "" },
+  { file = "data/kernel/window.bin", op = "copy", expr = "ff7/workingdir/data/lang-ja/kernel/window.bin", unless = ["data/kernel/window.bin"] },
+]
+note = "the game starts without its launcher, in English, and keeps its saves apart from those you made without mods, in ff7/workingdir/save; game_language in FFNx.toml sets another language"
 
 [verify]
 mode = "static"

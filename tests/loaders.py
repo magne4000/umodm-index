@@ -17,6 +17,10 @@ from pathlib import Path
 from app import INDEX, App, game_file, lay, toml
 
 
+# The headers of a 32-bit program for Windows, and nothing else.
+PROGRAM = b"MZ".ljust(60, b"\0") + b"\x40\0\0\0" + b"PE\0\0" + bytes(20)
+
+
 def tree(folder: Path) -> set[str]:
     paths = folder.rglob("*")
     return {path.relative_to(folder).as_posix() + "/" * path.is_dir() for path in paths}
@@ -27,6 +31,8 @@ def left(app: App, base: Path, loader: dict) -> tuple[set[str], set[str]]:
     what it lacks."""
     game = loader["game"]
     folder = lay(base / "game", loader["has"])
+    for program in loader.get("programs", []):
+        (folder / program).write_bytes(PROGRAM)
     before = tree(folder)
     for file, text in loader.get("settings", {}).items():
         (app.home / file).write_text(text, encoding="utf-8")

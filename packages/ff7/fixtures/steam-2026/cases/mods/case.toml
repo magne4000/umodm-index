@@ -1,0 +1,229 @@
+schema = 1
+
+# All that the 2013 edition has at its top goes in ff7/workingdir/ of this one. The
+# 1.02 program is copied there, marked for 4 GB of memory, with the font it lacks,
+# and starts the game: the edition's own program loads no mod. An undo takes it all
+# away.
+
+[profile]
+name = "mods"
+mods = ["hardcore", "ost"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "ffnx"
+files = ["game:ff7/workingdir/AF3DN.P", "game:ff7/workingdir/FFNx.toml", "game:ff7/workingdir/data/FFNx.multibyte.toml", "game:ff7/workingdir/hext/ff7/en/FFNx._GLOBALS.txt"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "hardcore:battle.lgp/rtaa"
+target = "game:ff7/workingdir/direct/battle.lgp/rtaa"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "hardcore:hext/hardcore.txt"
+target = "game:ff7/workingdir/hext/ff7/en/umodm-0001.txt"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "hardcore:kernel/kernel.bin"
+target = "game:ff7/workingdir/override/lang-en/kernel/kernel.bin"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "ost:battle.lgp"
+target = "game:ff7/workingdir/override/battle/battle.lgp"
+
+[[expect.effect]]
+seq = 5
+kind = "place_file"
+src = "ost:music_ogg/aseri.ogg"
+target = "game:ff7/workingdir/data/music_ogg/aseri.ogg"
+
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "direct_mode_path = \"direct\""
+
+[[expect.effect]]
+seq = 7
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "mod_path = \"mods/Textures\""
+
+[[expect.effect]]
+seq = 8
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "override_path = \"override\""
+
+[[expect.effect]]
+seq = 9
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "hext_patching_path = \"hext\""
+
+[[expect.effect]]
+seq = 10
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "external_music_path = \"data/music_ogg\""
+
+[[expect.effect]]
+seq = 11
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "external_sfx_path = \"sfx\""
+
+[[expect.effect]]
+seq = 12
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "external_voice_path = \"voice\""
+
+[[expect.effect]]
+seq = 13
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "external_ambient_path = \"ambient\""
+
+[[expect.effect]]
+seq = 14
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "external_time_cycle_path = \"time\""
+
+[[expect.effect]]
+seq = 15
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "external_lighting_path = \"lighting\""
+
+[[expect.effect]]
+seq = 16
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "external_mesh_path = \"mesh\""
+
+[[expect.effect]]
+seq = 17
+kind = "set_setting"
+hook = "ff7_102"
+target = "game:ff7/workingdir/ff7_en.exe"
+op = "copy"
+expr = "ff7/resources/ff7_1.02/ff7_en"
+
+[[expect.effect]]
+seq = 18
+kind = "set_setting"
+hook = "ff7_102"
+target = "game:ff7/workingdir/ff7_en.exe"
+op = "large_address"
+expr = ""
+
+[[expect.effect]]
+seq = 19
+kind = "set_setting"
+hook = "ff7_102"
+target = "game:ff7/workingdir/data/kernel/window.bin"
+op = "copy"
+expr = "ff7/workingdir/data/lang-ja/kernel/window.bin"
+
+[[expect.effect]]
+seq = 20
+kind = "patch_data"
+src = "hardcore:mod.xml"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "enable_uncrop = true"
+
+[[expect.effect]]
+seq = 21
+kind = "write_order"
+plane = "direct"
+carrier = "profile"
+write = false
+entries = ["hardcore"]
+
+[[expect.effect]]
+seq = 22
+kind = "write_order"
+plane = "override"
+carrier = "profile"
+write = false
+entries = ["hardcore", "ost"]
+
+[[expect.effect]]
+seq = 23
+kind = "write_order"
+plane = "music_ogg"
+carrier = "profile"
+write = false
+entries = ["ost"]
+
+[[expect.effect]]
+seq = 24
+kind = "write_order"
+plane = "hext"
+carrier = "profile"
+write = false
+entries = ["hardcore"]
+
+[[expect.effect]]
+seq = 25
+kind = "set_launch"
+exe = "game:ff7/workingdir/ff7_en.exe"
+args = []
+env = {}
+
+# The program as Windows gives it 4 GB: one bit of its header is on.
+[[expect.file]]
+path = "game:ff7/workingdir/ff7_en.exe"
+sha256 = "d37413beb56e0e0ecbfc2ce64a42e812c0649e69162f91a7e677db7fa625bcef"
+
+[[expect.file]]
+path = "game:ff7/workingdir/data/kernel/window.bin"
+text = "shipped ff7/workingdir/data/lang-ja/kernel/window.bin\n"
+
+[[expect.file]]
+path = "game:ff7/workingdir/data/music_ogg/aseri.ogg"
+text = "ost:music_ogg/aseri.ogg\n"
+
+[[expect.finding]]
+status = "hook_note"
+severity = "info"
+hook = "ff7_102"
+note = "the game starts without its launcher, in English, and keeps its saves apart from those you made without mods, in ff7/workingdir/save; game_language in FFNx.toml sets another language"

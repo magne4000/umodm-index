@@ -112,22 +112,17 @@ impl format::Guest for Package {
         if name != "seventh_heaven" {
             return Err(format!("no format named {name}"));
         }
-        let mod_xml = files
-            .iter()
-            .find(|file| file.path.eq_ignore_ascii_case("mod.xml"));
-        if mod_xml.is_none()
-            && paths
-                .iter()
-                .any(|path| path.eq_ignore_ascii_case("mod.xml"))
-        {
-            return Err("mod.xml is listed but its bytes were not given".into());
-        }
-        if mod_xml.is_none() && compile::has_installer(&paths) {
-            log("seventh_heaven: a FOMOD installer, which umodm reads");
+        // A mod.xml at the top, or in the one folder the archive holds it in.
+        let Some(folder) = compile::mod_folder(&paths)? else {
+            log("seventh_heaven: no mod.xml: the game's layouts say where its files go");
             return Ok(None);
-        }
-        let compiled = compile::compile(&paths, mod_xml.map(|file| file.bytes.as_slice()))
-            .map_err(|error| error.to_string())?;
+        };
+        let is_it = |file: &&format::File| compile::is_mod_xml(&file.path, &folder);
+        let Some(mod_xml) = files.iter().find(is_it) else {
+            return Err("mod.xml is listed but its bytes were not given".into());
+        };
+        let compiled =
+            compile::compile(&paths, &folder, &mod_xml.bytes).map_err(|error| error.to_string())?;
         log(&format!(
             "seventh_heaven: {} files, {} options, {} choices, {} patches, {} notes",
             compiled.files.len(),

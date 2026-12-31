@@ -1,0 +1,184 @@
+schema = 1
+
+# What FFNx reads from data/ alone goes there; the rest of a mod's movies go in
+# override/, which leaves the shipped ones as they are.
+
+[profile]
+name = "logos"
+mods = ["logos"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "ffnx"
+files = ["game:ff7/workingdir/AF3DN.P", "game:ff7/workingdir/FFNx.toml", "game:ff7/workingdir/data/FFNx.multibyte.toml", "game:ff7/workingdir/hext/ff7/en/FFNx._GLOBALS.txt"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "logos:kernel/window.bin"
+target = "game:ff7/workingdir/data/kernel/window.bin"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "logos:movies/eidoslogo.avi"
+target = "game:ff7/workingdir/override/movies/eidoslogo.avi"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "logos:movies/opening.ogg"
+target = "game:ff7/workingdir/data/movies/opening.ogg"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "logos:movies/sqlogo.avi"
+target = "game:ff7/workingdir/data/movies/sqlogo.avi"
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "direct_mode_path = \"direct\""
+
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "mod_path = \"mods/Textures\""
+
+[[expect.effect]]
+seq = 7
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "override_path = \"override\""
+
+[[expect.effect]]
+seq = 8
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "hext_patching_path = \"hext\""
+
+[[expect.effect]]
+seq = 9
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "external_music_path = \"data/music_ogg\""
+
+[[expect.effect]]
+seq = 10
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "external_sfx_path = \"sfx\""
+
+[[expect.effect]]
+seq = 11
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "external_voice_path = \"voice\""
+
+[[expect.effect]]
+seq = 12
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "external_ambient_path = \"ambient\""
+
+[[expect.effect]]
+seq = 13
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "external_time_cycle_path = \"time\""
+
+[[expect.effect]]
+seq = 14
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "external_lighting_path = \"lighting\""
+
+[[expect.effect]]
+seq = 15
+kind = "set_setting"
+hook = "ffnx"
+target = "game:ff7/workingdir/FFNx.toml"
+op = "ini"
+expr = "external_mesh_path = \"mesh\""
+
+[[expect.effect]]
+seq = 16
+kind = "set_setting"
+hook = "ff7_102"
+target = "game:ff7/workingdir/ff7_en.exe"
+op = "copy"
+expr = "ff7/resources/ff7_1.02/ff7_en"
+
+[[expect.effect]]
+seq = 17
+kind = "set_setting"
+hook = "ff7_102"
+target = "game:ff7/workingdir/ff7_en.exe"
+op = "large_address"
+expr = ""
+
+[[expect.effect]]
+seq = 18
+kind = "write_order"
+plane = "override"
+carrier = "profile"
+write = false
+entries = ["logos"]
+
+[[expect.effect]]
+seq = 19
+kind = "write_order"
+plane = "movies"
+carrier = "profile"
+write = false
+entries = ["logos"]
+
+[[expect.effect]]
+seq = 20
+kind = "write_order"
+plane = "window"
+carrier = "profile"
+write = false
+entries = ["logos"]
+
+[[expect.effect]]
+seq = 21
+kind = "set_launch"
+exe = "game:ff7/workingdir/ff7_en.exe"
+args = []
+env = {}
+
+[[expect.finding]]
+status = "hook_note"
+severity = "info"
+hook = "ff7_102"
+note = "the game starts without its launcher, in English, and keeps its saves apart from those you made without mods, in ff7/workingdir/save; game_language in FFNx.toml sets another language"

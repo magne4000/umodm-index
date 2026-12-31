@@ -474,37 +474,72 @@ fn slug(text: &str) -> String {
     out
 }
 
-/// Whether the artifact holds a FOMOD installer, XML or a script. It says
-/// where the files go, so umodm reads it, then asks this format about the
-/// files it installs (PLUGINS.md §7.1).
-pub fn has_installer(paths: &[String]) -> bool {
-    paths.iter().any(|path| {
-        let mut parts = path.rsplit('/');
-        let file = parts.next().unwrap_or_default().to_ascii_lowercase();
-        parts
-            .next()
-            .is_some_and(|folder| folder.eq_ignore_ascii_case("fomod"))
-            && (file == "moduleconfig.xml" || file.ends_with(".cs"))
-    })
+/// The folder of the artifact that holds the mod, by its `mod.xml`: its top,
+/// `""`, else the one folder there with one. None: it is no 7th Heaven mod.
+pub fn mod_folder(paths: &[String]) -> Result<Option<String>, String> {
+    if paths.iter().any(|path| is_mod_xml(path, "")) {
+        return Ok(Some(String::new()));
+    }
+    let mut folders: Vec<&str> = paths
+        .iter()
+        .filter_map(|path| path.split_once('/'))
+        .filter(|(folder, name)| *folder != "__MACOSX" && same(name, "mod.xml"))
+        .map(|(folder, _)| folder)
+        .collect();
+    folders.sort_unstable();
+    match folders.as_slice() {
+        [] => Ok(None),
+        [folder] => Ok(Some((*folder).to_string())),
+        several => Err(format!(
+            "it holds several mods, {}: unpack it, and add those you want one by one",
+            several.join(", ")
+        )),
+    }
 }
 
-/// Compiles the artifact whose files are `paths`, `mod_xml` the bytes of its
-/// `mod.xml` if it has one.
-pub fn compile(paths: &[String], mod_xml: Option<&[u8]>) -> Result<Mod, manifest::Error> {
-    let Some(xml) = mod_xml else {
-        let mut unplaced = Unplaced::default();
-        let mut files = paths.to_vec();
-        keep_placed(&mut files, "", &mut unplaced);
-        let mut notes = Vec::new();
-        unplaced.notes(&mut notes);
-        return Ok(Mod {
-            files,
-            notes,
-            ..Mod::default()
-        });
-    };
-    let manifest = manifest::parse(xml)?;
-    Ok(from_manifest(paths, &manifest))
+/// Whether `path` is the `mod.xml` of the mod in `folder`.
+pub fn is_mod_xml(path: &str, folder: &str) -> bool {
+    below(path, folder).is_some_and(|name| same(name, "mod.xml"))
+}
+
+/// `path` relative to `folder`, when it is in it; the top holds every path.
+fn below<'a>(path: &'a str, folder: &str) -> Option<&'a str> {
+    match folder.is_empty() {
+        true => Some(path),
+        false => path.strip_prefix(folder)?.strip_prefix('/'),
+    }
+}
+
+/// Compiles the mod in the folder `folder` of an artifact whose files are
+/// `paths`, `mod_xml` the bytes of its `mod.xml`.
+pub fn compile(paths: &[String], folder: &str, mod_xml: &[u8]) -> Result<Mod, manifest::Error> {
+    let manifest = manifest::parse(mod_xml)?;
+    let own: Vec<String> = paths
+        .iter()
+        .filter_map(|path| below(path, folder))
+        .map(str::to_string)
+        .collect();
+    let mut compiled = from_manifest(&own, &manifest);
+    if !folder.is_empty() {
+        compiled.move_into(folder);
+    }
+    Ok(compiled)
+}
+
+impl Mod {
+    /// Has every member lie in `folder`, which placement takes off its path.
+    fn move_into(&mut self, folder: &str) {
+        let options = self.options.iter_mut().flat_map(|option| &mut option.files);
+        let patches = self.patches.iter_mut().map(|patch| &mut patch.member);
+        for path in { self.files.iter_mut() }
+            .chain(options)
+            .chain(patches)
+            .chain(&mut self.strip)
+        {
+            *path = format!("{folder}/{path}");
+        }
+        self.strip.push(folder.to_string());
+    }
 }
 
 /// The mod `manifest` describes, over the files `paths`.
@@ -1151,21 +1186,45 @@ mod tests {
     /// Compiles `xml` over `paths`, as JSON for readable comparisons.
     fn run(xml: &str, paths: &[&str]) -> serde_json::Value {
         let paths: Vec<String> = paths.iter().map(|p| p.to_string()).collect();
-        let compiled = compile(&paths, Some(xml.as_bytes())).expect("compiles");
+        let compiled = compile(&paths, "", xml.as_bytes()).expect("compiles");
         serde_json::to_value(compiled).expect("serialises")
     }
 
     #[test]
-    fn no_mod_xml_ships_every_file() {
-        let paths = vec!["a/b.txt".to_string(), "mod.txt".to_string()];
-        let compiled = compile(&paths, None).expect("compiles");
+    fn a_mod_is_where_its_mod_xml_is() {
+        let find = |paths: &[&str]| {
+            let paths: Vec<String> = paths.iter().map(|path| path.to_string()).collect();
+            mod_folder(&paths)
+        };
+        assert_eq!(find(&["a/b.txt", "mod.txt"]), Ok(None));
+        assert_eq!(find(&["fomod/ModuleConfig.xml", "a/b/mod.xml"]), Ok(None));
+        assert_eq!(find(&["MOD.xml", "a/mod.xml"]), Ok(Some(String::new())));
         assert_eq!(
-            compiled,
-            Mod {
-                files: paths,
-                ..Mod::default()
-            }
+            find(&["__MACOSX/mod.xml", "My Mod/Mod.XML"]),
+            Ok(Some("My Mod".into()))
         );
+        assert!(find(&["One/mod.xml", "Two/mod.xml"]).is_err());
+    }
+
+    #[test]
+    fn a_folder_that_wraps_the_mod_is_taken_off() {
+        let xml = r#"<ModInfo><Name>Wrapped</Name>
+            <ModFolder Folder="always"/>
+            <FFNxConfig><enable_uncrop>1</enable_uncrop></FFNxConfig>
+          </ModInfo>"#;
+        let paths = [
+            "My Mod/mod.xml",
+            "My Mod/hext/x.txt",
+            "My Mod/always/battle/rtaa",
+            "readme.txt",
+        ];
+        let paths: Vec<String> = paths.iter().map(|path| path.to_string()).collect();
+        let compiled = compile(&paths, "My Mod", xml.as_bytes()).expect("compiles");
+        assert_eq!(compiled.files, ["My Mod/hext/x.txt", "My Mod/mod.xml"]);
+        assert_eq!(compiled.strip, ["My Mod/always", "My Mod"]);
+        assert_eq!(compiled.options[0].id, "always");
+        assert_eq!(compiled.options[0].files, ["My Mod/always/battle/rtaa"]);
+        assert_eq!(compiled.patches[0].member, "My Mod/mod.xml");
     }
 
     #[test]
