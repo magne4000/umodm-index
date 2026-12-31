@@ -54,6 +54,8 @@ entries = [
   "Dawnguard.esm",
   "HearthFires.esm",
   "Dragonborn.esm",
+  "_ResourcePack.esl",
+  "ccBGSSSE001-Fish.esm",
 ]
 
 [[expect.conflict]]
