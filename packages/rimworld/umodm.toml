@@ -1,6 +1,6 @@
 id = "rimworld"
-version = "0.4.0"
-api = "1.31"
+version = "0.5.0"
+api = "1.41"
 games = ["rimworld"]
 
 # A mod by its About.xml: its packageId, what it needs, what it does not work

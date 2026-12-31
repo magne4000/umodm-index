@@ -40,6 +40,17 @@ userdata = "%LOCALLOW%/Ludeon Studios/RimWorld by Ludeon Studios"
 exe = ["RimWorld", "RimWorldLinux", "RimWorldLinux64"]
 roots = { userdata = "%CONFIG%/unity3d/Ludeon Studios/RimWorld by Ludeon Studios" }
 
+# The game's own build for macOS, an application that holds Mods/, Data/ and
+# Version.txt itself, beside its Contents/. Up to 1.6, which Steam still offers as a
+# beta, it is RimWorldMac.app, with a program of another name: the player gives that
+# application. The names, and the user's folder, which Steam's cloud names too:
+# https://github.com/ToumanLin/RimArcho/blob/master/internal/env/macbundle.go
+# https://github.com/TheForgotten69/RimStack/blob/HEAD/crates/core/src/sources/maintenance.rs
+# https://api.steamcmd.net/v1/info/294100
+[native.macos]
+exe = ["Contents/MacOS/RimWorld", "Contents/MacOS/RimWorld by Ludeon Studios"]
+roots = { game = "%GAME%/RimWorld.app", userdata = "%HOME%/Library/Application Support/RimWorld" }
+
 # What the `about` format reads: "Each mod should have its own subfolder within
 # the main Mods folder", with its About/About.xml
 # (https://rimworldwiki.com/wiki/Modding_Tutorials/Mod_Folder_Structure). An
