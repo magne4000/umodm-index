@@ -1,0 +1,19 @@
+schema = 1
+
+# A mod with BepInEx's folders and no BepInEx/ above them. The files its page
+# shows are left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "config/madeup.cfg", to = "game:BepInEx/config/madeup.cfg" },
+  { file = "patchers/MadeUp.Patcher.dll", to = "game:BepInEx/patchers/MadeUp.Patcher.dll" },
+  { file = "plugins/MadeUp/MadeUp.dll", to = "game:BepInEx/plugins/MadeUp/MadeUp.dll" },
+]
+depends = [
+  "thunderstore/RiskofThunder-RoR2BepInExPack",
+  "thunderstore/RiskofThunder-FixPluginTypesSerialization",
+  "thunderstore/pseudopulse-SeekersPatcher",
+  "thunderstore/score-MiscFixes",
+]
+notes = ["not installed: CHANGELOG.md, README.md, icon.png, manifest.json"]

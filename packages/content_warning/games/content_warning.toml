@@ -1,0 +1,200 @@
+schema = 1
+
+# BepInEx goes into the game root and loads every plugin under
+# BepInEx/plugins: nothing registers a mod with the game, and no file records
+# an order. Plugins write their configs into BepInEx/config on first run, so a
+# config is the user's once written: mod content never overwrites it.
+
+[game]
+id = "content_warning"
+title = "Content Warning"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/2881650/library_600x900_2x.jpg"
+family = "unity_loader"
+# https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/content-warning.yml
+exe = "Content Warning.exe"
+
+[stores]
+steam = "2881650"
+
+# https://www.nexusmods.com/games/contentwarning
+[sources]
+thunderstore = "content-warning"
+nexus = "contentwarning"
+
+[roots]
+game = "%GAME%"
+
+# A mod ships either a plugin folder or the game root's layout: its paths
+# under BepInEx/ land from the game root, the rest in BepInEx/plugins.
+[[install]]
+id = "bepinex"
+place = [
+  { glob = "BepInEx/**", at = "primary" },
+  { glob = "**", at = "plane" },
+]
+
+# A saved game is no mod.
+# https://landfall.se/content-warning-faq
+[[layout]]
+find = ["Save?.bin"]
+take = ["Save?.bin"]
+refused = "it is a saved game, not a mod. The game reads saves from %USERPROFILE%/AppData/LocalLow/Landfall Games/Content Warning/Saves"
+
+# A package holds BepInEx's folders without BepInEx/ above them, or the plugin
+# itself, which gets a folder of its own.
+# https://github.com/ebkr/r2modmanPlus/wiki/Structuring-your-Thunderstore-package
+[[layout]]
+find = ["plugins/**", "patchers/**", "config/**"]
+take = ["plugins/**", "patchers/**", "config/**"]
+at = "game:BepInEx"
+
+[[layout]]
+find = ["*.dll"]
+at = "game:BepInEx/plugins/{folder}"
+
+# How the managers made for Thunderstore install a package: a folder named after
+# one of BepInEx's goes there, in a folder of the mod's own, and any other file
+# goes beside the mod's plugin by its name alone. Authors try their packages so.
+# https://github.com/thunderstore-io/ecosystem-schema/tree/master/games
+# https://github.com/ebkr/r2modmanPlus/blob/develop/src/installers/InstallRulePluginInstaller.ts
+[[thunderstore]]
+at = "game:BepInEx/plugins/{folder}"
+
+[[thunderstore]]
+folder = "plugins"
+at = "game:BepInEx/plugins/{folder}"
+
+[[thunderstore]]
+folder = "core"
+at = "game:BepInEx/core/{folder}"
+
+[[thunderstore]]
+folder = "patchers"
+at = "game:BepInEx/patchers/{folder}"
+
+[[thunderstore]]
+folder = "monomod"
+files = ["*.mm.dll"]
+at = "game:BepInEx/monomod/{folder}"
+
+[[thunderstore]]
+folder = "config"
+at = "game:BepInEx/config"
+
+# The game loads mods itself too, those of its Steam Workshop and those in its folder
+# Plugins, by a mark in their program. A few packages are made for that alone, and
+# BepInEx passes over them: they go where the game reads them. It leaves those with
+# both marks to BepInEx.
+# https://github.com/landfallgames/ExampleCWPlugin/blob/main/README.md
+#
+# The Workshop's own mods lie in Steam's folders, and stay there. A program says
+# nothing by which another mod asks for it, so umodm does not read them. The game's
+# makers closed the Workshop in October 2026.
+# https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846651706692572
+[[thunderstore]]
+holds = "ContentWarningPlugin"
+unless = "BepInEx"
+at = "game:Plugins/{folder}"
+
+# Mods made for MelonLoader are published among the others: a program made with it
+# refers to it by name.
+# https://thunderstore.io/c/content-warning/p/rudy62100/RudyMods/
+[[other_loader]]
+name = "MelonLoader"
+provides = ["thunderstore/LavaGang-MelonLoader", "github/LavaGang/MelonLoader"]
+files = ["MelonLoader/**"]
+holds = "MelonLoader"
+unless = "BepInEx"
+
+# Each plugin has a folder of its own, so two mods rarely ship one path; when
+# they do, the manager's order picks the winner.
+[[plane]]
+id = "plugins"
+substance = "content"
+root = "game:BepInEx/plugins"
+collision = "override"
+install = ["bepinex"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Preloader patchers, which BepInEx runs before the game's code loads.
+[[plane]]
+id = "patchers"
+substance = "content"
+root = "game:BepInEx/patchers"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Libraries plugins share, each in a folder beside the loader's own.
+[[plane]]
+id = "core"
+substance = "content"
+root = "game:BepInEx/core"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Patches of the game's code that the MonoMod loader applies.
+[[plane]]
+id = "monomod"
+substance = "content"
+root = "game:BepInEx/monomod"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "config"
+substance = "data"
+root = "game:BepInEx/config"
+collision = "copy_once"
+
+# The mods the game loads itself, each in a folder.
+[[plane]]
+id = "own-plugins"
+substance = "content"
+root = "game:Plugins"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# BepInEx goes into the game root whole, from its own releases: its Windows
+# entry point serves Proton too. Mods ask for it by the name of the pack their
+# author used, on Thunderstore; the packs hold the same loader.
+#
+# A patcher some mods ask for writes the hooks it generates from the game's code
+# into BepInEx/plugins/MMHOOK.
+# https://github.com/Hamunii/BepInEx.MonoMod.AutoHookGenPatcher/blob/master/src/HookGenPatch.cs
+#
+# https://landfall.se/content-warning-faq
+[[hook]]
+id = "bepinex"
+name = "BepInEx"
+kind = "preloader"
+files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
+writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "BepInEx/plugins/MMHOOK/**", "preloader_*.log"]
+fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_win_x64_5.*.zip" }
+provides = ["thunderstore/BepInEx-BepInExPack", "thunderstore/bbepis-BepInExPack"]
+note = "with most mods, matchmaking only finds players who have the same mods"
+
+# BepInEx's log says which plugins loaded.
+[[log]]
+format = "bepinex"
+file = "BepInEx/LogOutput.log"
+
+[verify]
+mode = "runtime_log"
+
+[undo]
+model = "reversible"

@@ -476,3 +476,48 @@ game = "starbound"
 what = "Steam, for macOS"
 on = "darwin"
 files = ["osx/Starbound.app/Contents/MacOS/starbound", "assets/packed.pak"]
+
+[[copy]]
+game = "risk_of_rain_2"
+what = "Steam and Epic Games"
+files = ["Risk of Rain 2.exe", "UnityPlayer.dll"]
+
+[[copy]]
+game = "rounds"
+what = "Steam, for Windows"
+files = ["ROUNDS.exe", "UnityPlayer.dll"]
+
+[[copy]]
+game = "rounds"
+what = "Steam, for macOS"
+files = ["ROUNDS.app/Contents/MacOS/ROUNDS"]
+
+[[copy]]
+game = "peak"
+what = "Steam and Xbox"
+files = ["PEAK.exe", "UnityPlayer.dll"]
+
+[[copy]]
+game = "content_warning"
+what = "Steam"
+files = ["Content Warning.exe", "UnityPlayer.dll", "version.txt"]
+
+[[copy]]
+game = "ultrakill"
+what = "Steam"
+files = ["ULTRAKILL.exe", "UnityPlayer.dll", "Saves/Slot1/generalprogress.bepis"]
+
+[[copy]]
+game = "inscryption"
+what = "Steam, GOG, Epic Games and Xbox, for Windows"
+files = ["Inscryption.exe", "UnityPlayer.dll", "SaveFile.gwsave"]
+
+[[copy]]
+game = "inscryption"
+what = "Steam, for Linux, beside the build for Windows"
+files = ["Inscryption.x86_64", "UnityPlayer.so", "Inscryption.exe", "UnityPlayer.dll", "SaveFile.gwsave"]
+
+[[copy]]
+game = "inscryption"
+what = "Steam and GOG, for macOS"
+files = ["Inscryption.app/Contents/MacOS/Inscryption"]

@@ -1,0 +1,14 @@
+schema = 1
+
+# A mod made for the game's own loader alone, in the folders of BepInEx, which would
+# pass over it: it goes where the game reads mods itself.
+[[mod]]
+id = "artifact"
+name = "Made Up"
+files = [
+  { file = "BepInEx/plugins/MadeUp/MadeUp.dll", to = "game:Plugins/Made_Up/MadeUp.dll" },
+  { file = "BepInEx/plugins/MadeUp/art/madeup.png", to = "game:Plugins/Made_Up/art/madeup.png" },
+  { file = "README.md", to = "game:Plugins/Made_Up/README.md" },
+  { file = "icon.png", to = "game:Plugins/Made_Up/icon.png" },
+  { file = "manifest.json", to = "game:Plugins/Made_Up/manifest.json" },
+]

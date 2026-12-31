@@ -1,0 +1,220 @@
+schema = 1
+
+# BepInEx goes into the game root and loads every plugin under
+# BepInEx/plugins: nothing registers a mod with the game, and no file records
+# an order. Plugins write their configs into BepInEx/config on first run, so a
+# config is the user's once written: mod content never overwrites it.
+
+[game]
+id = "rounds"
+title = "ROUNDS"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1557740/library_600x900_2x.jpg"
+family = "unity_loader"
+# https://api.steamcmd.net/v1/info/1557740
+exe = "ROUNDS.exe"
+
+[stores]
+steam = "1557740"
+
+[sources]
+thunderstore = "rounds"
+
+# The application Steam starts, and the program in it. BepInEx and the mods lie
+# beside the application.
+# https://github.com/KieranK07/rounds-porting-toolkit/blob/main/tests/ingame/launch.sh
+[native.macos]
+exe = ["ROUNDS.app/Contents/MacOS/ROUNDS"]
+
+[roots]
+game = "%GAME%"
+
+# A mod ships either a plugin folder or the game root's layout: its paths
+# under BepInEx/ land from the game root, the rest in BepInEx/plugins.
+[[install]]
+id = "bepinex"
+place = [
+  { glob = "BepInEx/**", at = "primary" },
+  { glob = "**", at = "plane" },
+]
+
+# A package holds BepInEx's folders without BepInEx/ above them, or the plugin
+# itself, which gets a folder of its own. MapsExtended reads every .map file under
+# plugins/, so a mod may be maps alone, and calls them by the name of their folder.
+# https://github.com/ebkr/r2modmanPlus/wiki/Structuring-your-Thunderstore-package
+# https://github.com/olavim/RoundsMapsExtended/blob/master/MapsExtended.Core/src/MapsExtended.Core.cs
+[[layout]]
+find = ["plugins/**", "patchers/**", "config/**"]
+take = ["plugins/**", "patchers/**", "config/**"]
+at = "game:BepInEx"
+
+[[layout]]
+find = ["*.dll", "*.map"]
+at = "game:BepInEx/plugins/{folder}"
+
+# How the managers made for Thunderstore install a package: a folder named after
+# one of BepInEx's goes there, in a folder of the mod's own, and any other file
+# goes beside the mod's plugin by its name alone. Authors try their packages so.
+# https://github.com/thunderstore-io/ecosystem-schema/tree/master/games
+# https://github.com/ebkr/r2modmanPlus/blob/develop/src/installers/InstallRulePluginInstaller.ts
+[[thunderstore]]
+at = "game:BepInEx/plugins/{folder}"
+
+[[thunderstore]]
+folder = "plugins"
+at = "game:BepInEx/plugins/{folder}"
+
+[[thunderstore]]
+folder = "core"
+at = "game:BepInEx/core/{folder}"
+
+[[thunderstore]]
+folder = "patchers"
+at = "game:BepInEx/patchers/{folder}"
+
+[[thunderstore]]
+folder = "monomod"
+files = ["*.mm.dll"]
+at = "game:BepInEx/monomod/{folder}"
+
+[[thunderstore]]
+folder = "config"
+at = "game:BepInEx/config"
+
+# Each plugin has a folder of its own, so two mods rarely ship one path; when
+# they do, the manager's order picks the winner.
+[[plane]]
+id = "plugins"
+substance = "content"
+root = "game:BepInEx/plugins"
+collision = "override"
+install = ["bepinex"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Preloader patchers, which BepInEx runs before the game's code loads.
+[[plane]]
+id = "patchers"
+substance = "content"
+root = "game:BepInEx/patchers"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Libraries plugins share, each in a folder beside the loader's own.
+[[plane]]
+id = "core"
+substance = "content"
+root = "game:BepInEx/core"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Patches of the game's code that the MonoMod loader applies.
+[[plane]]
+id = "monomod"
+substance = "content"
+root = "game:BepInEx/monomod"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "config"
+substance = "data"
+root = "game:BepInEx/config"
+collision = "copy_once"
+
+# BepInEx goes into the game root whole, from its own releases: its Windows
+# entry point serves Proton too. Mods ask for it by the name of the pack made for
+# the game, which holds the same loader and its own default settings.
+# https://thunderstore.io/c/rounds/p/BepInEx/BepInExPack_ROUNDS/
+[[hook]]
+id = "bepinex"
+name = "BepInEx"
+kind = "preloader"
+system = "windows"
+files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
+writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "BepInEx/plugins/MMHOOK/**", "preloader_*.log"]
+fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_win_x64_5.*.zip" }
+provides = [
+  "thunderstore/BepInEx-BepInExPack_ROUNDS",
+  "thunderstore/BepInEx-BepInExPack",
+  "thunderstore/bbepis-BepInExPack",
+]
+note = "to play online, everyone needs the same mods"
+
+# The game's own build for macOS starts by BepInEx's script, which is given the
+# program in the application. BepInEx writes why it did not start beside that program.
+# https://docs.bepinex.dev/articles/advanced/steam_interop.html
+# https://github.com/BepInEx/BepInEx/blob/v5-lts/BepInEx.Preloader/Entrypoint.cs
+[[hook]]
+id = "bepinex-macos"
+name = "BepInEx"
+kind = "preloader"
+system = "macos"
+files = ["run_bepinex.sh", "libdoorstop.dylib", "BepInEx/core/*"]
+launch = { exe = "run_bepinex.sh", args = ["ROUNDS.app/Contents/MacOS/ROUNDS"] }
+writes = [
+  "BepInEx/LogOutput.log*",
+  "BepInEx/cache/**",
+  "BepInEx/plugins/MMHOOK/**",
+  "preloader_*.log",
+  "ROUNDS.app/Contents/MacOS/preloader_*.log",
+]
+fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_macos_universal_5.*.zip" }
+provides = [
+  "thunderstore/BepInEx-BepInExPack_ROUNDS",
+  "thunderstore/BepInEx-BepInExPack",
+  "thunderstore/bbepis-BepInExPack",
+]
+note = "to play online, everyone needs the same mods"
+
+# Most mods need UnboundLib, which runs on the game as it was in 2021 alone. Its
+# makers keep that version for mods, under Betas in Steam. It has libraries the
+# game no longer does, by which it is told. DuctTape is a mod that makes those mods
+# run on the current version.
+# https://github.com/Rounds-Modding/UnboundLib/blob/main/UnboundLib/Unbound.cs
+# https://github.com/KieranK07/rounds-porting-toolkit/blob/main/patches/PATCHLOG-maps.md
+# https://thunderstore.io/c/rounds/p/kieron_exe/DuctTape/
+[[hook]]
+id = "old-rounds"
+name = "the version of ROUNDS for mods"
+kind = "game_version"
+class = "verified"
+system = "windows"
+requires = "ROUNDS_Data/Managed/Sirenix.Serialization.dll"
+needed_by = ["BepInEx/plugins/*/UnboundLib.dll"]
+why = "UnboundLib needs an older version of the game. In Steam, open the game's Properties, then Betas, and choose old-rounds-for-mods. Or stay on the current version and add the mod DuctTape"
+page = "https://thunderstore.io/c/rounds/p/willis81808/UnboundLib/"
+
+# Steam has that version for Windows alone.
+# https://api.steamcmd.net/v1/info/1557740
+[[hook]]
+id = "old-rounds-macos"
+name = "the version of ROUNDS for mods"
+kind = "game_version"
+class = "verified"
+system = "macos"
+requires = "ROUNDS.app/Contents/Resources/Data/Managed/Sirenix.Serialization.dll"
+needed_by = ["BepInEx/plugins/*/UnboundLib.dll"]
+why = "UnboundLib needs an older version of the game, which Steam does not have for macOS. Add the mod DuctTape"
+page = "https://thunderstore.io/c/rounds/p/kieron_exe/DuctTape/"
+
+# BepInEx's log says which plugins loaded.
+[[log]]
+format = "bepinex"
+file = "BepInEx/LogOutput.log"
+
+[verify]
+mode = "runtime_log"
+
+[undo]
+model = "reversible"

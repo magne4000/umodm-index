@@ -1,0 +1,23 @@
+schema = 1
+game = "ultrakill"
+
+[tree]
+dirs = ["ULTRAKILL_Data/Managed"]
+files = ["ULTRAKILL.exe"]
+
+# The loader's artifact: the files its globs select from its release.
+[[hook]]
+id = "bepinex"
+present = false
+artifact = [
+  "winhttp.dll",
+  "doorstop_config.ini",
+  "BepInEx/core/BepInEx.Preloader.dll",
+  "BepInEx/core/BepInEx.dll",
+  "BepInEx/core/0Harmony.dll",
+]
+
+[[mod]]
+id = "red_arm"
+name = "Red Arm"
+files = [{ file = "metadata.GCMD", to = "game:BepInEx/plugins/Some-Red_Arm/metadata.GCMD" }]

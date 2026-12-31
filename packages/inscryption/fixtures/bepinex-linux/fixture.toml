@@ -1,0 +1,33 @@
+schema = 1
+game = "inscryption"
+system = "linux"
+
+# Steam puts the build for Windows beside the one for Linux.
+[tree]
+dirs = ["Inscryption_Data/Managed"]
+files = [
+  "Inscryption.x86_64",
+  "UnityPlayer.so",
+  "Inscryption.exe",
+  "UnityPlayer.dll",
+  "Inscryption_Data/Managed/Assembly-CSharp.dll",
+  "SaveFile.gwsave",
+]
+
+# The loader's artifact: the files its globs select from a BepInEx release.
+[[hook]]
+id = "bepinex-linux"
+present = false
+artifact = [
+  "run_bepinex.sh",
+  "libdoorstop.so",
+  "BepInEx/core/BepInEx.Preloader.dll",
+  "BepInEx/core/BepInEx.dll",
+  "BepInEx/core/0Harmony.dll",
+]
+
+# A bare plugin folder.
+[[mod]]
+id = "night_lights"
+name = "Night Lights"
+files = ["NightLights/NightLights.dll"]

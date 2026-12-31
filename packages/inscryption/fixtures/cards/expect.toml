@@ -1,0 +1,14 @@
+schema = 1
+
+# A pack of cards has no program: its cards and their pictures go beside each other,
+# and JSONLoader finds them there.
+[[mod]]
+id = "artifact"
+name = "Made Up Cards"
+files = [
+  { file = "Artwork/bear.png", to = "game:BepInEx/plugins/Made_Up_Cards/bear.png" },
+  { file = "Cards/bear.jldr2", to = "game:BepInEx/plugins/Made_Up_Cards/bear.jldr2" },
+  { file = "Cards/old.jldr", to = "game:BepInEx/plugins/Made_Up_Cards/old.jldr" },
+  { file = "manifest.json", to = "game:BepInEx/plugins/Made_Up_Cards/manifest.json" },
+]
+depends = ["thunderstore/MADH95Mods-JSONCardLoader@>=2.7.2"]

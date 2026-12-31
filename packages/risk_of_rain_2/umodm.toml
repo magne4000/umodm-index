@@ -1,0 +1,4 @@
+id = "risk_of_rain_2"
+version = "0.1.0"
+api = "1.49"
+games = ["risk_of_rain_2"]

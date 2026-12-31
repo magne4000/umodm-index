@@ -1,0 +1,12 @@
+schema = 1
+
+# A plugin and its assets in a folder without plugins/ above it: the folder
+# goes to BepInEx/plugins whole. The readme beside it is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp/MadeUp.bundle", to = "game:BepInEx/plugins/MadeUp/MadeUp.bundle" },
+  { file = "MadeUp/MadeUp.dll", to = "game:BepInEx/plugins/MadeUp/MadeUp.dll" },
+]
+notes = ["not installed: README.md"]

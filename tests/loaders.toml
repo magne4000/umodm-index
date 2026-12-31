@@ -22,6 +22,7 @@ wrote = [
   "BepInEx/cache/chainloader_typeloader.dat",
   "BepInEx/config/BepInEx.cfg",
   "BepInEx/patchers/",
+  "BepInEx/plugins/MMHOOK/MMHOOK_Assembly-CSharp.dll",
   "preloader_20261230_101112_131.log",
 ]
 keeps = ["BepInEx/plugins/mine.dll"]
@@ -37,6 +38,7 @@ wrote = [
   "BepInEx/cache/chainloader_typeloader.dat",
   "BepInEx/config/BepInEx.cfg",
   "BepInEx/patchers/",
+  "BepInEx/plugins/MMHOOK/MMHOOK_Assembly-CSharp.dll",
 ]
 
 [[loader]]
@@ -100,6 +102,140 @@ wrote = [
   "Hollow Knight Silksong.app/Contents/MacOS/preloader_20261230_101112_131.log",
 ]
 rewrote = ["BepInEx/config/BepInEx.cfg"]
+
+[[loader]]
+game = "risk_of_rain_2"
+has = ["Risk of Rain 2.exe", "Risk of Rain 2_Data/"]
+hooks = { bepinex = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = [
+  "BepInEx/LogOutput.log",
+  "BepInEx/cache/chainloader_typeloader.dat",
+  "BepInEx/config/BepInEx.cfg",
+  "BepInEx/patchers/",
+  "BepInEx/plugins/MMHOOK/MMHOOK_Assembly-CSharp.dll",
+  "preloader_20261230_101112_131.log",
+]
+keeps = ["BepInEx/plugins/mine.dll"]
+
+[[loader]]
+game = "rounds"
+has = ["ROUNDS.exe", "ROUNDS_Data/"]
+hooks = { bepinex = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = [
+  "BepInEx/LogOutput.log",
+  "BepInEx/cache/chainloader_typeloader.dat",
+  "BepInEx/config/BepInEx.cfg",
+  "BepInEx/patchers/",
+  "BepInEx/plugins/MMHOOK/MMHOOK_Assembly-CSharp.dll",
+  "preloader_20261230_101112_131.log",
+]
+keeps = ["maps/mine.map"]
+
+[[loader]]
+game = "rounds"
+on = "darwin"
+has = ["ROUNDS.app/Contents/MacOS/ROUNDS"]
+hooks = { bepinex-macos = ["run_bepinex.sh", "libdoorstop.dylib", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = [
+  "BepInEx/LogOutput.log",
+  "BepInEx/cache/chainloader_typeloader.dat",
+  "BepInEx/config/BepInEx.cfg",
+  "BepInEx/plugins/MMHOOK/MMHOOK_Assembly-CSharp.dll",
+  "ROUNDS.app/Contents/MacOS/preloader_20261230_101112_131.log",
+]
+
+[[loader]]
+game = "peak"
+has = ["PEAK.exe", "PEAK_Data/"]
+hooks = { bepinex = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = [
+  "BepInEx/LogOutput.log",
+  "BepInEx/cache/chainloader_typeloader.dat",
+  "BepInEx/patchers/",
+  "BepInEx/plugins/MMHOOK/MMHOOK_Assembly-CSharp.dll",
+  "preloader_20261230_101112_131.log",
+]
+rewrote = ["BepInEx/config/BepInEx.cfg"]
+
+[[loader]]
+game = "content_warning"
+has = ["Content Warning.exe", "Content Warning_Data/"]
+hooks = { bepinex = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = [
+  "BepInEx/LogOutput.log",
+  "BepInEx/cache/chainloader_typeloader.dat",
+  "BepInEx/config/BepInEx.cfg",
+  "BepInEx/patchers/",
+  "BepInEx/plugins/MMHOOK/MMHOOK_Assembly-CSharp.dll",
+  "preloader_20261230_101112_131.log",
+]
+keeps = ["Plugins/mine/mine.dll"]
+
+[[loader]]
+game = "ultrakill"
+has = ["ULTRAKILL.exe", "ULTRAKILL_Data/", "Saves/Slot1/difficulty0progress.bepis", "Preferences/Prefs.json", "Cybergrind/Patterns/Mine.cgp"]
+hooks = { bepinex = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = [
+  "BepInEx/LogOutput.log",
+  "BepInEx/cache/chainloader_typeloader.dat",
+  "BepInEx/patchers/",
+  "BepInEx/plugins/MMHOOK/MMHOOK_Assembly-CSharp.dll",
+  "preloader_20261230_101112_131.log",
+]
+rewrote = ["BepInEx/config/BepInEx.cfg"]
+keeps = ["Cybergrind/Music/mine.ogg"]
+
+[[loader]]
+game = "inscryption"
+has = ["Inscryption.exe", "Inscryption_Data/", "SaveFile.gwsave"]
+hooks = { bepinex = ["winhttp.dll", "version.dll", "doorstop_config.ini", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = [
+  "BepInEx/LogOutput.log",
+  "BepInEx/cache/chainloader_typeloader.dat",
+  "BepInEx/config/BepInEx.cfg",
+  "BepInEx/patchers/",
+  "BepInEx/plugins/MMHOOK/MMHOOK_Assembly-CSharp.dll",
+  "preloader_20261230_101112_131.log",
+]
+keeps = ["ModdedSaveFile.gwsave"]
+
+[[loader]]
+game = "inscryption"
+on = "linux"
+has = ["Inscryption.x86_64", "Inscryption_Data/", "SaveFile.gwsave"]
+hooks = { bepinex-linux = ["run_bepinex.sh", "libdoorstop.so", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = [
+  "BepInEx/LogOutput.log",
+  "BepInEx/cache/chainloader_typeloader.dat",
+  "BepInEx/config/BepInEx.cfg",
+  "BepInEx/patchers/",
+  "BepInEx/plugins/MMHOOK/MMHOOK_Assembly-CSharp.dll",
+  "preloader_20261230_101112_131.log",
+]
+keeps = ["ModdedSaveFile.gwsave"]
+
+[[loader]]
+game = "inscryption"
+on = "darwin"
+has = ["Inscryption.app/Contents/MacOS/Inscryption", "SaveFile.gwsave"]
+hooks = { bepinex-macos = ["run_bepinex.sh", "libdoorstop.dylib", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = [
+  "BepInEx/LogOutput.log",
+  "BepInEx/cache/chainloader_typeloader.dat",
+  "BepInEx/config/BepInEx.cfg",
+  "BepInEx/plugins/MMHOOK/MMHOOK_Assembly-CSharp.dll",
+  "Inscryption.app/Contents/MacOS/preloader_20261230_101112_131.log",
+]
+keeps = ["ModdedSaveFile.gwsave"]
 
 [[loader]]
 game = "schedule1"

@@ -1,0 +1,55 @@
+schema = 1
+
+# Xbox's copy starts plugins elsewhere than the others: BepInEx is told where.
+
+[profile]
+name = "entry-point"
+mods = ["night_lights"]
+
+[expect]
+status = "ready"
+verification = "runtime_log"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "bepinex"
+files = [
+  "game:winhttp.dll",
+  "game:version.dll",
+  "game:doorstop_config.ini",
+  "game:BepInEx/core/BepInEx.Preloader.dll",
+  "game:BepInEx/core/BepInEx.dll",
+  "game:BepInEx/core/0Harmony.dll",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "night_lights:NightLights/NightLights.dll"
+target = "game:BepInEx/plugins/NightLights/NightLights.dll"
+
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "bepinex-xbox"
+target = "game:BepInEx/config/BepInEx.cfg"
+op = "ini"
+expr = "[Preloader.Entrypoint] Assembly = Assembly-CSharp.dll"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "bepinex-xbox"
+target = "game:BepInEx/config/BepInEx.cfg"
+op = "ini"
+expr = "[Preloader.Entrypoint] Type = SceneLoader"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "plugins"
+carrier = "profile"
+write = false
+entries = ["night_lights"]

@@ -1,0 +1,10 @@
+{
+  "name": "Made_Up",
+  "version_number": "1.0.0",
+  "website_url": "",
+  "description": "Made up",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.1900",
+    "MadeUp-Lib-2.1.0"
+  ]
+}

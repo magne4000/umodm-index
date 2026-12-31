@@ -1,0 +1,25 @@
+schema = 1
+game = "rounds"
+
+# The game as Steam has it for every player, without the libraries of its version for
+# mods.
+[tree]
+dirs = ["ROUNDS_Data/Managed"]
+files = ["ROUNDS.exe", "ROUNDS_Data/Managed/Assembly-CSharp.dll"]
+
+# The loader's artifact: the files its globs select from its release.
+[[hook]]
+id = "bepinex"
+present = false
+artifact = [
+  "winhttp.dll",
+  "doorstop_config.ini",
+  "BepInEx/core/BepInEx.Preloader.dll",
+  "BepInEx/core/BepInEx.dll",
+  "BepInEx/core/0Harmony.dll",
+]
+
+[[mod]]
+id = "unbound"
+name = "Unbound"
+files = [{ file = "UnboundLib.dll", to = "game:BepInEx/plugins/Some-Unbound/UnboundLib.dll" }]

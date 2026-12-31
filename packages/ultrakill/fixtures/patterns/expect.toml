@@ -1,0 +1,11 @@
+schema = 1
+
+# Patterns of the Cyber Grind need no loader's folder: the game reads them itself.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up Set/one.cgp", to = "game:Cybergrind/Patterns/Made Up Set/one.cgp" },
+  { file = "Made Up Set/two.cgp", to = "game:Cybergrind/Patterns/Made Up Set/two.cgp" },
+]
+notes = ["not installed: readme.txt"]

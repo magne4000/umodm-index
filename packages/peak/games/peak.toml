@@ -1,0 +1,184 @@
+schema = 1
+
+# BepInEx goes into the game root and loads every plugin under
+# BepInEx/plugins: nothing registers a mod with the game, and no file records
+# an order. Plugins write their configs into BepInEx/config on first run, so a
+# config is the user's once written: mod content never overwrites it.
+
+[game]
+id = "peak"
+title = "PEAK"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/3527290/480bd879ac737921bfa2529a6fea15961267ad21/library_600x900_2x.jpg"
+family = "unity_loader"
+# https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/peak.yml
+exe = "PEAK.exe"
+
+# https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NMKF7LPVX44&market=US&languages=en-us
+# https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-peak/index.js
+[stores]
+steam = "3527290"
+xbox = "LandfallPublishing.PEAK"
+
+# https://www.nexusmods.com/games/peak
+[sources]
+thunderstore = "peak"
+nexus = "peak"
+
+[roots]
+game = "%GAME%"
+
+# A mod ships either a plugin folder or the game root's layout: its paths
+# under BepInEx/ land from the game root, the rest in BepInEx/plugins.
+[[install]]
+id = "bepinex"
+place = [
+  { glob = "BepInEx/**", at = "primary" },
+  { glob = "**", at = "plane" },
+]
+
+# A saved game is no mod.
+# https://steamdb.info/app/3527290/ufs
+[[layout]]
+find = ["*.peak"]
+take = ["*.peak"]
+refused = "it is a saved game, not a mod. The game reads saves from %USERPROFILE%/AppData/LocalLow/LandCrab/PEAK"
+
+# A package holds BepInEx's folders without BepInEx/ above them, or the plugin
+# itself, which gets a folder of its own. Other mods read files under plugins/, so a
+# mod may be one of these alone: PEAKLib's bundles, the looks of More Customizations,
+# and the sound packs of loaforcsSoundAPI, whose folders stay as they are.
+# https://github.com/ebkr/r2modmanPlus/wiki/Structuring-your-Thunderstore-package
+# https://github.com/PEAKModding/PEAKLib/blob/main/src/PEAKLib.Core/Plugin.cs
+# https://github.com/Creta5164/peak-more-customizations/blob/main/src/MoreCustomizationsPlugin.cs
+# https://github.com/loaforcsSoundAPI/loaforcsSoundAPI/blob/HEAD/loaforcsSoundAPI/SoundPacks/SoundPackLoadPipeline.cs
+[[layout]]
+find = ["plugins/**", "patchers/**", "config/**"]
+take = ["plugins/**", "patchers/**", "config/**"]
+at = "game:BepInEx"
+
+[[layout]]
+find = ["*.dll", "*.peakbundle", "*.autoload_peakbundle", "*.pcab", "sound_pack.json"]
+at = "game:BepInEx/plugins/{folder}"
+
+# How the managers made for Thunderstore install a package: a folder named after
+# one of BepInEx's goes there, in a folder of the mod's own, and any other file
+# goes beside the mod's plugin by its name alone. Authors try their packages so.
+# https://github.com/thunderstore-io/ecosystem-schema/tree/master/games
+# https://github.com/ebkr/r2modmanPlus/blob/develop/src/installers/InstallRulePluginInstaller.ts
+[[thunderstore]]
+at = "game:BepInEx/plugins/{folder}"
+
+[[thunderstore]]
+folder = "plugins"
+at = "game:BepInEx/plugins/{folder}"
+
+[[thunderstore]]
+folder = "core"
+at = "game:BepInEx/core/{folder}"
+
+[[thunderstore]]
+folder = "patchers"
+at = "game:BepInEx/patchers/{folder}"
+
+[[thunderstore]]
+folder = "monomod"
+files = ["*.mm.dll"]
+at = "game:BepInEx/monomod/{folder}"
+
+[[thunderstore]]
+folder = "config"
+at = "game:BepInEx/config"
+
+# Each plugin has a folder of its own, so two mods rarely ship one path; when
+# they do, the manager's order picks the winner.
+[[plane]]
+id = "plugins"
+substance = "content"
+root = "game:BepInEx/plugins"
+collision = "override"
+install = ["bepinex"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Preloader patchers, which BepInEx runs before the game's code loads.
+[[plane]]
+id = "patchers"
+substance = "content"
+root = "game:BepInEx/patchers"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Libraries plugins share, each in a folder beside the loader's own.
+[[plane]]
+id = "core"
+substance = "content"
+root = "game:BepInEx/core"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Patches of the game's code that the MonoMod loader applies.
+[[plane]]
+id = "monomod"
+substance = "content"
+root = "game:BepInEx/monomod"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "config"
+substance = "data"
+root = "game:BepInEx/config"
+collision = "copy_once"
+
+# BepInEx goes into the game root whole, from its own releases: its Windows
+# entry point serves Proton too. Mods ask for it by the name of the pack made for
+# the game, on Thunderstore. That holds the same loader, a config made for the game,
+# which `settings` sets, and a winhttp.dll that differs only once a player turns its
+# bypass_vulkan on: the game no longer starts with Vulkan.
+# https://thunderstore.io/c/peak/p/BepInEx/BepInExPack_PEAK/
+# https://api.steamcmd.net/v1/info/3527290
+#
+# A patcher some mods ask for writes the hooks it generates from the game's code
+# into BepInEx/plugins/MMHOOK.
+# https://github.com/Hamunii/BepInEx.MonoMod.AutoHookGenPatcher/blob/master/src/HookGenPatch.cs
+#
+# The game has no mod check of its own. Players on consoles cannot have mods.
+# https://landfall.se/peak-faq
+[[hook]]
+id = "bepinex"
+name = "BepInEx"
+kind = "preloader"
+files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
+writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "BepInEx/plugins/MMHOOK/**", "preloader_*.log"]
+fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_win_x64_5.*.zip" }
+provides = [
+  "thunderstore/BepInEx-BepInExPack_PEAK",
+  "thunderstore/BepInEx-BepInExPack",
+  "thunderstore/bbepis-BepInExPack",
+]
+settings = [
+  { file = "BepInEx/config/BepInEx.cfg", op = "ini", expr = "[Chainloader] HideManagerGameObject = true" },
+]
+note = "to play online, your friends may need the same mods: each mod's page says so"
+
+# BepInEx's log says which plugins loaded.
+[[log]]
+format = "bepinex"
+file = "BepInEx/LogOutput.log"
+
+[verify]
+mode = "runtime_log"
+
+[undo]
+model = "reversible"

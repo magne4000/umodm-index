@@ -53,6 +53,12 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `valheim` | Valheim | none |
 | `lethal_company` | Lethal Company | none |
 | `repo` | R.E.P.O. | none |
+| `risk_of_rain_2` | Risk of Rain 2 | none |
+| `rounds` | ROUNDS | none |
+| `peak` | PEAK | none |
+| `content_warning` | Content Warning | none |
+| `ultrakill` | ULTRAKILL | none |
+| `inscryption` | Inscryption | none |
 | `silksong` | Hollow Knight: Silksong | none |
 | `schedule1` | Schedule I | none |
 | `palworld` | Palworld | none |

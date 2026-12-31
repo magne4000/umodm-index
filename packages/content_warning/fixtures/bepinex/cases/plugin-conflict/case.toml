@@ -1,0 +1,58 @@
+schema = 1
+
+# Two builds of one plugin ship the same file. The manager's order decides:
+# the later entry wins, and only its copy is placed.
+
+[profile]
+name = "plugin-conflict"
+mods = ["night_lights", "night_lights_fork"]
+order = { plugins = ["night_lights_fork", "night_lights"] }
+
+[expect]
+status = "ready"
+verification = "runtime_log"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "bepinex"
+files = [
+  "game:winhttp.dll",
+  "game:doorstop_config.ini",
+  "game:BepInEx/core/BepInEx.Preloader.dll",
+  "game:BepInEx/core/BepInEx.dll",
+  "game:BepInEx/core/0Harmony.dll",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "night_lights:NightLights/NightLights.dll"
+target = "game:BepInEx/plugins/NightLights/NightLights.dll"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "plugins"
+carrier = "profile"
+write = false
+entries = ["night_lights_fork", "night_lights"]
+
+[[expect.finding]]
+status = "hook_note"
+severity = "info"
+hook = "bepinex"
+note = "with most mods, matchmaking only finds players who have the same mods"
+
+[[expect.conflict]]
+target = "game:BepInEx/plugins/NightLights/NightLights.dll"
+plane = "plugins"
+resolution = "override"
+contenders = ["night_lights_fork", "night_lights"]
+winner = "night_lights"
+reason = "priority_asc: night_lights_fork < night_lights"
+
+[[expect.file]]
+path = "game:BepInEx/plugins/NightLights/NightLights.dll"
+text = "night_lights:NightLights/NightLights.dll\n"

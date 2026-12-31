@@ -1,0 +1,180 @@
+schema = 1
+
+# BepInEx goes into the game root and loads every plugin under
+# BepInEx/plugins: nothing registers a mod with the game, and no file records
+# an order. Plugins write their configs into BepInEx/config on first run, so a
+# config is the user's once written: mod content never overwrites it.
+
+[game]
+id = "risk_of_rain_2"
+title = "Risk of Rain 2"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/632360/library_600x900_2x.jpg"
+family = "unity_loader"
+# https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/riskofrain2.yml
+exe = "Risk of Rain 2.exe"
+
+# The dedicated server, 1180760, is left out: what Steam has of it is empty, and
+# its program has the game's name.
+# https://api.steamcmd.net/v1/info/1180760
+[stores]
+steam = "632360"
+epic = "4b3dcc5723454a47a9112d8fe8fd5f5c"
+
+[sources]
+thunderstore = "riskofrain2"
+
+[roots]
+game = "%GAME%"
+
+# A mod ships either a plugin folder or the game root's layout: its paths
+# under BepInEx/ land from the game root, the rest in BepInEx/plugins.
+[[install]]
+id = "bepinex"
+place = [
+  { glob = "BepInEx/**", at = "primary" },
+  { glob = "**", at = "plane" },
+]
+
+# A package holds BepInEx's folders without BepInEx/ above them, or the plugin
+# itself, which gets a folder of its own. R2API reads every .language and .sound
+# file under plugins/, so a mod may be one alone.
+# https://github.com/ebkr/r2modmanPlus/wiki/Structuring-your-Thunderstore-package
+# https://github.com/risk-of-thunder/R2API/blob/master/R2API.Language/LanguageAPI.cs
+# https://github.com/risk-of-thunder/R2API/blob/master/R2API.Sound/SoundAPI.cs
+[[layout]]
+find = ["plugins/**", "patchers/**", "config/**"]
+take = ["plugins/**", "patchers/**", "config/**"]
+at = "game:BepInEx"
+
+[[layout]]
+find = ["*.dll", "*.language", "*.sound"]
+at = "game:BepInEx/plugins/{folder}"
+
+# How the managers made for Thunderstore install a package: a folder named after
+# one of BepInEx's goes there, in a folder of the mod's own, and any other file
+# goes beside the mod's plugin by its name alone. Authors try their packages so.
+# https://github.com/thunderstore-io/ecosystem-schema/tree/master/games
+# https://github.com/ebkr/r2modmanPlus/blob/develop/src/installers/InstallRulePluginInstaller.ts
+[[thunderstore]]
+at = "game:BepInEx/plugins/{folder}"
+
+[[thunderstore]]
+folder = "plugins"
+at = "game:BepInEx/plugins/{folder}"
+
+[[thunderstore]]
+folder = "core"
+at = "game:BepInEx/core/{folder}"
+
+[[thunderstore]]
+folder = "patchers"
+at = "game:BepInEx/patchers/{folder}"
+
+[[thunderstore]]
+folder = "monomod"
+files = ["*.mm.dll"]
+at = "game:BepInEx/monomod/{folder}"
+
+[[thunderstore]]
+folder = "config"
+at = "game:BepInEx/config"
+
+# Each plugin has a folder of its own, so two mods rarely ship one path; when
+# they do, the manager's order picks the winner.
+[[plane]]
+id = "plugins"
+substance = "content"
+root = "game:BepInEx/plugins"
+collision = "override"
+install = ["bepinex"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Preloader patchers, which BepInEx runs before the game's code loads.
+[[plane]]
+id = "patchers"
+substance = "content"
+root = "game:BepInEx/patchers"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Libraries plugins share, each in a folder beside the loader's own.
+[[plane]]
+id = "core"
+substance = "content"
+root = "game:BepInEx/core"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Patches of the game's code that the MonoMod loader applies.
+[[plane]]
+id = "monomod"
+substance = "content"
+root = "game:BepInEx/monomod"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "config"
+substance = "data"
+root = "game:BepInEx/config"
+collision = "copy_once"
+
+# The game's mods run on a BepInEx of its modders' own, which its first author
+# publishes on Thunderstore alone: its MonoMod takes mods made for older versions
+# of the game, and it starts plugins where this game lets it. It goes into the game
+# root whole, and serves Proton too.
+# https://thunderstore.io/c/riskofrain2/p/bbepis/BepInExPack/changelog/
+# https://github.com/risk-of-thunder/BepInEx
+#
+# The pack is more than the loader. `brings` are the mods it needs itself: they give
+# other mods what the game's updates took away or renamed, and load the types mods
+# add. The fifth it names, BepInEx_GUI, only shows the log in a window as the game
+# plays: it comes with the mods that ask for it.
+# https://thunderstore.io/c/riskofrain2/p/bbepis/BepInExPack/
+#
+# HookGenPatcher, which most mods ask for, writes the hooks it generates from the
+# game's code into BepInEx/plugins/MMHOOK.
+# https://github.com/risk-of-thunder/Bepinex.Monomod.HookGenPatcher/blob/master/HookGenPatcher.cs
+#
+# A game online is refused between players whose mods differ, but for those that say
+# they need no one else to have them.
+# https://github.com/risk-of-thunder/R2API/blob/master/R2API.Core/Utils/NetworkCompatibility.cs
+# https://riskofrain2.wiki.gg/wiki/Prismatic_Trials
+[[hook]]
+id = "bepinex"
+name = "BepInEx"
+kind = "preloader"
+files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
+writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "BepInEx/plugins/MMHOOK/**", "preloader_*.log"]
+fetch = { source = "thunderstore", project = "bbepis-BepInExPack", folder = "BepInExPack" }
+provides = ["thunderstore/bbepis-BepInExPack", "thunderstore/BepInEx-BepInExPack"]
+brings = [
+  "thunderstore/RiskofThunder-RoR2BepInExPack",
+  "thunderstore/RiskofThunder-FixPluginTypesSerialization",
+  "thunderstore/pseudopulse-SeekersPatcher",
+  "thunderstore/score-MiscFixes",
+]
+note = "to play online, everyone needs the same mods, except mods that only change your own game. Prismatic Trials are not available with mods"
+
+# BepInEx's log says which plugins loaded.
+[[log]]
+format = "bepinex"
+file = "BepInEx/LogOutput.log"
+
+[verify]
+mode = "runtime_log"
+
+[undo]
+model = "reversible"

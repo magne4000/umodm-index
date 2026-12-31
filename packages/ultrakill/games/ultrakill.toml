@@ -1,0 +1,226 @@
+schema = 1
+
+# BepInEx goes into the game root and loads every plugin under
+# BepInEx/plugins: nothing registers a mod with the game, and no file records
+# an order. Plugins write their configs into BepInEx/config on first run, so a
+# config is the user's once written: mod content never overwrites it.
+
+[game]
+id = "ultrakill"
+title = "ULTRAKILL"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1229490/library_600x900_2x.jpg"
+family = "unity_loader"
+# https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/ultrakill.yml
+exe = "ULTRAKILL.exe"
+
+[stores]
+steam = "1229490"
+
+# https://www.nexusmods.com/games/ultrakill
+[sources]
+thunderstore = "ultrakill"
+nexus = "ultrakill"
+
+[roots]
+game = "%GAME%"
+
+# A mod ships either a plugin folder or the game root's layout: its paths
+# under BepInEx/ land from the game root, the rest in BepInEx/plugins.
+[[install]]
+id = "bepinex"
+place = [
+  { glob = "BepInEx/**", at = "primary" },
+  { glob = "**", at = "plane" },
+]
+
+# A saved game is no mod.
+# https://github.com/Yash-Singh1/ultrakill-mac/issues/1
+[[layout]]
+find = ["*.bepis"]
+take = ["*.bepis"]
+refused = "it is a saved game, not a mod. The game reads saves from Saves in its own folder"
+
+# The game reads patterns, textures and music for the Cyber Grind from its folder
+# Cybergrind. A folder of patterns is a set there.
+# https://ultrakill.wiki.gg/wiki/The_Cyber_Grind
+[[layout]]
+find = ["Patterns/**.cgp"]
+take = ["Patterns/**", "Textures/**", "Music/**"]
+at = "game:Cybergrind"
+
+[[layout]]
+find = ["*.cgp"]
+take = ["*.cgp"]
+at = "game:Cybergrind/Patterns/{folder}"
+
+# A package holds BepInEx's folders without BepInEx/ above them, or the plugin
+# itself, which gets a folder of its own. USTManager reads the music beside every
+# .ust file under plugins/, so a mod may be one alone.
+# https://github.com/ebkr/r2modmanPlus/wiki/Structuring-your-Thunderstore-package
+# https://github.com/ZedDevStuff/USTManager/blob/master/UST/Manager.cs
+[[layout]]
+find = ["plugins/**", "patchers/**", "config/**"]
+take = ["plugins/**", "patchers/**", "config/**"]
+at = "game:BepInEx"
+
+[[layout]]
+find = ["*.dll", "*.ust"]
+at = "game:BepInEx/plugins/{folder}"
+
+# How the managers made for Thunderstore install a package: a folder named after
+# one of BepInEx's goes there, in a folder of the mod's own, and any other file
+# goes beside the mod's plugin by its name alone. Authors try their packages so.
+# https://github.com/thunderstore-io/ecosystem-schema/tree/master/games
+# https://github.com/ebkr/r2modmanPlus/blob/develop/src/installers/InstallRulePluginInstaller.ts
+[[thunderstore]]
+at = "game:BepInEx/plugins/{folder}"
+
+[[thunderstore]]
+folder = "plugins"
+at = "game:BepInEx/plugins/{folder}"
+
+[[thunderstore]]
+folder = "core"
+at = "game:BepInEx/core/{folder}"
+
+[[thunderstore]]
+folder = "patchers"
+at = "game:BepInEx/patchers/{folder}"
+
+[[thunderstore]]
+folder = "monomod"
+files = ["*.mm.dll"]
+at = "game:BepInEx/monomod/{folder}"
+
+[[thunderstore]]
+folder = "config"
+at = "game:BepInEx/config"
+
+# Ultra Mod Manager, a plugin of BepInEx, loads mods of its own from there.
+# https://github.com/Temperz87/ultra-mod-manager
+[[thunderstore]]
+folder = "UMM Mods"
+at = "game:BepInEx/UMM Mods/{folder}"
+
+# Each plugin has a folder of its own, so two mods rarely ship one path; when
+# they do, the manager's order picks the winner.
+[[plane]]
+id = "plugins"
+substance = "content"
+root = "game:BepInEx/plugins"
+collision = "override"
+install = ["bepinex"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Preloader patchers, which BepInEx runs before the game's code loads.
+[[plane]]
+id = "patchers"
+substance = "content"
+root = "game:BepInEx/patchers"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Libraries plugins share, each in a folder beside the loader's own.
+[[plane]]
+id = "core"
+substance = "content"
+root = "game:BepInEx/core"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Patches of the game's code that the MonoMod loader applies.
+[[plane]]
+id = "monomod"
+substance = "content"
+root = "game:BepInEx/monomod"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "config"
+substance = "data"
+root = "game:BepInEx/config"
+collision = "copy_once"
+
+# Ultra Mod Manager's own mods.
+[[plane]]
+id = "umm-mods"
+substance = "content"
+root = "game:BepInEx/UMM Mods"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# What the Cyber Grind plays with. The player's own files lie there too.
+[[plane]]
+id = "cybergrind"
+substance = "content"
+root = "game:Cybergrind"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# BepInEx goes into the game root whole, from its own releases: its Windows
+# entry point serves Proton too. Mods ask for it by the name of the pack their
+# author used, on Thunderstore or on Nexus Mods; the packs hold the same loader. The
+# game destroys the objects it does not know, BepInEx's too unless it hides: the mod
+# most others need hides it as well.
+# https://www.nexusmods.com/ultrakill/mods/200
+# https://www.nexusmods.com/ultrakill/mods/216
+# https://thunderstore.io/c/ultrakill/p/EternalsTeam/PluginConfigurator/changelog/
+[[hook]]
+id = "bepinex"
+name = "BepInEx"
+kind = "preloader"
+files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
+writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "BepInEx/plugins/MMHOOK/**", "preloader_*.log"]
+fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_win_x64_5.*.zip" }
+provides = [
+  "nexus/200",
+  "thunderstore/BepInEx-BepInExPack",
+  "thunderstore/bbepis-BepInExPack",
+]
+settings = [
+  { file = "BepInEx/config/BepInEx.cfg", op = "ini", expr = "[Chainloader] HideManagerGameObject = true" },
+]
+
+# ULTRASKINS looks for skins beside itself only in the folders of the managers it
+# knows by name, and else in one of its own among the player's files.
+# https://github.com/bobthecorn2000/ULTRASKINS-GC/blob/main/UltraSkins/src/Core/ProfileService.cs
+# https://github.com/bobthecorn2000/ULTRASKINS-GC/wiki/Adding-a-skin
+[[hook]]
+id = "ultraskins-folder"
+name = "the skins folder of ULTRASKINS"
+kind = "folder"
+class = "verified"
+requires = "BepInEx/plugins/ULTRASKINS/GlobalSkins"
+needed_by = ["BepInEx/plugins/**/*.GCMD"]
+why = "ULTRASKINS only reads skins from its own folder. Copy the skin to %APPDATA%/bobthecorn2000/ULTRAKILL/ultraskinsGC-V2/GlobalSkins"
+page = "https://github.com/bobthecorn2000/ULTRASKINS-GC/wiki/Adding-a-skin"
+
+# BepInEx's log says which plugins loaded.
+[[log]]
+format = "bepinex"
+file = "BepInEx/LogOutput.log"
+
+[verify]
+mode = "runtime_log"
+
+[undo]
+model = "reversible"

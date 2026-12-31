@@ -1,0 +1,40 @@
+schema = 1
+game = "peak"
+
+[tree]
+dirs = ["PEAK_Data/Managed"]
+files = ["PEAK.exe", "PEAK_Data/Managed/Assembly-CSharp.dll"]
+
+# The loader's artifact: the files its globs select from its release.
+[[hook]]
+id = "bepinex"
+present = false
+artifact = [
+  "winhttp.dll",
+  "doorstop_config.ini",
+  "BepInEx/core/BepInEx.Preloader.dll",
+  "BepInEx/core/BepInEx.dll",
+  "BepInEx/core/0Harmony.dll",
+]
+
+# A bare plugin folder.
+[[mod]]
+id = "night_lights"
+name = "Night Lights"
+files = ["NightLights/NightLights.dll"]
+
+# Packed from the game root, with a config and a preloader patcher.
+[[mod]]
+id = "far_sight"
+name = "Far Sight"
+files = [
+  "BepInEx/plugins/FarSight/FarSight.dll",
+  "BepInEx/config/com.example.farsight.cfg",
+  "BepInEx/patchers/FarSightPatcher.dll",
+]
+
+# Another build of the same plugin: it ships the same file.
+[[mod]]
+id = "night_lights_fork"
+name = "Night Lights (fork)"
+files = ["NightLights/NightLights.dll"]

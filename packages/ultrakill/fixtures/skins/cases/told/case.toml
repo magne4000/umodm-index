@@ -1,0 +1,51 @@
+schema = 1
+
+# ULTRASKINS does not look for skins there: the player is told where it does.
+
+[profile]
+name = "told"
+mods = ["red_arm"]
+
+[expect]
+status = "ready"
+verification = "runtime_log"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "bepinex"
+files = [
+  "game:winhttp.dll",
+  "game:doorstop_config.ini",
+  "game:BepInEx/core/BepInEx.Preloader.dll",
+  "game:BepInEx/core/BepInEx.dll",
+  "game:BepInEx/core/0Harmony.dll",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "red_arm:metadata.GCMD"
+target = "game:BepInEx/plugins/Some-Red_Arm/metadata.GCMD"
+
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "bepinex"
+target = "game:BepInEx/config/BepInEx.cfg"
+op = "ini"
+expr = "[Chainloader] HideManagerGameObject = true"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "plugins"
+carrier = "profile"
+write = false
+entries = ["red_arm"]
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "warning"
+hook = "ultraskins-folder"

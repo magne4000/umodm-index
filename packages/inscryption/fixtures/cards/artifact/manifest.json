@@ -1,0 +1,7 @@
+{
+  "name": "Made_Up_Cards",
+  "version_number": "1.0.0",
+  "website_url": "",
+  "description": "Made up",
+  "dependencies": ["MADH95Mods-JSONCardLoader-2.7.2"]
+}

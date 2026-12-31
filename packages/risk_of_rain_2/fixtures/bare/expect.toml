@@ -1,0 +1,18 @@
+schema = 1
+
+# A plugin and its assets in a folder without plugins/ above it: the folder
+# goes to BepInEx/plugins whole. The readme beside it is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp/MadeUp.dll", to = "game:BepInEx/plugins/MadeUp/MadeUp.dll" },
+  { file = "MadeUp/MadeUp.sound", to = "game:BepInEx/plugins/MadeUp/MadeUp.sound" },
+]
+depends = [
+  "thunderstore/RiskofThunder-RoR2BepInExPack",
+  "thunderstore/RiskofThunder-FixPluginTypesSerialization",
+  "thunderstore/pseudopulse-SeekersPatcher",
+  "thunderstore/score-MiscFixes",
+]
+notes = ["not installed: README.md"]
