@@ -1,0 +1,20 @@
+schema = 1
+
+# Two mods that each ask to load after the other stop the game.
+[profile]
+name = "main"
+mods = ["one", "two"]
+
+[expect]
+status = "refused"
+reason = "one and two each wait for the other"
+
+[[expect.finding]]
+status = "incompatible"
+severity = "error"
+mod = "one"
+
+[[expect.finding]]
+status = "missing_dependency"
+severity = "warning"
+mod = "workshop-2"

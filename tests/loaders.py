@@ -40,6 +40,8 @@ def left(app: App, base: Path, loader: dict) -> tuple[set[str], set[str]]:
     app.do("installation", "add", "main", "-g", game, *app.roots(game, folder), "--build", build)
     for hook, files in loader["hooks"].items():
         artifact = lay(base / hook, files)
+        for file, text in loader.get("holds", {}).items():
+            (artifact / file).write_text(text, encoding="utf-8")
         app.do("library", "add", "-g", game, "--hook", hook, str(artifact))
     contract = base / "mod.toml"
     contract.write_text(
@@ -49,6 +51,8 @@ def left(app: App, base: Path, loader: dict) -> tuple[set[str], set[str]]:
     mod = lay(base / "mod", ["a"])
     app.do("library", "add", "-g", game, "--contract", str(contract), str(mod))
     app.do("profile", "create", "-g", game, "p")
+    if engine := loader.get("engine"):
+        app.do("profile", "play-with", "-g", game, "p", engine)
     app.do("mod", "enable", "-g", game, "-p", "p", "m")
     app.do("installation", "use", "main", "p")
 

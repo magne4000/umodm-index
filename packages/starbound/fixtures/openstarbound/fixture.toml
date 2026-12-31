@@ -1,0 +1,55 @@
+schema = 1
+game = "starbound"
+
+# The game, where OpenStarbound was unpacked once and Steam repaired it since; and
+# made-up mods as the `mod` format reads them.
+[tree]
+files = ["win64/starbound.exe", "win64/sbinit.config", "assets/packed.pak", "assets/opensb.pak", "mods/mods_go_here"]
+
+[[hook]]
+id = "openstarbound-windows"
+present = false
+artifact = [
+  "openstarbound/assets/opensb.pak",
+  "openstarbound/mods/mods_go_here",
+  "openstarbound/win/sbinit.config",
+  "openstarbound/win/starbound.exe",
+  "openstarbound/win/steam_api64.dll",
+  "openstarbound/win/steam_appid.txt",
+]
+
+# With parts of its own for OpenStarbound.
+[[mod]]
+id = "lamps"
+name = "Lamps"
+contract = "starbound/mod"
+files = [{ file = "contents.pak", to = "lamps.pak" }]
+provides = ["lamps"]
+better_with = ["opensb_base"]
+conflicts = ["lamps"]
+metadata = { "contents.pak" = { Name = "lamps", Priority = 0 } }
+
+# Its file comes first, and its name last.
+[[mod]]
+id = "zoom"
+name = "Zoom"
+contract = "starbound/mod"
+files = [{ file = "a.pak", to = "a_zoom.pak" }]
+provides = ["zoom"]
+conflicts = ["zoom"]
+metadata = { "a.pak" = { Name = "zoom", Priority = 0 } }
+
+[[mod]]
+id = "hotbar"
+name = "Hotbar"
+contract = "starbound/mod"
+files = [{ file = "contents.pak", to = "hotbar.pak" }]
+provides = ["hotbar"]
+depends = ["opensb_base"]
+conflicts = ["hotbar"]
+titles = { opensb_base = "OpenStarbound" }
+metadata = { "contents.pak" = { Name = "hotbar", Priority = 5 } }
+
+# As the release has it.
+[bytes]
+"openstarbound-windows:openstarbound/win/sbinit.config" = "sbinit.config"

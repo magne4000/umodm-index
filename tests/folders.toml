@@ -354,3 +354,19 @@ game = "valheim"
 what = "server for Linux"
 server = true
 files = ["valheim_server.x86_64", "start_server.sh"]
+
+[[copy]]
+game = "starbound"
+what = "Steam and GOG, for Windows"
+files = ["win64/starbound.exe", "win32/starbound.exe", "win64/starbound_server.exe", "assets/packed.pak"]
+
+[[copy]]
+game = "starbound"
+what = "Steam and GOG, for Linux"
+files = ["linux/starbound", "linux/starbound_server", "assets/packed.pak"]
+
+[[copy]]
+game = "starbound"
+what = "Steam, for macOS"
+on = "darwin"
+files = ["osx/Starbound.app/Contents/MacOS/starbound", "assets/packed.pak"]

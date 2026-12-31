@@ -1,0 +1,85 @@
+schema = 1
+game = "starbound"
+
+# The game, and made-up mods as the `mod` format reads them.
+[tree]
+files = ["win64/starbound.exe", "win64/sbinit.config", "assets/packed.pak", "mods/mods_go_here"]
+
+[[mod]]
+id = "overhaul"
+name = "overhaul"
+contract = "starbound/mod"
+files = [{ file = "contents.pak", to = "overhaul.pak" }]
+provides = ["overhaul"]
+conflicts = ["overhaul"]
+metadata = { "contents.pak" = { Name = "overhaul", Priority = 0 } }
+
+# Loads after the overhaul when it is there, whatever its priority.
+[[mod]]
+id = "patch"
+name = "a_patch"
+contract = "starbound/mod"
+files = [{ file = "patch.pak", to = "a_patch.pak" }]
+provides = ["a_patch"]
+conflicts = ["a_patch"]
+load_after = ["overhaul", "gone"]
+metadata = { "patch.pak" = { Name = "a_patch", Priority = -5 } }
+
+[[mod]]
+id = "last"
+name = "last"
+contract = "starbound/mod"
+files = [{ file = "last.pak", to = "last.pak" }]
+provides = ["last"]
+conflicts = ["last"]
+metadata = { "last.pak" = { Name = "last", Priority = 20 } }
+
+[[mod]]
+id = "addon"
+name = "addon"
+contract = "starbound/mod"
+files = [{ file = "addon.pak", to = "addon.pak" }]
+provides = ["addon"]
+conflicts = ["addon"]
+depends = ["library"]
+metadata = { "addon.pak" = { Name = "addon", Priority = 0 } }
+
+[[mod]]
+id = "one"
+name = "one"
+contract = "starbound/mod"
+files = [{ file = "one.pak", to = "one.pak" }]
+provides = ["one"]
+conflicts = ["one"]
+load_after = ["two"]
+metadata = { "one.pak" = { Name = "one", Priority = 0 } }
+
+[[mod]]
+id = "two"
+name = "two"
+contract = "starbound/mod"
+files = [{ file = "two.pak", to = "two.pak" }]
+provides = ["two"]
+conflicts = ["two"]
+load_after = ["one"]
+metadata = { "two.pak" = { Name = "two", Priority = 0 } }
+
+# Through the Steam Workshop.
+[[workshop]]
+id = "workshop-1"
+name = "Library"
+contract = "starbound/mod"
+files = [{ file = "contents.pak", to = "library.pak" }]
+provides = ["library"]
+conflicts = ["library"]
+metadata = { "contents.pak" = { Name = "library", Priority = -100 } }
+
+[[workshop]]
+id = "workshop-2"
+name = "Broken"
+contract = "starbound/mod"
+files = [{ file = "contents.pak", to = "broken.pak" }]
+provides = ["broken"]
+conflicts = ["broken"]
+depends = ["nowhere"]
+metadata = { "contents.pak" = { Name = "broken", Priority = 0 } }

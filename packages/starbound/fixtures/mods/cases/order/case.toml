@@ -1,0 +1,45 @@
+schema = 1
+
+# The lowest priority loads first, then by the names of the files, those of the
+# Workshop last; and a mod after those it names. The game loads every mod of the
+# Workshop, so each is in the order, and none is placed. One of them needs what
+# nobody has, which stops the game: the plan says so and goes on.
+[profile]
+name = "main"
+mods = ["last", "patch", "overhaul"]
+
+[expect]
+status = "ready"
+verification = "constraint"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "overhaul:contents.pak"
+target = "game:mods/overhaul.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "patch:patch.pak"
+target = "game:mods/a_patch.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "last:last.pak"
+target = "game:mods/last.pak"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "mods"
+carrier = "metadata:mods/**#Priority"
+write = false
+entries = ["workshop-1", "overhaul", "patch", "workshop-2", "last"]
+
+[[expect.finding]]
+status = "missing_dependency"
+severity = "warning"
+mod = "workshop-2"

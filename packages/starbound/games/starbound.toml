@@ -1,0 +1,231 @@
+schema = 1
+
+# A mod is a pack, `mods/<name>.pak`, or a folder there. What it is, what it
+# needs and what it loads after is in its `_metadata`, which the `mod` format
+# reads. The rules below were seen in the game itself, 1.4.4 for Linux, with
+# made-up mods: a mod whose need is not there, or two that wait for each other,
+# stop it as it starts.
+
+[game]
+id = "starbound"
+title = "Starbound"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/211820/library_600x900_2x.jpg"
+family = "archive_stack"
+exe = "win64/starbound.exe"
+# What Steam starts on each system: https://api.steamcmd.net/v1/info/211820
+exe_also = ["win32/starbound.exe"]
+exe_server = ["win64/starbound_server.exe", "win32/starbound_server.exe"]
+# The characters, the universe and the game's own settings.
+saves = "game:storage"
+
+# https://store.steampowered.com/app/211820/ and
+# https://www.gogdb.org/product/1452598881
+[stores]
+steam = "211820"
+gog = "1452598881"
+
+# "Starbound Dedicated Server", a tool of Steam's:
+# https://api.steamcmd.net/v1/info/533830
+[store.steam]
+also = ["533830"]
+
+# https://www.nexusmods.com/starbound and
+# https://steamcommunity.com/app/211820/workshop/
+[sources]
+nexus = "starbound"
+steam_workshop = "211820"
+
+# All of the game is in its folder, its saves too.
+[roots]
+game = "%GAME%"
+
+[native.linux]
+exe = ["linux/starbound"]
+exe_server = ["linux/starbound_server"]
+
+[native.macos]
+exe = ["osx/Starbound.app/Contents/MacOS/starbound"]
+exe_server = ["osx/starbound_server"]
+
+# OpenStarbound is another program that plays Starbound, with the game's own files:
+# faster, and with more for mods to use. The game's own does not read its files, so
+# umodm gives it a folder of its own, `openstarbound/`, laid out as the game's is:
+# its program, its `mods/`, its settings and its saves, which are in `storage/`
+# there. The game's folder stays as Steam or GOG made it.
+# https://github.com/OpenStarbound/OpenStarbound
+[[game_engine]]
+id = "openstarbound"
+name = "OpenStarbound"
+page = "https://github.com/OpenStarbound/OpenStarbound"
+provides = ["opensb_base"]
+saves = "game:openstarbound/storage"
+
+# The game reads `mods/` as it starts, then once more with every mod of the
+# player's Workshop. It goes by each mod's priority, then by the names of the
+# files, and puts a mod after those it names. Patches of one file all apply, in
+# that order; of two mods that bring one file, the later's is used.
+[[plane]]
+id = "mods"
+substance = "archive"
+root = "game:mods"
+collision = "error"
+install = ["starbound/mod"]
+order = "constraints"
+carrier = "metadata:mods/**#Priority"
+write = false
+semantics = "by_priority"
+workshop = { files = ["*.pak"], all = true, late = true }
+game_engine = "game"
+
+# OpenStarbound reads the Workshop's mods with the others, and goes by the names
+# the mods give themselves where the priorities are equal:
+# https://github.com/OpenStarbound/OpenStarbound/blob/v0.1.16/source/game/StarRoot.cpp
+[[plane]]
+id = "openstarbound-mods"
+substance = "archive"
+root = "game:openstarbound/mods"
+collision = "error"
+install = ["starbound/mod"]
+order = "constraints"
+carrier = "metadata:openstarbound/mods/**#Priority"
+write = false
+semantics = "by_priority"
+semantics_params = { tie = "Name" }
+workshop = { files = ["*.pak"], all = true }
+game_engine = "openstarbound"
+
+[[install]]
+id = "starbound/mod"
+place = [{ glob = "**", at = "plane" }]
+
+# OpenStarbound unpacked over the game, as its page says to, leaves this pack there
+# once Steam repaired the game or the player went back. The game's own program loads
+# it and stops. A copy whose Linux program is OpenStarbound's needs it: its icon is
+# beside it.
+[[hook]]
+id = "openstarbound-leftovers"
+name = "Starbound"
+kind = "setting"
+class = "managed"
+game_engine = "game"
+instead = ["linux/.icon/openstarbound.png"]
+settings = [{ file = "assets/opensb.pak", op = "absent", expr = "" }]
+
+# One release has an archive per system. Its `sbinit.config` says where the files
+# are, and names its own folder alone. Here it reads the game's packs where they
+# are, and never another OpenStarbound's `assets/opensb.pak` beside them; and the
+# mods the player put in the game's own `mods/` by hand. What makes and unpacks
+# packs, for authors, is left out.
+[[hook]]
+id = "openstarbound-windows"
+name = "OpenStarbound"
+kind = "engine"
+class = "managed"
+system = "windows"
+game_engine = "openstarbound"
+page = "https://github.com/OpenStarbound/OpenStarbound/releases"
+files = [
+  "openstarbound/assets/opensb.pak",
+  "openstarbound/win/starbound.exe",
+  "openstarbound/win/*.dll",
+  "openstarbound/win/sbinit.config",
+  "openstarbound/win/steam_appid.txt",
+]
+writes = ["openstarbound/logs/**", "openstarbound/win/imgui.ini"]
+launch = { exe = "openstarbound/win/starbound.exe" }
+
+[hook.fetch]
+source = "github"
+project = "OpenStarbound/OpenStarbound"
+file = "OpenStarbound-Windows-Client.zip"
+folder = "client_distribution"
+at = "openstarbound"
+
+[[hook.settings]]
+file = "openstarbound/win/sbinit.config"
+op = "json_patch"
+expr = '{"op":"add","path":"/assetSources","value":["../../assets/packed.pak","../../assets/user"]}'
+
+[[hook.settings]]
+file = "openstarbound/win/sbinit.config"
+op = "json_patch"
+expr = '{"op":"add","path":"/assetDirectories","value":["../assets/","../../mods/","../mods/"]}'
+
+[[hook]]
+id = "openstarbound-linux"
+name = "OpenStarbound"
+kind = "engine"
+class = "managed"
+system = "linux"
+game_engine = "openstarbound"
+page = "https://github.com/OpenStarbound/OpenStarbound/releases"
+files = [
+  "openstarbound/assets/opensb.pak",
+  "openstarbound/linux/starbound",
+  "openstarbound/linux/*.so",
+  "openstarbound/linux/.icon/*",
+  "openstarbound/linux/sbinit.config",
+  "openstarbound/linux/steam_appid.txt",
+]
+writes = ["openstarbound/logs/**", "openstarbound/linux/imgui.ini"]
+launch = { exe = "openstarbound/linux/starbound" }
+
+[hook.fetch]
+source = "github"
+project = "OpenStarbound/OpenStarbound"
+file = "OpenStarbound-Linux-Clang-Client.tar.lz"
+folder = "client_distribution"
+at = "openstarbound"
+
+[[hook.settings]]
+file = "openstarbound/linux/sbinit.config"
+op = "json_patch"
+expr = '{"op":"add","path":"/assetSources","value":["../../assets/packed.pak","../../assets/user"]}'
+
+[[hook.settings]]
+file = "openstarbound/linux/sbinit.config"
+op = "json_patch"
+expr = '{"op":"add","path":"/assetDirectories","value":["../assets/","../../mods/","../mods/"]}'
+
+# For Macs with Apple silicon: the last release for Intel ones is 0.1.15.1.
+[[hook]]
+id = "openstarbound-macos"
+name = "OpenStarbound"
+kind = "engine"
+class = "managed"
+system = "macos"
+game_engine = "openstarbound"
+page = "https://github.com/OpenStarbound/OpenStarbound/releases"
+files = [
+  "openstarbound/assets/opensb.pak",
+  "openstarbound/osx/Starbound.app/Contents/**",
+  "openstarbound/osx/sbinit.config",
+  "openstarbound/osx/steam_appid.txt",
+]
+writes = ["openstarbound/logs/**", "openstarbound/osx/imgui.ini"]
+launch = { exe = "openstarbound/osx/Starbound.app/Contents/MacOS/starbound" }
+
+[hook.fetch]
+source = "github"
+project = "OpenStarbound/OpenStarbound"
+file = "OpenStarbound-macOS-Silicon-Client.tar.lz"
+folder = "client_distribution"
+at = "openstarbound"
+
+[[hook.settings]]
+file = "openstarbound/osx/sbinit.config"
+op = "json_patch"
+expr = '{"op":"add","path":"/assetSources","value":["../../assets/packed.pak","../../assets/user"]}'
+
+[[hook.settings]]
+file = "openstarbound/osx/sbinit.config"
+op = "json_patch"
+expr = '{"op":"add","path":"/assetDirectories","value":["../assets/","../../mods/","../mods/"]}'
+
+# The order must satisfy what the mods declare; whether their patches get
+# along, only the game says.
+[verify]
+mode = "constraint"
+
+[undo]
+model = "reversible"

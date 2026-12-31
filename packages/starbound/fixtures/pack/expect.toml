@@ -1,0 +1,19 @@
+schema = 1
+
+# A pack as Steam's uploader names every one: it lands under the name other mods
+# know it by. It needs a mod whose name has a space, and loads after another when
+# that one is there.
+[[mod]]
+id = "made-up-lamps"
+name = "Made Up Lamps"
+contract = "starbound/mod"
+files = [{ file = "Lamps/contents.pak", to = "made_up_lamps.pak" }]
+provides = ["made_up_lamps@1.2.0"]
+depends = ["Light%20Kit"]
+conflicts = ["made_up_lamps"]
+load_after = ["FrackinUniverse"]
+titles = { "Light%20Kit" = "Light Kit" }
+
+[mod.metadata."Lamps/contents.pak"]
+Name = "made_up_lamps"
+Priority = "0.5"

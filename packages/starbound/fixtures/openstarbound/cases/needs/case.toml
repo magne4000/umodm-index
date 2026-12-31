@@ -1,0 +1,16 @@
+schema = 1
+
+# A mod that needs OpenStarbound stops the game's own program.
+[profile]
+name = "main"
+mods = ["hotbar"]
+
+[expect]
+status = "refused"
+reason = "needs OpenStarbound"
+
+[[expect.finding]]
+status = "other_engine"
+severity = "error"
+mod = "hotbar"
+game_engine = "openstarbound"

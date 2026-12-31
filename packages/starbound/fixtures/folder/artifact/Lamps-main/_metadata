@@ -1,0 +1,7 @@
+{
+  // The game takes comments here.
+  "name" : "made_up_lamps",
+  "friendlyName" : "Made Up Lamps",
+  "version" : "Beta 2",
+  "requires" : ["base"]
+}

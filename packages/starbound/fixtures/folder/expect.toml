@@ -1,0 +1,18 @@
+schema = 1
+
+# A mod as GitHub zips one: a folder, which the game loads as it does a pack.
+[[mod]]
+id = "made-up-lamps"
+name = "Made Up Lamps"
+contract = "starbound/mod"
+files = [
+  { file = "Lamps-main/README.md", to = "made_up_lamps/README.md" },
+  { file = "Lamps-main/_metadata", to = "made_up_lamps/_metadata" },
+  { file = "Lamps-main/objects/lamp/lamp.object", to = "made_up_lamps/objects/lamp/lamp.object" },
+]
+provides = ["made_up_lamps"]
+conflicts = ["made_up_lamps"]
+
+[mod.metadata."Lamps-main/_metadata"]
+Name = "made_up_lamps"
+Priority = 0

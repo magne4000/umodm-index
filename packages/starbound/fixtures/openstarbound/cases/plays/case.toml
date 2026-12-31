@@ -1,0 +1,77 @@
+schema = 1
+
+# OpenStarbound, its settings and the mods are in its own folder, and nothing of the
+# game's own is touched, the pack left in its assets neither. Of two mods of one
+# priority, the first is the one whose name is.
+[profile]
+name = "main"
+game_engine = "openstarbound"
+mods = ["hotbar", "zoom", "lamps"]
+
+[expect]
+status = "ready"
+verification = "constraint"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "openstarbound-windows"
+files = [
+  "game:openstarbound/assets/opensb.pak",
+  "game:openstarbound/win/starbound.exe",
+  "game:openstarbound/win/steam_api64.dll",
+  "game:openstarbound/win/sbinit.config",
+  "game:openstarbound/win/steam_appid.txt",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "lamps:contents.pak"
+target = "game:openstarbound/mods/lamps.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "zoom:a.pak"
+target = "game:openstarbound/mods/a_zoom.pak"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "hotbar:contents.pak"
+target = "game:openstarbound/mods/hotbar.pak"
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "openstarbound-windows"
+target = "game:openstarbound/win/sbinit.config"
+op = "json_patch"
+expr = '{"op":"add","path":"/assetSources","value":["../../assets/packed.pak","../../assets/user"]}'
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "openstarbound-windows"
+target = "game:openstarbound/win/sbinit.config"
+op = "json_patch"
+expr = '{"op":"add","path":"/assetDirectories","value":["../assets/","../../mods/","../mods/"]}'
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "openstarbound-mods"
+carrier = "metadata:openstarbound/mods/**#Priority"
+write = false
+entries = ["lamps", "zoom", "hotbar"]
+
+[[expect.effect]]
+seq = 7
+kind = "set_launch"
+exe = "game:openstarbound/win/starbound.exe"
+
+[[expect.file]]
+path = "game:openstarbound/win/sbinit.config"
+text = "{\r\n  \"assetDirectories\" : [\"../assets/\",\"../../mods/\",\"../mods/\"],\r\n\r\n  \"storageDirectory\" : \"../storage/\",\r\n  \"logDirectory\" : \"../logs/\",\r\n  \"assetSources\" : [\"../../assets/packed.pak\",\"../../assets/user\"]\r\n}"

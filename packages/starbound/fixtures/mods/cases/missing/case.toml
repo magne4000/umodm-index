@@ -1,0 +1,22 @@
+schema = 1
+
+# The game reads its own folder before the Workshop's: a mod there that needs one
+# of the Workshop stops it. umodm copies that one beside it, which a plan alone
+# cannot do.
+[profile]
+name = "main"
+mods = ["addon"]
+
+[expect]
+status = "refused"
+reason = "addon needs Library, which the game reads after it"
+
+[[expect.finding]]
+status = "missing_dependency"
+severity = "error"
+mod = "addon"
+
+[[expect.finding]]
+status = "missing_dependency"
+severity = "warning"
+mod = "workshop-2"

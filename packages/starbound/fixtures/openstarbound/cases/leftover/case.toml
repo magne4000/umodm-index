@@ -1,0 +1,39 @@
+schema = 1
+
+# The game's own program stops on that pack, so the plan takes it out of the way.
+[profile]
+name = "main"
+mods = ["lamps"]
+
+[expect]
+status = "ready"
+verification = "constraint"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "lamps:contents.pak"
+target = "game:mods/lamps.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "set_setting"
+hook = "openstarbound-leftovers"
+target = "game:assets/opensb.pak"
+op = "absent"
+expr = ''
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "mods"
+carrier = "metadata:mods/**#Priority"
+write = false
+entries = ["lamps"]
+
+[[expect.finding]]
+status = "other_engine"
+severity = "info"
+mod = "lamps"
+game_engine = "openstarbound"

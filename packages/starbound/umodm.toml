@@ -1,0 +1,13 @@
+id = "starbound"
+version = "0.1.0"
+api = "1.44"
+games = ["starbound"]
+
+# A Starbound mod: its packs and its folders, each with what its `_metadata` says
+# of itself: its name, its priority, what it needs and what it loads after. A
+# pack is read by range, its header and the start of its index, so one of any
+# size reads.
+[[provides]]
+kind = "format"
+name = "mod"
+reads = ["_metadata", ".metadata", "**/_metadata", "**/.metadata"]

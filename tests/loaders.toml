@@ -8,7 +8,8 @@
 # `build` is the game's version, where the loader is for one, and `settings` the
 # files of the game's settings folder umodm changes.
 # `on` is the only system the loader is for, any when absent. `programs` are those
-# of `has` that umodm reads as the programs they are.
+# of `has` that umodm reads as the programs they are. `engine` is the engine of the
+# game the profile plays with, and `holds` what files of the loader hold.
 
 [[loader]]
 game = "lethal_company"
@@ -525,3 +526,35 @@ wrote = ["Game/ME3/Binaries/Win64/Logs/bink2w64_proxy.log", "Game/ME3/Binaries/W
 le3_bink_proxy = ["Game/ME3/Binaries/Win64/bink2w64.dll", "Game/ME3/Binaries/Win64/bink2w64_original.dll"]
 le3_autotoc = ["Game/ME3/Binaries/Win64/ASI/AutoTOC_LE-v2.asi"]
 le3_texture_override = ["Game/ME3/Binaries/Win64/ASI/LE3TextureOverride-v3.0.asi"]
+
+[[loader]]
+game = "starbound"
+has = ["win64/starbound.exe", "assets/packed.pak", "mods/mods_go_here"]
+hooks = { openstarbound-windows = ["openstarbound/assets/opensb.pak", "openstarbound/win/starbound.exe", "openstarbound/win/steam_api64.dll", "openstarbound/win/sbinit.config", "openstarbound/win/steam_appid.txt"] }
+engine = "openstarbound"
+mod = "game:openstarbound/mods/lamps.pak"
+wrote = ["openstarbound/logs/starbound.log", "openstarbound/logs/starbound.log.1", "openstarbound/win/imgui.ini"]
+holds = { "openstarbound/win/sbinit.config" = "{}" }
+keeps = ["openstarbound/storage/player/a.player", "openstarbound/storage/starbound.config"]
+
+[[loader]]
+game = "starbound"
+on = "linux"
+has = ["linux/starbound", "assets/packed.pak", "mods/mods_go_here"]
+hooks = { openstarbound-linux = ["openstarbound/assets/opensb.pak", "openstarbound/linux/starbound", "openstarbound/linux/libsteam_api.so", "openstarbound/linux/sbinit.config", "openstarbound/linux/steam_appid.txt"] }
+engine = "openstarbound"
+mod = "game:openstarbound/mods/lamps.pak"
+wrote = ["openstarbound/logs/starbound.log", "openstarbound/logs/starbound.log.1", "openstarbound/linux/imgui.ini"]
+holds = { "openstarbound/linux/sbinit.config" = "{}" }
+keeps = ["openstarbound/storage/player/a.player", "openstarbound/storage/starbound.config"]
+
+[[loader]]
+game = "starbound"
+on = "darwin"
+has = ["osx/Starbound.app/Contents/MacOS/starbound", "assets/packed.pak", "mods/mods_go_here"]
+hooks = { openstarbound-macos = ["openstarbound/assets/opensb.pak", "openstarbound/osx/Starbound.app/Contents/MacOS/starbound", "openstarbound/osx/sbinit.config", "openstarbound/osx/steam_appid.txt"] }
+engine = "openstarbound"
+mod = "game:openstarbound/mods/lamps.pak"
+wrote = ["openstarbound/logs/starbound.log", "openstarbound/logs/starbound.log.1", "openstarbound/osx/imgui.ini"]
+holds = { "openstarbound/osx/sbinit.config" = "{}" }
+keeps = ["openstarbound/storage/player/a.player", "openstarbound/storage/starbound.config"]
