@@ -1,0 +1,67 @@
+schema = 1
+
+# Paks, their order and loose files go where the build for macOS reads them, in the application.
+# Neither loader for Windows is installed: the plan says that the scripts and the
+# plugin do nothing without theirs, and why.
+
+[profile]
+name = "native"
+mods = ["torches", "camera", "spells"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "spells:Spells.pak"
+target = "userdata:Mods/Spells.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "torches:Data/Generated/Public/Shared/Assets/Torch.dds"
+target = "game:Contents/Data/Generated/Public/Shared/Assets/Torch.dds"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "camera:NativeCamera.dll"
+target = "game:bin/NativeMods/NativeCamera.dll"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "mods"
+carrier = "userdata:PlayerProfiles/Public/modsettings.lsx"
+write = true
+entries = ["spells"]
+metadata = [
+  { "Spells.pak" = { UUID = "f1c7a2e0-0000-4000-8000-0000000005c2", Folder = "Spells", Name = "Spells", Version64 = "36028797018963968" } },
+]
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "data"
+carrier = "profile"
+write = false
+entries = ["torches"]
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "warning"
+hook = "bg3se-macos"
+note = "it is for the game's build for Windows alone, and this copy is the build for macOS, whose scripts run with BG3SE-macOS, which umodm does not install, since it changes the game's own program: install it yourself: see https://github.com/tdimino/bg3se-macos/releases"
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "warning"
+hook = "native_mod_loader-macos"
+note = "it loads mods made for Windows, and this copy is the game's build for macOS, which runs none"
+
+[[expect.file]]
+path = "game:Contents/Data/Generated/Public/Shared/Assets/Torch.dds"
+text = "torches:Data/Generated/Public/Shared/Assets/Torch.dds\n"

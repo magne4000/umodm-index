@@ -1,0 +1,38 @@
+schema = 1
+game = "bg3"
+system = "macos"
+
+# The game's own build for macOS, which loads no library of Windows'.
+[tree]
+files = ["Contents/MacOS/Baldur's Gate 3", "Contents/Data/Gustav.pak"]
+
+# A texture replacer of loose files, shipped as the game's Data folder.
+[[mod]]
+id = "torches"
+name = "Torches"
+contract = "bg3/pak"
+files = ["Data/Generated/Public/Shared/Assets/Torch.dds"]
+
+# A Native Mod Loader plugin, a library of Windows'.
+[[mod]]
+id = "camera"
+name = "Camera"
+contract = "bg3/pak"
+files = ["NativeCamera.dll"]
+
+# A mod with scripts, as the `pak` format compiles it: it asks for the Script
+# Extender.
+[[mod]]
+id = "spells"
+name = "Spells"
+contract = "bg3/pak"
+files = ["Spells.pak"]
+provides = ["f1c7a2e0-0000-4000-8000-0000000005c2@1.0.0.0"]
+depends = ["bg3se"]
+conflicts = ["f1c7a2e0-0000-4000-8000-0000000005c2"]
+
+[mod.metadata."Spells.pak"]
+UUID = "f1c7a2e0-0000-4000-8000-0000000005c2"
+Folder = "Spells"
+Name = "Spells"
+Version64 = "36028797018963968"

@@ -49,6 +49,33 @@ provides = ["github/LaughingLeader/BG3ModManager"]
 game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Larian Studios/Baldur's Gate 3"
 
+# The game's own build for the Steam Deck, which Steam installs on other Linux
+# machines too unless the user picks Proton: Larian supports it on the Deck alone.
+# Its program is the one Steam starts, and its folder that of Larian's page. Paks,
+# their order and loose files are where they are on Windows, and no loader for
+# Windows runs in it.
+# https://api.steamcmd.net/v1/info/1086940
+# https://larian.com/support/faqs/steam-deck-native-version_121
+# https://www.gamingonlinux.com/2025/09/baldurs-gate-3-gets-a-native-linux-version-to-improve-it-on-steam-deck/
+[native.linux]
+exe = ["bin/bg3"]
+roots = { userdata = "%DATA%/Larian Studios/Baldur's Gate 3" }
+
+# The game's own build for macOS, an application in the folder of Steam's copy.
+# Its program, and the user's folder, which Larian has among the documents:
+# https://github.com/Nexus-Mods/NexusMods.App/blob/main/src/NexusMods.Games.Larian/BaldursGate3/BaldursGate3.cs
+# https://mod.io/g/baldursgate3/r/testing-mod-io-builds-on-mac
+[native.macos]
+exe = ["Contents/MacOS/Baldur's Gate 3"]
+roots = { game = "%GAME%/Baldur's Gate 3.app", userdata = "%HOME%/Documents/Larian Studios/Baldur's Gate 3" }
+
+# The game's data lies deeper in the application.
+# https://github.com/CyberDeco/MacPak/blob/main/MacLarian/README.md
+[[moved]]
+folder = "Data"
+at = "Contents/Data"
+when = "Contents/MacOS/Baldur's Gate 3"
+
 # Mod paks. Two paks of one name cannot both be in the folder. The game
 # loads the modules modsettings.lsx lists, in its order, after its base
 # module (GustavX since Patch 8, GustavDev before): the package's writer
@@ -157,10 +184,43 @@ id = "bg3se"
 name = "BG3 Script Extender"
 kind = "script_extender"
 class = "managed"
+system = "windows"
 files = ["bin/DWrite.dll"]
 needed_by = ["Data/Mods/*/ScriptExtender/Config.json"]
 fetch = { source = "github", project = "Norbyte/bg3se", file = "BG3SE-Updater-*.zip", at = "bin" }
 provides = ["bg3se", "nexus/2172"]
+
+# Norbyte's is for Windows alone. Others wrote one for each of the game's own
+# builds, which runs the same mods; umodm installs neither. The one for Linux goes
+# in the user's folder, by an installer that changes the launch options in Steam.
+# umodm looks for a loader in the game's folder alone, by the name of its library,
+# so it says this to a player who has it too.
+# https://github.com/lenonk/bg3le
+[[hook]]
+id = "bg3se-linux"
+name = "BG3 Script Extender"
+kind = "script_extender"
+class = "verified"
+system = "linux"
+requires = "bin/libbg3le.so"
+needed_by = ["Data/Mods/*/ScriptExtender/Config.json"]
+provides = ["bg3se", "nexus/2172", "nexus/25431"]
+why = "it is for the game's build for Windows alone, and this copy is the build for Linux, whose scripts run with bg3le, which umodm neither installs nor sees: install it yourself, or choose Proton for the game in Steam"
+page = "https://www.nexusmods.com/baldursgate3/mods/25431"
+
+# The one for macOS changes the game's own program, by its installer.
+# https://github.com/tdimino/bg3se-macos/blob/main/scripts/release/package.sh
+[[hook]]
+id = "bg3se-macos"
+name = "BG3 Script Extender"
+kind = "script_extender"
+class = "verified"
+system = "macos"
+requires = "Contents/MacOS/libbg3se.dylib"
+needed_by = ["Data/Mods/*/ScriptExtender/Config.json"]
+provides = ["bg3se", "nexus/2172"]
+why = "it is for the game's build for Windows alone, and this copy is the build for macOS, whose scripts run with BG3SE-macOS, which umodm does not install, since it changes the game's own program: install it yourself"
+page = "https://github.com/tdimino/bg3se-macos/releases"
 
 # The Native Mod Loader, which loads bin/NativeMods/: "Extract both
 # bink2w64.dll and bink2w64_original.dll from archive file into your game's
@@ -175,12 +235,37 @@ id = "native_mod_loader"
 name = "Native Mod Loader"
 kind = "native_mod_loader"
 class = "managed"
+system = "windows"
 files = ["bin/bink2w64.dll", "bin/bink2w64_original.dll"]
 needed_by = ["bin/NativeMods/**.dll"]
 fetch = { source = "nexus", project = "944" }
 provides = ["nexus/944"]
 # https://github.com/gottyduke/NativeModLoader/blob/main/src/PCH.h
 writes = ["bin/NativeMods/NativeModLoader.log"]
+
+# It is a library of Windows' that loads others, which the game's own builds for
+# Linux and macOS cannot: a mod that needs it does nothing there.
+[[hook]]
+id = "native_mod_loader-linux"
+name = "Native Mod Loader"
+kind = "native_mod_loader"
+class = "verified"
+system = "linux"
+requires = "bin/bink2w64_original.dll"
+needed_by = ["bin/NativeMods/**.dll"]
+provides = ["nexus/944"]
+why = "it loads mods made for Windows, and this copy is the game's build for Linux, which runs none: choose Proton for the game in Steam to play with them"
+
+[[hook]]
+id = "native_mod_loader-macos"
+name = "Native Mod Loader"
+kind = "native_mod_loader"
+class = "verified"
+system = "macos"
+requires = "bin/bink2w64_original.dll"
+needed_by = ["bin/NativeMods/**.dll"]
+provides = ["nexus/944"]
+why = "it loads mods made for Windows, and this copy is the game's build for macOS, which runs none"
 
 [verify]
 mode = "static"

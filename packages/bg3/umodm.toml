@@ -1,6 +1,6 @@
 id = "bg3"
-version = "0.9.0"
-api = "1.33"
+version = "0.10.0"
+api = "1.41"
 games = ["bg3"]
 
 # A Baldur's Gate 3 mod, from an archive or a folder: its paks and their
