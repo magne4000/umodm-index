@@ -47,7 +47,7 @@ provides = ["minecraft@{game}", "neoforge@{loader}", "java"]
 [[instance.loader.with]]
 mods = ["connector", "modrinth/u58R1TMW"]
 accepts = ["fabric"]
-provides = ["fabricloader", "mixinextras"]
+provides = ["connectormod", "fabricloader", "mixinextras"]
 
 # Forgified Fabric API is Fabric API there.
 # https://github.com/Sinytra/ForgifiedFabricAPI
@@ -76,7 +76,7 @@ provides = ["minecraft@{game}", "forge@{loader}", "java"]
 [[instance.loader.with]]
 mods = ["connector", "modrinth/u58R1TMW"]
 accepts = ["fabric"]
-provides = ["fabricloader", "mixinextras"]
+provides = ["connectormod", "fabricloader", "mixinextras"]
 
 # Forgified Fabric API is Fabric API there.
 # https://github.com/Sinytra/ForgifiedFabricAPI
