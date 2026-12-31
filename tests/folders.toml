@@ -462,6 +462,41 @@ server = true
 files = ["valheim_server.x86_64", "start_server.sh"]
 
 [[copy]]
+game = "re2"
+what = "Steam and Xbox"
+files = ["re2.exe", "re_chunk_000.pak", "steam_api64.dll"]
+
+[[copy]]
+game = "re3"
+what = "Steam and Xbox"
+files = ["re3.exe", "re_chunk_000.pak", "steam_api64.dll"]
+
+[[copy]]
+game = "re4"
+what = "Steam"
+files = ["re4.exe", "re_chunk_000.pak", "steam_api64.dll"]
+
+[[copy]]
+game = "re9"
+what = "Steam and Epic Games"
+files = ["re9.exe", "re_chunk_000.pak", "steam_api64.dll"]
+
+[[copy]]
+game = "dd2"
+what = "Steam"
+files = ["DD2.exe", "re_chunk_000.pak", "steam_api64.dll"]
+
+[[copy]]
+game = "sf6"
+what = "Steam"
+files = ["StreetFighter6.exe", "re_chunk_000.pak", "steam_api64.dll"]
+
+[[copy]]
+game = "dmc5"
+what = "Steam"
+files = ["DevilMayCry5.exe", "re_chunk_000.pak", "steam_api64.dll"]
+
+[[copy]]
 game = "starbound"
 what = "Steam and GOG, for Windows"
 files = ["win64/starbound.exe", "win32/starbound.exe", "win64/starbound_server.exe", "assets/packed.pak"]

@@ -30,7 +30,14 @@ def left(app: App, base: Path, loader: dict) -> tuple[set[str], set[str]]:
     """What the game's folder has after the undo that it had not before, and
     what it lacks."""
     game = loader["game"]
-    folder = lay(base / "game", loader["has"])
+    folder = lay(base / "steamapps/common/game", loader["has"])
+    if branch := loader.get("branch"):
+        app_id = game_file(game)["stores"]["steam"]
+        (base / f"steamapps/appmanifest_{app_id}.acf").write_text(
+            f'"AppState" {{ "appid" "{app_id}" "installdir" "game" "buildid" "1" '
+            f'"MountedConfig" {{ "BetaKey" "{branch}" }} }}',
+            encoding="utf-8",
+        )
     for program in loader.get("programs", []):
         (folder / program).write_bytes(PROGRAM)
     before = tree(folder)

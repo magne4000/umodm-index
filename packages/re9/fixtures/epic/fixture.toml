@@ -1,0 +1,55 @@
+schema = 1
+game = "re9"
+store = "epic"
+
+# Epic Games' copy, which reads natives/egs.
+[tree]
+files = [
+  "re9.exe",
+  "re_chunk_000.pak",
+  "re_chunk_000.pak.sub_000.pak",
+  "re_chunk_000.pak.sub_000.pak.patch_001.pak",
+]
+
+[[hook]]
+id = "reframework"
+present = false
+
+[[mod]]
+id = "costume"
+name = "Costume"
+files = ["natives/stm/character/ch/ch02/0250/20/00/body_albd.tex.250813143"]
+
+[[mod]]
+id = "field_of_view"
+name = "Field of View"
+files = ["reframework/autorun/field_of_view.lua"]
+
+# Named as a patch of the game's, as before REFramework read pak_mods.
+[[mod]]
+id = "voice_pak"
+name = "Voice Pak"
+files = ["re_chunk_000.pak.sub_000.pak.patch_001.pak"]
+
+# Its archive has the folder too.
+[[mod]]
+id = "music_pak"
+name = "Music Pak"
+files = ["pak_mods/music.pak"]
+
+[[mod]]
+id = "music_pak_v2"
+name = "Music Pak v2"
+files = ["Music.pak"]
+
+# Its author ships a file for each store's copy.
+[[mod]]
+id = "hair"
+name = "Hair"
+files = ["natives/stm/character/ch/ch02/0000/20/00/hair.mdf2.51", "natives/egs/character/ch/ch02/0000/20/00/hair.mdf2.51"]
+
+# Its author has Epic Games' copy.
+[[mod]]
+id = "eyes"
+name = "Eyes"
+files = ["natives/egs/character/eyes.mdf2.51"]

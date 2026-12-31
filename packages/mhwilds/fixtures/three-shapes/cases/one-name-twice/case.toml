@@ -1,0 +1,51 @@
+schema = 1
+
+# Two builds of one mod ship a pak with one name. Both are there, and the later
+# mod's is read last.
+
+[profile]
+name = "one-name-twice"
+mods = ["layered_armor_old", "layered_armor"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "reframework"
+files = ["game:dinput8.dll"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "layered_armor_old:x0001-LayeredArmor.pak"
+target = "game:pak_mods/0001-x0001-LayeredArmor.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "layered_armor:x0001-LayeredArmor.pak"
+target = "game:pak_mods/0002-x0001-LayeredArmor.pak"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "reframework"
+target = "game:re2_fw_config.txt"
+op = "ini"
+expr = "LooseFileLoader_Enabled=true"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "pak_mods"
+carrier = "profile"
+write = false
+entries = ["layered_armor_old", "layered_armor"]
+
+[[expect.file]]
+path = "game:pak_mods/0002-x0001-LayeredArmor.pak"
+text = "layered_armor:x0001-LayeredArmor.pak\n"

@@ -1,0 +1,52 @@
+schema = 1
+
+# Two versions of one costume: the later mod in the profile wins the file.
+
+[profile]
+name = "last-wins"
+mods = ["costume_v2", "costume"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "reframework"
+files = ["game:dinput8.dll"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "costume:natives/stm/sectionroot/character/player/pl1000/pl1000_body_albd.tex.34"
+target = "game:natives/stm/sectionroot/character/player/pl1000/pl1000_body_albd.tex.34"
+
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "reframework"
+target = "game:re2_fw_config.txt"
+op = "ini"
+expr = "LooseFileLoader_Enabled=true"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "natives"
+carrier = "profile"
+write = false
+entries = ["costume_v2", "costume"]
+
+[[expect.conflict]]
+target = "game:natives/stm/sectionroot/character/player/pl1000/pl1000_body_albd.tex.34"
+plane = "natives"
+resolution = "override"
+contenders = ["costume_v2", "costume"]
+winner = "costume"
+reason = "priority_asc: costume_v2 < costume"
+
+[[expect.file]]
+path = "game:natives/stm/sectionroot/character/player/pl1000/pl1000_body_albd.tex.34"
+text = "costume:natives/stm/sectionroot/character/player/pl1000/pl1000_body_albd.tex.34\n"

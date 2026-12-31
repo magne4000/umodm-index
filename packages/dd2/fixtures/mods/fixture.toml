@@ -1,0 +1,41 @@
+schema = 1
+game = "dd2"
+
+[tree]
+files = [
+  "DD2.exe",
+  "re_chunk_000.pak",
+  "re_chunk_000.pak.sub_000.pak",
+  "re_chunk_000.pak.sub_000.pak.patch_001.pak",
+]
+
+[[hook]]
+id = "reframework"
+present = false
+
+[[mod]]
+id = "costume"
+name = "Costume"
+files = ["natives/stm/character/ch/ch00/ch00_000/ch00_000_albd.tex.760230703"]
+
+[[mod]]
+id = "fast_walk"
+name = "Fast Walk"
+files = ["reframework/autorun/fast_walk.lua"]
+
+# Named as a patch of the game's, as before REFramework read pak_mods.
+[[mod]]
+id = "voice_pak"
+name = "Voice Pak"
+files = ["re_chunk_000.pak.sub_000.pak.patch_001.pak"]
+
+# Its archive has the folder too.
+[[mod]]
+id = "music_pak"
+name = "Music Pak"
+files = ["pak_mods/music.pak"]
+
+[[mod]]
+id = "music_pak_v2"
+name = "Music Pak v2"
+files = ["Music.pak"]

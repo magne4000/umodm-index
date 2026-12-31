@@ -1,0 +1,45 @@
+schema = 1
+game = "dmc5"
+
+[tree]
+files = [
+  "DevilMayCry5.exe",
+  "re_chunk_000.pak",
+  "re_chunk_000.pak.patch_001.pak",
+  "re_chunk_000.pak.patch_002.pak",
+  "re_chunk_000.pak.patch_003.pak",
+  "re_chunk_000.pak.patch_004.pak",
+  "re_chunk_000.pak.patch_005.pak",
+  "re_chunk_000.pak.patch_006.pak",
+  "re_chunk_000.pak.patch_007.pak",
+]
+
+[[hook]]
+id = "reframework"
+present = false
+
+[[mod]]
+id = "costume"
+name = "Costume"
+files = ["natives/x64/character/player/pl0000/pl0000_body_albm.tex.11"]
+
+[[mod]]
+id = "costume_v2"
+name = "Costume v2"
+files = ["natives/x64/character/player/pl0000/pl0000_body_albm.tex.11"]
+
+[[mod]]
+id = "style_meter"
+name = "Style Meter"
+files = ["reframework/autorun/style_meter.lua"]
+
+# A pak mod, named for Fluffy Mod Manager to number.
+[[mod]]
+id = "voice_pak"
+name = "Voice Pak"
+files = ["re_chunk_000.pak.patch_XXX.pak"]
+
+[[mod]]
+id = "music_pak"
+name = "Music Pak"
+files = ["music.pak"]

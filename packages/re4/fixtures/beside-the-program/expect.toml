@@ -1,0 +1,13 @@
+schema = 1
+
+# A library the game has beside its program goes there, with its settings, and a
+# plugin of REFramework's in its folder.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/dlss.ini", to = "game:dlss.ini" },
+  { file = "Made Up/nvngx_dlss.dll", to = "game:nvngx_dlss.dll" },
+  { file = "Made Up/reframework/plugins/madeup.dll", to = "game:reframework/plugins/madeup.dll" },
+]
+notes = ["not installed: Made Up/readme.txt"]

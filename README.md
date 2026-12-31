@@ -48,6 +48,13 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `mhw` | Monster Hunter: World | none |
 | `mhrise` | Monster Hunter Rise | none |
 | `mhwilds` | Monster Hunter Wilds | none |
+| `re2` | Resident Evil 2 (2019), with or without ray tracing | none |
+| `re3` | Resident Evil 3 (2020), with or without ray tracing | none |
+| `re4` | Resident Evil 4 (2023) | none |
+| `re9` | Resident Evil Requiem | none |
+| `dd2` | Dragon's Dogma 2 | none |
+| `sf6` | Street Fighter 6 | none |
+| `dmc5` | Devil May Cry 5 | none |
 | `cp2077` | Cyberpunk 2077 | none |
 | `elden_ring` | Elden Ring | `mod`, a format that reads the profile a mod ships for Mod Engine 3 or 2, and the param rows its `regulation.bin` changes; `param_merge`, a transform that merges them into the `regulation.bin` Mod Engine 3 serves |
 | `valheim` | Valheim | none |

@@ -1,0 +1,203 @@
+schema = 1
+
+# Mods come in three shapes: pak files, loose files in natives/, and
+# REFramework scripts. All three need REFramework, which the manager installs.
+#
+# A pak goes in pak_mods/, where REFramework loads every .pak, of any name, as
+# a patch after the game's own: a title update leaves the mods in place.
+# REFramework reads the folder in name order, and a later patch wins, so the
+# plan puts a pak's place in the profile's order before its name.
+# https://github.com/praydog/REFramework/blob/master/src/mods/IntegrityCheckBypass.cpp
+#
+# A file in natives/ wins over the paks once REFramework's loose file loader
+# is on: the manager turns it on in REFramework's config on every apply.
+# https://github.com/praydog/REFramework/blob/master/src/mods/LooseFileLoader.cpp
+
+[game]
+id = "re9"
+title = "Resident Evil Requiem"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/3764200/ed3b2cae7d15f598f41006f5f1e605ec5517b5e4/library_capsule_2x.jpg"
+family = "archive_stack"
+exe = "re9.exe"
+
+[stores]
+steam = "3764200"
+epic = "d9b9a31471634f69916e07cd5e5d2fc3"
+
+[sources]
+nexus = "residentevilrequiem"
+
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Fluffy Mod Manager"
+pages = ["https://www.fluffyquack.com/"]
+
+[roots]
+game = "%GAME%"
+
+# Epic Games' copy reads natives/egs, a folder mods alone make, and most mods ship
+# their files for both.
+# https://github.com/kagenocookie/RE-Engine-Lib
+[[moved]]
+folder = "natives/stm"
+at = "natives/egs"
+store = "epic"
+
+# A pak at the mod's top level goes in pak_mods/; natives/ and reframework/
+# are laid out from the game folder.
+[[install]]
+id = "pak_or_natives"
+place = [
+  { glob = "pak_mods/**", at = "primary" },
+  { glob = "natives/**", at = "primary" },
+  { glob = "reframework/**", at = "primary" },
+  { glob = "*.pak", at = "plane" },
+]
+
+# REFramework's folders without reframework/ above them, and loose scripts,
+# which it runs from reframework/autorun.
+# https://github.com/praydog/REFramework/blob/master/src/mods/ScriptRunner.cpp
+# https://github.com/praydog/REFramework/blob/master/src/mods/PluginLoader.cpp
+[[layout]]
+find = ["autorun/**", "plugins/*.dll", "fonts/*.?tf"]
+take = ["autorun/**", "plugins/**", "data/**", "fonts/**", "images/**"]
+at = "game:reframework"
+
+[[layout]]
+find = ["*.lua"]
+take = ["**.lua"]
+at = "game:reframework/autorun"
+
+# What loads beside the game's program: other versions of the libraries the game
+# has for upscaling and storage, those REFramework plays in VR with, and those that
+# take the name of one of Windows', ReShade among them.
+[[layout]]
+find = [
+  "nvngx_*.dll", "sl.*.dll", "amd_fidelityfx_*.dll", "libxe*.dll", "dlssg_to_fsr3_*.dll",
+  "dstorage*.dll", "openvr_api.dll", "openxr_loader.dll", "d3d11.dll", "d3d12.dll",
+  "dxgi.dll", "MFReadWrite.dll", "version.dll", "winhttp.dll", "winmm.dll",
+  "ReShade.ini", "ReShadePreset.ini", "reshade-shaders/**", "*.addon64",
+]
+take = ["*.dll", "*.ini", "*.addon64", "reshade-shaders/**"]
+at = "game:"
+
+# Any other library alone is a plugin of REFramework, whatever its name. One beside
+# a dinput8.dll of its own is another loader's, and one beside a program is the
+# program's.
+# https://github.com/praydog/REFramework/blob/master/src/mods/PluginLoader.cpp
+[[layout]]
+find = ["*.dll"]
+unless = ["**dinput8.dll", "**.exe"]
+at = "game:reframework/plugins"
+
+[[layout]]
+find = ["*.ct"]
+take = ["*.ct"]
+refused = "it is a Cheat Engine table, not a mod. Open it in Cheat Engine while the game runs"
+
+[[layout]]
+find = ["data*.bin"]
+take = ["**"]
+refused = "it is a saved game, not a mod. The game reads saves from userdata/YOUR_STEAM_ID/3764200/remote/win64_save in the folder of Steam"
+
+[[plane]]
+id = "pak_mods"
+substance = "archive"
+root = "game:pak_mods"
+collision = "override"
+install = ["pak_or_natives"]
+ranked = { files = ["**.pak"], digits = 4 }
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# What mods put beside the game's program.
+[[plane]]
+id = "game"
+substance = "content"
+root = "game:"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Loose files that replace what the paks hold. No game file records which mod
+# owns one, so the manager's order picks the winner.
+[[plane]]
+id = "natives"
+substance = "content"
+root = "game:natives"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# REFramework's Lua scripts and plugins.
+[[plane]]
+id = "reframework"
+substance = "script"
+root = "game:reframework"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# What the player sets in REFramework's menu, which writes it beside the game's
+# program: it follows the profile, as a mod's settings do.
+[[plane]]
+id = "reframework_config"
+substance = "data"
+root = "game:re2_fw_config.txt"
+collision = "copy_once"
+
+# REFramework is dinput8.dll beside the game's executable: an artifact the
+# manager installs. A game update can break it until it is replaced. It keeps
+# its settings in re2_fw_config.txt beside the executable, and rewrites the
+# file as it runs, in every game.
+# https://github.com/praydog/REFramework
+# https://github.com/praydog/REFramework/blob/master/src/mods/REFrameworkConfig.hpp
+[[hook]]
+id = "reframework"
+name = "REFramework"
+kind = "reframework"
+class = "managed"
+files = ["dinput8.dll"]
+# The build for every game, made at each change: a game update needs the newest.
+fetch = { source = "github", project = "praydog/REFramework-nightly", file = "REFramework.zip" }
+# The name mods on Nexus Mods ask for it by.
+provides = ["nexus/13"]
+# Its logs, the state of its menu's windows, the copies it makes of the game's
+# libraries, and the folders it makes for scripts and plugins, which go once
+# they are empty. What a script saved in reframework/data stays: it is the
+# player's.
+# https://github.com/praydog/REFramework/blob/master/src/REFramework.cpp
+# https://github.com/praydog/REFramework/blob/master/src/mods/LooseFileLoader.cpp
+writes = [
+  "re2_framework_log*.txt",
+  "reframework_accessed_files.txt",
+  "reframework_loose_files.txt",
+  "reframework_faulty_files.txt",
+  "reframework_crash.dmp",
+  "ref_ui.ini",
+  "ref_dropdown_status.ini",
+  "_storage_/**",
+  "reframework",
+]
+settings = [
+  { file = "re2_fw_config.txt", op = "ini", expr = "LooseFileLoader_Enabled=true" },
+]
+
+# What REFramework loaded, in every game under the name of the first.
+[[log]]
+format = "reframework"
+file = "re2_framework_log.txt"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

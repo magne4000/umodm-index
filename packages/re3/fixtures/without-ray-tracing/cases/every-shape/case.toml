@@ -1,0 +1,91 @@
+schema = 1
+
+# A mod of each shape. The paks take the numbers after the game's own, in the
+# profile's order, and REFramework comes for the script and the loose files.
+
+[profile]
+name = "every-shape"
+mods = ["voice_pak", "costume", "health_bars", "music_pak"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "reframework_without_ray_tracing"
+files = ["game:dinput8.dll"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "voice_pak:re_chunk_000.pak.patch_XXX.pak"
+target = "game:re_chunk_000.pak.patch_003.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "music_pak:music.pak"
+target = "game:re_chunk_000.pak.patch_004.pak"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "costume:natives/stm/escape/character/player/pl2000/pl2000_body_albm.tex.190820018"
+target = "game:natives/stm/escape/character/player/pl2000/pl2000_body_albm.tex.190820018"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "health_bars:reframework/autorun/health_bars.lua"
+target = "game:reframework/autorun/health_bars.lua"
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "reframework_without_ray_tracing"
+target = "game:re2_fw_config.txt"
+op = "ini"
+expr = "LooseFileLoader_Enabled=true"
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "paks"
+carrier = "profile"
+write = false
+entries = ["voice_pak", "music_pak"]
+
+[[expect.effect]]
+seq = 7
+kind = "write_order"
+plane = "natives"
+carrier = "profile"
+write = false
+entries = ["costume"]
+
+[[expect.effect]]
+seq = 8
+kind = "write_order"
+plane = "reframework"
+carrier = "profile"
+write = false
+entries = ["health_bars"]
+
+[[expect.file]]
+path = "game:dinput8.dll"
+text = "hook reframework_without_ray_tracing dinput8.dll\n"
+
+[[expect.file]]
+path = "game:re2_fw_config.txt"
+text = "LooseFileLoader_Enabled=true\n"
+
+[[expect.file]]
+path = "game:re_chunk_000.pak.patch_004.pak"
+text = "music_pak:music.pak\n"
+
+[[expect.file]]
+path = "game:re_chunk_000.pak.patch_002.pak"
+text = "shipped re_chunk_000.pak.patch_002.pak\n"

@@ -1,0 +1,51 @@
+schema = 1
+
+# This copy's own file is taken where the mod has one, and else the other's goes in
+# this copy's folder.
+
+[profile]
+name = "files-for-each-copy"
+mods = ["hair", "eyes"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "reframework"
+files = ["game:dinput8.dll"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "hair:natives/stm/character/ch/ch02/0000/20/00/hair.mdf2.51"
+target = "game:natives/stm/character/ch/ch02/0000/20/00/hair.mdf2.51"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "eyes:natives/egs/character/eyes.mdf2.51"
+target = "game:natives/stm/character/eyes.mdf2.51"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "reframework"
+target = "game:re2_fw_config.txt"
+op = "ini"
+expr = "LooseFileLoader_Enabled=true"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "natives"
+carrier = "profile"
+write = false
+entries = ["hair", "eyes"]
+
+[[expect.file]]
+path = "game:natives/stm/character/ch/ch02/0000/20/00/hair.mdf2.51"
+text = "hair:natives/stm/character/ch/ch02/0000/20/00/hair.mdf2.51\n"

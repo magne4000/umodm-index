@@ -1,7 +1,8 @@
 schema = 1
 
-# One mod of each shape. Paks land in pak_mods/ under their own names, which
-# order them; loose files and scripts are laid out from the game folder.
+# One mod of each shape. Paks land in pak_mods/, each with its place in the
+# profile's order before its name; loose files and scripts are laid out from the
+# game folder.
 
 [profile]
 name = "three-shapes"
@@ -21,20 +22,20 @@ files = ["game:dinput8.dll"]
 [[expect.effect]]
 seq = 1
 kind = "place_file"
-src = "hunter_hud:x0000-HunterHud.pak"
-target = "game:pak_mods/x0000-HunterHud.pak"
+src = "layered_armor:x0001-LayeredArmor.pak"
+target = "game:pak_mods/0001-x0001-LayeredArmor.pak"
 
 [[expect.effect]]
 seq = 2
 kind = "place_file"
-src = "hunter_hud:reframework/autorun/hunter_hud.lua"
-target = "game:reframework/autorun/hunter_hud.lua"
+src = "hunter_hud:x0000-HunterHud.pak"
+target = "game:pak_mods/0002-x0000-HunterHud.pak"
 
 [[expect.effect]]
 seq = 3
 kind = "place_file"
-src = "layered_armor:x0001-LayeredArmor.pak"
-target = "game:pak_mods/x0001-LayeredArmor.pak"
+src = "hunter_hud:reframework/autorun/hunter_hud.lua"
+target = "game:reframework/autorun/hunter_hud.lua"
 
 [[expect.effect]]
 seq = 4
@@ -51,14 +52,14 @@ target = "game:re2_fw_config.txt"
 op = "ini"
 expr = "LooseFileLoader_Enabled=true"
 
-# REFramework loads the paks in name order, so nothing is written.
+# REFramework loads the paks in name order: their names are the order.
 [[expect.effect]]
 seq = 6
 kind = "write_order"
 plane = "pak_mods"
-carrier = "derived:filename"
+carrier = "profile"
 write = false
-entries = ["x0000-HunterHud.pak", "x0001-LayeredArmor.pak"]
+entries = ["layered_armor", "hunter_hud"]
 
 [[expect.effect]]
 seq = 7
@@ -77,7 +78,7 @@ write = false
 entries = ["hunter_hud"]
 
 [[expect.file]]
-path = "game:pak_mods/x0001-LayeredArmor.pak"
+path = "game:pak_mods/0001-x0001-LayeredArmor.pak"
 text = "layered_armor:x0001-LayeredArmor.pak\n"
 
 [[expect.file]]

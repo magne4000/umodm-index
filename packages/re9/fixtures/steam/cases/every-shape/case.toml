@@ -1,0 +1,95 @@
+schema = 1
+
+# A mod of each shape. The paks go in pak_mods, each with its place in the profile's
+# order before its name, as REFramework reads them by name.
+
+[profile]
+name = "every-shape"
+mods = ["voice_pak", "costume", "field_of_view", "music_pak"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "reframework"
+files = ["game:dinput8.dll"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "voice_pak:re_chunk_000.pak.sub_000.pak.patch_001.pak"
+target = "game:pak_mods/0001-re_chunk_000.pak.sub_000.pak.patch_001.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "music_pak:pak_mods/music.pak"
+target = "game:pak_mods/0002-music.pak"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "costume:natives/stm/character/ch/ch02/0250/20/00/body_albd.tex.250813143"
+target = "game:natives/stm/character/ch/ch02/0250/20/00/body_albd.tex.250813143"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "field_of_view:reframework/autorun/field_of_view.lua"
+target = "game:reframework/autorun/field_of_view.lua"
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "reframework"
+target = "game:re2_fw_config.txt"
+op = "ini"
+expr = "LooseFileLoader_Enabled=true"
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "pak_mods"
+carrier = "profile"
+write = false
+entries = ["voice_pak", "music_pak"]
+
+[[expect.effect]]
+seq = 7
+kind = "write_order"
+plane = "natives"
+carrier = "profile"
+write = false
+entries = ["costume"]
+
+[[expect.effect]]
+seq = 8
+kind = "write_order"
+plane = "reframework"
+carrier = "profile"
+write = false
+entries = ["field_of_view"]
+
+[[expect.file]]
+path = "game:dinput8.dll"
+text = "hook reframework dinput8.dll\n"
+
+[[expect.file]]
+path = "game:re2_fw_config.txt"
+text = "LooseFileLoader_Enabled=true\n"
+
+[[expect.file]]
+path = "game:pak_mods/0002-music.pak"
+text = "music_pak:pak_mods/music.pak\n"
+
+[[expect.file]]
+path = "game:natives/stm/character/ch/ch02/0250/20/00/body_albd.tex.250813143"
+text = "costume:natives/stm/character/ch/ch02/0250/20/00/body_albd.tex.250813143\n"
+
+[[expect.file]]
+path = "game:re_chunk_000.pak.sub_000.pak.patch_001.pak"
+text = "shipped re_chunk_000.pak.sub_000.pak.patch_001.pak\n"

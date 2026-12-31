@@ -1,0 +1,17 @@
+schema = 1
+
+
+[profile]
+name = "made-for-the-other-build"
+mods = ["new_costume"]
+
+[expect]
+status = "refused"
+reason = "New Costume is made for Resident Evil 2, but Resident Evil 2 (without ray tracing) is installed"
+
+[[expect.finding]]
+status = "unsupported_build"
+mod = "new_costume"
+severity = "error"
+todo = "Disable New Costume, or switch to Resident Evil 2: in Steam, open the properties of the game, then Betas, and choose None."
+note = "New Costume is made for Resident Evil 2, but Resident Evil 2 (without ray tracing) is installed"

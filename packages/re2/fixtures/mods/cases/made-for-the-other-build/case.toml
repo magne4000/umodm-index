@@ -1,0 +1,19 @@
+schema = 1
+
+# Today's game reads none of the files, and the plan says how to have the one that
+# does.
+
+[profile]
+name = "made-for-the-other-build"
+mods = ["old_costume"]
+
+[expect]
+status = "refused"
+reason = "Old Costume is made for Resident Evil 2 (without ray tracing), but Resident Evil 2 is installed"
+
+[[expect.finding]]
+status = "unsupported_build"
+mod = "old_costume"
+severity = "error"
+todo = "Disable Old Costume, or switch to Resident Evil 2 (without ray tracing): in Steam, open the properties of the game, then Betas, and choose dx11_non-rt."
+note = "Old Costume is made for Resident Evil 2 (without ray tracing), but Resident Evil 2 is installed"

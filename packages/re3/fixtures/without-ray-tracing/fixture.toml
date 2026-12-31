@@ -1,0 +1,61 @@
+schema = 1
+game = "re3"
+store = "steam"
+branch = "dx11_non-rt"
+
+# The branch Capcom left for the mods made before the update of June 2022.
+[tree]
+files = [
+  "re3.exe",
+  "re_chunk_000.pak",
+  "re_chunk_000.pak.patch_001.pak",
+  "re_chunk_000.pak.patch_002.pak",
+]
+
+[[hook]]
+id = "reframework"
+present = false
+
+[[mod]]
+id = "costume"
+name = "Costume"
+files = ["natives/stm/escape/character/player/pl2000/pl2000_body_albm.tex.190820018"]
+
+[[mod]]
+id = "costume_v2"
+name = "Costume v2"
+files = ["natives/stm/escape/character/player/pl2000/pl2000_body_albm.tex.190820018"]
+
+[[mod]]
+id = "health_bars"
+name = "Health Bars"
+files = ["reframework/autorun/health_bars.lua"]
+
+# A pak mod, named for Fluffy Mod Manager to number.
+[[mod]]
+id = "voice_pak"
+name = "Voice Pak"
+files = ["re_chunk_000.pak.patch_XXX.pak"]
+
+[[mod]]
+id = "music_pak"
+name = "Music Pak"
+files = ["music.pak"]
+
+# Made for the game with ray tracing.
+[[mod]]
+id = "new_costume"
+name = "New Costume"
+files = ["natives/stm/escape/character/player/pl2000/pl2000_body_albm.tex.34"]
+
+# Its author made it for both.
+[[mod]]
+id = "both"
+name = "For Both"
+files = ["natives/stm/escape/character/player/pl2000/pl2000_body_albm.tex.34", "natives/stm/escape/character/player/pl2000/pl2000_body_albm.tex.190820018"]
+
+# Both builds read a file of this kind.
+[[mod]]
+id = "difficulty"
+name = "Difficulty"
+files = ["natives/stm/escape/userdata/difficulty.user.2"]

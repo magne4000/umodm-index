@@ -1,0 +1,41 @@
+schema = 1
+game = "sf6"
+
+[tree]
+files = [
+  "StreetFighter6.exe",
+  "re_chunk_000.pak",
+  "re_chunk_000.pak.patch_001.pak",
+  "re_chunk_000.pak.patch_002.pak",
+  "re_chunk_000.pak.patch_003.pak",
+]
+
+[[hook]]
+id = "reframework"
+present = false
+
+[[mod]]
+id = "costume"
+name = "Costume"
+files = ["natives/stm/product/model/esf/esf003/001/01/esf003_001_01.mesh.230110883"]
+
+[[mod]]
+id = "costume_v2"
+name = "Costume v2"
+files = ["natives/stm/product/model/esf/esf003/001/01/esf003_001_01.mesh.230110883"]
+
+[[mod]]
+id = "replay_camera"
+name = "Replay Camera"
+files = ["reframework/autorun/replay_camera.lua"]
+
+# A pak mod, named for Fluffy Mod Manager to number.
+[[mod]]
+id = "voice_pak"
+name = "Voice Pak"
+files = ["re_chunk_000.pak.patch_XXX.pak"]
+
+[[mod]]
+id = "music_pak"
+name = "Music Pak"
+files = ["music.pak"]

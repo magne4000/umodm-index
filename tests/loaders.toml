@@ -10,7 +10,8 @@
 # `on` is the only system the loader is for, any when absent. `programs` are those
 # of `has` that umodm reads as the programs they are. `engine` is the engine of the
 # game the profile plays with, and `holds` what files of the loader hold. `asks` are
-# the names of loaders the mod asks for, where no file of its own does.
+# the names of loaders the mod asks for, where no file of its own does. `branch` is
+# the branch of the game Steam has it on.
 
 [[loader]]
 game = "lethal_company"
@@ -353,6 +354,199 @@ wrote = [
   "_storage_/steam_api64.dll",
   "_storage_/D3D12/D3D12Core.dll",
   "reframework/data/",
+  "reframework/fonts/",
+  "reframework/plugins/",
+]
+rewrote = ["re2_fw_config.txt"]
+
+[[loader]]
+game = "re2"
+has = ["re2.exe", "steam_api64.dll", "re_chunk_000.pak"]
+hooks = { reframework = ["dinput8.dll"] }
+mod = "game:reframework/autorun/lamps.lua"
+wrote = [
+  "re2_framework_log.txt",
+  "re2_framework_log.prev.txt",
+  "reframework_accessed_files.txt",
+  "reframework_loose_files.txt",
+  "reframework_faulty_files.txt",
+  "reframework_crash.dmp",
+  "ref_ui.ini",
+  "ref_dropdown_status.ini",
+  "_storage_/steam_api64.dll",
+  "_storage_/D3D12/D3D12Core.dll",
+  "reframework/fonts/",
+  "reframework/plugins/",
+]
+rewrote = ["re2_fw_config.txt"]
+keeps = ["reframework/data/lamps.json"]
+
+[[loader]]
+game = "re2"
+branch = "dx11_non-rt"
+has = ["re2.exe", "steam_api64.dll", "re_chunk_000.pak"]
+hooks = { reframework_without_ray_tracing = ["dinput8.dll"] }
+mod = "game:reframework/autorun/lamps.lua"
+wrote = [
+  "re2_framework_log.txt",
+  "re2_framework_log.prev.txt",
+  "reframework_accessed_files.txt",
+  "reframework_loose_files.txt",
+  "reframework_faulty_files.txt",
+  "reframework_crash.dmp",
+  "ref_ui.ini",
+  "ref_dropdown_status.ini",
+  "_storage_/steam_api64.dll",
+  "_storage_/D3D12/D3D12Core.dll",
+  "reframework/fonts/",
+  "reframework/plugins/",
+]
+rewrote = ["re2_fw_config.txt"]
+keeps = ["reframework/data/lamps.json"]
+
+[[loader]]
+game = "re3"
+has = ["re3.exe", "steam_api64.dll", "re_chunk_000.pak"]
+hooks = { reframework = ["dinput8.dll"] }
+mod = "game:reframework/autorun/lamps.lua"
+wrote = [
+  "re2_framework_log.txt",
+  "re2_framework_log.prev.txt",
+  "reframework_accessed_files.txt",
+  "reframework_loose_files.txt",
+  "reframework_faulty_files.txt",
+  "reframework_crash.dmp",
+  "ref_ui.ini",
+  "ref_dropdown_status.ini",
+  "_storage_/steam_api64.dll",
+  "_storage_/D3D12/D3D12Core.dll",
+  "reframework/fonts/",
+  "reframework/plugins/",
+]
+rewrote = ["re2_fw_config.txt"]
+
+[[loader]]
+game = "re3"
+branch = "dx11_non-rt"
+has = ["re3.exe", "steam_api64.dll", "re_chunk_000.pak"]
+hooks = { reframework_without_ray_tracing = ["dinput8.dll"] }
+mod = "game:reframework/autorun/lamps.lua"
+wrote = [
+  "re2_framework_log.txt",
+  "re2_framework_log.prev.txt",
+  "reframework_accessed_files.txt",
+  "reframework_loose_files.txt",
+  "reframework_faulty_files.txt",
+  "reframework_crash.dmp",
+  "ref_ui.ini",
+  "ref_dropdown_status.ini",
+  "_storage_/steam_api64.dll",
+  "_storage_/D3D12/D3D12Core.dll",
+  "reframework/fonts/",
+  "reframework/plugins/",
+]
+rewrote = ["re2_fw_config.txt"]
+
+[[loader]]
+game = "re4"
+has = ["re4.exe", "steam_api64.dll", "re_chunk_000.pak"]
+hooks = { reframework = ["dinput8.dll"] }
+mod = "game:reframework/autorun/lamps.lua"
+wrote = [
+  "re2_framework_log.txt",
+  "re2_framework_log.prev.txt",
+  "reframework_accessed_files.txt",
+  "reframework_loose_files.txt",
+  "reframework_faulty_files.txt",
+  "reframework_crash.dmp",
+  "ref_ui.ini",
+  "ref_dropdown_status.ini",
+  "_storage_/steam_api64.dll",
+  "_storage_/D3D12/D3D12Core.dll",
+  "reframework/fonts/",
+  "reframework/plugins/",
+]
+rewrote = ["re2_fw_config.txt"]
+
+[[loader]]
+game = "re9"
+has = ["re9.exe", "steam_api64.dll", "re_chunk_000.pak"]
+hooks = { reframework = ["dinput8.dll"] }
+mod = "game:reframework/autorun/lamps.lua"
+wrote = [
+  "re2_framework_log.txt",
+  "re2_framework_log.prev.txt",
+  "reframework_accessed_files.txt",
+  "reframework_loose_files.txt",
+  "reframework_faulty_files.txt",
+  "reframework_crash.dmp",
+  "ref_ui.ini",
+  "ref_dropdown_status.ini",
+  "_storage_/steam_api64.dll",
+  "_storage_/D3D12/D3D12Core.dll",
+  "reframework/fonts/",
+  "reframework/plugins/",
+]
+rewrote = ["re2_fw_config.txt"]
+
+[[loader]]
+game = "dd2"
+has = ["DD2.exe", "steam_api64.dll", "re_chunk_000.pak"]
+hooks = { reframework = ["dinput8.dll"] }
+mod = "game:reframework/autorun/lamps.lua"
+wrote = [
+  "re2_framework_log.txt",
+  "re2_framework_log.prev.txt",
+  "reframework_accessed_files.txt",
+  "reframework_loose_files.txt",
+  "reframework_faulty_files.txt",
+  "reframework_crash.dmp",
+  "ref_ui.ini",
+  "ref_dropdown_status.ini",
+  "_storage_/steam_api64.dll",
+  "_storage_/D3D12/D3D12Core.dll",
+  "reframework/fonts/",
+  "reframework/plugins/",
+]
+rewrote = ["re2_fw_config.txt"]
+
+[[loader]]
+game = "sf6"
+has = ["StreetFighter6.exe", "steam_api64.dll", "re_chunk_000.pak"]
+hooks = { reframework = ["dinput8.dll"] }
+mod = "game:reframework/autorun/lamps.lua"
+wrote = [
+  "re2_framework_log.txt",
+  "re2_framework_log.prev.txt",
+  "reframework_accessed_files.txt",
+  "reframework_loose_files.txt",
+  "reframework_faulty_files.txt",
+  "reframework_crash.dmp",
+  "ref_ui.ini",
+  "ref_dropdown_status.ini",
+  "_storage_/steam_api64.dll",
+  "_storage_/D3D12/D3D12Core.dll",
+  "reframework/fonts/",
+  "reframework/plugins/",
+]
+rewrote = ["re2_fw_config.txt"]
+
+[[loader]]
+game = "dmc5"
+has = ["DevilMayCry5.exe", "steam_api64.dll", "re_chunk_000.pak"]
+hooks = { reframework = ["dinput8.dll"] }
+mod = "game:reframework/autorun/lamps.lua"
+wrote = [
+  "re2_framework_log.txt",
+  "re2_framework_log.prev.txt",
+  "reframework_accessed_files.txt",
+  "reframework_loose_files.txt",
+  "reframework_faulty_files.txt",
+  "reframework_crash.dmp",
+  "ref_ui.ini",
+  "ref_dropdown_status.ini",
+  "_storage_/steam_api64.dll",
+  "_storage_/D3D12/D3D12Core.dll",
   "reframework/fonts/",
   "reframework/plugins/",
 ]

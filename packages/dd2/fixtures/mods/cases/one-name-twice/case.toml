@@ -1,0 +1,51 @@
+schema = 1
+
+# Two versions of one mod have a pak of one name. Both are there, and the later
+# mod's is read last.
+
+[profile]
+name = "one-name-twice"
+mods = ["music_pak_v2", "music_pak"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "reframework"
+files = ["game:dinput8.dll"]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "music_pak_v2:Music.pak"
+target = "game:pak_mods/0001-Music.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "music_pak:pak_mods/music.pak"
+target = "game:pak_mods/0002-music.pak"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "reframework"
+target = "game:re2_fw_config.txt"
+op = "ini"
+expr = "LooseFileLoader_Enabled=true"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "pak_mods"
+carrier = "profile"
+write = false
+entries = ["music_pak_v2", "music_pak"]
+
+[[expect.file]]
+path = "game:pak_mods/0002-music.pak"
+text = "music_pak:pak_mods/music.pak\n"

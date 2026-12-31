@@ -1,0 +1,43 @@
+schema = 1
+
+# Mods of one archive for Fluffy Mod Manager, which lists them under a heading: the
+# player picks, and the heading is no choice.
+[[mod]]
+id = "artifact"
+name = "artifact"
+provides = ["fluffy/blue", "fluffy/red"]
+depends = ["nexus/73"]
+load_after = ["fluffy/made-up-costume"]
+
+[[mod.group]]
+id = "mods"
+name = "Mods to install"
+at_least_one = "yes"
+
+[[mod.choice]]
+id = "blue"
+name = "Blue"
+page = "Made Up Costume"
+group = "mods"
+about = "Made up."
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.choice]]
+id = "red"
+name = "Red"
+page = "Made Up Costume"
+group = "mods"
+about = "Made up."
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.option]]
+id = "blue"
+when = [{ blue = ["yes"] }]
+files = [{ file = "Blue/blue.pak", to = "blue.pak" }]
+
+[[mod.option]]
+id = "red"
+when = [{ red = ["yes"] }]
+files = [{ file = "Red/natives/stm/product/model/esf/esf003/001/01/esf003_001_01.mesh.230110883", to = "game:natives/stm/product/model/esf/esf003/001/01/esf003_001_01.mesh.230110883" }]

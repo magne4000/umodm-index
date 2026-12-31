@@ -1,0 +1,10 @@
+schema = 1
+
+# A plugin of REFramework and the script of the same name go in a folder each.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "reframework-madeup.dll", to = "game:reframework/plugins/reframework-madeup.dll" },
+  { file = "reframework-madeup.lua", to = "game:reframework/autorun/reframework-madeup.lua" },
+]
