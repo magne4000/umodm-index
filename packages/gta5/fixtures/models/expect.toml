@@ -1,0 +1,11 @@
+schema = 1
+
+# The files of a character by themselves go inside the game's archives, by hand:
+# they are left out, and the note says why. The script beside them is placed.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "scripts/madeup.cs", to = "game:scripts/madeup.cs" },
+]
+notes = ["not installed: By hand/ (3 files): its files go inside the game's own archives, which umodm does not edit: look for the mod as an add-on, a script, or whole .rpf archives"]

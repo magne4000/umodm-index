@@ -39,6 +39,12 @@ find = ["update/**.rpf/**", "x64*.rpf/**", "common.rpf/**"]
 take = ["update/**.rpf/**", "x64*.rpf/**", "common.rpf/**"]
 refused = "its files go inside the game's own archives, which umodm does not edit: look for the mod as an add-on, a script, or whole .rpf archives"
 
+# A model or a table of vehicles by itself is what somebody puts in one by hand.
+[[layout]]
+find = ["*.ydd", "*.yft", "handling.meta", "vehicles.meta", "popgroups.ymt"]
+take = ["*.ydd", "*.yft", "*.ytd", "*.ymt", "*.meta", "*/*.ydd", "*/*.ytd"]
+refused = "its files go inside the game's own archives, which umodm does not edit: look for the mod as an add-on, a script, or whole .rpf archives"
+
 [[layout]]
 find = ["SGTA5????", "SGTA5????.bak"]
 take = ["SGTA5????", "SGTA5????.bak"]
