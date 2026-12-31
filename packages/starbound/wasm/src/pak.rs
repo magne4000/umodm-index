@@ -41,7 +41,7 @@ pub fn read(path: &str, size: u64, range: &Range<'_>) -> Result<Option<Pack>, St
     let start = start.try_into().map(u64::from_be_bytes);
     let start = start.map_err(|_| format!("{path} is damaged"))?;
     let rest = size.checked_sub(start).filter(|rest| *rest > 0);
-    let rest = rest.ok_or_else(|| format!("{path} is damaged: its index is not in it"))?;
+    let rest = rest.ok_or_else(|| format!("{path} is damaged: its list of files is missing"))?;
     let mut length = FIRST.min(rest);
     loop {
         let Some(index) = range(path, start, length) else {
@@ -51,7 +51,11 @@ pub fn read(path: &str, size: u64, range: &Range<'_>) -> Result<Option<Pack>, St
         match reader.metadata() {
             Ok(said) => return Ok(Some(Pack::Says(said))),
             Err(Stop::Short) if length < rest => length = (length * 4).min(rest),
-            Err(_) => return Err(format!("{path} is damaged: its index cannot be read")),
+            Err(_) => {
+                return Err(format!(
+                    "{path} is damaged: its list of files cannot be read"
+                ));
+            }
         }
     }
 }

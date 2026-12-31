@@ -81,8 +81,8 @@ pub fn parse(bytes: &[u8]) -> Result<Map<String, Value>, String> {
     let clean = strict(text.trim_start_matches('\u{feff}'));
     match serde_json::from_str(&clean) {
         Ok(Value::Object(said)) => Ok(said),
-        Ok(_) => Err("it holds no JSON object".into()),
-        Err(error) => Err(format!("it is not JSON the game can read: {error}")),
+        Ok(_) => Err("not a JSON object".into()),
+        Err(error) => Err(format!("invalid JSON: {error}")),
     }
 }
 

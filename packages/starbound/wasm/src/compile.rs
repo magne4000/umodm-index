@@ -250,10 +250,9 @@ pub fn compile(
         .collect();
     if let Some(path) = outside.first() {
         notes.push(match outside.len() - 1 {
-            0 => format!("{path} is in no pack and no mod's folder: left out"),
-            more => {
-                format!("{path} and {more} more files are in no pack and no mod's folder: left out")
-            }
+            0 => format!("not installed: {path}"),
+            1 => format!("not installed: {path} and 1 other file"),
+            more => format!("not installed: {path} and {more} other files"),
         });
     }
 
@@ -345,7 +344,7 @@ fn sources<'p>(
                 continue;
             }
             Some(Pack::Other) => {
-                notes.push(format!("{path} is not a pack Starbound reads"));
+                notes.push(format!("not installed: {path} (not a Starbound mod)"));
                 continue;
             }
             Some(Pack::Says(said)) => Metadata::of(&said),
@@ -354,9 +353,9 @@ fn sources<'p>(
             .iter()
             .find(|(own, _)| says.name.as_deref() == Some(own));
         if says.name.as_deref() == Some(BASE) {
-            notes.push(format!("{path} holds the game's own files: left out"));
+            notes.push(format!("not installed: {path} (part of Starbound itself)"));
         } else if let Some((_, title)) = engine {
-            notes.push(format!("{path} is a part of {title}, not a mod"));
+            notes.push(format!("not installed: {path} (part of {title})"));
         } else {
             found.push(Source {
                 root: path,
@@ -380,7 +379,7 @@ fn sources<'p>(
         });
         if let Some(file) = old {
             notes.push(format!(
-                "{file} is of a Starbound older than 1.0: the mod may not work in the game of today"
+                "{file} is for a version of Starbound before 1.0. The mod may not work"
             ));
         }
         found.push(Source {
@@ -707,7 +706,7 @@ mod tests {
         let old = read(&[("x/mod.modinfo", vec![]), ("x/assets/items/a.item", vec![])])
             .unwrap()
             .unwrap();
-        assert!(old["notes"][0].as_str().unwrap().contains("older than 1.0"));
+        assert!(old["notes"][0].as_str().unwrap().contains("before 1.0"));
         assert_eq!(old["files"][1]["to"], "{folder}/assets/items/a.item");
         // Nothing of the game's.
         assert_eq!(read(&[("a.dll", vec![]), ("readme.txt", vec![])]), Ok(None));
@@ -720,7 +719,11 @@ mod tests {
     #[test]
     fn the_games_own_packs_are_no_mods() {
         let base = [("packed.pak", pack(json!({ "name": "base" })))];
-        assert!(read(&base).unwrap_err().contains("the game's own files"));
+        assert!(
+            read(&base)
+                .unwrap_err()
+                .contains("part of Starbound itself")
+        );
         let engine = [(
             "opensb.pak",
             pack(json!({ "name": "opensb_base", "requires": ["base"] })),
@@ -729,7 +732,7 @@ mod tests {
         assert!(
             read(&[("a.pak", b"PK\x03\x04 something else".to_vec())])
                 .unwrap_err()
-                .contains("not a pack")
+                .contains("not a Starbound mod")
         );
         assert!(
             read(&[("_metadata", b"{".to_vec())])
