@@ -1,0 +1,117 @@
+schema = 1
+
+# Two mods with a DLL of one name in folders of their own: both are there, and Mod
+# Engine 3, which tells DLLs apart by their names, loads one. umodm says whose: that of
+# the later mod.
+
+[profile]
+name = "same-dll"
+mods = ["big_mod", "small_mod"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "me3"
+files = [
+  "game:Game/me3/bin/me3.exe",
+  "game:Game/me3/bin/me3-launcher.exe",
+  "game:Game/me3/bin/me3_mod_host.dll",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "big_mod:mod/dll/skins.dll"
+target = "game:Game/mod/dll/skins.dll"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "big_mod:mod/dll/arena.dll"
+target = "game:Game/mod/dll/arena.dll"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "big_mod:mod/dll/helper.dll"
+target = "game:Game/mod/dll/helper.dll"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "big_mod:mod/parts/am_m_1000.partsbnd.dcx"
+target = "game:Game/mod/parts/am_m_1000.partsbnd.dcx"
+
+[[expect.effect]]
+seq = 5
+kind = "place_file"
+src = "small_mod:skins.dll"
+target = "game:Game/mod/Small Mod/skins.dll"
+
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "me3"
+target = "game:Game/me3/umodm.me3"
+op = "ini"
+expr = 'profileVersion = "v1"'
+
+[[expect.effect]]
+seq = 7
+kind = "set_setting"
+hook = "me3"
+target = "game:Game/me3/umodm.me3"
+op = "ini"
+expr = 'supports = [{ game = "eldenring" }]'
+
+[[expect.effect]]
+seq = 8
+kind = "set_setting"
+hook = "me3"
+target = "game:Game/me3/umodm.me3"
+op = "ini"
+expr = 'packages = [{ path = "../mod" }]'
+
+[[expect.effect]]
+seq = 9
+kind = "set_setting"
+hook = "me3"
+target = "game:Game/me3/umodm.me3"
+op = "ini"
+expr = 'natives = [{ path = "../mod/dll/arena.dll", optional = true, initializer = { function = "arena_init" } }, { path = "../mod/Small Mod/skins.dll", optional = true }]'
+
+[[expect.effect]]
+seq = 10
+kind = "set_setting"
+src = "big_mod:big mod.me3"
+target = "game:Game/me3/umodm.me3"
+op = "ini"
+expr = """
+savefile = "ER0000.big"
+disable_arxan = true"""
+
+[[expect.effect]]
+seq = 11
+kind = "write_order"
+plane = "mod"
+carrier = "profile"
+write = false
+entries = ["big_mod", "small_mod"]
+
+[[expect.effect]]
+seq = 12
+kind = "set_launch"
+exe = "game:Game/me3/bin/me3.exe"
+args = ["launch", "-g", "eldenring", "-e", "../../eldenring.exe", "-p", "../umodm.me3"]
+
+[[expect.finding]]
+status = "patch_overlap"
+severity = "warning"
+mod = "big_mod"
+hook = "me3"
+note = "Big Mod and Small Mod both have skins.dll, and Mod Engine 3 loads one file of a name: that of Small Mod"

@@ -1,11 +1,12 @@
-//! The code of the `elden_ring` package: the `mod` format, which reads a
-//! ModEngine2 mod folder and the param rows its `regulation.bin` changes,
-//! and the `param_merge` transform, which merges those rows into the one
-//! `regulation.bin` ModEngine2 serves the game.
+//! The code of the `elden_ring` package: the `mod` format, which reads how a
+//! mod loads, by its Mod Engine profile or its folders, and the param rows its
+//! `regulation.bin` changes, and the `param_merge` transform, which merges those
+//! rows into the one `regulation.bin` Mod Engine 3 serves the game.
 //!
 //! The regulation reader and writer are ported from the `er-params` crate
 //! (MIT OR Apache-2.0); `regulation` names the sources of each format fact.
 
+use std::collections::HashSet;
 use std::sync::Once;
 
 #[allow(unsafe_code)]
@@ -30,10 +31,12 @@ mod bindings {
     export!(Package with_types_in self);
 }
 
+mod dll;
 #[cfg(test)]
 mod fixture;
 mod mod_folder;
 mod param_merge;
+mod profile;
 pub mod regulation;
 
 use bindings::exports::umodm::plugin::{format, transform};
@@ -53,14 +56,14 @@ impl format::Guest for Package {
         name: String,
         paths: Vec<format::ArtifactFile>,
         files: Vec<format::File>,
-        _pieces: Vec<format::Piece>,
+        pieces: Vec<format::Piece>,
     ) -> Result<Option<format::Compiled>, String> {
         log_panics();
-        // The files it needs come whole (`reads`): it asks for no range.
-        let paths: Vec<String> = paths.into_iter().map(|file| file.path).collect();
         if name != "mod" {
             return Err(format!("no format named {name}"));
         }
+        let sizes = paths;
+        let paths: Vec<String> = sizes.iter().map(|file| file.path.clone()).collect();
         if mod_folder::has_installer(&paths) {
             log("mod: a FOMOD installer, which umodm reads");
             return Ok(None);
@@ -71,13 +74,44 @@ impl format::Guest for Package {
                 .find(|file| file.path == wanted)
                 .map(|file| file.bytes.as_slice())
         };
-        let compiled = mod_folder::compile(&paths, read).map_err(|refusal| refusal.to_string())?;
+        // The other files come whole (`reads`); of a DLL, it asks for the few
+        // bytes that say what it exports, before any work it would do again.
+        let mut pending = Vec::new();
+        let mut extensions = HashSet::new();
+        for path in mod_folder::dlls(&paths) {
+            let size = sizes.iter().find(|file| file.path == path);
+            let piece = |(offset, length): dll::Range| {
+                let mut pieces = pieces.iter();
+                let own = pieces.find(|own| {
+                    own.path == path && own.offset == offset && own.bytes.len() as u64 == length
+                });
+                own.map(|own| own.bytes.as_slice())
+            };
+            match dll::is_extension(size.map_or(0, |file| file.size), piece) {
+                Ok(true) => {
+                    extensions.insert(path);
+                }
+                Ok(false) => {}
+                Err((offset, length)) => pending.push(format::Extent {
+                    path: path.to_owned(),
+                    offset,
+                    length,
+                }),
+            }
+        }
+        if !pending.is_empty() {
+            log(&format!("mod: reading {} ranges of DLLs", pending.len()));
+            return Ok(Some(format::Compiled::Need(pending)));
+        }
+        let compiled = mod_folder::compile(&paths, read, &extensions)
+            .map_err(|refusal| refusal.to_string())?;
         let Some(compiled) = compiled else {
             return Ok(None);
         };
         log(&format!(
-            "mod: {} files, strip {:?}, {} rows merged, {} notes",
+            "mod: {} files, {} profiles to pick from, strip {:?}, {} rows merged, {} notes",
             compiled.files.len(),
+            compiled.options.len(),
             compiled.strip,
             compiled
                 .merges

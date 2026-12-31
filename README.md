@@ -44,7 +44,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `mhrise` | Monster Hunter Rise | none |
 | `mhwilds` | Monster Hunter Wilds | none |
 | `cp2077` | Cyberpunk 2077 | none |
-| `elden_ring` | Elden Ring | `mod`, a format that reads the param rows a mod's `regulation.bin` changes; `param_merge`, a transform that merges them into the `regulation.bin` ModEngine2 serves |
+| `elden_ring` | Elden Ring | `mod`, a format that reads the profile a mod ships for Mod Engine 3 or 2, and the param rows its `regulation.bin` changes; `param_merge`, a transform that merges them into the `regulation.bin` Mod Engine 3 serves |
 | `valheim` | Valheim | none |
 | `lethal_company` | Lethal Company | none |
 | `repo` | R.E.P.O. | none |

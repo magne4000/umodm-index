@@ -1,0 +1,8 @@
+profileVersion = "v1"
+savefile = "Hard.sl2"
+
+[[supports]]
+game = "er"
+
+[[packages]]
+path = "hard"

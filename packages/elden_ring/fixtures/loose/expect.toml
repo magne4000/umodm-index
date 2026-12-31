@@ -1,7 +1,7 @@
 schema = 1
 
 # A DLL mod, which the package's format does not claim: its folder goes into
-# the mod folder, where ModEngine2's config lists the DLL from. The readme
+# the mod folder, where Mod Engine 3 loads the DLL from. The readme
 # beside it is left out.
 [[mod]]
 id = "artifact"

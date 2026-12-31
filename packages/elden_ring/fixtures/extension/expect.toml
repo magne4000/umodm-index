@@ -1,0 +1,16 @@
+schema = 1
+
+# A made-up DLL mod, laid out as any other. Its DLL exports what Mod Engine 2 calls in
+# those made for it, so the package's format says that it loads early, as Mod
+# Engine 2 loaded it: Seamless Co-op stops the game when it does not.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Coop/coop.dll", to = "game:Game/mod/Coop/coop.dll" },
+  { file = "Coop/coop_settings.ini", to = "game:Game/mod/Coop/coop_settings.ini" },
+]
+notes = ["not installed: coop_launcher.exe"]
+
+[mod.metadata]
+"Coop/coop.dll" = { Native = ", load_early = true" }

@@ -1,0 +1,41 @@
+schema = 1
+
+# A made-up mod with a profile for Mod Engine 3, which it bundles. The profile says
+# what installs: its folder, and its two DLLs, first and in its order. The third
+# DLL is one of them's to load. What the profile sets for the game, umodm sets in its
+# own. The other profile needs a DLL the mod does not have, so it is not followed.
+[[mod]]
+id = "artifact"
+name = "artifact"
+contract = "elden_ring/mod"
+files = [
+  { file = "Big Mod/mod/dll/skins.dll", to = "game:Game/mod/dll/skins.dll" },
+  { file = "Big Mod/mod/dll/arena.dll", to = "game:Game/mod/dll/arena.dll" },
+  { file = "Big Mod/mod/dll/helper.dll", to = "game:Game/mod/dll/helper.dll" },
+  { file = "Big Mod/mod/dll/skins.ini", to = "game:Game/mod/dll/skins.ini" },
+  { file = "Big Mod/mod/parts/am_m_1000.partsbnd.dcx", to = "game:Game/mod/parts/am_m_1000.partsbnd.dcx" },
+  { file = "Big Mod/mod/regulation.bin", to = "game:Game/mod/regulation.bin" },
+]
+notes = [
+  "it bundles Mod Engine 3, which is not installed: umodm installs its own",
+  "it plays on a save of its own, ER0000.big: Mod Engine 3 copies yours into it the first time, and yours stays as it is",
+  "left out Big Mod/start big mod.bat: big mod.me3 does not use it",
+  "Big Mod/me3/big mod - coop.me3 is not followed: it loads ./../SeamlessCoop/ersc.dll, which the mod does not ship. To have both, add that mod too",
+]
+
+[mod.metadata]
+"Big Mod/mod/dll/skins.dll" = { Native = "" }
+"Big Mod/mod/dll/arena.dll" = { Native = ', initializer = { function = "arena_init" }' }
+"Big Mod/mod/dll/helper.dll" = { Native = 0 }
+
+[[mod.merge]]
+target = "game:Game/mod/regulation.bin"
+records = ["EquipParamWeapon:3000", "SpEffectParam:10"]
+members = ["Big Mod/mod/regulation.bin"]
+
+[[mod.setting]]
+member = "Big Mod/me3/big mod.me3"
+target = "game:Game/me3/umodm.me3"
+expr = """
+savefile = "ER0000.big"
+disable_arxan = true"""

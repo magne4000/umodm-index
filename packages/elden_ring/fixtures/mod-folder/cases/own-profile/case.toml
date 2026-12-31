@@ -1,0 +1,147 @@
+schema = 1
+
+# Folder and DLL mods in the order the user gives them, one of them with a profile of
+# its own: umodm's profile lists the DLLs in that order, each as its own mod says it
+# loads, without the one another loads by itself, and sets the save the mod plays on.
+
+[profile]
+name = "own-profile"
+mods = ["big_mod", "camera", "seamless_coop"]
+order = { mod = ["seamless_coop", "big_mod"] }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "me3"
+files = [
+  "game:Game/me3/bin/me3.exe",
+  "game:Game/me3/bin/me3-launcher.exe",
+  "game:Game/me3/bin/me3_mod_host.dll",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "seamless_coop:SeamlessCoop/ersc.dll"
+target = "game:Game/mod/SeamlessCoop/ersc.dll"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "big_mod:mod/dll/skins.dll"
+target = "game:Game/mod/dll/skins.dll"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "big_mod:mod/dll/arena.dll"
+target = "game:Game/mod/dll/arena.dll"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "big_mod:mod/dll/helper.dll"
+target = "game:Game/mod/dll/helper.dll"
+
+[[expect.effect]]
+seq = 5
+kind = "place_file"
+src = "big_mod:mod/parts/am_m_1000.partsbnd.dcx"
+target = "game:Game/mod/parts/am_m_1000.partsbnd.dcx"
+
+[[expect.effect]]
+seq = 6
+kind = "place_file"
+src = "camera:mods/CameraFix.dll"
+target = "game:Game/mods/CameraFix.dll"
+
+[[expect.effect]]
+seq = 7
+kind = "seed_config"
+src = "seamless_coop:SeamlessCoop/ersc_settings.ini"
+target = "game:Game/mod/SeamlessCoop/ersc_settings.ini"
+
+[[expect.effect]]
+seq = 8
+kind = "seed_config"
+src = "camera:mods/CameraFix/config.ini"
+target = "game:Game/mods/CameraFix/config.ini"
+
+[[expect.effect]]
+seq = 9
+kind = "set_setting"
+hook = "me3"
+target = "game:Game/me3/umodm.me3"
+op = "ini"
+expr = 'profileVersion = "v1"'
+
+[[expect.effect]]
+seq = 10
+kind = "set_setting"
+hook = "me3"
+target = "game:Game/me3/umodm.me3"
+op = "ini"
+expr = 'supports = [{ game = "eldenring" }]'
+
+[[expect.effect]]
+seq = 11
+kind = "set_setting"
+hook = "me3"
+target = "game:Game/me3/umodm.me3"
+op = "ini"
+expr = 'packages = [{ path = "../mod" }]'
+
+[[expect.effect]]
+seq = 12
+kind = "set_setting"
+hook = "me3"
+target = "game:Game/me3/umodm.me3"
+op = "ini"
+expr = 'natives = [{ path = "../mod/SeamlessCoop/ersc.dll", optional = true, load_early = true }, { path = "../mod/dll/skins.dll", optional = true }, { path = "../mod/dll/arena.dll", optional = true, initializer = { function = "arena_init" } }, { path = "../mods/CameraFix.dll", optional = true }]'
+
+[[expect.effect]]
+seq = 13
+kind = "set_setting"
+src = "big_mod:big mod.me3"
+target = "game:Game/me3/umodm.me3"
+op = "ini"
+expr = """
+savefile = "ER0000.big"
+disable_arxan = true"""
+
+[[expect.effect]]
+seq = 14
+kind = "write_order"
+plane = "mod"
+carrier = "profile"
+write = false
+entries = ["seamless_coop", "big_mod"]
+
+[[expect.effect]]
+seq = 15
+kind = "write_order"
+plane = "dll_mods"
+carrier = "profile"
+write = false
+entries = ["camera"]
+
+[[expect.effect]]
+seq = 16
+kind = "set_launch"
+exe = "game:Game/me3/bin/me3.exe"
+args = ["launch", "-g", "eldenring", "-e", "../../eldenring.exe", "-p", "../umodm.me3"]
+
+[[expect.file]]
+path = "game:Game/me3/umodm.me3"
+text = '''profileVersion="v1"
+supports=[{ game = "eldenring" }]
+packages=[{ path = "../mod" }]
+natives=[{ path = "../mod/SeamlessCoop/ersc.dll", optional = true, load_early = true }, { path = "../mod/dll/skins.dll", optional = true }, { path = "../mod/dll/arena.dll", optional = true, initializer = { function = "arena_init" } }, { path = "../mods/CameraFix.dll", optional = true }]
+savefile="ER0000.big"
+disable_arxan=true
+'''

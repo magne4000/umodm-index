@@ -195,23 +195,11 @@ rewrote = ["re2_fw_config.txt"]
 game = "elden_ring"
 has = ["Game/eldenring.exe", "Game/regulation.bin", "Game/of the game/"]
 mod = "game:Game/mod/parts/lamps.partsbnd.dcx"
-wrote = [
-  "Game/modengine2/logs/modengine_2026-12-30.log",
-  "Game/modengine2/crashpad/crash_metrics/a.pma",
-  "Game/crashdumps/settings.dat",
-  "Game/crashdumps/reports/",
-]
+# It writes in %LOCALAPPDATA% alone.
+wrote = []
 
 [loader.hooks]
-modengine2 = [
-  "Game/modengine2_launcher.exe",
-  "Game/config_eldenring.toml",
-  "Game/launchmod_eldenring.bat",
-  "Game/modengine2/bin/modengine2.dll",
-  "Game/modengine2/bin/lua.dll",
-  "Game/modengine2/crashpad/crashpad_handler.exe",
-  "Game/modengine2/crashpad/zlib1.dll",
-]
+me3 = ["Game/me3/bin/me3.exe", "Game/me3/bin/me3-launcher.exe", "Game/me3/bin/me3_mod_host.dll"]
 
 [[loader]]
 game = "ff7"

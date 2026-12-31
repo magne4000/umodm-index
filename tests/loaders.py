@@ -75,7 +75,9 @@ def main() -> int:
     tried = {(loader["game"], hook) for loader in loaders for hook in loader["hooks"]}
     for package in sorted((INDEX / "packages").iterdir()):
         for hook in game_file(package.name).get("hook", []):
-            if "writes" in hook and (package.name, hook["id"]) not in tried:
+            # umodm installs none that another replaced: its own tests take one away.
+            installed = "replaced_by" not in hook
+            if installed and "writes" in hook and (package.name, hook["id"]) not in tried:
                 problems.append(f"{package.name}: what {hook['id']} writes is in no test")
     for loader in loaders:
         if loader.get("on", sys.platform) != sys.platform:

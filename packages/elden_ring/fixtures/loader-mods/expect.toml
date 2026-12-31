@@ -1,7 +1,7 @@
 schema = 1
 
 # A DLL mod made for Elden Mod Loader, which reads mods/MadeUp/config.ini from
-# the game's folder: it keeps that path, and ModEngine2 loads it from there.
+# the game's folder: it keeps that path, and Mod Engine 3 loads it from there.
 [[mod]]
 id = "artifact"
 name = "artifact"

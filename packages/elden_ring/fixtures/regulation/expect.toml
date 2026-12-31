@@ -1,6 +1,6 @@
 schema = 1
 
-# A made-up mod archive with a bundled ModEngine2 launcher and a readme beside
+# A made-up mod archive with a bundled Mod Engine 2 launcher and a readme beside
 # its mod/ folder. The mod folder is mod/: its files are members, landing in
 # Game/mod/ less the wrapper; the files outside it are left out, noted.
 #
@@ -14,8 +14,8 @@ contract = "elden_ring/mod"
 files = ["mod/parts/am_m_1000.partsbnd.dcx", "mod/regulation.bin"]
 strip = ["mod"]
 notes = [
-  "left out modengine2_launcher.exe: it lies outside the mod folder mod/, the only one ModEngine2 reads",
-  "left out readme.txt: it lies outside the mod folder mod/, the only one ModEngine2 reads",
+  "it bundles Mod Engine 2, which is not installed: umodm installs Mod Engine 3, which does its work",
+  "left out readme.txt: it lies outside the mod folder mod/",
 ]
 
 [[mod.merge]]

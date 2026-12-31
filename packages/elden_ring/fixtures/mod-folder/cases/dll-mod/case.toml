@@ -1,7 +1,8 @@
 schema = 1
 
-# A DLL mod beside an asset mod: ModEngine2's config lists the DLL, by its
-# path from the config's folder, so ModEngine2 loads it.
+# A DLL mod with settings, beside an asset mod: the profile umodm writes lists the
+# DLL by its path from the profile, so Mod Engine 3 loads it, and early, as a DLL
+# made for Mod Engine 2 needs. Its settings are the player's once written.
 
 [profile]
 name = "dll-mod"
@@ -15,15 +16,11 @@ undo = "reversible"
 [[expect.effect]]
 seq = 0
 kind = "install_hook"
-hook = "modengine2"
+hook = "me3"
 files = [
-  "game:Game/modengine2_launcher.exe",
-  "game:Game/config_eldenring.toml",
-  "game:Game/launchmod_eldenring.bat",
-  "game:Game/modengine2/bin/modengine2.dll",
-  "game:Game/modengine2/bin/lua.dll",
-  "game:Game/modengine2/crashpad/crashpad_handler.exe",
-  "game:Game/modengine2/crashpad/zlib1.dll",
+  "game:Game/me3/bin/me3.exe",
+  "game:Game/me3/bin/me3-launcher.exe",
+  "game:Game/me3/bin/me3_mod_host.dll",
 ]
 
 [[expect.effect]]
@@ -47,13 +44,37 @@ target = "game:Game/mod/SeamlessCoop/ersc_settings.ini"
 [[expect.effect]]
 seq = 4
 kind = "set_setting"
-hook = "modengine2"
-target = "game:Game/config_eldenring.toml"
+hook = "me3"
+target = "game:Game/me3/umodm.me3"
 op = "ini"
-expr = '[modengine] external_dlls = ["mod/SeamlessCoop/ersc.dll"]'
+expr = 'profileVersion = "v1"'
 
 [[expect.effect]]
 seq = 5
+kind = "set_setting"
+hook = "me3"
+target = "game:Game/me3/umodm.me3"
+op = "ini"
+expr = 'supports = [{ game = "eldenring" }]'
+
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "me3"
+target = "game:Game/me3/umodm.me3"
+op = "ini"
+expr = 'packages = [{ path = "../mod" }]'
+
+[[expect.effect]]
+seq = 7
+kind = "set_setting"
+hook = "me3"
+target = "game:Game/me3/umodm.me3"
+op = "ini"
+expr = 'natives = [{ path = "../mod/SeamlessCoop/ersc.dll", optional = true, load_early = true }]'
+
+[[expect.effect]]
+seq = 8
 kind = "write_order"
 plane = "mod"
 carrier = "profile"
@@ -61,14 +82,15 @@ write = false
 entries = ["seamless_coop", "sharper_armor"]
 
 [[expect.effect]]
-seq = 6
+seq = 9
 kind = "set_launch"
-exe = "game:Game/modengine2_launcher.exe"
-args = ["-t", "er", "-c", "config_eldenring.toml"]
+exe = "game:Game/me3/bin/me3.exe"
+args = ["launch", "-g", "eldenring", "-e", "../../eldenring.exe", "-p", "../umodm.me3"]
 
 [[expect.file]]
-path = "game:Game/config_eldenring.toml"
-text = """hook modengine2 Game/config_eldenring.toml
-[modengine]
-external_dlls=["mod/SeamlessCoop/ersc.dll"]
-"""
+path = "game:Game/me3/umodm.me3"
+text = '''profileVersion="v1"
+supports=[{ game = "eldenring" }]
+packages=[{ path = "../mod" }]
+natives=[{ path = "../mod/SeamlessCoop/ersc.dll", optional = true, load_early = true }]
+'''

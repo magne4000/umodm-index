@@ -1,22 +1,23 @@
 id = "elden_ring"
-version = "0.11.0"
-api = "1.33"
+version = "0.12.0"
+api = "1.39"
 games = ["elden_ring"]
 
-# A ModEngine2 mod folder: its files, laid out in Game/mod/, and the param
-# rows its regulation.bin changes against the installation's, merged rather
-# than overwritten. It reads the mod folder's regulation.bin, at the root,
+# A mod as Mod Engine 3 loads it: its files, laid out in Game/mod/, how its DLLs
+# load, by the profile it ships (a .me3, or Mod Engine 2's config_eldenring.toml),
+# and the param rows its regulation.bin changes against the installation's, merged
+# rather than overwritten. Without a profile it reads the mod folder, at the root,
 # under mod/ or Game/mod/, each maybe under folders that hold the whole mod. Of
 # an installer's options, or of variants to pick from, umodm asks it which rows
 # the regulation.bin of each changes.
 [[provides]]
 kind = "format"
 name = "mod"
-reads = ["regulation.bin", "**/regulation.bin"]
+reads = ["regulation.bin", "**/regulation.bin", "**.me3", "config_*.toml", "**/config_*.toml"]
 inputs = ["game:Game/regulation.bin"]
 
 # Merges each mod's changed param rows into Game/mod/regulation.bin, the
-# regulation ModEngine2 serves the game.
+# regulation Mod Engine 3 serves the game.
 [[provides]]
 kind = "transform"
 name = "param_merge"

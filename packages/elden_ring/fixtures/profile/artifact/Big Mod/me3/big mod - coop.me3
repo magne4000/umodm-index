@@ -1,0 +1,13 @@
+profileVersion = "v1"
+
+[[supports]]
+game = "eldenring"
+
+[[package]]
+path = "./../mod"
+
+[[natives]]
+path = './../SeamlessCoop/ersc.dll'
+
+[[natives]]
+path = './../mod/dll/skins.dll'

@@ -1,0 +1,13 @@
+# Made-up settings of Mod Engine 2: of two folders with one file, the first wins.
+[modengine]
+debug = false
+external_dlls = ["tool\\tool.dll"]
+
+[extension.mod_loader]
+enabled = true
+loose_params = false
+mods = [
+    { enabled = true, name = "icons", path = "icons" },
+    { enabled = true, name = "rules", path = "mod" },
+    { enabled = false, name = "old", path = "old" },
+]

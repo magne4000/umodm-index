@@ -813,6 +813,7 @@ dependencies = [
  "ruzstd",
  "serde",
  "serde_json",
+ "toml",
  "wit-bindgen",
 ]
 

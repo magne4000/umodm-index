@@ -1,19 +1,18 @@
 schema = 1
 
-# The game reads no mod list. ModEngine2 mounts mod folders at run time, in
-# the order its config_eldenring.toml lists them; its default config mounts
-# one folder, mod/, beside its launcher. The manager installs ModEngine2 next
-# to eldenring.exe, where the launcher finds the game, and lays every mod out
-# in Game/mod/, in FromSoftware's asset structure (parts/, chr/,
-# regulation.bin). No game file records which mod owns a file, so the
-# manager's order picks the winner. ModEngine2 loads mods only when its
-# launcher starts the game, as launchmod_eldenring.bat does: `umodm launch`
-# runs it with the same arguments, through the game's Proton on Linux.
-# https://github.com/soulsmods/ModEngine2/blob/main/installer/dist/config_eldenring.toml
-# https://github.com/soulsmods/ModEngine2/blob/main/launcher/launcher.cpp
+# The game reads no mod list. Mod Engine 3 (me3) serves it the files of the
+# folders a profile lists, and loads the DLLs the profile names, in its order.
+# umodm installs it in Game/me3/, writes the profile Game/me3/umodm.me3, and lays
+# every mod out in Game/mod/, the one folder that profile serves, in FromSoftware's
+# asset structure (parts/, chr/, regulation.bin). No game file records which mod
+# owns a file, so the manager's order picks the winner. Mods load only when me3
+# starts the game: `umodm launch` runs it, through the game's Proton on Linux.
+# Nothing of it runs in a game Steam starts.
+# https://me3.help/en/latest/configuration-reference/
+# https://github.com/garyttierney/me3/blob/v0.14.0/crates/cli/src/commands/launch.rs
 #
-# Params merge. ModEngine2 serves one regulation.bin, the mod folder's, and
-# merges nothing itself, so the package's `mod` format reads which param rows
+# Params merge. me3 serves one regulation.bin, the mod folder's, and merges nothing
+# itself, so the package's `mod` format reads which param rows
 # each mod's regulation.bin changes against the installation's
 # Game/regulation.bin, and its `param_merge` transform writes the mods' rows
 # into Game/mod/regulation.bin, one mod after another, over the
@@ -94,7 +93,8 @@ carrier = "profile"
 write = false
 semantics = "priority_asc"
 
-# A ModEngine2 mod folder lays out in Game/mod/, less its wrapper folder.
+# A mod folder lays out in Game/mod/, less its wrapper folder. A mod with a profile
+# has each file's place from the format.
 [[install]]
 id = "elden_ring/mod"
 place = [{ glob = "**", at = "plane" }]
@@ -106,7 +106,7 @@ place = [{ glob = "**", at = "plane" }]
 # https://github.com/Nordgaren/UXM-Selective-Unpack/blob/master/UXM/res/EldenRingDictionary.txt
 # Armour and weapons, characters, and what moves them, without the folder the game
 # reads them from.
-# https://github.com/soulsmods/ModEngine2#readme
+# https://me3.help/en/latest/user-guide/creating-mod-profiles/
 [[layout]]
 find = ["*.partsbnd.dcx"]
 take = ["*.partsbnd.dcx"]
@@ -128,6 +128,12 @@ refused = "it is a saved game, and yours are never umodm's to replace: the game 
 find = ["*.ct"]
 take = ["*.ct"]
 refused = "it is a table for Cheat Engine, which opens it beside the game"
+
+# A mod's profile, when nothing else of the mod is beside it.
+[[layout]]
+find = ["*.me3"]
+take = ["*.me3"]
+refused = "it is a profile for Mod Engine 3, which umodm writes by itself for the mods you have"
 
 [[layout]]
 find = [
@@ -152,19 +158,71 @@ at = "game:Game"
 [[layout]]
 find = ["mod_loader_config.ini"]
 take = ["dinput8.dll", "mod_loader_config.ini"]
-refused = "it is Elden Mod Loader, whose work Mod Engine 2 does here, which umodm installs by itself with the first mod"
+refused = "it is Elden Mod Loader, whose work Mod Engine 3 does here, which umodm installs by itself with the first mod"
 
+# An .asi is a DLL by another name, such as ReShade's.
 [[layout]]
-find = ["*.dll"]
+find = ["*.dll", "*.asi"]
 at = "game:Game/mod/{folder}"
 
-# ModEngine2's launcher, its default config, the script that starts the game
-# through it, and the DLLs it injects: an artifact the manager installs.
+# Mod Engine 3: the program that starts the game, the one that puts its library in
+# it, and that library, from the release for Windows, which Proton runs too. MIT or
+# Apache-2.0. It keeps its log, and the game's archive lists it decrypts once, in
+# %LOCALAPPDATA%/garyttierney/me3, and writes nothing in the game's folder.
+# https://github.com/garyttierney/me3/blob/v0.14.0/crates/cli/src/config/known_paths.rs
+[[hook]]
+id = "me3"
+name = "Mod Engine 3"
+kind = "modengine3"
+class = "managed"
+files = [
+  "Game/me3/bin/me3.exe",
+  "Game/me3/bin/me3-launcher.exe",
+  "Game/me3/bin/me3_mod_host.dll",
+]
+# What else its releases hold, which mods that bundle it have too.
+bundled = [
+  "Game/me3/bin/**",
+  "Game/me3/launch-*-mods.bat",
+  "Game/me3/launch-*-mods.sh",
+  "Game/me3/CHANGELOG.pdf",
+]
+# Elden Mod Loader loads the DLLs of mods/, as Mod Engine 3 does here: with both,
+# each would load twice. Pages still ask for Mod Engine 2.
+# https://www.nexusmods.com/eldenring/mods/117
+provides = [
+  "nexus/117",
+  "github/garyttierney/me3",
+  "github/soulsmods/ModEngine2",
+  "github/techiew/EldenRingModLoader",
+]
+fetch = { source = "github", project = "garyttierney/me3", file = "me3-windows-amd64.zip", at = "Game/me3" }
+# By paths from its own folder, where it runs: they say nothing of where the game
+# is, so what the player gives Steam stays true. With the game's program named, it
+# looks for no Steam library, which it would not find in a Proton prefix.
+launch = { exe = "Game/me3/bin/me3.exe", args = ["launch", "-g", "eldenring", "-e", "../../eldenring.exe", "-p", "../umodm.me3"] }
+# The profile. A DLL that does not load is left out by itself (`optional`): else me3
+# serves no file of any mod. A mod's own profile says how its DLLs load, and which
+# do not (the `mod` format's `Native`); of a mod without one, every DLL loads. me3
+# knows a DLL by its file's name, and loads one of each name.
+# https://github.com/garyttierney/me3/blob/v0.14.0/crates/mod-host/src/lib.rs
+# https://github.com/garyttierney/me3/blob/v0.14.0/crates/mod-protocol/src/native.rs
+settings = [
+  { file = "Game/me3/umodm.me3", op = "ini", expr = 'profileVersion = "v1"' },
+  { file = "Game/me3/umodm.me3", op = "ini", expr = 'supports = [{ game = "eldenring" }]' },
+  { file = "Game/me3/umodm.me3", op = "ini", expr = 'packages = [{ path = "../mod" }]' },
+  { file = "Game/me3/umodm.me3", op = "ini", expr = 'natives = [{targets}]', targets = { at = "game:Game", glob = "mod*/**.dll", field = "Native", one_per_name = true, each = '{ path = "../{path}", optional = true{field} }' } },
+]
+
+# Mod Engine 2, which umodm installed before: what its next plan takes away.
+# https://github.com/soulsmods/ModEngine2#readme
 [[hook]]
 id = "modengine2"
 name = "Mod Engine 2"
 kind = "modengine2"
 class = "managed"
+replaced_by = "me3"
+why = "its authors stopped working on it, and made Mod Engine 3"
 files = [
   "Game/modengine2_launcher.exe",
   "Game/config_eldenring.toml",
@@ -174,12 +232,9 @@ files = [
   "Game/modengine2/crashpad/crashpad_handler.exe",
   "Game/modengine2/crashpad/zlib1.dll",
 ]
-# Elden Mod Loader loads the DLLs of mods/, as Mod Engine 2 does here: with both,
-# each would load twice.
-# https://www.nexusmods.com/eldenring/mods/117
-provides = ["nexus/117", "github/soulsmods/ModEngine2", "github/techiew/EldenRingModLoader"]
-launch = { exe = "Game/modengine2_launcher.exe", args = ["-t", "er", "-c", "config_eldenring.toml"] }
+bundled = ["Game/modengine2/**", "Game/launchmod_*.bat", "Game/config_darksouls3.toml"]
 fetch = { source = "github", project = "soulsmods/ModEngine2", file = "ModEngine-*-win64.zip", folder = "ModEngine-*", at = "Game" }
+launch = { exe = "Game/modengine2_launcher.exe", args = ["-t", "er", "-c", "config_eldenring.toml"] }
 # Its log of each day, and what its crash handler keeps, some of it beside the
 # game's program.
 # https://github.com/soulsmods/ModEngine2/blob/main/src/main.cpp
@@ -188,13 +243,6 @@ writes = [
   "Game/modengine2/logs/**",
   "Game/modengine2/crashpad/crash_metrics/**",
   "Game/crashdumps/**",
-]
-# ModEngine2 loads the DLLs its config lists in external_dlls, by paths
-# relative to the config's folder: every DLL a mod places, so a DLL mod such
-# as Seamless Co-op loads with the others.
-# https://github.com/soulsmods/ModEngine2/blob/main/include/modengine/settings.h
-settings = [
-  { file = "Game/config_eldenring.toml", op = "ini", expr = '[modengine] external_dlls = [{targets}]', targets = { glob = "mod*/**.dll", each = '"{path}"' } },
 ]
 
 [verify]

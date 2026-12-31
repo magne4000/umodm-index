@@ -1,5 +1,5 @@
 //! The `param_merge` transform: renders `Game/mod/regulation.bin`, the
-//! regulation ModEngine2 serves the game, one `merge_package` at a time.
+//! regulation Mod Engine 3 serves the game, one `merge_package` at a time.
 //!
 //! Each merge gives the file the rows its records name as the mod's
 //! regulation.bin has them, over what the file holds so far: the merges

@@ -1,12 +1,12 @@
 schema = 1
 game = "elden_ring"
 
-# A Steam installation with no ModEngine2 yet.
+# A Steam installation with no Mod Engine 3 yet.
 [tree]
 files = ["Game/eldenring.exe", "Game/regulation.bin", "Game/Data0.bdt"]
 
 [[hook]]
-id = "modengine2"
+id = "me3"
 present = false
 
 # The regulations are made up by the package's generator (wasm/src/fixture.rs):
@@ -59,8 +59,52 @@ target = "game:Game/mod/regulation.bin"
 records = ["EquipParamWeapon:1000"]
 members = ["regulation.bin"]
 
-# A DLL mod ModEngine2 loads through its config.
+# A DLL mod made for Mod Engine 2, which the package's mod format says loads early.
 [[mod]]
 id = "seamless_coop"
 name = "Seamless Co-op"
 files = ["SeamlessCoop/ersc.dll", "SeamlessCoop/ersc_settings.ini"]
+
+[mod.metadata."SeamlessCoop/ersc.dll"]
+Native = ", load_early = true"
+
+# A DLL mod without a word on how it loads, with a file it reads by the path Elden
+# Mod Loader gives it.
+[[mod]]
+id = "camera"
+name = "Fix the Camera"
+files = [
+  { file = "mods/CameraFix.dll", to = "game:Game/mods/CameraFix.dll" },
+  { file = "mods/CameraFix/config.ini", to = "game:Game/mods/CameraFix/config.ini" },
+]
+
+# A mod that shipped a profile, as the mod format compiles it: the DLLs it names, in
+# its order, a DLL one of them loads by itself, and a save of its own.
+[[mod]]
+id = "big_mod"
+name = "Big Mod"
+contract = "elden_ring/mod"
+files = [
+  { file = "mod/dll/skins.dll", to = "game:Game/mod/dll/skins.dll" },
+  { file = "mod/dll/arena.dll", to = "game:Game/mod/dll/arena.dll" },
+  { file = "mod/dll/helper.dll", to = "game:Game/mod/dll/helper.dll" },
+  { file = "mod/parts/am_m_1000.partsbnd.dcx", to = "game:Game/mod/parts/am_m_1000.partsbnd.dcx" },
+]
+
+[mod.metadata]
+"mod/dll/skins.dll" = { Native = "" }
+"mod/dll/arena.dll" = { Native = ', initializer = { function = "arena_init" }' }
+"mod/dll/helper.dll" = { Native = 0 }
+
+[[mod.setting]]
+member = "big mod.me3"
+target = "game:Game/me3/umodm.me3"
+expr = """
+savefile = "ER0000.big"
+disable_arxan = true"""
+
+# Another that bundles one DLL of the same name.
+[[mod]]
+id = "small_mod"
+name = "Small Mod"
+files = [{ file = "skins.dll", to = "game:Game/mod/Small Mod/skins.dll" }]

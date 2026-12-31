@@ -1,0 +1,18 @@
+# The profile of a made-up mod, as big ones ship it: beside the folder it serves.
+profileVersion = "v1"
+savefile = "ER0000.big"
+disable_arxan = true
+
+[[supports]]
+game = "eldenring"
+
+[[package]]
+id = "big-mod"
+path = "./../mod"
+
+[[natives]]
+path = './../mod/dll/skins.dll'
+
+[[natives]]
+path = './../mod/dll/arena.dll'
+initializer = { function = "arena_init" }

@@ -1,0 +1,28 @@
+schema = 1
+
+# A made-up mod for Mod Engine 2, which it bundles, with settings of its own: two
+# folders, of which the first wins the menu both have, and a DLL outside them, which
+# goes beside with its own settings.
+[[mod]]
+id = "artifact"
+name = "artifact"
+contract = "elden_ring/mod"
+files = [
+  { file = "tool/tool.dll", to = "game:Game/mod/tool/tool.dll" },
+  { file = "icons/menu/hi/00_solo.tpfbhd", to = "game:Game/mod/menu/hi/00_solo.tpfbhd" },
+  { file = "mod/msg/engus/item.msgbnd.dcx", to = "game:Game/mod/msg/engus/item.msgbnd.dcx" },
+  { file = "mod/regulation.bin", to = "game:Game/mod/regulation.bin" },
+  { file = "tool/tool.ini", to = "game:Game/mod/tool/tool.ini" },
+]
+notes = [
+  "it bundles Mod Engine 2, which is not installed: umodm installs Mod Engine 3, which does its work",
+  "left out old/ (1 file): config_eldenring.toml does not use it",
+]
+
+[mod.metadata]
+"tool/tool.dll" = { Native = "" }
+
+[[mod.merge]]
+target = "game:Game/mod/regulation.bin"
+records = ["EquipParamWeapon:1000"]
+members = ["mod/regulation.bin"]

@@ -1,5 +1,5 @@
-//! The generator of the package's made-up regulations: the base the
-//! fixtures' installation ships and the mods' regulation.bin files.
+//! The generator of the package's made-up binary files: the regulation the
+//! fixtures' installation ships, the mods' regulation.bin files, and a DLL.
 //!
 //! The test checks the files hold what this module builds. To rebuild them
 //! after a change here, run the crate's tests with `ER_FIXTURE_WRITE=1`:
@@ -17,6 +17,7 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::dll;
 use crate::regulation::{self, BinderFile, Compression, FileContent, Param, Regulation, Row};
 
 /// A mod's changes: (param, row index, the byte the row is filled with).
@@ -124,7 +125,7 @@ fn fixtures() -> PathBuf {
 
 #[test]
 fn the_fixture_regulations_are_what_this_generator_builds() {
-    let files: [(&str, Vec<u8>); 11] = [
+    let files: [(&str, Vec<u8>); 19] = [
         ("regulation/base.bin", base_bytes()),
         ("regulation/artifact/mod/regulation.bin", format_mod_bytes()),
         ("mod-folder/base.bin", base_bytes()),
@@ -144,6 +145,29 @@ fn the_fixture_regulations_are_what_this_generator_builds() {
         (
             "variants/artifact/Red Cape/regulation.bin",
             case_mod_bytes(RANDOMIZER),
+        ),
+        ("profile/base.bin", base_bytes()),
+        (
+            "profile/artifact/Big Mod/mod/regulation.bin",
+            case_mod_bytes(OVERHAUL),
+        ),
+        ("engine-2/base.bin", base_bytes()),
+        (
+            "engine-2/artifact/mod/regulation.bin",
+            case_mod_bytes(RANDOMIZER),
+        ),
+        ("profiles/base.bin", base_bytes()),
+        (
+            "profiles/artifact/easy/regulation.bin",
+            case_mod_bytes(RANDOMIZER),
+        ),
+        (
+            "profiles/artifact/hard/regulation.bin",
+            case_mod_bytes(OVERHAUL),
+        ),
+        (
+            "extension/artifact/Coop/coop.dll",
+            dll::tests::dll(&["modengine_ext_init"]),
         ),
     ];
     let write = std::env::var_os("ER_FIXTURE_WRITE").is_some();
