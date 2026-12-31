@@ -34,6 +34,13 @@ nexus = "valheim"
 exe = ["valheim.x86_64"]
 exe_server = ["valheim_server.x86_64"]
 
+# The application Steam starts, and the program in it. BepInEx and the mods lie
+# beside the application.
+# https://api.steamcmd.net/v1/info/892970
+# https://github.com/Zard-Studios/r2modmac/blob/HEAD/src-tauri/src/commands/game_commands/macos/discovery.rs
+[native.macos]
+exe = ["valheim.app/Contents/MacOS/Valheim"]
+
 [roots]
 game = "%GAME%"
 
@@ -193,6 +200,39 @@ files = ["run_bepinex.sh", "libdoorstop.so", "BepInEx/core/*"]
 launch = { exe = "run_bepinex.sh", wraps = true }
 writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "preloader_*.log"]
 fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_linux_x64_5.*.zip" }
+provides = [
+  "thunderstore/denikson-BepInExPack_Valheim",
+  "thunderstore/1F31A-BepInEx_Valheim_Full",
+  "thunderstore/BepInEx-BepInExPack",
+  "thunderstore/bbepis-BepInExPack",
+  "nexus/3605",
+]
+# What the pack made for the game holds beside BepInEx's own files.
+# https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/
+bundled = [".doorstop_version", "doorstop_libs/**", "start_*_bepinex.sh"]
+settings = [
+  { file = "BepInEx/config/BepInEx.cfg", op = "ini", expr = "[Preloader.Entrypoint] Type = GameObject" },
+]
+
+# The game's own build for macOS starts by BepInEx's script too, which is given the
+# program in the application. Its releases before 5.4.23.6 load no plugin on Apple's
+# processors. BepInEx writes why it did not start beside that program.
+# https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6
+# https://github.com/BepInEx/BepInEx/blob/v5-lts/BepInEx.Preloader/Entrypoint.cs
+[[hook]]
+id = "bepinex-macos"
+name = "BepInEx"
+kind = "preloader"
+system = "macos"
+files = ["run_bepinex.sh", "libdoorstop.dylib", "BepInEx/core/*"]
+launch = { exe = "run_bepinex.sh", args = ["valheim.app/Contents/MacOS/Valheim"] }
+writes = [
+  "BepInEx/LogOutput.log*",
+  "BepInEx/cache/**",
+  "preloader_*.log",
+  "valheim.app/Contents/MacOS/preloader_*.log",
+]
+fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_macos_universal_5.*.zip" }
 provides = [
   "thunderstore/denikson-BepInExPack_Valheim",
   "thunderstore/1F31A-BepInEx_Valheim_Full",
