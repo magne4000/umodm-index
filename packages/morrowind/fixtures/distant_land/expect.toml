@@ -1,0 +1,38 @@
+schema = 1
+
+# A mod in parts, as Tamriel Rebuilt is: its content, and what MGE XE's generator of
+# distant land is to know of it, in MGE XE's own folder. A file there of another
+# kind is MGE XE's to bring.
+[[mod]]
+id = "artifact"
+name = "artifact"
+notes = ["not installed: 03 Distant Land/mge3/Made Up.lng"]
+
+[[mod.group]]
+id = "folders"
+name = "Folders to install"
+at_least_one = "yes"
+
+[[mod.choice]]
+id = "00-core"
+name = "00 Core"
+group = "folders"
+default = "yes"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.choice]]
+id = "03-distant-land"
+name = "03 Distant Land"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.option]]
+id = "00-core"
+when = [{ 00-core = ["yes"] }]
+files = [{ file = "00 Core/MadeUp.esp", to = "game:Data Files/MadeUp.esp" }]
+
+[[mod.option]]
+id = "03-distant-land"
+when = [{ 03-distant-land = ["yes"] }]
+files = [{ file = "03 Distant Land/mge3/madeup.ovr", to = "game:mge3/madeup.ovr" }]

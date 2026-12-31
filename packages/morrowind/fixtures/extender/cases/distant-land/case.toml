@@ -1,0 +1,114 @@
+schema = 1
+
+# The mod's list is for MGE XE, which goes in whole, its own list included, with
+# MWSE, which its options need. The mod's lies beside.
+
+[profile]
+name = "distant-land"
+mods = ["distant"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "mwse"
+files = [
+  "game:MWSE.dll",
+  "game:lua51.dll",
+  "game:libcrypto-1_1.dll",
+  "game:libssl-1_1.dll",
+  "game:Data Files/MWSE/core/initialize.lua",
+  "game:Data Files/MWSE/lib/readme.txt",
+  "game:Data Files/Meshes/mwse/widgets.nif",
+  "game:Data Files/Textures/mwse/menu_modconfig.dds",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "install_hook"
+hook = "mge_xe"
+files = [
+  "game:d3d8.dll",
+  "game:dinput8.dll",
+  "game:MGEXEgui.exe",
+  "game:SlimDX.dll",
+  "game:mge3/MGE XE Default Statics Classifiers.ovr",
+  "game:mge3/MGEfuncs.dll",
+  "game:mge3/English.lng",
+  "game:mge3/preview_depth.dds",
+  "game:mge3/default.txt",
+  "game:Data Files/shaders/core/XE Main.fx",
+  "game:Data Files/shaders/core-mods/readme.txt",
+  "game:Data Files/Textures/MGE/water_NRM.dds",
+  "game:Data Files/MWSE/mods/MGE XE Options/main.lua",
+  "game:Data Files/shaders/XEshaders/Bloom Soft.fx",
+  "game:Data Files/Meshes/x/ex_gg_fence_s_01_dist.nif",
+]
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "distant:mge3/madeup.ovr"
+target = "game:mge3/madeup.ovr"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "mge_xe"
+target = "game:mge3/MGE.ini"
+op = "ini"
+expr = "[Misc] Internal MWSE Disabled=False"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "plugins"
+carrier = "game:Morrowind.ini"
+write = true
+entries = ["Morrowind.esm"]
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "archives"
+carrier = "game:Morrowind.ini"
+write = true
+entries = ["Morrowind.bsa"]
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "game_folder"
+carrier = "profile"
+write = false
+entries = ["distant"]
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "warning"
+hook = "code_patch"
+note = "you install it yourself: see https://www.nexusmods.com/morrowind/mods/19510"
+
+[[expect.file]]
+path = "game:Data Files/Textures/mwse/menu_modconfig.dds"
+text = "hook mwse Data Files/Textures/mwse/menu_modconfig.dds\n"
+
+[[expect.file]]
+path = "game:Data Files/Meshes/x/ex_gg_fence_s_01_dist.nif"
+text = "hook mge_xe Data Files/meshes/x/ex_gg_fence_s_01_dist.nif\n"
+
+[[expect.file]]
+path = "game:mge3/MGE.ini"
+text = "[Misc]\nInternal MWSE Disabled=False\n"
+
+[[expect.file]]
+path = "game:mge3/madeup.ovr"
+text = "distant:mge3/madeup.ovr\n"
+
+[[expect.file]]
+path = "game:mge3/MGE XE Default Statics Classifiers.ovr"
+text = "hook mge_xe mge3/MGE XE Default Statics Classifiers.ovr\n"

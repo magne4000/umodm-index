@@ -55,6 +55,15 @@ find = [
 ]
 at = "game:Data Files"
 
+# How MGE XE's generator of distant land is to take a mod's objects, which it reads
+# in its own folder, beside its own list of the kind. Tamriel Rebuilt has one, in a
+# part of its own.
+# https://www.nexusmods.com/morrowind/mods/42145
+[[layout]]
+find = ["mge3/*.ovr"]
+take = ["mge3/*.ovr"]
+at = "game:"
+
 # A list for a tool, which says nothing of what lies beside it.
 [[layout]]
 find = ["*.modgroups"]
@@ -175,13 +184,17 @@ needed_by = [
   "Data Files/MWSE/**",
   "Data Files/shaders/XEshaders/**",
   "Data Files/distantland/**",
+  "mge3/*.ovr",
 ]
 files = [
   "d3d8.dll",
   "dinput8.dll",
   "MGEXEgui.exe",
   "SlimDX.dll",
-  "mge3/**",
+  "mge3/MGE*",
+  "mge3/*.lng",
+  "mge3/*.dds",
+  "**mge3/**",
   "Data Files/shaders/core/**",
   "Data Files/shaders/core-mods/**",
   "Data Files/textures/MGE/**",

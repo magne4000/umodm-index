@@ -2,7 +2,7 @@ schema = 1
 game = "morrowind"
 
 # The game without the Code Patch, MWSE and MGE XE as their archives hold them,
-# and a Lua mod of MWSE's.
+# a Lua mod of MWSE's, and a mod with a file for MGE XE's own folder.
 [tree]
 files = [
   "Data Files/Morrowind.bsa",
@@ -48,10 +48,19 @@ artifact = [
   "SlimDX.dll",
   "d3d8.dll",
   "dinput8.dll",
+  "mge3/English.lng",
+  "mge3/MGE XE Default Statics Classifiers.ovr",
   "mge3/MGEfuncs.dll",
+  "mge3/default.txt",
+  "mge3/preview_depth.dds",
 ]
 
 [[mod]]
 id = "madeup"
 name = "Made Up Mod"
 files = ["Data Files/MWSE/mods/madeup/main.lua"]
+
+[[mod]]
+id = "distant"
+name = "Made Up Distant Land"
+files = ["mge3/madeup.ovr"]
