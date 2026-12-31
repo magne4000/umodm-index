@@ -30,6 +30,12 @@ target = "game:Data/Config/items.xml"
 op = "xpath"
 expr = "set /items/item[@name='resourceWood']/property[@name='Stacknumber']/@value 9000"
 
+# An overhaul that ships an icon beside its folders.
+[[mod]]
+id = "overhaul"
+name = "Overhaul"
+files = ["1-Overhaul/ModInfo.xml", "overhaul.ico"]
+
 [[mod]]
 id = "final_tweaks"
 name = "Final Tweaks"

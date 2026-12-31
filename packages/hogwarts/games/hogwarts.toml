@@ -25,8 +25,38 @@ epic = "fa4240e57a3c46b39f169041b7811293"
 [sources]
 nexus = "hogwartslegacy"
 
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Hogwarts Legacy Mod Manager"
+provides = ["nexus/1747"]
+
 [roots]
 game = "%GAME%"
+
+# A profile for UEVR holds scripts as UE4SS's mods do.
+# https://github.com/praydog/UEVR/blob/master/src/Framework.cpp
+[[layout]]
+find = ["cameras.txt", "cvars_data.txt", "cvars_standard.txt", "user_script.txt"]
+refused = "it is a profile for UEVR, which plays the game in VR: import it there"
+
+# A mod of the game's own kind, as its Creator Kit makes them, is a folder with an
+# .uplugin, whose paks lie where the game's do.
+# https://www.nexusmods.com/hogwartslegacy/mods/1325
+[[layout]]
+find = ["*.uplugin"]
+at = "game:Phoenix/Mods/{folder}"
+
+# The game's films, alone or in their folder.
+# https://github.com/Nexus-Mods/game-hogwartslegacy/blob/main/src/installers/hogwarts-installer-movies.ts
+[[layout]]
+find = ["Movies/**.bk2"]
+take = ["Movies/**.bk2"]
+at = "game:Phoenix/Content"
+
+[[layout]]
+find = ["*.bk2"]
+take = ["*.bk2"]
+at = "game:Phoenix/Content/Movies"
 
 # ~mods/ and LogicMods/ as they lie under Paks. A pak beside one of UE4SS's
 # marker files is a blueprint mod, which UE4SS loads from LogicMods; any other
@@ -103,6 +133,26 @@ carrier = "derived:filename"
 write = false
 semantics = "chunk_prefix_ascending"
 order_glob = "~mods/*.pak"
+
+[[plane]]
+id = "mods"
+substance = "archive"
+root = "game:Phoenix/Mods"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "movies"
+substance = "content"
+root = "game:Phoenix/Content/Movies"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
 
 # What lies beside the game's program: UE4SS's folder, with its mods in
 # ue4ss/Mods, and the libraries the game loads itself. Until 3.0.1 UE4SS read

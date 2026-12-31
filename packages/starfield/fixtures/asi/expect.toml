@@ -1,0 +1,10 @@
+schema = 1
+
+# The plugin for another loader is left out, and the note says why.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "SFSE/Plugins/madeup.dll", to = "game:Data/SFSE/Plugins/madeup.dll" },
+]
+notes = ["not installed: madeup.asi: it is for an ASI loader, which umodm does not install in Starfield: take the file for SFSE from the same page"]

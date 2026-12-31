@@ -20,6 +20,7 @@ steam = "3164500"
 
 [sources]
 thunderstore = "schedule-i"
+nexus = "schedule1"
 
 [roots]
 game = "%GAME%"
@@ -85,8 +86,9 @@ at = "game:AutoTranslator"
 # https://thunderstore.io/c/schedule-i/p/RTLC/XUnity_AutoTranslator/versions/
 [[other_loader]]
 name = "BepInEx"
-provides = ["thunderstore/BepInEx-BepInExPack"]
+provides = ["thunderstore/BepInEx-BepInExPack", "github/BepInEx/BepInEx"]
 files = ["BepInEx/**", "*/BepInEx/**"]
+holds = "BepInEx"
 unless = "MelonLoader"
 
 # Two mods rarely ship one file; when they do, the manager's order picks the
@@ -149,6 +151,8 @@ semantics = "priority_asc"
 id = "melonloader"
 name = "MelonLoader"
 kind = "melonloader"
+# Where mods' pages say to get it.
+page = "https://melonwiki.xyz/"
 files = ["winhttp.dll", "MelonLoader/**"]
 fetch = { source = "github", project = "LavaGang/MelonLoader", file = "MelonLoader.x64.zip" }
 # Its logs, the assemblies it makes of the game's code, and the folders it makes

@@ -219,9 +219,16 @@ pub fn forge(bytes: &[u8], built: Option<&str>) -> Result<Vec<Declared>, String>
                 version if version.contains("${") => built.unwrap_or_default().to_owned(),
                 version => version,
             };
+            // The ids of the mods it stands in for: Forgified Fabric API answers to
+            // `fabric-api`.
+            let provides = own.get("provides").map(texts).unwrap_or_default();
             let mut declared = Declared {
                 name: text(own, "displayName"),
                 version,
+                provides: provides
+                    .into_iter()
+                    .map(|id| (id.to_owned(), None))
+                    .collect(),
                 ..Declared::default()
             };
             let needs = file.get("dependencies").and_then(|all| all.get(&id));

@@ -1,0 +1,10 @@
+schema = 1
+
+# A library that takes a name of Windows' own loads beside the game's program.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "d3d9.dll", to = "game:d3d9.dll" },
+  { file = "dxvk.conf", to = "game:dxvk.conf" },
+]

@@ -38,6 +38,11 @@ gog = "1456460669"
 nexus = "baldursgate3"
 modio = "baldursgate3"
 
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "BG3 Mod Manager"
+provides = ["github/LaughingLeader/BG3ModManager"]
+
 # The user data folder holds Mods/ and PlayerProfiles/ (the Nexus Mods App's
 # notes; bg3.wiki, https://bg3.wiki/wiki/Modding:Installing_mods).
 [roots]

@@ -39,6 +39,27 @@ game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Fallout4"
 settings = "%DOCUMENTS%/My Games/Fallout4"
 
+# What loads beside the game's program and is a mod on its own: the libraries
+# of script extender plugins, ENB, ReShade and DXVK, by the names of Windows'
+# own they take, and the settings of ENB and ReShade.
+# https://www.nexusmods.com/fallout4/mods/33946
+[[layout]]
+find = [
+  "d3d9.dll", "d3d11.dll", "d3dx9_42.dll", "dinput8.dll", "dxgi.dll",
+  "iphlpapi.dll", "version.dll", "winhttp.dll", "winmm.dll", "tbb*.dll",
+  "xSE PluginPreloader.xml", "d3dcompiler_*.dll", "enbseries.ini", "enblocal.ini",
+  "enbseries/**", "dxvk.conf", "ReShade.ini", "ReShadePreset.ini",
+  "reshade-shaders/**",
+]
+take = [
+  "d3d9.dll", "d3d11.dll", "d3dx9_42.dll", "dinput8.dll", "dxgi.dll",
+  "iphlpapi.dll", "version.dll", "winhttp.dll", "winmm.dll", "tbb*.dll",
+  "xSE PluginPreloader.xml", "d3dcompiler_*.dll", "enbseries.ini", "enblocal.ini",
+  "enbseries/**", "dxvk.conf", "ReShade.ini", "ReShadePreset.ini",
+  "reshade-shaders/**",
+]
+at = "game:"
+
 # What a mod's files look like: a plugin, an archive, or a folder of Data/.
 # Mod Organizer 2 looks for the same names, and Vortex for the last six
 # folders too.
@@ -56,6 +77,11 @@ find = [
   "lsdata/**",
 ]
 at = "game:Data"
+
+# A translation of a mod's menus, without the folder it lies in.
+[[layout]]
+find = ["translations/*.txt"]
+at = "game:Data/interface"
 
 # These settings files are mods on their own too, but say nothing of what
 # lies beside them: an ENB preset, for one, has .ini files and goes in the

@@ -1,4 +1,4 @@
 id = "ready_or_not"
-version = "0.6.0"
-api = "1.28"
+version = "0.7.0"
+api = "1.33"
 games = ["ready_or_not"]

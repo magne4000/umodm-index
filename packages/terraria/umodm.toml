@@ -1,4 +1,4 @@
 id = "terraria"
-version = "1.1.0"
-api = "1.28"
+version = "1.2.0"
+api = "1.33"
 games = ["terraria"]

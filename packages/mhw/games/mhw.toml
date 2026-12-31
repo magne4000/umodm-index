@@ -26,6 +26,19 @@ steam = "582010"
 [sources]
 nexus = "monsterhunterworld"
 
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "MHW Mod Manager"
+provides = ["nexus/372"]
+
+[[manager]]
+name = "Simple MHW Mod Manager"
+provides = ["nexus/2088"]
+
+[[manager]]
+name = "Mod Manager"
+provides = ["nexus/2210"]
+
 [roots]
 game = "%GAME%"
 
@@ -38,6 +51,17 @@ game = "%GAME%"
 [[layout]]
 find = ["common/**", "em/**", "npc/**", "pl/**", "quest/**", "sound/**", "wp/**", "plugins/*.dll"]
 at = "game:nativePC"
+
+# A program is no mod, nor is what lies in its folder: overlays, editors, and what
+# starts the game in its own way.
+[[layout]]
+find = ["*.exe"]
+refused = "it is a program, not files the game reads: umodm runs none, so keep it in a folder of its own and start it yourself"
+
+[[layout]]
+find = ["*.ct"]
+take = ["*.ct"]
+refused = "it is a table for Cheat Engine, which opens it beside the game"
 
 [[layout]]
 find = ["*.ini"]

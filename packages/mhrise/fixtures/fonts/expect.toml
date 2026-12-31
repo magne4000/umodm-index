@@ -1,0 +1,11 @@
+schema = 1
+
+# REFramework's folders without reframework/ above them, fonts too.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "autorun/madeup.lua", to = "game:reframework/autorun/madeup.lua" },
+  { file = "data/madeup/a.json", to = "game:reframework/data/madeup/a.json" },
+  { file = "fonts/MadeUp-Regular.otf", to = "game:reframework/fonts/MadeUp-Regular.otf" },
+]

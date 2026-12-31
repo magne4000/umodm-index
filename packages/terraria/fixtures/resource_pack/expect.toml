@@ -1,0 +1,10 @@
+schema = 1
+
+# A resource pack has a folder of its own.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/Content/Images/Item_1.png", to = "userdata:ResourcePacks/Made Up/Content/Images/Item_1.png" },
+  { file = "Made Up/pack.json", to = "userdata:ResourcePacks/Made Up/pack.json" },
+]

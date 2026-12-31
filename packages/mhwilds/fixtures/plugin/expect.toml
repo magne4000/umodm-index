@@ -1,0 +1,9 @@
+schema = 1
+
+# A plugin of REFramework alone.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "reframework-madeup.dll", to = "game:reframework/plugins/reframework-madeup.dll" },
+]

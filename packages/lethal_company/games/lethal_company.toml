@@ -18,6 +18,7 @@ steam = "1966720"
 
 [sources]
 thunderstore = "lethal-company"
+nexus = "lethalcompany"
 
 [roots]
 game = "%GAME%"
@@ -30,6 +31,12 @@ place = [
   { glob = "BepInEx/**", at = "primary" },
   { glob = "**", at = "plane" },
 ]
+
+# A saved game is no mod.
+[[layout]]
+find = ["LCSaveFile?"]
+take = ["LCSaveFile?"]
+refused = "it is a saved game, and yours are never umodm's to replace: the game reads it from %USERPROFILE%/AppData/LocalLow/ZeekerssRBLX/Lethal Company"
 
 # A Thunderstore package holds BepInEx's folders without BepInEx/ above them,
 # or the plugin itself, which gets a folder of its own. LethalLevelLoader
@@ -73,6 +80,16 @@ at = "game:BepInEx/monomod/{folder}"
 [[thunderstore]]
 folder = "config"
 at = "game:BepInEx/config"
+
+# Mods made for MelonLoader are published among the others, and most say so on
+# their page alone: a program made with it refers to it by name.
+# https://www.nexusmods.com/lethalcompany/mods/26
+[[other_loader]]
+name = "MelonLoader"
+provides = ["thunderstore/LavaGang-MelonLoader", "github/LavaGang/MelonLoader"]
+files = ["MelonLoader/**"]
+holds = "MelonLoader"
+unless = "BepInEx"
 
 # Each plugin has a folder of its own, so two mods rarely ship one path; when
 # they do, the manager's order picks the winner.
@@ -137,6 +154,7 @@ files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
 fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_win_x64_5.*.zip" }
 writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "preloader_*.log"]
 provides = [
+  "nexus/42",
   "thunderstore/BepInEx-BepInExPack",
   "thunderstore/bbepis-BepInExPack",
 ]

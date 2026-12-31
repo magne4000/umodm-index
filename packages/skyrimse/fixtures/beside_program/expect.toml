@@ -1,0 +1,12 @@
+schema = 1
+
+# What loads beside the game's program goes there, not in Data, as the libraries a
+# script extender's plugin starts with.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "d3dx9_42.dll", to = "game:d3dx9_42.dll" },
+  { file = "tbb.dll", to = "game:tbb.dll" },
+]
+notes = ["not installed: readme.txt"]

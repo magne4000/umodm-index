@@ -1,0 +1,13 @@
+schema = 1
+
+# Armour and a character without the folders the game reads them from. The saved
+# game beside them stays the player's.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "bd_f_0000.partsbnd.dcx", to = "game:Game/mod/parts/bd_f_0000.partsbnd.dcx" },
+  { file = "c2050.chrbnd.dcx", to = "game:Game/mod/chr/c2050.chrbnd.dcx" },
+  { file = "c2050_h.texbnd.dcx", to = "game:Game/mod/chr/c2050_h.texbnd.dcx" },
+]
+notes = ["not installed: ER0000.sl2: it is a saved game, and yours are never umodm's to replace: the game reads it from the folder of your Steam number in %APPDATA%/EldenRing"]

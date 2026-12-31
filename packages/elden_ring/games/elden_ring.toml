@@ -104,6 +104,31 @@ place = [{ glob = "**", at = "plane" }]
 # which rows the regulation.bin of each merges. A DLL mod is the folder that
 # holds its DLL.
 # https://github.com/Nordgaren/UXM-Selective-Unpack/blob/master/UXM/res/EldenRingDictionary.txt
+# Armour and weapons, characters, and what moves them, without the folder the game
+# reads them from.
+# https://github.com/soulsmods/ModEngine2#readme
+[[layout]]
+find = ["*.partsbnd.dcx"]
+take = ["*.partsbnd.dcx"]
+at = "game:Game/mod/parts"
+
+[[layout]]
+find = ["*.chrbnd.dcx", "c????*.texbnd.dcx", "*.anibnd.dcx", "*.behbnd.dcx"]
+take = ["*.chrbnd.dcx", "c????*.texbnd.dcx", "*.anibnd.dcx", "*.behbnd.dcx"]
+at = "game:Game/mod/chr"
+
+# What is no mod, though its page is among them.
+# https://www.pcgamingwiki.com/wiki/Elden_Ring#Save_game_data_location
+[[layout]]
+find = ["*.sl2", "*.sl2.bak", "*.co2", "*.co2.bak"]
+take = ["*.sl2", "*.sl2.bak", "*.co2", "*.co2.bak"]
+refused = "it is a saved game, and yours are never umodm's to replace: the game reads it from the folder of your Steam number in %APPDATA%/EldenRing"
+
+[[layout]]
+find = ["*.ct"]
+take = ["*.ct"]
+refused = "it is a table for Cheat Engine, which opens it beside the game"
+
 [[layout]]
 find = [
   "regulation.bin", "action/**", "asset/**", "chr/**", "cutscene/**", "event/**",
@@ -125,6 +150,11 @@ take = ["mods/**"]
 at = "game:Game"
 
 [[layout]]
+find = ["mod_loader_config.ini"]
+take = ["dinput8.dll", "mod_loader_config.ini"]
+refused = "it is Elden Mod Loader, whose work Mod Engine 2 does here, which umodm installs by itself with the first mod"
+
+[[layout]]
 find = ["*.dll"]
 at = "game:Game/mod/{folder}"
 
@@ -144,6 +174,10 @@ files = [
   "Game/modengine2/crashpad/crashpad_handler.exe",
   "Game/modengine2/crashpad/zlib1.dll",
 ]
+# Elden Mod Loader loads the DLLs of mods/, as Mod Engine 2 does here: with both,
+# each would load twice.
+# https://www.nexusmods.com/eldenring/mods/117
+provides = ["nexus/117", "github/soulsmods/ModEngine2", "github/techiew/EldenRingModLoader"]
 launch = { exe = "Game/modengine2_launcher.exe", args = ["-t", "er", "-c", "config_eldenring.toml"] }
 fetch = { source = "github", project = "soulsmods/ModEngine2", file = "ModEngine-*-win64.zip", folder = "ModEngine-*", at = "Game" }
 # Its log of each day, and what its crash handler keeps, some of it beside the

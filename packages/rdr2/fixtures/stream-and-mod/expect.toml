@@ -1,0 +1,11 @@
+schema = 1
+
+# An archive that ships a stream/ folder beside a mod's own: both are placed.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/stream/madeup_a.ytd", to = "game:lml/stream/madeup_a.ytd" },
+  { file = "Made Up/Made Up Mod/install.xml", to = "game:lml/Made Up Mod/install.xml" },
+  { file = "Made Up/Made Up Mod/madeup.ymt", to = "game:lml/Made Up Mod/madeup.ymt" },
+]

@@ -35,6 +35,11 @@ roots = { game = "%GAME%/Morrowind GOTY English" }
 wabbajack = "Morrowind"
 nexus = "morrowind"
 
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Morrowind Mod Manager"
+provides = ["nexus/26260"]
+
 [roots]
 game = "%GAME%"
 
@@ -203,6 +208,7 @@ class = "verified"
 requires = "mcpatch/installed"
 page = "https://www.nexusmods.com/morrowind/mods/19510"
 needed_by = ["Data Files/MWSE/**"]
+provides = ["nexus/19510"]
 
 # How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
 # with it: their own files show it.

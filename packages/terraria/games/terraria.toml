@@ -46,6 +46,26 @@ exe = ["start-tModLoader.sh"]
 dir = "tModLoader"
 base = { game = "1.4.4", loader = "tmodloader" }
 
+# Mods of the game without tModLoader, a program and .dll files.
+# https://www.nexusmods.com/terraria/mods/135
+[[layout]]
+find = ["TerrariaInjector.exe", "TerrariaModder/core/**", "manifest.json"]
+refused = "it is made for TerrariaModder, another mod loader: umodm runs the game through tModLoader, whose mods are .tmod files"
+
+# A world or a character is a saved game.
+# https://terraria.wiki.gg/wiki/World#Where_worlds_are_saved
+[[layout]]
+find = ["*.wld", "*.twld", "*.plr", "*.tplr"]
+take = ["*.wld*", "*.twld*", "*.plr*", "*.tplr*"]
+refused = "it is a saved world or character, and yours are never umodm's to replace: the game reads worlds from Worlds and characters from Players, in Documents/My Games/Terraria/tModLoader"
+
+# A resource pack is the folder that holds its pack.json. The player turns it on in
+# the game's settings.
+# https://terraria.wiki.gg/wiki/Resource_Packs
+[[layout]]
+find = ["pack.json"]
+at = "userdata:ResourcePacks/{folder}"
+
 # tModLoader reads the .tmod files at the top of its Mods folder. A Workshop
 # item holds a folder per tModLoader version, each with its build of the mod:
 # the user picks one.
@@ -63,6 +83,17 @@ substance = "archive"
 root = "userdata:Mods"
 collision = "error"
 install = ["raw_layout"]
+
+# Each has a folder of its own, and the player orders them in the game.
+[[plane]]
+id = "resource_packs"
+substance = "content"
+root = "userdata:ResourcePacks"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
 
 # tModLoader's client.log says which mods loaded, and why one did not.
 [verify]

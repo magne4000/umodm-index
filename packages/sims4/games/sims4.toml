@@ -32,6 +32,7 @@ roots = { game = "%GAME%/Contents/MacOS" }
 
 [sources]
 curseforge = "sims4"
+nexus = "thesims4"
 
 [roots]
 game = "%GAME%"
@@ -46,6 +47,14 @@ userdata = "%DOCUMENTS%/Electronic Arts/The Sims 4"
 find = ["*.package", "*.ts4script"]
 take = ["**.package", "*.ts4script", "*/*.ts4script", "*.cfg", "*/*.cfg", "*.ini", "*/*.ini"]
 at = "userdata:Mods"
+
+# A household often comes with what it wears in a folder beside it.
+# https://www.nexusmods.com/thesims4/mods/1195
+[[layout]]
+find = ["*.package"]
+take = ["**.package"]
+at = "userdata:Mods"
+beside = true
 
 # Households, rooms and lots, which the player finds in the game's own library:
 # the files of each lie in the Tray folder itself.

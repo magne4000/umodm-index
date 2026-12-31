@@ -1,0 +1,12 @@
+schema = 1
+
+# A mod made with the game's Creator Kit goes whole in Phoenix/Mods, its paks too.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp/Content/Paks/WindowsNoEditor/MadeUp.pak", to = "game:Phoenix/Mods/MadeUp/Content/Paks/WindowsNoEditor/MadeUp.pak" },
+  { file = "MadeUp/Content/Paks/WindowsNoEditor/MadeUp.ucas", to = "game:Phoenix/Mods/MadeUp/Content/Paks/WindowsNoEditor/MadeUp.ucas" },
+  { file = "MadeUp/Content/Paks/WindowsNoEditor/MadeUp.utoc", to = "game:Phoenix/Mods/MadeUp/Content/Paks/WindowsNoEditor/MadeUp.utoc" },
+  { file = "MadeUp/MadeUp.uplugin", to = "game:Phoenix/Mods/MadeUp/MadeUp.uplugin" },
+]

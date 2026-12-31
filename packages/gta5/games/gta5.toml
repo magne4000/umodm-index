@@ -25,6 +25,25 @@ steam = "3240220"
 [roots]
 game = "%GAME%"
 
+# What is no mod here. An .oiv holds steps by which OpenIV edits the game's own
+# archives, and a folder named as an archive what to put in it by hand.
+# https://openiv.com/
+# https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_V_Enhanced#Save_game_data_location
+[[layout]]
+find = ["*.oiv"]
+take = ["*.oiv"]
+refused = "it is a package for OpenIV, which edits the game's own archives by steps umodm cannot run: look for the mod as an add-on, a script, or whole .rpf archives"
+
+[[layout]]
+find = ["update/**.rpf/**", "x64*.rpf/**", "common.rpf/**"]
+take = ["update/**.rpf/**", "x64*.rpf/**", "common.rpf/**"]
+refused = "its files go inside the game's own archives, which umodm does not edit: look for the mod as an add-on, a script, or whole .rpf archives"
+
+[[layout]]
+find = ["SGTA5????", "SGTA5????.bak"]
+take = ["SGTA5????", "SGTA5????.bak"]
+refused = "it is a saved game, and yours are never umodm's to replace: the game reads it from Documents/Rockstar Games/GTAV Enhanced/Profiles"
+
 # An add-on pack is the folder that holds its dlc.rpf, and the game knows the
 # pack by that folder's name. An edited archive ships at its path in the game,
 # from update/ or x64/. An archive at no such path is left out: nothing says

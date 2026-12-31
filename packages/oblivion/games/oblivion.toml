@@ -34,10 +34,36 @@ roots = { game = "%GAME%/Oblivion GOTY English" }
 wabbajack = "Oblivion"
 nexus = "oblivion"
 
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Oblivion Mod Manager"
+provides = ["nexus/2097", "nexus/32277"]
+
+[[manager]]
+name = "Mod Organizer"
+provides = ["nexus/38277"]
+
 [roots]
 game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Oblivion"
 settings = "%DOCUMENTS%/My Games/Oblivion"
+
+# What loads beside the game's program and is a mod on its own: the libraries
+# of DXVK, ENB and ReShade, by the names of Windows' own they take, and the
+# settings of ENB and ReShade.
+# http://enbdev.com/
+[[layout]]
+find = [
+  "d3d9.dll", "dinput8.dll", "dxgi.dll", "winhttp.dll", "winmm.dll",
+  "d3dcompiler_*.dll", "enbseries.ini", "enblocal.ini", "enbseries/**",
+  "dxvk.conf", "ReShade.ini", "ReShadePreset.ini", "reshade-shaders/**",
+]
+take = [
+  "d3d9.dll", "dinput8.dll", "dxgi.dll", "winhttp.dll", "winmm.dll",
+  "d3dcompiler_*.dll", "enbseries.ini", "enblocal.ini", "enbseries/**",
+  "dxvk.conf", "ReShade.ini", "ReShadePreset.ini", "reshade-shaders/**",
+]
+at = "game:"
 
 # What a mod's files look like: a plugin, an archive, or a folder of Data/, as
 # Mod Organizer 2 looks for them, with the last two folders of Vortex's.

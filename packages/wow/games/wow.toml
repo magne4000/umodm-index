@@ -49,6 +49,14 @@ instance = "%INSTANCE%"
 dir = "_retail_"
 base = { game = "retail", loader = "none" }
 
+# Archives for servers that run an old version of the game: it has read none since
+# version 6.0.
+# https://warcraft.wiki.gg/wiki/MPQ
+[[layout]]
+find = ["*.mpq"]
+take = ["*.mpq"]
+refused = "it is an archive for a version of the game before 6.0, and today's reads none"
+
 # An addon is the folder that holds its .toc, and the client loads it only when
 # the two have one name. An archive may hold several, one with no folder, or
 # GitHub's <addon>-main: the .toc names the folder, less the suffix that says

@@ -1,0 +1,9 @@
+schema = 1
+
+# A ship whose folder does not say which editor it was built in.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up.craft", to = "instance:Ships/VAB/Made Up.craft" },
+]

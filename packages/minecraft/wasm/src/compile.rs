@@ -431,6 +431,7 @@ mod tests {
             [[mods]]
             modId = "lamps_api"
             version = "2.0"
+            provides = ["lights-api"]
             [[dependencies.lamps]]
             modId = "neoforge"
             type = "required"
@@ -478,7 +479,10 @@ mod tests {
             ("lamps-1.4.0", "Lamps")
         );
         assert_eq!(lamps.loaders, ["neoforge"]);
-        assert_eq!(lamps.provides, ["lamps@1.4.0", "lamps_api@2.0", "shine@3"]);
+        assert_eq!(
+            lamps.provides,
+            ["lamps@1.4.0", "lamps_api@2.0", "lights-api@2.0", "shine@3"]
+        );
         assert_eq!(
             lamps.depends,
             [
@@ -508,7 +512,10 @@ mod tests {
             ]
         );
         assert_eq!(lamps.conflicts, ["[neoforge] rust@<2.0"]);
-        assert_eq!(lamps.provides, ["lamps@1.4.0", "lamps_api@2.0", "shine@3"]);
+        assert_eq!(
+            lamps.provides,
+            ["lamps@1.4.0", "lamps_api@2.0", "lights-api@2.0", "shine@3"]
+        );
         assert_eq!(lamps.notes, ["on a client it also needs menu"]);
     }
 

@@ -25,6 +25,15 @@ runs = ["ff7_??.exe"]
 [stores]
 steam = "39140"
 
+[sources]
+nexus = "finalfantasy7"
+
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "7th Heaven"
+provides = ["github/tsunamods-codes/7th-Heaven"]
+pages = ["https://7thheaven.rocks/"]
+
 [roots]
 game = "%GAME%"
 

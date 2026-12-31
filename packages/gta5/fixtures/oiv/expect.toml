@@ -1,0 +1,10 @@
+schema = 1
+
+# A package of OpenIV's beside a script plugin is left out, and the note says why.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "madeup.asi", to = "game:madeup.asi" },
+]
+notes = ["not installed: Install with OpenIV/: it is a package for OpenIV, which edits the game's own archives by steps umodm cannot run: look for the mod as an add-on, a script, or whole .rpf archives"]

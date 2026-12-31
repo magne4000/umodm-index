@@ -23,6 +23,15 @@ steam = "553850"
 [sources]
 nexus = "helldivers2"
 
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Helldivers 2 Mod Manager"
+provides = ["nexus/109", "github/teutinsa/Helldivers2ModManager"]
+
+[[manager]]
+name = "HD2 Arsenal"
+provides = ["nexus/4664"]
+
 [roots]
 game = "%GAME%"
 

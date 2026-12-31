@@ -1,0 +1,32 @@
+schema = 1
+
+# A file in Mods itself is no mod: it is placed, and the order leaves it out.
+
+[profile]
+name = "loose-file"
+mods = ["overhaul"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "overhaul:1-Overhaul/ModInfo.xml"
+target = "game:Mods/1-Overhaul/ModInfo.xml"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "overhaul:overhaul.ico"
+target = "game:Mods/overhaul.ico"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "mods"
+carrier = "derived:folder_name"
+write = false
+entries = ["1-Overhaul"]

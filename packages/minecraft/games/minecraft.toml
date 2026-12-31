@@ -42,6 +42,20 @@ id = "neoforge"
 accepts = ["neoforge"]
 provides = ["minecraft@{game}", "neoforge@{loader}", "java"]
 
+# Sinytra Connector is a mod by which it runs Fabric's.
+# https://github.com/Sinytra/Connector
+[[instance.loader.with]]
+mods = ["connector", "modrinth/u58R1TMW"]
+accepts = ["fabric"]
+provides = ["fabricloader", "mixinextras"]
+
+# Forgified Fabric API is Fabric API there.
+# https://github.com/Sinytra/ForgifiedFabricAPI
+[[instance.loader.with]]
+mods = ["fabric_api", "modrinth/Aqlf1Shp"]
+accepts = []
+provides = ["fabric-api", "fabric", "modrinth/P7dR8mSH"]
+
 # Versions it also stands for, by its own table: `VersionSupportMatrix` of
 # neoforged/FancyModLoader, branches 1.21.1 and 1.21.8.
 [[instance.loader.also]]
@@ -56,6 +70,20 @@ provides = ["minecraft@1.21.7", "neoforge@21.7.26-beta"]
 id = "forge"
 accepts = ["forge"]
 provides = ["minecraft@{game}", "forge@{loader}", "java"]
+
+# Sinytra Connector is a mod by which it runs Fabric's.
+# https://github.com/Sinytra/Connector
+[[instance.loader.with]]
+mods = ["connector", "modrinth/u58R1TMW"]
+accepts = ["fabric"]
+provides = ["fabricloader", "mixinextras"]
+
+# Forgified Fabric API is Fabric API there.
+# https://github.com/Sinytra/ForgifiedFabricAPI
+[[instance.loader.with]]
+mods = ["fabric_api", "modrinth/Aqlf1Shp"]
+accepts = []
+provides = ["fabric-api", "fabric", "modrinth/P7dR8mSH"]
 
 # The same table of MinecraftForge/MinecraftForge, branches 1.19.x, 1.20.1 and
 # 1.21.1.

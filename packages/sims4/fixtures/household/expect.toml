@@ -1,0 +1,12 @@
+schema = 1
+
+# A household, and what it wears in a folder beside it.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "0x1!0x2.householdbinary", to = "userdata:Tray/0x1!0x2.householdbinary" },
+  { file = "0x1!0x2.trayitem", to = "userdata:Tray/0x1!0x2.trayitem" },
+  { file = "CC/madeup_hair.package", to = "userdata:Mods/madeup_hair.package" },
+  { file = "CC/shoes/madeup_shoes.package", to = "userdata:Mods/shoes/madeup_shoes.package" },
+]

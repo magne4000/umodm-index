@@ -61,6 +61,8 @@ root = "game:Mods"
 collision = "accumulate"
 install = ["raw_layout"]
 order = "name"
+# A file that lies in Mods itself, such as an icon, is no mod.
+order_glob = "*/**"
 carrier = "derived:folder_name"
 write = false
 semantics = "folder_prefix_ascending"

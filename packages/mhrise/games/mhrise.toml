@@ -27,6 +27,12 @@ steam = "1446780"
 [sources]
 nexus = "monsterhunterrise"
 
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Fluffy Mod Manager"
+provides = ["nexus/7"]
+pages = ["https://www.fluffyquack.com/"]
+
 [roots]
 game = "%GAME%"
 
@@ -45,9 +51,22 @@ place = [
 # https://github.com/praydog/REFramework/blob/master/src/mods/ScriptRunner.cpp
 # https://github.com/praydog/REFramework/blob/master/src/mods/PluginLoader.cpp
 [[layout]]
-find = ["autorun/**", "plugins/*.dll"]
-take = ["autorun/**", "plugins/**", "data/**"]
+find = ["autorun/**", "plugins/*.dll", "fonts/*.?tf"]
+take = ["autorun/**", "plugins/**", "data/**", "fonts/**", "images/**"]
 at = "game:reframework"
+
+# A plugin of REFramework alone, by the names their authors give them. Another
+# library may be one of the game's own.
+# https://www.nexusmods.com/monsterhunterrise/mods/134
+# https://www.nexusmods.com/monsterhunterrise/mods/17
+[[layout]]
+find = ["reframework-*.dll", "*REF.dll"]
+at = "game:reframework/plugins"
+
+[[layout]]
+find = ["*.ct"]
+take = ["*.ct"]
+refused = "it is a table for Cheat Engine, which opens it beside the game"
 
 [[layout]]
 find = ["*.lua"]

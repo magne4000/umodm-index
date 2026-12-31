@@ -26,6 +26,22 @@ runs = ["MarvelGame/Marvel/Binaries/*/Marvel-*-Shipping.exe"]
 steam = "2767030"
 epic = "575efd0b5dd54429b035ffc8fe2d36d0"
 
+[sources]
+nexus = "marvelrivals"
+
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Marvel Rivals Mods Manager"
+provides = ["nexus/208"]
+
+[[manager]]
+name = "Rivals Reconstructed"
+provides = ["nexus/1032"]
+
+[[manager]]
+name = "REPAK X"
+provides = ["nexus/10322"]
+
 [roots]
 game = "%GAME%"
 
@@ -56,6 +72,21 @@ carrier = "derived:filename"
 write = false
 semantics = "chunk_prefix_ascending"
 order_glob = "~mods/*.pak"
+
+# The game loads no .utoc without a signature beside it, which only its makers can
+# write. Mods load past that check with a patch in the game's memory, as UE4SS is,
+# so umodm never installs it either.
+# https://www.nexusmods.com/marvelrivals/mods/2940
+[[hook]]
+id = "utoc_bypass"
+name = "UTOC Signature Bypass"
+kind = "asi"
+class = "verified"
+requires = "MarvelGame/Marvel/Binaries/Win64/dsound.dll"
+needed_by = ["MarvelGame/Marvel/Content/Paks/~mods/**.utoc"]
+provides = ["nexus/2940", "nexus/14652"]
+why = "the game loads no such mod without it, and umodm does not install it, since it turns off a check of the game's while it runs, and accounts are banned for that"
+page = "https://www.nexusmods.com/marvelrivals/mods/2940"
 
 # UE4SS would load blueprint mods from LogicMods, but it injects code, which the
 # publisher bans accounts for. So umodm never installs it: the plan says that

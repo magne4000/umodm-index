@@ -20,6 +20,7 @@ gog = "1558393671"
 
 [sources]
 thunderstore = "hollow-knight-silksong"
+nexus = "hollowknightsilksong"
 
 # The program the mod pack's own start script for Linux names.
 [native.linux]
@@ -77,6 +78,16 @@ at = "game:BepInEx/monomod/{folder}"
 [[thunderstore]]
 folder = "config"
 at = "game:BepInEx/config"
+
+# Mods made for MelonLoader are published among the others, and most say so on
+# their page alone: a program made with it refers to it by name.
+# https://www.nexusmods.com/hollowknightsilksong/mods/19
+[[other_loader]]
+name = "MelonLoader"
+provides = ["thunderstore/LavaGang-MelonLoader", "github/LavaGang/MelonLoader"]
+files = ["MelonLoader/**"]
+holds = "MelonLoader"
+unless = "BepInEx"
 
 # Each plugin has a folder of its own, so two mods rarely ship one path; when
 # they do, the manager's order picks the winner.

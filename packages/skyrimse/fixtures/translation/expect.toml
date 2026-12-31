@@ -1,0 +1,9 @@
+schema = 1
+
+# A translation of a mod's menus without the folder it lies in.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "translations/madeup_french.txt", to = "game:Data/interface/translations/madeup_french.txt" },
+]

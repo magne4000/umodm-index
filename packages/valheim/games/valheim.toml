@@ -173,6 +173,9 @@ provides = [
   "thunderstore/bbepis-BepInExPack",
   "nexus/3605",
 ]
+# What the pack made for the game holds beside BepInEx's own files.
+# https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/
+bundled = [".doorstop_version", "doorstop_libs/**", "start_*_bepinex.sh"]
 settings = [
   { file = "BepInEx/config/BepInEx.cfg", op = "ini", expr = "[Preloader.Entrypoint] Type = GameObject" },
 ]
@@ -197,6 +200,9 @@ provides = [
   "thunderstore/bbepis-BepInExPack",
   "nexus/3605",
 ]
+# What the pack made for the game holds beside BepInEx's own files.
+# https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/
+bundled = [".doorstop_version", "doorstop_libs/**", "start_*_bepinex.sh"]
 settings = [
   { file = "BepInEx/config/BepInEx.cfg", op = "ini", expr = "[Preloader.Entrypoint] Type = GameObject" },
 ]

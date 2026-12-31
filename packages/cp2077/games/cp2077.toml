@@ -41,6 +41,11 @@ also = ["77f2b98e2cef40c8a7437518bf420e47"]
 wabbajack = "Cyberpunk2077"
 nexus = "cyberpunk2077"
 
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Cyberpunk 2077 Mod Manager"
+provides = ["nexus/96"]
+
 [roots]
 game = "%GAME%"
 

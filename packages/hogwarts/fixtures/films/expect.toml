@@ -1,0 +1,10 @@
+schema = 1
+
+# Films without their folder.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "made_up_intro.bk2", to = "game:Phoenix/Content/Movies/made_up_intro.bk2" },
+]
+notes = ["not installed: readme.txt"]

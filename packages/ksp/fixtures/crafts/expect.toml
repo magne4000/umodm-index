@@ -1,0 +1,11 @@
+schema = 1
+
+# Ships, by the editor they were built in.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "sph/madeup-2.craft", to = "instance:Ships/sph/madeup-2.craft" },
+  { file = "vab/madeup-1.craft", to = "instance:Ships/vab/madeup-1.craft" },
+]
+notes = ["not installed: readme.txt"]

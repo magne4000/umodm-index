@@ -18,6 +18,7 @@ steam = "3241660"
 
 [sources]
 thunderstore = "repo"
+nexus = "repo"
 
 [roots]
 game = "%GAME%"
@@ -30,6 +31,12 @@ place = [
   { glob = "BepInEx/**", at = "primary" },
   { glob = "**", at = "plane" },
 ]
+
+# A saved game is no mod.
+[[layout]]
+find = ["*.es3"]
+take = ["*.es3"]
+refused = "it is a saved game, and yours are never umodm's to replace: the game reads it from %USERPROFILE%/AppData/LocalLow/semiwork/Repo/saves, each in a folder of its name"
 
 # A Thunderstore package holds BepInEx's folders without BepInEx/ above them,
 # or the plugin itself, which gets a folder of its own. REPOLib loads any
@@ -73,6 +80,16 @@ at = "game:BepInEx/monomod/{folder}"
 [[thunderstore]]
 folder = "config"
 at = "game:BepInEx/config"
+
+# Mods made for MelonLoader are published among the others, and most say so on
+# their page alone: a program made with it refers to it by name.
+# https://www.nexusmods.com/repo/mods/1
+[[other_loader]]
+name = "MelonLoader"
+provides = ["thunderstore/LavaGang-MelonLoader", "github/LavaGang/MelonLoader"]
+files = ["MelonLoader/**"]
+holds = "MelonLoader"
+unless = "BepInEx"
 
 # Each plugin has a folder of its own, so two mods rarely ship one path; when
 # they do, the manager's order picks the winner.

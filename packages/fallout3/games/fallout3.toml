@@ -39,10 +39,41 @@ roots = { game = "%GAME%/Fallout 3 GOTY English" }
 wabbajack = "Fallout3"
 nexus = "fallout3"
 
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Fallout Mod Manager"
+provides = ["nexus/640", "nexus/20107"]
+
+[[manager]]
+name = "Mod Organizer"
+provides = ["nexus/16348"]
+
+# The game reads loose files once umodm's own archive_invalidation says so.
+[[manager]]
+name = "ArchiveInvalidation Invalidated"
+provides = ["nexus/944"]
+
 [roots]
 game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Fallout3"
 settings = "%DOCUMENTS%/My Games/Fallout3"
+
+# What loads beside the game's program and is a mod on its own: the libraries
+# of DXVK, ENB and ReShade, and the one some graphics chips need, by the names
+# of Windows' own they take, and the settings of ENB and ReShade.
+# https://www.nexusmods.com/fallout3/mods/17209
+[[layout]]
+find = [
+  "d3d9.dll", "dinput8.dll", "dxgi.dll", "winhttp.dll", "winmm.dll",
+  "d3dcompiler_*.dll", "enbseries.ini", "enblocal.ini", "enbseries/**",
+  "dxvk.conf", "ReShade.ini", "ReShadePreset.ini", "reshade-shaders/**",
+]
+take = [
+  "d3d9.dll", "dinput8.dll", "dxgi.dll", "winhttp.dll", "winmm.dll",
+  "d3dcompiler_*.dll", "enbseries.ini", "enblocal.ini", "enbseries/**",
+  "dxvk.conf", "ReShade.ini", "ReShadePreset.ini", "reshade-shaders/**",
+]
+at = "game:"
 
 # What a mod's files look like: a plugin, an archive, or a folder of Data/, as
 # Mod Organizer 2 looks for them, with the last two folders of Vortex's.

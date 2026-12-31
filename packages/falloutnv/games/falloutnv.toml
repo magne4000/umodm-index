@@ -40,10 +40,36 @@ roots = { game = "%GAME%/Fallout New Vegas English" }
 wabbajack = "FalloutNewVegas"
 nexus = "newvegas"
 
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Fallout Mod Manager"
+provides = ["nexus/36901", "nexus/54991"]
+
+[[manager]]
+name = "Mod Organizer"
+provides = ["nexus/42572"]
+
 [roots]
 game = "%GAME%"
 userdata = "%LOCALAPPDATA%/FalloutNV"
 settings = "%DOCUMENTS%/My Games/FalloutNV"
+
+# What loads beside the game's program and is a mod on its own: the libraries
+# of DXVK, ENB and ReShade, by the names of Windows' own they take, and the
+# settings of ENB and ReShade.
+# https://www.nexusmods.com/newvegas/mods/79299
+[[layout]]
+find = [
+  "d3d9.dll", "dinput8.dll", "dxgi.dll", "winhttp.dll", "winmm.dll",
+  "d3dcompiler_*.dll", "enbseries.ini", "enblocal.ini", "enbseries/**",
+  "dxvk.conf", "ReShade.ini", "ReShadePreset.ini", "reshade-shaders/**",
+]
+take = [
+  "d3d9.dll", "dinput8.dll", "dxgi.dll", "winhttp.dll", "winmm.dll",
+  "d3dcompiler_*.dll", "enbseries.ini", "enblocal.ini", "enbseries/**",
+  "dxvk.conf", "ReShade.ini", "ReShadePreset.ini", "reshade-shaders/**",
+]
+at = "game:"
 
 # What a mod's files look like: a plugin, an archive, or a folder of Data/, as
 # Mod Organizer 2 looks for them, with the last two folders of Vortex's.

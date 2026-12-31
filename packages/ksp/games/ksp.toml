@@ -28,6 +28,9 @@ exe = ["KSP.x86_64", "KSP.x86"]
 [native.macos]
 exe = ["KSP.app/Contents/MacOS/KSP"]
 
+[sources]
+nexus = "kerbalspaceprogram"
+
 [roots]
 instance = "%GAME%"
 
@@ -41,6 +44,18 @@ base = { game = "1.12.5", loader = "none" }
 find = ["ModuleManager*.dll"]
 take = ["ModuleManager*.dll"]
 at = "instance:GameData"
+
+# Ships, for all of the player's games. One whose folder does not say which editor
+# it was built in shows in the other too.
+[[layout]]
+find = ["VAB/*.craft", "SPH/*.craft"]
+take = ["VAB/**", "SPH/**"]
+at = "instance:Ships"
+
+[[layout]]
+find = ["*.craft"]
+take = ["*.craft"]
+at = "instance:Ships/VAB"
 
 # An archive without GameData/ holds the mod's own folder, which has the
 # folders and files the game loads, or a .version file.

@@ -30,6 +30,12 @@ steam = "1328670"
 [sources]
 nexus = "masseffectlegendaryedition"
 
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "ME3Tweaks Mod Manager"
+provides = ["nexus/2", "github/ME3Tweaks/ME3TweaksModManager"]
+pages = ["https://me3tweaks.com/modmanager"]
+
 [roots]
 game = "%GAME%"
 

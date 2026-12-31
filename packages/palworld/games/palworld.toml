@@ -41,8 +41,19 @@ exe_server = ["PalServer.sh"]
 [sources]
 nexus = "palworld"
 
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Mod Hub"
+provides = ["nexus/2017"]
+
 [roots]
 game = "%GAME%"
+
+# A profile for UEVR holds scripts as UE4SS's mods do.
+# https://github.com/praydog/UEVR/blob/master/src/Framework.cpp
+[[layout]]
+find = ["cameras.txt", "cvars_data.txt", "cvars_standard.txt", "user_script.txt"]
+refused = "it is a profile for UEVR, which plays the game in VR: import it there"
 
 # ~mods/ and LogicMods/ as they lie under Paks: UE4SS loads blueprint mods
 # from LogicMods. A loose pak goes to ~mods.

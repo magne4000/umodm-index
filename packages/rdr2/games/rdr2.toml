@@ -21,8 +21,23 @@ exe = "RDR2.exe"
 steam = "1174180"
 epic = "Heather"
 
+[sources]
+nexus = "reddeadredemption2"
+
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Red Dead Redemption 2 Mod Manager"
+provides = ["nexus/86"]
+
 [roots]
 game = "%GAME%"
+
+# A saved game is no mod. They lie in Profiles, beside the player's settings.
+# https://www.pcgamingwiki.com/wiki/Red_Dead_Redemption_2#Save_game_data_location
+[[layout]]
+find = ["SRDR3????", "SRDR3????.bak"]
+take = ["SRDR3????", "SRDR3????.bak"]
+refused = "it is a saved game, and yours are never umodm's to replace: the game reads it from Documents/Rockstar Games/Red Dead Redemption 2/Profiles"
 
 # A mod is the folder that holds its install.xml. Without one, LML reads the
 # stream/ and replace/ folders every mod shares: a folder of the game's
@@ -31,6 +46,7 @@ game = "%GAME%"
 [[layout]]
 find = ["install.xml"]
 at = "game:lml/{folder}"
+beside = true
 
 [[layout]]
 find = ["stream/**", "replace/**"]
@@ -115,6 +131,8 @@ name = "Ultimate ASI Loader"
 kind = "asi"
 files = ["dinput8.dll"]
 instead = ["version.dll"]
+# Another one that mods' pages link.
+page = "https://www.rdr2mods.com/downloads/rdr2/tools/9-rdr-2-asi-loader/"
 # The same loader by its other name, which mods bring.
 bundled = ["version.dll"]
 fetch = { source = "github", project = "ThirteenAG/Ultimate-ASI-Loader", file = "Ultimate-ASI-Loader-NoPDB_x64.zip" }
@@ -149,6 +167,9 @@ id = "scripthookrdr2"
 name = "Script Hook RDR2"
 kind = "asi"
 files = ["ScriptHookRDR2.dll"]
+# Its author's own page there, and that of another build of it, with the same API.
+# https://www.nexusmods.com/reddeadredemption2/mods/1472
+provides = ["nexus/56", "nexus/1472"]
 needed_by = ["*.asi", "scripts/**", "!vfs.asi"]
 bundled = ["NativeTrainer.asi"]
 writes = ["ScriptHookRDR2.log", "asiloader.log"]
@@ -161,6 +182,7 @@ id = "scripthookrdr2dotnet"
 name = "Script Hook RDR2 .NET"
 kind = "asi"
 files = ["ScriptHookRDRDotNet.asi", "ScriptHookRDRDotNet.ini", "ScriptHookRDRNetAPI.dll"]
+provides = ["nexus/70"]
 needed_by = ["scripts/**"]
 writes = ["ScriptHookRDRDotNet.log"]
 fetch = { source = "github", project = "Halen84/ScriptHookRDR2DotNet-V2", file = "ScriptHookRDR2DotNet-V2.rar" }
