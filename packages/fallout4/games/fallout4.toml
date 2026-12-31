@@ -125,6 +125,7 @@ carrier = "userdata:Plugins.txt"
 write = true
 semantics = "masters_first"
 semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"] }
+# Like Skyrim, it loads the Creations its Fallout4.ccc names by itself.
 writer_params = { prefix = "*", encoding = "ansi", skip = [
   "Fallout4.esm",
   "DLCRobot.esm",
@@ -134,6 +135,7 @@ writer_params = { prefix = "*", encoding = "ansi", skip = [
   "DLCworkshop03.esm",
   "DLCNukaWorld.esm",
   "DLCUltraHighResolution.esm",
+  "cc???FO4???-*",
 ], game_writes = { comment = "#" } }
 
 # What lies beside the game's program: ENB and ReShade, and the libraries that load

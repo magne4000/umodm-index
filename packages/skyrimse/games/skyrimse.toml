@@ -141,7 +141,18 @@ carrier = "userdata:Plugins.txt"
 write = true
 semantics = "masters_first"
 semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"] }
-writer_params = { prefix = "*", encoding = "ansi", skip = ["Skyrim.esm", "Update.esm", "Dawnguard.esm", "HearthFires.esm", "Dragonborn.esm"] }
+# The game loads the Creations its Skyrim.ccc names by itself, as Mod Organizer 2
+# says too, and takes them out of the list when it writes it again at each start,
+# after two lines of comment (seen in 1.7.104).
+writer_params = { prefix = "*", encoding = "ansi", skip = [
+  "Skyrim.esm",
+  "Update.esm",
+  "Dawnguard.esm",
+  "HearthFires.esm",
+  "Dragonborn.esm",
+  "_ResourcePack.esl",
+  "cc???SSE???-*",
+], game_writes = { comment = "#" } }
 
 # What lies beside the game's program: ENB and ReShade, and the libraries that load
 # with it. A mod says so only in a modlist, which knows where each file goes.

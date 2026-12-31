@@ -1,8 +1,8 @@
 schema = 1
 
 # The profile lists the light master last; it loads before every .esp all the
-# same. The game's own masters come first in the plan and stay out of the
-# file. No file here is for a script extender: the plan says nothing of one.
+# same. The game's own masters and Creations come first in the plan and stay out
+# of the file. No file here is for a script extender: the plan says nothing of one.
 
 [profile]
 name = "masters-first"
@@ -67,6 +67,8 @@ entries = [
   "Dawnguard.esm",
   "HearthFires.esm",
   "Dragonborn.esm",
+  "_ResourcePack.esl",
+  "ccBGSSSE001-Fish.esm",
   "LanternFix.esl",
   "SkyUI.esp",
   "AlternateStart.esp",
