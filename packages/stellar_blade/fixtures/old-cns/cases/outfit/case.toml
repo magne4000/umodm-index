@@ -1,0 +1,44 @@
+schema = 1
+
+# The new one does not start beside it, so umodm adds none.
+
+[profile]
+name = "outfit"
+mods = ["suit"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "suit:MadeUpSuit.dekcns.json"
+target = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit.dekcns.json"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "suit:MadeUpSuit_P.pak"
+target = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "suit:MadeUpSuit_P.ucas"
+target = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.ucas"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "suit:MadeUpSuit_P.utoc"
+target = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.utoc"
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "outfits"
+carrier = "profile"
+write = false
+entries = ["suit"]

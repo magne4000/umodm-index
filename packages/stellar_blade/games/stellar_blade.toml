@@ -1,0 +1,351 @@
+schema = 1
+
+# Unreal mounts every pak under Paks, and of two that have one asset the one with the
+# higher number in its name wins. ~mods keeps mod paks apart from the game's own.
+# Most mods here are outfits, and come in two kinds: a pak that takes the place of one
+# of the game's, and a pak that adds one, with a .dekcns.json that tells the Custom
+# Nanosuit System, CNS, what it has. UE4SS loads scripts, in a build made for this
+# game.
+
+[game]
+id = "stellar_blade"
+title = "Stellar Blade"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/3489700/6f2bbe8f34fc283f42acbe4ab184e9a40f76ad51/library_600x900_2x.jpg"
+family = "ue_pak"
+# This and the ids below:
+# https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-stellarblade/index.js
+# https://api.steamcmd.net/v1/info/3489700
+exe = "SB.exe"
+# What it starts:
+# https://github.com/247321453/mo2_game_stellarblade_support/blob/main/game_stellarblade.py
+runs = ["SB/Binaries/*/SB-*-Shipping.exe"]
+
+[stores]
+steam = "3489700"
+epic = "4013d48a20c1403282fc9d1453ec8f5a"
+
+# The demo.
+# https://api.steamcmd.net/v1/info/3564860
+[store.steam]
+also = ["3564860"]
+
+[sources]
+nexus = "stellarblade"
+gamebanana = "22632"
+
+[roots]
+game = "%GAME%"
+appdata = "%LOCALAPPDATA%"
+
+# A profile for UEVR holds scripts as UE4SS's mods do.
+# https://github.com/praydog/UEVR/blob/master/src/Framework.cpp
+[[layout]]
+find = ["cameras.txt", "cvars_data.txt", "cvars_standard.txt", "user_script.txt"]
+refused = "it is a profile for UEVR, which runs the game in VR. Import it in UEVR"
+
+# The game's own settings, which mods ship as whole files to put over the
+# player's: what each sets is set in the player's.
+# https://dev.epicgames.com/documentation/unreal-engine/configuration-files-in-unreal-engine
+# https://www.pcgamingwiki.com/wiki/Stellar_Blade
+[[layout]]
+find = ["Engine.ini", "Scalability.ini", "GameUserSettings.ini", "DeviceProfiles.ini", "Game.ini", "Input.ini", "Compat.ini"]
+take = ["Engine.ini", "Scalability.ini", "GameUserSettings.ini", "DeviceProfiles.ini", "Game.ini", "Input.ini", "Compat.ini"]
+at = "appdata:SB/Saved/Config/WindowsNoEditor"
+settings = true
+
+# CNS's folder, and a mod for it, whose .json lies beside its pak: both go to that
+# folder, since the .json names what the pak has. Some authors write the name of the
+# .json with an underscore.
+# https://github.com/Dekita/SB-CustomNanosuitSystem-Docs/blob/main/guides/cns-json-setup.md
+[[layout]]
+find = ["CustomNanosuitSystem/**"]
+take = ["CustomNanosuitSystem/**"]
+at = "game:SB/Content/Paks/~mods"
+beside = true
+
+[[layout]]
+find = ["*.dekcns.json", "*.dekani.json", "*_dekcns.json", "*_dekani.json"]
+take = ["*.json", "*.pak", "*.ucas", "*.utoc"]
+at = "game:SB/Content/Paks/~mods/CustomNanosuitSystem"
+beside = true
+
+# A pak UE4SS starts a script of is a blueprint mod, which it loads from LogicMods
+# alone: the pak says so in its index, where that script is a name of its own.
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/assets/Mods/BPModLoaderMod/Scripts/main.lua
+# https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-stellarblade/index.js
+[[layout]]
+find = ["*.utoc"]
+take = ["*.pak", "*.ucas", "*.utoc"]
+holds = "\u0000ModActor.uasset"
+at = "game:SB/Content/Paks/LogicMods"
+beside = true
+
+[[layout]]
+find = ["ue4sslogicmod.info", ".ue4sslogicmod", ".logicmod"]
+take = ["*.pak", "*.ucas", "*.utoc"]
+at = "game:SB/Content/Paks/LogicMods"
+
+# ~mods/ and LogicMods/ as they lie under Paks.
+[[layout]]
+find = ["~mods/**", "LogicMods/**"]
+take = ["~mods/**", "LogicMods/**"]
+at = "game:SB/Content/Paks"
+beside = true
+
+[[layout]]
+find = ["Paks/**"]
+take = ["Paks/**"]
+at = "game:SB/Content"
+beside = true
+
+# The folders of SB/, shipped without it.
+[[layout]]
+find = ["Content/Paks/**", "Content/Movies/**", "Content/Splash/**", "Binaries/Win64/**", "DNA/Mods/**", "DNA/Patches/**"]
+take = ["Content/Paks/**", "Content/Movies/**", "Content/Splash/**", "Binaries/Win64/**", "DNA/Mods/**", "DNA/Patches/**"]
+at = "game:SB"
+
+# UE4SS's folder, its Mods/, and a mod for it alone, a script in Scripts/main.lua
+# or a library in dlls/main.dll. Many come beside a pak, in a folder of their own.
+# https://docs.ue4ss.com/guides/creating-a-lua-mod.html
+# https://docs.ue4ss.com/guides/installing-a-c++-mod.html
+[[layout]]
+find = ["ue4ss/Mods/**"]
+take = ["ue4ss/**"]
+at = "game:SB/Binaries/Win64"
+beside = true
+
+[[layout]]
+find = [
+  "Mods/*/Scripts/main.lua",
+  "Mods/*/dlls/main.dll",
+  "Mods/shared/**",
+]
+take = ["Mods/**"]
+at = "game:SB/Binaries/Win64/ue4ss"
+beside = true
+
+[[layout]]
+find = ["Scripts/main.lua", "dlls/main.dll"]
+at = "game:SB/Binaries/Win64/ue4ss/Mods/{folder}"
+beside = true
+
+# The library of scripts mods of one author share, beside a mod's folder.
+[[layout]]
+find = ["shared/**.lua"]
+take = ["shared/**"]
+at = "game:SB/Binaries/Win64/ue4ss/Mods"
+beside = true
+
+# The game's films, those of its menu, and the picture it shows as it starts.
+# https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-stellarblade/index.js
+[[layout]]
+find = ["Movies/**.bk2", "Movies/**.webm"]
+take = ["Movies/**.bk2", "Movies/**.webm"]
+at = "game:SB/Content"
+
+[[layout]]
+find = ["Menu/*.bk2", "Menu/*.webm"]
+take = ["Menu/*.bk2", "Menu/*.webm"]
+at = "game:SB/Content/Movies"
+
+[[layout]]
+find = ["*.bk2"]
+take = ["*.bk2"]
+at = "game:SB/Content/Movies"
+
+[[layout]]
+find = ["splash.bmp"]
+take = ["splash.bmp"]
+at = "game:SB/Content/Splash"
+
+# Any other loose pak, and the libraries of Windows' own names the game loads by
+# itself.
+[[layout]]
+find = ["*.pak"]
+take = ["*.pak", "*.ucas", "*.utoc"]
+at = "game:SB/Content/Paks/~mods"
+beside = true
+
+[[layout]]
+find = ["d3d11.dll", "d3d12.dll", "dinput8.dll", "dsound.dll", "dxgi.dll", "winhttp.dll", "winmm.dll"]
+take = ["d3d11.dll", "d3d12.dll", "dinput8.dll", "dsound.dll", "dxgi.dll", "winhttp.dll", "winmm.dll", "*.asi", "*.ini"]
+at = "game:SB/Binaries/Win64"
+
+# Two mods shipping one pak name break the install, so the plan refuses them.
+[[plane]]
+id = "paks"
+substance = "archive"
+root = "game:SB/Content/Paks"
+collision = "error"
+install = ["raw_layout"]
+order = "name"
+carrier = "derived:filename"
+write = false
+semantics = "pak_mount_ascending"
+order_glob = "~mods/**.pak"
+
+# CNS's mods. An outfit's .json may come again in another mod, with other settings:
+# the last in the order is the one CNS reads.
+[[plane]]
+id = "outfits"
+substance = "content"
+root = "game:SB/Content/Paks/~mods/CustomNanosuitSystem"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "dna_mods"
+substance = "script"
+root = "game:SB/DNA"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# What the player saved in CNS's menu lies here: a mod's own is there until then.
+# https://github.com/Dekita/SB-CustomNanosuitSystem-Docs/blob/main/guides/cns-changelog.md
+[[plane]]
+id = "dna_settings"
+substance = "data"
+root = "game:SB/DNA/Saved"
+collision = "copy_once"
+route = [{ glob = "**", as = "copy_once" }]
+
+[[plane]]
+id = "movies"
+substance = "content"
+root = "game:SB/Content/Movies"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "splash"
+substance = "content"
+root = "game:SB/Content/Splash"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "binaries"
+substance = "script"
+root = "game:SB/Binaries/Win64"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+elsewhere = [{ folder = "Mods", at = "game:SB/Binaries/Win64/ue4ss/Mods" }]
+
+# CNS, by Dekita, with DNA:UE, the loader it runs on since 3.0. The releases before
+# were a mod of UE4SS, and CNS does not start beside one. Its own paks of outfits have
+# files of theirs on the same page.
+# https://github.com/Dekita/SB-CustomNanosuitSystem-Docs/blob/main/guides/cns-changelog.md
+[[hook]]
+id = "cns"
+name = "Custom Nanosuit System"
+kind = "cns"
+class = "managed"
+page = "https://www.nexusmods.com/stellarblade/mods/1496"
+files = [
+  "SB/Binaries/Win64/version.dll",
+  "SB/DNA/DNA.dll",
+  "SB/DNA/Mods/DekCNS/DekCNS.dll",
+  "SB/DNA/**",
+  "SB/Content/Paks/~mods/CustomNanosuitSystem/Animations/DekCNS-Animations*.dekani.json",
+  "SB/Content/Paks/~mods/CustomNanosuitSystem/Cosmetics/DekCNS-Default*.dekcns.json",
+]
+needed_by = [
+  "SB/Content/Paks/~mods/CustomNanosuitSystem/**",
+  "SB/DNA/Mods/**",
+  "SB/DNA/Patches/**",
+]
+instead = ["SB/Binaries/Win64/ue4ss/Mods/DekCNS/Scripts/main.lua"]
+fetch = { source = "nexus", project = "1496", file = "CustomNanosuitSystem v*" }
+provides = ["nexus/1496"]
+writes = ["SB/DNA/Saved/DNA.log", "SB/DNA/Saved/*.log"]
+
+# UE4SS's own releases do not start in this game, which is made with an Unreal Engine
+# 4.26 its makers changed. This build has what they lack, and is kept up with the
+# game's versions.
+# https://github.com/UE4SS-RE/RE-UE4SS/issues/898
+# https://github.com/Rev-OG-UwU/SB-UE4SS/releases
+[[hook]]
+id = "ue4ss"
+name = "UE4SS"
+kind = "ue4ss"
+files = [
+  "SB/Binaries/Win64/dwmapi.dll",
+  "SB/Binaries/Win64/ue4ss/UE4SS.dll",
+  "SB/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "SB/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "SB/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/**",
+  "**",
+]
+needed_by = ["SB/Content/Paks/LogicMods/**", "SB/Binaries/Win64/ue4ss/Mods/**"]
+fetch = { source = "github", project = "Rev-OG-UwU/SB-UE4SS", file = "SB*UE4SS*.zip" }
+provides = [
+  "nexus/148", "nexus/2952", "nexus/4200", "github/Rev-OG-UwU/SB-UE4SS",
+  "github/Chrisr0/RE-UE4SS", "github/UE4SS-RE/RE-UE4SS",
+]
+# A mod runs once a file says so: enabled.txt in its folder, which most ship, or
+# a line of mods.txt, which their pages ask the player to add.
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/src/UE4SSProgram.cpp
+settings = [
+  { file = "SB/Binaries/Win64/ue4ss/Mods/{folder}/enabled.txt", op = "base64", expr = "", targets = { glob = "*/*/main.*" } },
+]
+# What mods bundle of the releases they were made with: umodm installs one UE4SS for
+# all of them.
+bundled = [
+  "SB/Binaries/Win64/ue4ss/*",
+  "SB/Binaries/Win64/ue4ss/cache/**",
+  "SB/Binaries/Win64/ue4ss/CustomGameConfigs/**",
+  "SB/Binaries/Win64/ue4ss/Default_UVTD_Configs/**",
+  "SB/Binaries/Win64/ue4ss/UE4SS_*/**",
+  "SB/Binaries/Win64/ue4ss/Mods/*",
+  "SB/Binaries/Win64/ue4ss/Mods/ActorDumperMod/**",
+  "SB/Binaries/Win64/ue4ss/Mods/BPML_GenericFunctions/**",
+  "SB/Binaries/Win64/ue4ss/Mods/CheatManagerEnablerMod/**",
+  "SB/Binaries/Win64/ue4ss/Mods/ConsoleCommandsMod/**",
+  "SB/Binaries/Win64/ue4ss/Mods/ConsoleEnablerMod/**",
+  "SB/Binaries/Win64/ue4ss/Mods/EventViewerMod/**",
+  "SB/Binaries/Win64/ue4ss/Mods/jsbLuaProfilerMod/**",
+  "SB/Binaries/Win64/ue4ss/Mods/Keybinds/**",
+  "SB/Binaries/Win64/ue4ss/Mods/KismetDebuggerMod/**",
+  "SB/Binaries/Win64/ue4ss/Mods/LineTraceMod/**",
+  "SB/Binaries/Win64/ue4ss/Mods/SplitScreenMod/**",
+  "SB/Binaries/Win64/ue4ss/Mods/shared/jsbProfiler/**",
+  "SB/Binaries/Win64/ue4ss/Mods/shared/Types.lua",
+  "SB/Binaries/Win64/ue4ss/Mods/shared/UEHelpers/**",
+]
+# Its log, its cache, what it writes of each crash, some as the game closes, and
+# the folder of blueprint mods, which it makes.
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/include/UE4SSProgram.hpp
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/src/CrashDumper.cpp
+writes = [
+  "SB/Binaries/Win64/ue4ss/UE4SS.log",
+  "SB/Binaries/Win64/ue4ss/imgui.ini",
+  "SB/Binaries/Win64/ue4ss/crash_*.dmp",
+  "SB/Binaries/Win64/ue4ss/cache/**",
+  "SB/Content/Paks/LogicMods",
+]
+
+# UE4SS says which mods it started.
+[[log]]
+format = "ue4ss"
+file = "SB/Binaries/Win64/ue4ss/UE4SS.log"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

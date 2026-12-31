@@ -1,0 +1,19 @@
+schema = 1
+
+# Settings of both engines, and a plugin list that would take the place of the one
+# umodm writes.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Data/MadeUpDays.esp", to = "game:OblivionRemastered/Content/Dev/ObvData/Data/MadeUpDays.esp" },
+]
+notes = [
+  "not installed: Data/Plugins.txt: umodm writes the plugin list itself",
+]
+
+[[mod.setting]]
+member = "Altar.ini"
+target = "settings:Saved/Config/Windows/Altar.ini"
+expr = """
+[/Script/Altar.VOblivionInitialSettings] fMadeUpTimeScale=20.0"""

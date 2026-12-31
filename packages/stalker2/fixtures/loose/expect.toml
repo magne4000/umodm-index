@@ -1,0 +1,35 @@
+schema = 1
+
+# Paks of tables, of which the player picks one.
+[[mod]]
+id = "artifact"
+name = "artifact"
+
+[[mod.group]]
+id = "folders"
+name = "Folders to install"
+at_least_one = "yes"
+
+[[mod.choice]]
+id = "half"
+name = "Half"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.choice]]
+id = "none"
+name = "None"
+group = "folders"
+default = "no"
+values = [{ id = "yes" }, { id = "no" }]
+
+[[mod.option]]
+id = "half"
+files = [{ file = "Half/MadeUpWeight_50_P.pak", to = "game:Stalker2/Content/Paks/~mods/MadeUpWeight_50_P.pak" }]
+when = [{ half = ["yes"] }]
+
+[[mod.option]]
+id = "none"
+files = [{ file = "None/MadeUpWeight_0_P.pak", to = "game:Stalker2/Content/Paks/~mods/MadeUpWeight_0_P.pak" }]
+when = [{ none = ["yes"] }]

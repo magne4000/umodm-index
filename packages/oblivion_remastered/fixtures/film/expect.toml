@@ -1,0 +1,9 @@
+schema = 1
+
+# A film of the game's start.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "made_up_intro.bk2", to = "game:OblivionRemastered/Content/Movies/Modern/made_up_intro.bk2" },
+]

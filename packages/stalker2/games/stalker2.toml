@@ -1,0 +1,352 @@
+schema = 1
+
+# Unreal mounts every pak under Paks, and of two that have one asset the one with the
+# higher number in its name wins: the letters of a name only settle two of one number.
+# ~mods keeps mod paks apart from the game's own. The game has mods from the Steam
+# Workshop too, and from mod.io in a menu of its own, which it mounts by itself from
+# where those keep them: umodm lists them and leaves them there.
+# https://www.stalker2.com/news/mods-cost-of-hope-update-2-0-faq
+
+[game]
+id = "stalker2"
+title = "S.T.A.L.K.E.R. 2: Heart of Chornobyl"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1643320/72e5645cc5e5a3fb5b3b6e2c293b0f7e537c22f9/library_capsule_2x.jpg"
+family = "ue_pak"
+# This and the ids below:
+# https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-stalker2heartofchornobyl/index.js
+# https://api.steamcmd.net/v1/info/1643320
+exe = "Stalker2.exe"
+exe_also = ["Stalker2/Binaries/WinGDK/Stalker2-WinGDK-Shipping.exe"]
+# What it starts, by the same extension.
+runs = ["Stalker2/Binaries/*/Stalker2-*-Shipping.exe"]
+
+[stores]
+steam = "1643320"
+gog = "1529799785"
+epic = "c04ba25a0e674b1ab3ea79e50c24a722"
+xbox = "GSCGameWorld.S.T.A.L.K.E.R.2HeartofChernobylXboxEd"
+
+# The Xbox copy sold before the one for both.
+# https://displaycatalog.mp.microsoft.com/v7.0/products/9N3D6V4N58JR?market=US&languages=en-us
+[store.xbox]
+also = ["GSCGameWorld.S.T.A.L.K.E.R.2HeartofChernobyl"]
+
+[sources]
+nexus = "stalker2heartofchornobyl"
+steam_workshop = "1643320"
+modio = "5761"
+
+[roots]
+game = "%GAME%"
+appdata = "%LOCALAPPDATA%"
+
+# A profile for UEVR holds scripts as UE4SS's mods do.
+# https://github.com/praydog/UEVR/blob/master/src/Framework.cpp
+[[layout]]
+find = ["cameras.txt", "cvars_data.txt", "cvars_standard.txt", "user_script.txt"]
+refused = "it is a profile for UEVR, which runs the game in VR. Import it in UEVR"
+
+# The game's own settings, which mods ship as whole files to put over the
+# player's: what each sets is set in the player's.
+# https://dev.epicgames.com/documentation/unreal-engine/configuration-files-in-unreal-engine
+# https://www.pcgamingwiki.com/wiki/S.T.A.L.K.E.R._2:_Heart_of_Chornobyl
+[[layout]]
+find = ["Engine.ini", "Scalability.ini", "GameUserSettings.ini", "DeviceProfiles.ini", "Game.ini", "Input.ini"]
+take = ["Engine.ini", "Scalability.ini", "GameUserSettings.ini", "DeviceProfiles.ini", "Game.ini", "Input.ini"]
+at = "appdata:Stalker2/Saved/Config/Windows"
+settings = true
+
+# What the Zone Kit, the game's own mod tool, makes: a set of paks for what a mod
+# adds, and one for what it changes of the game's. Both must be there, and under
+# ~mods: elsewhere the game mounts them without the tables they have. Their own
+# folders are too deep for Windows below that, and say nothing to the game. The kit
+# names each pak after its mod, so umodm knows it again in the Workshop.
+# https://support.stalker2.com/en-US/kb/article/62/getting-started-first-steps-in-the-zones-code
+[[layout]]
+find = ["Windows/*/Windows/Stalker2/Mods/*/Content/Paks/Windows/*.pak"]
+take = [
+  "Windows/*/Windows/Stalker2/Mods/*/Content/Paks/Windows/*.pak",
+  "Windows/*/Windows/Stalker2/Mods/*/Content/Paks/Windows/*.ucas",
+  "Windows/*/Windows/Stalker2/Mods/*/Content/Paks/Windows/*.utoc",
+]
+strip = 9
+at = "game:Stalker2/Content/Paks/~mods/{folder}"
+known_as = [
+  "*Stalker2-Windows.pak", "*Stalker2-Windows-NewContent.pak", "*Stalker2-Windows-OverrideContent.pak",
+  "*-Windows.pak", "*-Windows-NewContent.pak", "*-Windows-OverrideContent.pak",
+]
+
+[[layout]]
+find = [
+  "NewContent/Windows/Stalker2/Mods/*/Content/Paks/Windows/*.pak",
+  "OverrideContent/Windows/Stalker2/Mods/*/Content/Paks/Windows/*.pak",
+]
+take = [
+  "*/Windows/Stalker2/Mods/*/Content/Paks/Windows/*.pak",
+  "*/Windows/Stalker2/Mods/*/Content/Paks/Windows/*.ucas",
+  "*/Windows/Stalker2/Mods/*/Content/Paks/Windows/*.utoc",
+]
+strip = 8
+at = "game:Stalker2/Content/Paks/~mods/{folder}"
+known_as = [
+  "*Stalker2-Windows.pak", "*Stalker2-Windows-NewContent.pak", "*Stalker2-Windows-OverrideContent.pak",
+  "*-Windows.pak", "*-Windows-NewContent.pak", "*-Windows-OverrideContent.pak",
+]
+
+# One of the Workshop's, and what the kit made before the game's version 2.0.
+[[layout]]
+find = ["Stalker2/Mods/*/Content/Paks/Windows/*.pak"]
+take = [
+  "Stalker2/Mods/*/Content/Paks/Windows/*.pak",
+  "Stalker2/Mods/*/Content/Paks/Windows/*.ucas",
+  "Stalker2/Mods/*/Content/Paks/Windows/*.utoc",
+]
+strip = 6
+at = "game:Stalker2/Content/Paks/~mods/{folder}"
+known_as = [
+  "*Stalker2-Windows.pak", "*Stalker2-Windows-NewContent.pak", "*Stalker2-Windows-OverrideContent.pak",
+  "*-Windows.pak", "*-Windows-NewContent.pak", "*-Windows-OverrideContent.pak",
+]
+
+# ~mods/ and LogicMods/ as they lie under Paks: UE4SS loads blueprint mods from
+# LogicMods.
+[[layout]]
+find = ["~mods/**", "LogicMods/**"]
+take = ["~mods/**", "LogicMods/**"]
+at = "game:Stalker2/Content/Paks"
+beside = true
+known_as = [
+  "*Stalker2-Windows.pak", "*Stalker2-Windows-NewContent.pak", "*Stalker2-Windows-OverrideContent.pak",
+  "*-Windows.pak", "*-Windows-NewContent.pak", "*-Windows-OverrideContent.pak",
+]
+
+[[layout]]
+find = ["Paks/**"]
+take = ["Paks/**"]
+at = "game:Stalker2/Content"
+beside = true
+known_as = [
+  "*Stalker2-Windows.pak", "*Stalker2-Windows-NewContent.pak", "*Stalker2-Windows-OverrideContent.pak",
+  "*-Windows.pak", "*-Windows-NewContent.pak", "*-Windows-OverrideContent.pak",
+]
+
+# The folders of Stalker2/, shipped without it.
+[[layout]]
+find = ["Content/Paks/**", "Content/Movies/**", "Binaries/Win64/**", "Binaries/WinGDK/**"]
+take = ["Content/Paks/**", "Content/Movies/**", "Binaries/Win64/**", "Binaries/WinGDK/**"]
+at = "game:Stalker2"
+
+# UE4SS's folder, its Mods/, and a mod for it alone, a script in Scripts/main.lua
+# or a library in dlls/main.dll. Many come beside a pak, in a folder of their own.
+# https://docs.ue4ss.com/guides/creating-a-lua-mod.html
+# https://docs.ue4ss.com/guides/installing-a-c++-mod.html
+[[layout]]
+find = ["ue4ss/Mods/**"]
+take = ["ue4ss/**"]
+at = "game:Stalker2/Binaries/Win64"
+beside = true
+
+[[layout]]
+find = [
+  "Mods/*/Scripts/main.lua",
+  "Mods/*/dlls/main.dll",
+  "Mods/shared/**",
+]
+take = ["Mods/**"]
+at = "game:Stalker2/Binaries/Win64/ue4ss"
+beside = true
+
+[[layout]]
+find = ["Scripts/main.lua", "dlls/main.dll"]
+at = "game:Stalker2/Binaries/Win64/ue4ss/Mods/{folder}"
+beside = true
+
+# The library of scripts mods of one author share, beside a mod's folder.
+[[layout]]
+find = ["shared/**.lua"]
+take = ["shared/**"]
+at = "game:Stalker2/Binaries/Win64/ue4ss/Mods"
+beside = true
+
+# The game's films, those of its menu, alone or in their folder.
+# https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-stalker2heartofchornobyl/index.js
+[[layout]]
+find = ["Movies/**.bk2", "Movies/**.mp4"]
+take = ["Movies/**.bk2", "Movies/**.mp4"]
+at = "game:Stalker2/Content"
+
+[[layout]]
+find = ["MainMenuVideo/**.mp4", "MainMenuVideo/**.bk2"]
+take = ["MainMenuVideo/**.mp4", "MainMenuVideo/**.bk2"]
+at = "game:Stalker2/Content/Movies"
+
+[[layout]]
+find = ["*.bk2"]
+take = ["*.bk2"]
+at = "game:Stalker2/Content/Movies/MainMenuVideo"
+
+# Any other loose pak, and what lies beside the game's program: libraries of Windows'
+# own names, which the game loads by itself, and those an ASI loader loads.
+[[layout]]
+find = ["*.pak"]
+take = ["*.pak", "*.ucas", "*.utoc"]
+at = "game:Stalker2/Content/Paks/~mods"
+beside = true
+known_as = [
+  "*Stalker2-Windows.pak", "*Stalker2-Windows-NewContent.pak", "*Stalker2-Windows-OverrideContent.pak",
+  "*-Windows.pak", "*-Windows-NewContent.pak", "*-Windows-OverrideContent.pak",
+]
+
+[[layout]]
+find = [
+  "*.asi", "d3d11.dll", "d3d12.dll", "dinput8.dll", "dsound.dll", "dxgi.dll",
+  "UIAutomationCore.dll", "version.dll", "winhttp.dll", "winmm.dll",
+]
+take = [
+  "d3d11.dll", "d3d12.dll", "dinput8.dll", "dsound.dll", "dxgi.dll", "UIAutomationCore.dll",
+  "version.dll", "winhttp.dll", "winmm.dll", "*.asi", "*.ini",
+]
+at = "game:Stalker2/Binaries/Win64"
+
+# Two mods shipping one pak name in one folder break the install, so the plan refuses
+# them.
+[[plane]]
+id = "paks"
+substance = "archive"
+root = "game:Stalker2/Content/Paks"
+collision = "error"
+install = ["raw_layout"]
+order = "name"
+carrier = "derived:filename"
+write = false
+semantics = "pak_mount_ascending"
+order_glob = "~mods/**.pak"
+workshop = { files = [
+  "Stalker2/Mods/*/Content/Paks/Windows/*.pak",
+  "*/Windows/*/Windows/Stalker2/Mods/*/Content/Paks/Windows/*.pak",
+  "Windows/*/Windows/Stalker2/Mods/*/Content/Paks/Windows/*.pak",
+], all = true }
+
+[[plane]]
+id = "movies"
+substance = "content"
+root = "game:Stalker2/Content/Movies"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "binaries"
+substance = "script"
+root = "game:Stalker2/Binaries/Win64"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+elsewhere = [{ folder = "Mods", at = "game:Stalker2/Binaries/Win64/ue4ss/Mods" }]
+
+# UE4SS, the project's own build with what it needs to know this game by. That changes
+# with most of the game's updates, 2.1.5 the last of them, and this page follows them
+# within days, where the project's own files for the game do not yet. It says it is
+# made for Steam's copy: those of GOG and Epic Games may need another.
+# https://www.nexusmods.com/stalker2heartofchornobyl/mods/2810
+# https://github.com/UE4SS-RE/RE-UE4SS/tree/main/assets/CustomGameConfigs/Stalker2
+[[hook]]
+id = "ue4ss"
+name = "UE4SS"
+kind = "ue4ss"
+class = "managed"
+runs_on = { stores = ["steam", "gog", "epic"] }
+page = "https://www.nexusmods.com/stalker2heartofchornobyl/mods/2810"
+files = [
+  "Stalker2/Binaries/Win64/dwmapi.dll",
+  "Stalker2/Binaries/Win64/ue4ss/UE4SS.dll",
+  "Stalker2/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "**",
+]
+needed_by = ["Stalker2/Content/Paks/LogicMods/**", "Stalker2/Binaries/Win64/ue4ss/Mods/**"]
+fetch = { source = "nexus", project = "2810", file = "UE4SS*Steam*", folder = "**Win64", at = "Stalker2/Binaries/Win64" }
+provides = ["nexus/2810", "nexus/560", "nexus/3608", "nexus/3095", "github/UE4SS-RE/RE-UE4SS"]
+# A mod runs once a file says so: enabled.txt in its folder, which most ship, or
+# a line of mods.txt, which their pages ask the player to add.
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/src/UE4SSProgram.cpp
+settings = [
+  { file = "Stalker2/Binaries/Win64/ue4ss/Mods/{folder}/enabled.txt", op = "base64", expr = "", targets = { glob = "*/*/main.*" } },
+]
+# What mods bundle of the releases they were made with: umodm installs one UE4SS for
+# all of them.
+bundled = [
+  "Stalker2/Binaries/Win64/ue4ss/*",
+  "Stalker2/Binaries/Win64/ue4ss/cache/**",
+  "Stalker2/Binaries/Win64/ue4ss/CustomGameConfigs/**",
+  "Stalker2/Binaries/Win64/ue4ss/Default_UVTD_Configs/**",
+  "Stalker2/Binaries/Win64/ue4ss/UE4SS_*/**",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/*",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/ActorDumperMod/**",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/BPML_GenericFunctions/**",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/CheatManagerEnablerMod/**",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/ConsoleCommandsMod/**",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/ConsoleEnablerMod/**",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/EventViewerMod/**",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/jsbLuaProfilerMod/**",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/Keybinds/**",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/KismetDebuggerMod/**",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/LineTraceMod/**",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/SplitScreenMod/**",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/shared/jsbProfiler/**",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/shared/Types.lua",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/shared/UEHelpers/**",
+]
+# Its log, its cache, what it writes of each crash, some as the game closes, and
+# the folder of blueprint mods, which it makes.
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/include/UE4SSProgram.hpp
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/src/CrashDumper.cpp
+writes = [
+  "Stalker2/Binaries/Win64/ue4ss/UE4SS.log",
+  "Stalker2/Binaries/Win64/ue4ss/imgui.ini",
+  "Stalker2/Binaries/Win64/ue4ss/crash_*.dmp",
+  "Stalker2/Binaries/Win64/ue4ss/cache/**",
+  "Stalker2/Content/Paks/LogicMods",
+]
+
+# What loads the .asi of some mods, by a name one of them has the game load it by.
+# https://github.com/Lyall/STALKER2Tweak
+[[hook]]
+id = "asi_loader"
+name = "Ultimate ASI Loader"
+kind = "asi"
+files = ["Stalker2/Binaries/Win64/dsound.dll"]
+needed_by = [
+  "Stalker2/Binaries/Win64/*.asi",
+  "Stalker2/Binaries/Win64/plugins/*.asi",
+  "Stalker2/Binaries/Win64/scripts/*.asi",
+]
+fetch = { source = "github", project = "ThirteenAG/Ultimate-ASI-Loader", file = "Ultimate-ASI-Loader-NoPDB_x64.zip", at = "Stalker2/Binaries/Win64", names = { "dinput8.dll" = "dsound.dll" } }
+provides = ["github/ThirteenAG/Ultimate-ASI-Loader"]
+bundled = ["Stalker2/Binaries/Win64/dsound.dll"]
+
+# The Xbox copy's program, and its settings, lie in WinGDK.
+# https://www.pcgamingwiki.com/wiki/S.T.A.L.K.E.R._2:_Heart_of_Chornobyl
+[[moved]]
+folder = "Stalker2/Binaries/Win64"
+at = "Stalker2/Binaries/WinGDK"
+when = "Stalker2/Binaries/WinGDK/*.exe"
+
+[[moved]]
+folder = "appdata:Stalker2/Saved/Config/Windows"
+at = "appdata:Stalker2/Saved/Config/WinGDK"
+when = "Stalker2/Binaries/WinGDK/*.exe"
+
+# UE4SS says which mods it started.
+[[log]]
+format = "ue4ss"
+file = "Stalker2/Binaries/Win64/ue4ss/UE4SS.log"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

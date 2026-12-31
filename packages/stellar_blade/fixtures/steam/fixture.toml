@@ -1,0 +1,73 @@
+schema = 1
+game = "stellar_blade"
+store = "steam"
+
+# Steam's copy.
+[tree]
+dirs = ["SB/Content/Paks", "SB/Content/Movies"]
+files = ["SB.exe", "SB/Binaries/Win64/SB-Win64-Shipping.exe"]
+
+[[hook]]
+id = "ue4ss"
+present = false
+artifact = [
+  "SB/Binaries/Win64/dwmapi.dll",
+  "SB/Binaries/Win64/ue4ss/UE4SS.dll",
+  "SB/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "SB/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "SB/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+]
+
+[[hook]]
+id = "cns"
+present = false
+artifact = [
+  "SB/Binaries/Win64/version.dll",
+  "SB/DNA/DNA.dll",
+  "SB/DNA/Mods/DekCNS/DekCNS.dll",
+  "SB/Content/Paks/~mods/CustomNanosuitSystem/Animations/DekCNS-AnimationsEVE.dekani.json",
+  "SB/Content/Paks/~mods/CustomNanosuitSystem/Cosmetics/DekCNS-DefaultFaces.dekcns.json",
+]
+
+# An outfit for CNS.
+[[mod]]
+id = "suit"
+name = "Made Up Suit"
+files = [
+  { file = "MadeUpSuit.dekcns.json", to = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit.dekcns.json" },
+  { file = "MadeUpSuit_P.pak", to = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.pak" },
+  { file = "MadeUpSuit_P.ucas", to = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.ucas" },
+  { file = "MadeUpSuit_P.utoc", to = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.utoc" },
+]
+
+# The same one, with other settings: its .json takes the place of the first.
+[[mod]]
+id = "suit_no_hat"
+name = "Made Up Suit, No Hat"
+files = [{ file = "No Hat/MadeUpSuit.dekcns.json", to = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit.dekcns.json" }]
+
+# A pak that takes the place of the game's.
+[[mod]]
+id = "skin"
+name = "Made Up Skin"
+files = [
+  { file = "MadeUpSkin_P.pak", to = "game:SB/Content/Paks/~mods/MadeUpSkin_P.pak" },
+  { file = "MadeUpSkin_P.ucas", to = "game:SB/Content/Paks/~mods/MadeUpSkin_P.ucas" },
+  { file = "MadeUpSkin_P.utoc", to = "game:SB/Content/Paks/~mods/MadeUpSkin_P.utoc" },
+]
+
+# Its number puts it above, whatever its first letter.
+[[mod]]
+id = "eyes"
+name = "Made Up Eyes"
+files = [
+  { file = "AA_MadeUpEyes_12_P.pak", to = "game:SB/Content/Paks/~mods/AA_MadeUpEyes_12_P.pak" },
+  { file = "AA_MadeUpEyes_12_P.ucas", to = "game:SB/Content/Paks/~mods/AA_MadeUpEyes_12_P.ucas" },
+  { file = "AA_MadeUpEyes_12_P.utoc", to = "game:SB/Content/Paks/~mods/AA_MadeUpEyes_12_P.utoc" },
+]
+
+# A script whose page asks the player to write its name in mods.txt.
+[[mod]]
+id = "camera"
+name = "Made Up Camera"
+files = [{ file = "MadeUpCamera/Scripts/main.lua", to = "game:SB/Binaries/Win64/ue4ss/Mods/MadeUpCamera/Scripts/main.lua" }]

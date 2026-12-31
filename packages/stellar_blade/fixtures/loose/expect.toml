@@ -1,0 +1,14 @@
+schema = 1
+
+# An outfit that takes the place of one of the game's: its three files stay together.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up Suit/MadeUpSuit_P.pak", to = "game:SB/Content/Paks/~mods/MadeUpSuit_P.pak" },
+  { file = "Made Up Suit/MadeUpSuit_P.ucas", to = "game:SB/Content/Paks/~mods/MadeUpSuit_P.ucas" },
+  { file = "Made Up Suit/MadeUpSuit_P.utoc", to = "game:SB/Content/Paks/~mods/MadeUpSuit_P.utoc" },
+]
+notes = [
+  "not installed: Made Up Suit/preview.png",
+]

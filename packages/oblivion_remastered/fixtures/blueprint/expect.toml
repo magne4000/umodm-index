@@ -1,0 +1,15 @@
+schema = 1
+
+# Two paks side by side: UE4SS starts a script of the one whose index names it, which
+# goes to LogicMods.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUpFonts_P.pak", to = "game:OblivionRemastered/Content/Paks/~mods/MadeUpFonts_P.pak" },
+  { file = "MadeUpFonts_P.ucas", to = "game:OblivionRemastered/Content/Paks/~mods/MadeUpFonts_P.ucas" },
+  { file = "MadeUpFonts_P.utoc", to = "game:OblivionRemastered/Content/Paks/~mods/MadeUpFonts_P.utoc" },
+  { file = "MadeUpMessages.pak", to = "game:OblivionRemastered/Content/Paks/LogicMods/MadeUpMessages.pak" },
+  { file = "MadeUpMessages.ucas", to = "game:OblivionRemastered/Content/Paks/LogicMods/MadeUpMessages.ucas" },
+  { file = "MadeUpMessages.utoc", to = "game:OblivionRemastered/Content/Paks/LogicMods/MadeUpMessages.utoc" },
+]

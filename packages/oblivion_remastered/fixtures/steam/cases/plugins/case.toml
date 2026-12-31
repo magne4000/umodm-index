@@ -1,0 +1,60 @@
+schema = 1
+
+# The game's own plugins come first, in the order it needs, and the two it must not
+# load are out. A mod's master comes next, whatever the order says.
+
+[profile]
+name = "plugins"
+mods = ["rings", "core"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "rings:MadeUpRings.esp"
+target = "game:OblivionRemastered/Content/Dev/ObvData/Data/MadeUpRings.esp"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "core:MadeUpCore.esm"
+target = "game:OblivionRemastered/Content/Dev/ObvData/Data/MadeUpCore.esm"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = [
+  "rings",
+  "core",
+]
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "plugins"
+carrier = "game:OblivionRemastered/Content/Dev/ObvData/Data/Plugins.txt"
+write = true
+entries = [
+  "Oblivion.esm",
+  "DLCBattlehornCastle.esp",
+  "DLCFrostcrag.esp",
+  "DLCHorseArmor.esp",
+  "DLCMehrunesRazor.esp",
+  "DLCOrrery.esp",
+  "DLCShiveringIsles.esp",
+  "DLCSpellTomes.esp",
+  "DLCThievesDen.esp",
+  "DLCVileLair.esp",
+  "Knights.esp",
+  "AltarESPMain.esp",
+  "AltarDeluxe.esp",
+  "MadeUpCore.esm",
+  "MadeUpRings.esp",
+]

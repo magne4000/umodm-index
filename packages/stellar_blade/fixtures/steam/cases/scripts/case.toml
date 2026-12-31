@@ -1,0 +1,46 @@
+schema = 1
+
+# UE4SS comes with a script, which a file turns on.
+
+[profile]
+name = "scripts"
+mods = ["camera"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "ue4ss"
+files = [
+  "game:SB/Binaries/Win64/dwmapi.dll",
+  "game:SB/Binaries/Win64/ue4ss/UE4SS.dll",
+  "game:SB/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "game:SB/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "game:SB/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "camera:MadeUpCamera/Scripts/main.lua"
+target = "game:SB/Binaries/Win64/ue4ss/Mods/MadeUpCamera/Scripts/main.lua"
+
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "ue4ss"
+target = "game:SB/Binaries/Win64/ue4ss/Mods/MadeUpCamera/enabled.txt"
+op = "base64"
+expr = ""
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "binaries"
+carrier = "profile"
+write = false
+entries = ["camera"]

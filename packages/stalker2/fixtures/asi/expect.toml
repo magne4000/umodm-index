@@ -1,0 +1,13 @@
+schema = 1
+
+# A library for an ASI loader, with the one it was made with.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Stalker2/Binaries/Win64/MadeUpTweak.asi", to = "game:Stalker2/Binaries/Win64/MadeUpTweak.asi" },
+  { file = "Stalker2/Binaries/Win64/MadeUpTweak.ini", to = "game:Stalker2/Binaries/Win64/MadeUpTweak.ini" },
+]
+notes = [
+  "the included Ultimate ASI Loader was not installed (umodm installs it separately)",
+]

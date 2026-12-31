@@ -1,0 +1,534 @@
+schema = 1
+
+# Oblivion with Unreal Engine around it: the plugins, archives and scripts of the
+# 2006 game still run in Data, and Unreal draws, sounds and shows everything, from
+# paks. So a mod is a plugin, a pak, or both, and either half has its own order.
+# The plugins' is a file of the game's own, one name a line, and each name in it
+# must be there: the game stops at one that is not. The paks' is their names. OBSE64
+# and UE4SS are its two script extenders, the first for the old engine and the
+# second for the new one.
+
+[game]
+id = "oblivion_remastered"
+title = "The Elder Scrolls IV: Oblivion Remastered"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/2623190/b52322f78cbdc7e6c267d873056abba7916f7ff3/library_600x900_2x.jpg"
+family = "ue_pak"
+# This and the ids below:
+# https://github.com/Nexus-Mods/game-oblivionremastered/blob/main/src/common.ts
+# https://api.steamcmd.net/v1/info/2623190
+exe = "OblivionRemastered.exe"
+exe_also = ["OblivionRemastered/Binaries/WinGDK/OblivionRemastered-WinGDK-Shipping.exe"]
+# What it starts:
+# https://github.com/loot/loot/issues/2084
+runs = ["OblivionRemastered/Binaries/*/OblivionRemastered-*-Shipping.exe"]
+
+[stores]
+steam = "2623190"
+xbox = "BethesdaSoftworks.ProjectAltar"
+
+[sources]
+nexus = "oblivionremastered"
+
+# The game always looks in the user's own Documents folder, even when Windows has it
+# elsewhere: its program has "../../Documents/My Games/Oblivion Remastered", which it
+# reads from the user's AppData/Local.
+# https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/blob/main/tools/GamePaths.ps1
+[roots]
+game = "%GAME%"
+settings = "%USERPROFILE%/Documents/My Games/Oblivion Remastered"
+
+# A profile for UEVR holds scripts as UE4SS's mods do.
+# https://github.com/praydog/UEVR/blob/master/src/Framework.cpp
+[[layout]]
+find = ["cameras.txt", "cvars_data.txt", "cvars_standard.txt", "user_script.txt"]
+refused = "it is a profile for UEVR, which runs the game in VR. Import it in UEVR"
+
+# What only the 2006 game shows: Unreal reads its models, textures and menus from
+# paks, in formats of its own. A plugin beside them still loads.
+# https://en.uesp.net/wiki/Oblivion:Remastered_Changes
+[[layout]]
+find = [
+  "meshes/**.nif", "meshes/**.kf", "meshes/**.egm", "meshes/**.egt", "meshes/**.tri",
+  "textures/**.dds", "menus/**.xml", "distantlod/**.lod", "facegen/**", "trees/**.spt",
+  "fonts/**.fnt", "shaders/**.sdp", "lsdata/**",
+]
+take = [
+  "meshes/**", "textures/**", "menus/**", "distantlod/**", "facegen/**", "trees/**",
+  "fonts/**", "shaders/**", "lsdata/**",
+]
+refused = "these files are made for the 2006 version of Oblivion. Oblivion Remastered does not use its models, textures and menus"
+
+# Its script extender, OBSE, has its plugins in Data. OBSE64's lie beside the game's
+# program.
+# https://obse.silverlock.org/
+[[layout]]
+find = ["Data/OBSE/**", "obse_loader.exe", "obse_1_2_416.dll"]
+take = ["Data/OBSE/**", "obse_*", "obse_loader.exe"]
+refused = "it is made for OBSE, the script extender of the 2006 version of Oblivion. Oblivion Remastered uses OBSE64"
+
+# The list of plugins, whole, for a player without a mod manager.
+# https://www.nexusmods.com/oblivionremastered/mods/48
+[[layout]]
+find = ["Plugins.txt"]
+take = ["Plugins.txt"]
+refused = "umodm writes the plugin list itself"
+
+# OBSE's plugins and OBSE64's go by the same path, and OBSE64 skips one that does not
+# say which game versions it is for, as none of the older kind does.
+# https://github.com/ianpatt/obse64/blob/master/obse64/PluginAPI.h
+[[unfit]]
+id = "old_plugin"
+files = ["OblivionRemastered/Binaries/Win64/OBSE/Plugins/*.dll"]
+holds = ["OBSEPlugin_Query"]
+unless = ["OBSEPlugin_Version"]
+why = "an OBSE plugin was made for the 2006 version of Oblivion"
+
+# The game's own settings, which mods ship as whole files to put over the
+# player's: what each sets is set in the player's.
+# https://dev.epicgames.com/documentation/unreal-engine/configuration-files-in-unreal-engine
+# https://github.com/Nexus-Mods/game-oblivionremastered/blob/main/src/util.ts
+[[layout]]
+find = ["Engine.ini", "Scalability.ini", "GameUserSettings.ini", "DeviceProfiles.ini", "Game.ini", "Input.ini", "Altar.ini"]
+take = ["Engine.ini", "Scalability.ini", "GameUserSettings.ini", "DeviceProfiles.ini", "Game.ini", "Input.ini", "Altar.ini"]
+at = "settings:Saved/Config/Windows"
+settings = true
+
+# The old engine's settings, in the game's folder.
+# https://github.com/ModOrganizer2/modorganizer-basic_games/blob/master/games/game_oblivion_remaster.py
+[[layout]]
+find = ["Oblivion.ini"]
+take = ["Oblivion.ini"]
+at = "game:OblivionRemastered/Content/Dev/ObvData"
+settings = true
+
+# A pak UE4SS starts a script of is a blueprint mod, which it loads from LogicMods
+# alone: the pak says so in its index, where that script is a name of its own. Some
+# authors put a marker file beside it.
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/assets/Mods/BPModLoaderMod/Scripts/main.lua
+# https://github.com/Nexus-Mods/game-oblivionremastered/blob/main/src/common.ts
+[[layout]]
+find = ["*.utoc"]
+take = ["*.pak", "*.ucas", "*.utoc"]
+holds = "\u0000ModActor.uasset"
+at = "game:OblivionRemastered/Content/Paks/LogicMods"
+beside = true
+
+[[layout]]
+find = ["ue4sslogicmod.info", ".ue4sslogicmod", ".logicmod"]
+take = ["*.pak", "*.ucas", "*.utoc"]
+at = "game:OblivionRemastered/Content/Paks/LogicMods"
+
+# ~mods/ and LogicMods/ as they lie under Paks.
+[[layout]]
+find = ["~mods/**", "LogicMods/**"]
+take = ["~mods/**", "LogicMods/**"]
+at = "game:OblivionRemastered/Content/Paks"
+beside = true
+
+[[layout]]
+find = ["Paks/**"]
+take = ["Paks/**"]
+at = "game:OblivionRemastered/Content"
+beside = true
+
+# The folders of OblivionRemastered/, shipped without it.
+[[layout]]
+find = ["Content/Paks/**", "Content/Movies/**", "Content/Dev/**", "Binaries/Win64/**", "Binaries/WinGDK/**"]
+take = ["Content/Paks/**", "Content/Movies/**", "Content/Dev/**", "Binaries/Win64/**", "Binaries/WinGDK/**"]
+at = "game:OblivionRemastered"
+
+# What lies beside the game's program: a script extender's plugins, the settings a
+# loader sets, and the libraries of Windows' own names the game loads by itself.
+[[layout]]
+find = ["OBSE/**"]
+take = ["OBSE/**"]
+at = "game:OblivionRemastered/Binaries/Win64"
+beside = true
+
+# What some plugins of OBSE64 have for the Xbox copy in its place, a library for an
+# ASI loader.
+# https://www.nexusmods.com/oblivionremastered/mods/473
+[[layout]]
+find = ["WinGDK/*.asi"]
+take = ["WinGDK/*.asi"]
+strip = 1
+at = "game:OblivionRemastered/Binaries/Win64"
+beside = true
+
+[[layout]]
+find = ["GameSettings/*.ini"]
+take = ["GameSettings/**.ini"]
+at = "game:OblivionRemastered/Binaries/Win64"
+beside = true
+
+[[layout]]
+find = [
+  "d3d11.dll", "d3d12.dll", "dinput8.dll", "dsound.dll", "dxgi.dll", "hid.dll",
+  "version.dll", "winhttp.dll", "wininet.dll", "winmm.dll", "xinput1_3.dll", "xinput1_4.dll",
+]
+take = [
+  "d3d11.dll", "d3d12.dll", "dinput8.dll", "dsound.dll", "dxgi.dll", "hid.dll",
+  "version.dll", "winhttp.dll", "wininet.dll", "winmm.dll", "xinput1_3.dll", "xinput1_4.dll",
+  "*.asi", "*.ini",
+]
+at = "game:OblivionRemastered/Binaries/Win64"
+
+# UE4SS's folder, its Mods/, and a mod for it alone, a script in Scripts/main.lua
+# or a library in dlls/main.dll. Many come beside a pak, in a folder of their own.
+# https://docs.ue4ss.com/guides/creating-a-lua-mod.html
+# https://docs.ue4ss.com/guides/installing-a-c++-mod.html
+[[layout]]
+find = ["ue4ss/Mods/**"]
+take = ["ue4ss/**"]
+at = "game:OblivionRemastered/Binaries/Win64"
+beside = true
+
+[[layout]]
+find = [
+  "Mods/*/Scripts/main.lua",
+  "Mods/*/dlls/main.dll",
+  "Mods/shared/**",
+]
+take = ["Mods/**"]
+at = "game:OblivionRemastered/Binaries/Win64/ue4ss"
+beside = true
+
+[[layout]]
+find = ["Scripts/main.lua", "dlls/main.dll"]
+at = "game:OblivionRemastered/Binaries/Win64/ue4ss/Mods/{folder}"
+beside = true
+
+# The library of scripts mods of one author share, beside a mod's folder.
+[[layout]]
+find = ["shared/**.lua"]
+take = ["shared/**"]
+at = "game:OblivionRemastered/Binaries/Win64/ue4ss/Mods"
+beside = true
+
+# The old engine's folders, and what lies in Data. Some mods have a plugin and a
+# pak, each in a folder of its own.
+# https://github.com/ModOrganizer2/modorganizer-basic_games/blob/master/games/oblivion_remaster/mod_data_checker.py
+[[layout]]
+find = ["Dev/ObvData/**"]
+take = ["Dev/ObvData/**"]
+at = "game:OblivionRemastered/Content"
+beside = true
+
+[[layout]]
+find = ["ObvData/Data/**"]
+take = ["ObvData/**"]
+at = "game:OblivionRemastered/Content/Dev"
+beside = true
+
+[[layout]]
+find = ["Data/**"]
+take = ["Data/**"]
+at = "game:OblivionRemastered/Content/Dev/ObvData"
+beside = true
+
+[[layout]]
+find = ["*.esp", "*.esm", "*.bsa", "SyncMap/**", "MagicLoader/*.json", "sound/**", "music/**", "strings/**"]
+take = ["*.esp", "*.esm", "*.bsa", "SyncMap/**", "MagicLoader/**.json", "MagicLoader/**.lang", "sound/**", "music/**", "strings/**"]
+at = "game:OblivionRemastered/Content/Dev/ObvData/Data"
+beside = true
+
+# A language for MagicLoader.
+# https://www.nexusmods.com/oblivionremastered/mods/1966
+[[layout]]
+find = ["*.lang"]
+take = ["*.lang"]
+at = "game:OblivionRemastered/Content/Dev/ObvData/Data/MagicLoader"
+
+# The game's films, alone or in their folder.
+[[layout]]
+find = ["Movies/**.bk2"]
+take = ["Movies/**.bk2"]
+at = "game:OblivionRemastered/Content"
+
+[[layout]]
+find = ["*.bk2"]
+take = ["*.bk2"]
+at = "game:OblivionRemastered/Content/Movies/Modern"
+
+# Any other loose pak.
+[[layout]]
+find = ["*.pak"]
+take = ["*.pak", "*.ucas", "*.utoc"]
+at = "game:OblivionRemastered/Content/Paks/~mods"
+beside = true
+
+# A library by itself is a plugin of OBSE64, whose author zipped nothing else.
+[[layout]]
+find = ["*.dll"]
+take = ["*.dll", "*.ini", "*.toml", "*.json"]
+at = "game:OblivionRemastered/Binaries/Win64/OBSE/Plugins"
+unless = ["**.exe", "**.asi"]
+
+# Unreal mounts every pak under Paks, and of two that have one asset the one with the
+# higher number in its name wins. ~mods keeps mod paks apart from the game's own. Two
+# mods shipping one pak name break the install, so the plan refuses them.
+# https://dev.epicgames.com/documentation/unreal-engine/patching-content-delivery-and-dlc-in-unreal-engine
+[[plane]]
+id = "paks"
+substance = "archive"
+root = "game:OblivionRemastered/Content/Paks"
+collision = "error"
+install = ["raw_layout"]
+order = "name"
+carrier = "derived:filename"
+write = false
+semantics = "pak_mount_ascending"
+order_glob = "~mods/**.pak"
+
+# What lies in Data.
+[[plane]]
+id = "content"
+substance = "content"
+root = "game:OblivionRemastered/Content/Dev/ObvData/Data"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The game loads the plugins of this list, in the order of its lines, and stops at
+# one that is not there. It has its own plugins in it, which must come first, in this
+# order: with another, some mods leave a black screen. Of the two it leaves out, a
+# player's game stopped at each start until they were out again. AltarESPLocal.esp,
+# which its list names, is not in the game.
+# https://github.com/loot/loot/issues/2084
+# https://forums.nexusmods.com/topic/13513698-instant-crash-with-any-mod-fixed/
+# https://github.com/ModOrganizer2/modorganizer-basic_games/blob/master/games/game_oblivion_remaster.py
+[[plane]]
+id = "plugins"
+substance = "data"
+root = "game:OblivionRemastered/Content/Dev/ObvData/Data/Plugins.txt"
+collision = "override"
+order = "file"
+carrier = "game:OblivionRemastered/Content/Dev/ObvData/Data/Plugins.txt"
+write = true
+semantics = "masters_first"
+route = [{ glob = "**", as = "skip" }]
+writer_params = { line_ending = "crlf", encoding = "ansi" }
+
+[plane.semantics_params]
+dir = "OblivionRemastered/Content/Dev/ObvData/Data"
+plugins = ["esm", "esp"]
+masters = ["esm"]
+first = [
+  "Oblivion.esm",
+  "DLCBattlehornCastle.esp",
+  "DLCFrostcrag.esp",
+  "DLCHorseArmor.esp",
+  "DLCMehrunesRazor.esp",
+  "DLCOrrery.esp",
+  "DLCShiveringIsles.esp",
+  "DLCSpellTomes.esp",
+  "DLCThievesDen.esp",
+  "DLCVileLair.esp",
+  "Knights.esp",
+  "AltarESPMain.esp",
+  "AltarDeluxe.esp",
+  "AltarESPLocal.esp",
+]
+never = ["AltarGymNavigation.esp", "TamrielLeveledRegion.esp"]
+
+# MagicLoader builds one pak of the texts and places all mods add, so it runs again
+# with each change of the mods. It asks nothing and ends by itself, and has the name
+# of each folder start so that its paks come before and after all others.
+# https://github.com/MikalaiKryvusha/kumm/blob/main/games/OblivionRemastered/GAME_STRUCTURE_EXTERNAL_MAP.md
+# https://www.nexusmods.com/oblivionremastered/mods/1966
+# https://github.com/TheNamlessGuy/oblivion-remaster-mod-manager/blob/main/project/src/helper_scripts/components/mod_selector/magic_loader_mod_selector.gd
+[[plane]]
+id = "magic_loader"
+substance = "data"
+root = "game:OblivionRemastered/Content/Dev/ObvData/Data/MagicLoader"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[plane.tool]
+name = "MagicLoader 2"
+exe = "MagicLoader/mlcli.exe"
+args = []
+outputs = [
+  "OblivionRemastered/Content/Paks/~mods/!!!!_MagicLoader",
+  "OblivionRemastered/Content/Paks/~mods/ÿÿÿÿ_MagicLoader",
+]
+how = "Install MagicLoader 2 from Nexus Mods."
+page = "https://www.nexusmods.com/oblivionremastered/mods/1966"
+
+[[plane]]
+id = "movies"
+substance = "content"
+root = "game:OblivionRemastered/Content/Movies"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# OBSE64's plugins look the game's functions up in a file for its version. A mod has
+# them all, up to the version its author knew.
+# https://github.com/ianpatt/obse64/blob/master/obse64/PluginManager.cpp
+# https://www.nexusmods.com/oblivionremastered/mods/4475
+[[plane]]
+id = "binaries"
+substance = "script"
+root = "game:OblivionRemastered/Binaries/Win64"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+elsewhere = [{ folder = "Mods", at = "game:OblivionRemastered/Binaries/Win64/ue4ss/Mods" }]
+per_version = ["OBSE/Plugins/versionlib-{game}.bin"]
+
+# Its authors publish it on Nexus Mods alone, for one version of the game each
+# release, and not for the Xbox one.
+# https://github.com/ianpatt/obse64
+[[hook]]
+id = "obse64"
+name = "OBSE64"
+kind = "script_extender"
+class = "managed"
+runs_on = { stores = ["steam"] }
+page = "https://www.nexusmods.com/oblivionremastered/mods/282"
+needed_by = ["OblivionRemastered/Binaries/Win64/OBSE/**"]
+files = [
+  "OblivionRemastered/Binaries/Win64/obse64_loader.exe",
+  "OblivionRemastered/Binaries/Win64/obse64_{game}.dll",
+]
+launch = { exe = "OblivionRemastered/Binaries/Win64/obse64_loader.exe" }
+fetch = { source = "nexus", project = "282", at = "OblivionRemastered/Binaries/Win64" }
+provides = ["nexus/282", "github/ianpatt/obse64"]
+
+# UE4SS, from its project: a mod tried in the game with 4.0.0 says that it works,
+# where most were made with the one on Nexus Mods, an older one of the same.
+# https://github.com/devakm/OblivionRemastered_OOO/blob/main/docs/dependencies.md
+[[hook]]
+id = "ue4ss"
+name = "UE4SS"
+kind = "ue4ss"
+files = [
+  "OblivionRemastered/Binaries/Win64/dwmapi.dll",
+  "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS.dll",
+  "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/**",
+  "**",
+]
+needed_by = [
+  "OblivionRemastered/Content/Paks/LogicMods/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/**",
+]
+fetch = { source = "github", project = "UE4SS-RE/RE-UE4SS", file = "UE4SS_v*.zip", at = "OblivionRemastered/Binaries/Win64" }
+provides = ["nexus/32", "github/UE4SS-RE/RE-UE4SS"]
+# A mod runs once a file says so: enabled.txt in its folder, which most ship, or
+# a line of mods.txt, which their pages ask the player to add.
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/src/UE4SSProgram.cpp
+settings = [
+  { file = "OblivionRemastered/Binaries/Win64/ue4ss/Mods/{folder}/enabled.txt", op = "base64", expr = "", targets = { glob = "*/*/main.*" } },
+]
+# What mods bundle of the releases they were made with: umodm installs one UE4SS for
+# all of them.
+bundled = [
+  "OblivionRemastered/Binaries/Win64/ue4ss/*",
+  "OblivionRemastered/Binaries/Win64/ue4ss/cache/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/CustomGameConfigs/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Default_UVTD_Configs/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS_*/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/*",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/ActorDumperMod/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/BPML_GenericFunctions/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/CheatManagerEnablerMod/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/ConsoleCommandsMod/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/ConsoleEnablerMod/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/EventViewerMod/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/jsbLuaProfilerMod/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/Keybinds/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/KismetDebuggerMod/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/LineTraceMod/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/SplitScreenMod/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/shared/jsbProfiler/**",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/shared/Types.lua",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/shared/UEHelpers/**",
+]
+# Its log, its cache, what it writes of each crash, some as the game closes, and
+# the folder of blueprint mods, which it makes.
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/include/UE4SSProgram.hpp
+# https://github.com/UE4SS-RE/RE-UE4SS/blob/v4.0.0/UE4SS/src/CrashDumper.cpp
+writes = [
+  "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS.log",
+  "OblivionRemastered/Binaries/Win64/ue4ss/imgui.ini",
+  "OblivionRemastered/Binaries/Win64/ue4ss/crash_*.dmp",
+  "OblivionRemastered/Binaries/Win64/ue4ss/cache/**",
+  "OblivionRemastered/Content/Paks/LogicMods",
+]
+
+# It gives a plugin's new things the shapes of Unreal's, by a file for each plugin.
+# Its files for Steam and Xbox are the same, but for the folder they are in.
+# https://www.nexusmods.com/oblivionremastered/mods/1272
+[[hook]]
+id = "tessyncmapinjector"
+name = "UE4SS TesSyncMapInjector"
+kind = "ue4ss_mod"
+class = "managed"
+files = ["OblivionRemastered/Binaries/Win64/ue4ss/Mods/TesSyncMapInjector/**"]
+needed_by = ["OblivionRemastered/Content/Dev/ObvData/Data/SyncMap/**"]
+fetch = { source = "nexus", project = "1272", file = "Steam*" }
+provides = ["nexus/1272"]
+
+# It sets the values a mod's .ini has as the game starts.
+# https://www.nexusmods.com/oblivionremastered/mods/833
+[[hook]]
+id = "gamesettingsloader"
+name = "UE4SS Game Settings Loader"
+kind = "ue4ss_mod"
+class = "managed"
+files = ["OblivionRemastered/Binaries/Win64/ue4ss/Mods/GameSettingsLoader/**"]
+needed_by = ["OblivionRemastered/Binaries/Win64/GameSettings/**"]
+fetch = { source = "nexus", project = "833", file = "UE4SS Game Settings Loader*Steam*" }
+provides = ["nexus/833"]
+
+# https://www.nexusmods.com/oblivionremastered/mods/1966
+[[hook]]
+id = "magicloader"
+name = "MagicLoader 2"
+kind = "patcher"
+class = "managed"
+files = ["MagicLoader/mlcli.exe", "MagicLoader/libraries/retoc.exe", "MagicLoader/**"]
+needed_by = ["OblivionRemastered/Content/Dev/ObvData/Data/MagicLoader/**"]
+fetch = { source = "nexus", project = "1966", file = "MagicLoader*" }
+provides = ["nexus/1966"]
+writes = ["MagicLoader/Log.txt"]
+
+# The Xbox copy's program, and its settings, lie in WinGDK.
+# https://www.pcgamingwiki.com/wiki/The_Elder_Scrolls_IV:_Oblivion_Remastered
+[[moved]]
+folder = "OblivionRemastered/Binaries/Win64"
+at = "OblivionRemastered/Binaries/WinGDK"
+when = "OblivionRemastered/Binaries/WinGDK/*.exe"
+
+[[moved]]
+folder = "settings:Saved/Config/Windows"
+at = "settings:Saved/Config/WinGDK"
+when = "OblivionRemastered/Binaries/WinGDK/*.exe"
+
+# UE4SS says which mods it started, and OBSE64 which plugins.
+# https://github.com/ianpatt/obse64/blob/master/obse64/obse64.cpp
+[[log]]
+format = "ue4ss"
+file = "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS.log"
+
+[[log]]
+format = "skse"
+file = "%DOCUMENTS%/My Games/Oblivion Remastered/OBSE/Logs/obse64.txt"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

@@ -1,0 +1,39 @@
+schema = 1
+game = "stellar_blade"
+store = "steam"
+
+# A player with the CNS of before, a mod of UE4SS, which they installed themselves.
+[tree]
+dirs = ["SB/Content/Paks"]
+files = [
+  "SB.exe",
+  "SB/Binaries/Win64/SB-Win64-Shipping.exe",
+  "SB/Binaries/Win64/dwmapi.dll",
+  "SB/Binaries/Win64/ue4ss/UE4SS.dll",
+  "SB/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "SB/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "SB/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+  "SB/Binaries/Win64/ue4ss/Mods/DekCNS/Scripts/main.lua",
+]
+
+[[hook]]
+id = "cns"
+present = true
+artifact = [
+  "SB/Binaries/Win64/version.dll",
+  "SB/DNA/DNA.dll",
+  "SB/DNA/Mods/DekCNS/DekCNS.dll",
+  "SB/Content/Paks/~mods/CustomNanosuitSystem/Animations/DekCNS-AnimationsEVE.dekani.json",
+  "SB/Content/Paks/~mods/CustomNanosuitSystem/Cosmetics/DekCNS-DefaultFaces.dekcns.json",
+]
+
+# An outfit for CNS.
+[[mod]]
+id = "suit"
+name = "Made Up Suit"
+files = [
+  { file = "MadeUpSuit.dekcns.json", to = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit.dekcns.json" },
+  { file = "MadeUpSuit_P.pak", to = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.pak" },
+  { file = "MadeUpSuit_P.ucas", to = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.ucas" },
+  { file = "MadeUpSuit_P.utoc", to = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.utoc" },
+]

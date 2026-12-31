@@ -59,6 +59,9 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `hogwarts` | Hogwarts Legacy | none |
 | `ready_or_not` | Ready or Not | none |
 | `marvel_rivals` | Marvel Rivals | none |
+| `oblivion_remastered` | The Elder Scrolls IV: Oblivion Remastered | none |
+| `stellar_blade` | Stellar Blade | none |
+| `stalker2` | S.T.A.L.K.E.R. 2: Heart of Chornobyl | none |
 | `7dtd` | 7 Days to Die | none |
 | `doom` | DOOM (1993), as DOOM + DOOM II | `wad`, a format that reads which game a WAD's maps are for |
 | `rimworld` | RimWorld | `about`, a format that reads a mod's `About.xml`; `mods_config`, a writer of the game's `ModsConfig.xml`, the user's Workshop mods kept; one of those meets a need |

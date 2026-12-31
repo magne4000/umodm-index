@@ -9,7 +9,8 @@
 # files of the game's settings folder umodm changes.
 # `on` is the only system the loader is for, any when absent. `programs` are those
 # of `has` that umodm reads as the programs they are. `engine` is the engine of the
-# game the profile plays with, and `holds` what files of the loader hold.
+# game the profile plays with, and `holds` what files of the loader hold. `asks` are
+# the names of loaders the mod asks for, where no file of its own does.
 
 [[loader]]
 game = "lethal_company"
@@ -576,3 +577,97 @@ mod = "game:openstarbound/mods/lamps.pak"
 wrote = ["openstarbound/logs/starbound.log", "openstarbound/logs/starbound.log.1", "openstarbound/osx/imgui.ini"]
 holds = { "openstarbound/osx/sbinit.config" = "{}" }
 keeps = ["openstarbound/storage/player/a.player", "openstarbound/storage/starbound.config"]
+
+[[loader]]
+game = "oblivion_remastered"
+has = ["OblivionRemastered.exe", "OblivionRemastered/Binaries/Win64/OblivionRemastered-Win64-Shipping.exe", "OblivionRemastered/Content/Paks/"]
+mod = "game:OblivionRemastered/Binaries/Win64/ue4ss/Mods/Lamps/Scripts/main.lua"
+wrote = [
+  "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS.log",
+  "OblivionRemastered/Binaries/Win64/ue4ss/imgui.ini",
+  "OblivionRemastered/Binaries/Win64/ue4ss/crash_2026_12_30_10_11_12.dmp",
+  "OblivionRemastered/Binaries/Win64/ue4ss/cache/a.bin",
+  "OblivionRemastered/Content/Paks/LogicMods/",
+]
+keeps = ["OblivionRemastered/Binaries/Win64/ue4ss/Mods/Mine/Scripts/main.lua"]
+
+[loader.hooks]
+ue4ss = [
+  "OblivionRemastered/Binaries/Win64/dwmapi.dll",
+  "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS.dll",
+  "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+]
+
+[[loader]]
+game = "oblivion_remastered"
+has = ["OblivionRemastered.exe", "OblivionRemastered/Binaries/Win64/OblivionRemastered-Win64-Shipping.exe"]
+build = "1.512.105.0"
+hooks = { obse64 = ["OblivionRemastered/Binaries/Win64/obse64_loader.exe", "OblivionRemastered/Binaries/Win64/obse64_1_512_105.dll"] }
+mod = "game:OblivionRemastered/Binaries/Win64/OBSE/Plugins/Lamps.dll"
+wrote = []
+keeps = ["OblivionRemastered/Binaries/Win64/OBSE/Plugins/Mine.dll"]
+
+[[loader]]
+game = "oblivion_remastered"
+has = ["OblivionRemastered.exe", "OblivionRemastered/Binaries/Win64/OblivionRemastered-Win64-Shipping.exe"]
+hooks = { magicloader = ["MagicLoader/mlcli.exe", "MagicLoader/mlcli.dll", "MagicLoader/libraries/retoc.exe"] }
+mod = "game:OblivionRemastered/Content/Dev/ObvData/Data/Lamps.esp"
+asks = ["nexus/1966"]
+wrote = ["MagicLoader/Log.txt"]
+
+[[loader]]
+game = "stellar_blade"
+has = ["SB.exe", "SB/Binaries/Win64/SB-Win64-Shipping.exe", "SB/Content/Paks/"]
+mod = "game:SB/Binaries/Win64/ue4ss/Mods/Lamps/Scripts/main.lua"
+wrote = [
+  "SB/Binaries/Win64/ue4ss/UE4SS.log",
+  "SB/Binaries/Win64/ue4ss/imgui.ini",
+  "SB/Binaries/Win64/ue4ss/crash_2026_12_30_10_11_12.dmp",
+  "SB/Binaries/Win64/ue4ss/cache/a.bin",
+  "SB/Content/Paks/LogicMods/",
+]
+keeps = ["SB/Binaries/Win64/ue4ss/Mods/Mine/Scripts/main.lua"]
+
+[loader.hooks]
+ue4ss = [
+  "SB/Binaries/Win64/dwmapi.dll",
+  "SB/Binaries/Win64/ue4ss/UE4SS.dll",
+  "SB/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "SB/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "SB/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+]
+
+[[loader]]
+game = "stellar_blade"
+has = ["SB.exe", "SB/Binaries/Win64/SB-Win64-Shipping.exe", "SB/Content/Paks/"]
+mod = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/Lamps.dekcns.json"
+wrote = ["SB/DNA/Saved/DNA.log"]
+keeps = ["SB/DNA/Saved/Mods/DekCNS/savedata.json"]
+
+[loader.hooks]
+cns = [
+  "SB/Binaries/Win64/version.dll",
+  "SB/DNA/DNA.dll",
+  "SB/DNA/Profiles/StellarBlade.Steam.json",
+  "SB/DNA/Mods/DekCNS/DekCNS.dll",
+  "SB/Content/Paks/~mods/CustomNanosuitSystem/Animations/DekCNS-AnimationsEVE.dekani.json",
+  "SB/Content/Paks/~mods/CustomNanosuitSystem/Cosmetics/DekCNS-DefaultFaces.dekcns.json",
+]
+
+[[loader]]
+game = "stalker2"
+has = ["Stalker2.exe", "Stalker2/Binaries/Win64/Stalker2-Win64-Shipping.exe", "Stalker2/Content/Paks/"]
+mod = "game:Stalker2/Binaries/Win64/ue4ss/Mods/Lamps/Scripts/main.lua"
+wrote = [
+  "Stalker2/Binaries/Win64/ue4ss/UE4SS.log",
+  "Stalker2/Binaries/Win64/ue4ss/imgui.ini",
+  "Stalker2/Binaries/Win64/ue4ss/crash_2026_12_30_10_11_12.dmp",
+  "Stalker2/Binaries/Win64/ue4ss/cache/a.bin",
+  "Stalker2/Content/Paks/LogicMods/",
+]
+keeps = ["Stalker2/Binaries/Win64/ue4ss/Mods/Mine/Scripts/main.lua"]
+
+[loader.hooks]
+ue4ss = ["Stalker2/Binaries/Win64/dwmapi.dll", "Stalker2/Binaries/Win64/ue4ss/UE4SS.dll", "Stalker2/Binaries/Win64/ue4ss/UE4SS-settings.ini", "Stalker2/Binaries/Win64/ue4ss/Mods/mods.txt"]

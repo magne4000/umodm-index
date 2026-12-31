@@ -1,0 +1,4 @@
+id = "oblivion_remastered"
+version = "0.1.0"
+api = "1.48"
+games = ["oblivion_remastered"]

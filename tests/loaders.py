@@ -47,6 +47,7 @@ def left(app: App, base: Path, loader: dict) -> tuple[set[str], set[str]]:
     contract.write_text(
         'schema = 1\nid = "m"\nname = "M"\n'
         f'files = [{{ file = "a", to = {json.dumps(loader["mod"])} }}]\n'
+        f"depends = {json.dumps(loader.get('asks', []))}\n"
     )
     mod = lay(base / "mod", ["a"])
     app.do("library", "add", "-g", game, "--contract", str(contract), str(mod))

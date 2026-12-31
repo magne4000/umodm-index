@@ -1,0 +1,10 @@
+schema = 1
+
+# A plugin of OBSE64, whose author zipped nothing but it and its settings.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUpFix.dll", to = "game:OblivionRemastered/Binaries/Win64/OBSE/Plugins/MadeUpFix.dll" },
+  { file = "MadeUpFix.ini", to = "game:OblivionRemastered/Binaries/Win64/OBSE/Plugins/MadeUpFix.ini" },
+]

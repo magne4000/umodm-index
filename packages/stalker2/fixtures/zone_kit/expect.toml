@@ -1,0 +1,20 @@
+schema = 1
+
+# What the Zone Kit makes since the game's version 2.0: a set of what the mod adds, and
+# one of what it changes. Both go to one folder of their own, and the names of the paks
+# say what the game calls the mod.
+[[mod]]
+id = "artifact"
+name = "artifact"
+provides = ["stalker2/MadeUpSirens"]
+files = [
+  { file = "MadeUpSirens/Windows/NewContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-NewContent.pak", to = "game:Stalker2/Content/Paks/~mods/MadeUpSirens/MadeUpSirensStalker2-Windows-NewContent.pak" },
+  { file = "MadeUpSirens/Windows/NewContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-NewContent.ucas", to = "game:Stalker2/Content/Paks/~mods/MadeUpSirens/MadeUpSirensStalker2-Windows-NewContent.ucas" },
+  { file = "MadeUpSirens/Windows/NewContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-NewContent.utoc", to = "game:Stalker2/Content/Paks/~mods/MadeUpSirens/MadeUpSirensStalker2-Windows-NewContent.utoc" },
+  { file = "MadeUpSirens/Windows/OverrideContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-OverrideContent.pak", to = "game:Stalker2/Content/Paks/~mods/MadeUpSirens/MadeUpSirensStalker2-Windows-OverrideContent.pak" },
+  { file = "MadeUpSirens/Windows/OverrideContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-OverrideContent.ucas", to = "game:Stalker2/Content/Paks/~mods/MadeUpSirens/MadeUpSirensStalker2-Windows-OverrideContent.ucas" },
+  { file = "MadeUpSirens/Windows/OverrideContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-OverrideContent.utoc", to = "game:Stalker2/Content/Paks/~mods/MadeUpSirens/MadeUpSirensStalker2-Windows-OverrideContent.utoc" },
+]
+notes = [
+  "not installed: MadeUpSirens/Windows/NewContent/Windows/Manifest_UFSFiles_Win64.txt, MadeUpSirens/Windows/OverrideContent/Windows/Manifest_UFSFiles_Win64.txt",
+]

@@ -1,0 +1,64 @@
+schema = 1
+
+# One of the profile's mods is there twice, and the message says where from.
+
+[profile]
+name = "twice"
+mods = ["sirens"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "sirens:Windows/NewContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-NewContent.pak"
+target = "game:Stalker2/Content/Paks/~mods/sirens/MadeUpSirensStalker2-Windows-NewContent.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "sirens:Windows/NewContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-NewContent.ucas"
+target = "game:Stalker2/Content/Paks/~mods/sirens/MadeUpSirensStalker2-Windows-NewContent.ucas"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "sirens:Windows/NewContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-NewContent.utoc"
+target = "game:Stalker2/Content/Paks/~mods/sirens/MadeUpSirensStalker2-Windows-NewContent.utoc"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "sirens:Windows/OverrideContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-OverrideContent.pak"
+target = "game:Stalker2/Content/Paks/~mods/sirens/MadeUpSirensStalker2-Windows-OverrideContent.pak"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "sirens:Windows/OverrideContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-OverrideContent.ucas"
+target = "game:Stalker2/Content/Paks/~mods/sirens/MadeUpSirensStalker2-Windows-OverrideContent.ucas"
+
+[[expect.effect]]
+seq = 5
+kind = "place_file"
+src = "sirens:Windows/OverrideContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-OverrideContent.utoc"
+target = "game:Stalker2/Content/Paks/~mods/sirens/MadeUpSirensStalker2-Windows-OverrideContent.utoc"
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "paks"
+carrier = "derived:filename"
+write = false
+entries = [
+  "MadeUpSirensStalker2-Windows-NewContent.pak",
+  "MadeUpSirensStalker2-Windows-OverrideContent.pak",
+]
+
+[[expect.finding]]
+status = "incompatible"
+severity = "warning"
+mod = "sirens"

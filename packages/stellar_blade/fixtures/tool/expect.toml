@@ -1,0 +1,15 @@
+schema = 1
+
+# A blueprint mod, which UE4SS loads from LogicMods alone. Its author says so on the
+# page, not in the archive.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUpTool_P/MadeUpTool_P.pak", to = "game:SB/Content/Paks/LogicMods/MadeUpTool_P.pak" },
+  { file = "MadeUpTool_P/MadeUpTool_P.ucas", to = "game:SB/Content/Paks/LogicMods/MadeUpTool_P.ucas" },
+  { file = "MadeUpTool_P/MadeUpTool_P.utoc", to = "game:SB/Content/Paks/LogicMods/MadeUpTool_P.utoc" },
+]
+notes = [
+  "not installed: MadeUpTool_P/readme.txt",
+]

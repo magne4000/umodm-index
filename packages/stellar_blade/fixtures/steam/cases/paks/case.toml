@@ -1,0 +1,59 @@
+schema = 1
+
+# The engine mounts a pak by the number in its name first, and then by its letters.
+
+[profile]
+name = "paks"
+mods = ["eyes", "skin"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "skin:MadeUpSkin_P.pak"
+target = "game:SB/Content/Paks/~mods/MadeUpSkin_P.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "skin:MadeUpSkin_P.ucas"
+target = "game:SB/Content/Paks/~mods/MadeUpSkin_P.ucas"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "skin:MadeUpSkin_P.utoc"
+target = "game:SB/Content/Paks/~mods/MadeUpSkin_P.utoc"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "eyes:AA_MadeUpEyes_12_P.pak"
+target = "game:SB/Content/Paks/~mods/AA_MadeUpEyes_12_P.pak"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "eyes:AA_MadeUpEyes_12_P.ucas"
+target = "game:SB/Content/Paks/~mods/AA_MadeUpEyes_12_P.ucas"
+
+[[expect.effect]]
+seq = 5
+kind = "place_file"
+src = "eyes:AA_MadeUpEyes_12_P.utoc"
+target = "game:SB/Content/Paks/~mods/AA_MadeUpEyes_12_P.utoc"
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "paks"
+carrier = "derived:filename"
+write = false
+entries = [
+  "MadeUpSkin_P.pak",
+  "AA_MadeUpEyes_12_P.pak",
+]

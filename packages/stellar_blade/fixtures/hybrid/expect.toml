@@ -1,0 +1,12 @@
+schema = 1
+
+# A script with the UE4SS it was made with, which umodm installs its own of.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "SB/Binaries/Win64/ue4ss/Mods/MadeUpCamera/Scripts/main.lua", to = "game:SB/Binaries/Win64/ue4ss/Mods/MadeUpCamera/Scripts/main.lua" },
+]
+notes = [
+  "the included UE4SS was not installed (umodm installs it separately)",
+]

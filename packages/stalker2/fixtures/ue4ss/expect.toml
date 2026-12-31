@@ -1,0 +1,13 @@
+schema = 1
+
+# A script made for the Xbox copy, with the UE4SS it was made with.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Stalker2/Content/Paks/~mods/MadeUpMap_P.pak", to = "game:Stalker2/Content/Paks/~mods/MadeUpMap_P.pak" },
+  { file = "Stalker2/Binaries/WinGDK/ue4ss/Mods/MadeUpMap/Scripts/main.lua", to = "game:Stalker2/Binaries/Win64/ue4ss/Mods/MadeUpMap/Scripts/main.lua" },
+]
+notes = [
+  "the included UE4SS was not installed (umodm installs it separately)",
+]

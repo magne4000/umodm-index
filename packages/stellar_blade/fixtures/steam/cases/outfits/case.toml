@@ -1,0 +1,67 @@
+schema = 1
+
+# CNS comes with the first outfit made for it, and of two settings of one outfit the
+# last counts.
+
+[profile]
+name = "outfits"
+mods = ["suit", "suit_no_hat"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "cns"
+files = [
+  "game:SB/Binaries/Win64/version.dll",
+  "game:SB/DNA/DNA.dll",
+  "game:SB/DNA/Mods/DekCNS/DekCNS.dll",
+  "game:SB/Content/Paks/~mods/CustomNanosuitSystem/Animations/DekCNS-AnimationsEVE.dekani.json",
+  "game:SB/Content/Paks/~mods/CustomNanosuitSystem/Cosmetics/DekCNS-DefaultFaces.dekcns.json",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "suit:MadeUpSuit_P.pak"
+target = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "suit:MadeUpSuit_P.ucas"
+target = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.ucas"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "suit:MadeUpSuit_P.utoc"
+target = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.utoc"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "suit_no_hat:No Hat/MadeUpSuit.dekcns.json"
+target = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit.dekcns.json"
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "outfits"
+carrier = "profile"
+write = false
+entries = [
+  "suit",
+  "suit_no_hat",
+]
+
+[[expect.conflict]]
+target = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit.dekcns.json"
+plane = "outfits"
+resolution = "override"
+contenders = ["suit", "suit_no_hat"]
+winner = "suit_no_hat"

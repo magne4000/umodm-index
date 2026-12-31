@@ -1,0 +1,75 @@
+schema = 1
+game = "stalker2"
+store = "steam"
+
+# Steam's copy, with two mods the player subscribed to in the Workshop.
+[tree]
+dirs = ["Stalker2/Content/Paks"]
+files = ["Stalker2.exe", "Stalker2/Binaries/Win64/Stalker2-Win64-Shipping.exe"]
+
+[[hook]]
+id = "ue4ss"
+present = false
+artifact = [
+  "Stalker2/Binaries/Win64/dwmapi.dll",
+  "Stalker2/Binaries/Win64/ue4ss/UE4SS.dll",
+  "Stalker2/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "Stalker2/Binaries/Win64/ue4ss/Mods/mods.txt",
+]
+
+[[hook]]
+id = "asi_loader"
+present = false
+artifact = ["Stalker2/Binaries/Win64/dsound.dll"]
+
+# A pak whose name has no number: the letters of others do not put it above them.
+[[mod]]
+id = "weight"
+name = "Made Up Weight"
+files = [{ file = "zz_MadeUpWeight.pak", to = "game:Stalker2/Content/Paks/~mods/zz_MadeUpWeight.pak" }]
+
+[[mod]]
+id = "stamina"
+name = "Made Up Stamina"
+files = [{ file = "MadeUpStamina_997_P.pak", to = "game:Stalker2/Content/Paks/~mods/MadeUpStamina_997_P.pak" }]
+
+[[mod]]
+id = "stealth"
+name = "Made Up Stealth"
+files = [{ file = "zzz_MadeUpStealth_P.pak", to = "game:Stalker2/Content/Paks/~mods/zzz_MadeUpStealth_P.pak" }]
+
+# One the Zone Kit made.
+[[mod]]
+id = "sirens"
+name = "Made Up Sirens"
+provides = ["stalker2/MadeUpSirens"]
+files = [
+  { file = "Windows/NewContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-NewContent.pak", to = "game:Stalker2/Content/Paks/~mods/sirens/MadeUpSirensStalker2-Windows-NewContent.pak" },
+  { file = "Windows/NewContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-NewContent.ucas", to = "game:Stalker2/Content/Paks/~mods/sirens/MadeUpSirensStalker2-Windows-NewContent.ucas" },
+  { file = "Windows/NewContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-NewContent.utoc", to = "game:Stalker2/Content/Paks/~mods/sirens/MadeUpSirensStalker2-Windows-NewContent.utoc" },
+  { file = "Windows/OverrideContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-OverrideContent.pak", to = "game:Stalker2/Content/Paks/~mods/sirens/MadeUpSirensStalker2-Windows-OverrideContent.pak" },
+  { file = "Windows/OverrideContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-OverrideContent.ucas", to = "game:Stalker2/Content/Paks/~mods/sirens/MadeUpSirensStalker2-Windows-OverrideContent.ucas" },
+  { file = "Windows/OverrideContent/Windows/Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows-OverrideContent.utoc", to = "game:Stalker2/Content/Paks/~mods/sirens/MadeUpSirensStalker2-Windows-OverrideContent.utoc" },
+]
+
+[[mod]]
+id = "map"
+name = "Made Up Map"
+files = [{ file = "MadeUpMap/Scripts/main.lua", to = "game:Stalker2/Binaries/Win64/ue4ss/Mods/MadeUpMap/Scripts/main.lua" }]
+
+[[mod]]
+id = "tweak"
+name = "Made Up Tweak"
+files = [{ file = "MadeUpTweak.asi", to = "game:Stalker2/Binaries/Win64/MadeUpTweak.asi" }]
+
+[[workshop]]
+id = "workshop-3500000001"
+name = "MadeUpNight"
+provides = ["stalker2/MadeUpNight"]
+files = [{ file = "Stalker2/Mods/MadeUpNight/Content/Paks/Windows/MadeUpNightStalker2-Windows.pak", to = "game:Stalker2/Content/Paks/~mods/workshop-3500000001/MadeUpNightStalker2-Windows.pak" }]
+
+[[workshop]]
+id = "workshop-3500000002"
+name = "MadeUpSirens"
+provides = ["stalker2/MadeUpSirens"]
+files = [{ file = "Stalker2/Mods/MadeUpSirens/Content/Paks/Windows/MadeUpSirensStalker2-Windows.pak", to = "game:Stalker2/Content/Paks/~mods/workshop-3500000002/MadeUpSirensStalker2-Windows.pak" }]

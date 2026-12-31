@@ -1,0 +1,88 @@
+schema = 1
+game = "oblivion_remastered"
+store = "steam"
+
+# Steam's copy, with the plugins it ships, of which it loads all but two.
+[tree]
+dirs = ["OblivionRemastered/Content/Paks"]
+files = [
+  "OblivionRemastered.exe",
+  "OblivionRemastered/Binaries/Win64/OblivionRemastered-Win64-Shipping.exe",
+  "OblivionRemastered/Content/Dev/ObvData/Data/AltarDeluxe.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/AltarESPMain.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/AltarGymNavigation.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCBattlehornCastle.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCFrostcrag.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCHorseArmor.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCMehrunesRazor.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCOrrery.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCShiveringIsles.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCSpellTomes.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCThievesDen.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCVileLair.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/Knights.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/Oblivion.esm",
+  "OblivionRemastered/Content/Dev/ObvData/Data/TamrielLeveledRegion.esp",
+]
+
+[versions]
+game = "1.512.105.0"
+
+[[hook]]
+id = "obse64"
+present = false
+artifact = ["OblivionRemastered/Binaries/Win64/obse64_loader.exe", "OblivionRemastered/Binaries/Win64/obse64_1_512_105.dll"]
+
+[[hook]]
+id = "ue4ss"
+present = false
+artifact = [
+  "OblivionRemastered/Binaries/Win64/dwmapi.dll",
+  "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS.dll",
+  "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS-settings.ini",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/mods.txt",
+  "OblivionRemastered/Binaries/Win64/ue4ss/Mods/BPModLoaderMod/Scripts/main.lua",
+]
+
+[[hook]]
+id = "tessyncmapinjector"
+present = false
+artifact = ["OblivionRemastered/Binaries/Win64/ue4ss/Mods/TesSyncMapInjector/Scripts/main.lua", "OblivionRemastered/Binaries/Win64/ue4ss/Mods/TesSyncMapInjector/enabled.txt"]
+
+[[hook]]
+id = "gamesettingsloader"
+present = false
+artifact = ["OblivionRemastered/Binaries/Win64/ue4ss/Mods/GameSettingsLoader/Scripts/main.lua", "OblivionRemastered/Binaries/Win64/ue4ss/Mods/GameSettingsLoader/enabled.txt"]
+
+[[hook]]
+id = "magicloader"
+present = false
+artifact = ["MagicLoader/mlcli.exe", "MagicLoader/libraries/retoc.exe"]
+
+[[mod]]
+id = "rings"
+name = "Made Up Rings"
+files = [{ file = "MadeUpRings.esp", to = "game:OblivionRemastered/Content/Dev/ObvData/Data/MadeUpRings.esp" }]
+
+# A master of its author's, which loads before every plugin of a mod.
+[[mod]]
+id = "core"
+name = "Made Up Core"
+files = [{ file = "MadeUpCore.esm", to = "game:OblivionRemastered/Content/Dev/ObvData/Data/MadeUpCore.esm" }]
+
+# A plugin whose new things TesSyncMapInjector and MagicLoader tell Unreal of, and
+# the values UE4SS Game Settings Loader sets.
+[[mod]]
+id = "armour"
+name = "Made Up Armour"
+files = [
+  { file = "MadeUpArmour.esp", to = "game:OblivionRemastered/Content/Dev/ObvData/Data/MadeUpArmour.esp" },
+  { file = "SyncMap/MadeUpArmour.ini", to = "game:OblivionRemastered/Content/Dev/ObvData/Data/SyncMap/MadeUpArmour.ini" },
+  { file = "MagicLoader/MadeUpArmour.json", to = "game:OblivionRemastered/Content/Dev/ObvData/Data/MagicLoader/MadeUpArmour.json" },
+  { file = "GameSettings/MadeUpArmour.ini", to = "game:OblivionRemastered/Binaries/Win64/GameSettings/MadeUpArmour.ini" },
+]
+
+[[mod]]
+id = "fix"
+name = "Made Up Fix"
+files = [{ file = "MadeUpFix.dll", to = "game:OblivionRemastered/Binaries/Win64/OBSE/Plugins/MadeUpFix.dll" }]

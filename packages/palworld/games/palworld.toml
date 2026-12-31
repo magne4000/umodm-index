@@ -1,9 +1,9 @@
 schema = 1
 
-# Unreal mounts every pak under Paks in filename order, and the last mount
-# wins a contested asset: priority is the pak's name, so ordering is a
-# rename, and no file records an order. ~mods keeps mod paks apart from the
-# game's own. Two mods shipping one pak name break the install, so the plan
+# Unreal mounts every pak under Paks, and of two that have one asset the one
+# with the higher number in its name wins: `_2_P` before `_P`, and that before
+# a name without it. Priority is the pak's name, so ordering is a rename, and
+# no file records an order. ~mods keeps mod paks apart from the game's own. Two mods shipping one pak name break the install, so the plan
 # refuses them.
 
 [game]
@@ -184,8 +184,8 @@ install = ["raw_layout"]
 order = "name"
 carrier = "derived:filename"
 write = false
-semantics = "chunk_prefix_ascending"
-order_glob = "~mods/*.pak"
+semantics = "pak_mount_ascending"
+order_glob = "~mods/**.pak"
 
 # What lies beside the game's program: UE4SS's folder, with its mods in
 # ue4ss/Mods, and the libraries the game loads itself. Until 3.0.1 UE4SS read

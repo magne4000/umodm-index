@@ -1,0 +1,12 @@
+schema = 1
+
+# A whole Engine.ini to put over the player's: each key is set in theirs.
+[[mod]]
+id = "artifact"
+name = "artifact"
+
+[[mod.setting]]
+member = "Engine.ini"
+target = "appdata:SB/Saved/Config/WindowsNoEditor/Engine.ini"
+expr = """
+[SystemSettings] r.MadeUpFog=0"""

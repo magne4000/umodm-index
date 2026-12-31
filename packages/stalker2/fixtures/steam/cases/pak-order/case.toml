@@ -1,0 +1,45 @@
+schema = 1
+
+# The engine mounts a pak by the number in its name, and its letters settle only two
+# of one number. The Workshop's are in the order, and stay where Steam keeps them.
+
+[profile]
+name = "pak-order"
+mods = ["stamina", "weight", "stealth"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "weight:zz_MadeUpWeight.pak"
+target = "game:Stalker2/Content/Paks/~mods/zz_MadeUpWeight.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "stealth:zzz_MadeUpStealth_P.pak"
+target = "game:Stalker2/Content/Paks/~mods/zzz_MadeUpStealth_P.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "stamina:MadeUpStamina_997_P.pak"
+target = "game:Stalker2/Content/Paks/~mods/MadeUpStamina_997_P.pak"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "paks"
+carrier = "derived:filename"
+write = false
+entries = [
+  "MadeUpNightStalker2-Windows.pak",
+  "MadeUpSirensStalker2-Windows.pak",
+  "zz_MadeUpWeight.pak",
+  "zzz_MadeUpStealth_P.pak",
+  "MadeUpStamina_997_P.pak",
+]

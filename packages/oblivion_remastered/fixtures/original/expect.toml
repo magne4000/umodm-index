@@ -1,0 +1,13 @@
+schema = 1
+
+# A mod for the 2006 game: its plugin loads here too, and its models and textures are
+# of no use.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up Sword.esp", to = "game:OblivionRemastered/Content/Dev/ObvData/Data/Made Up Sword.esp" },
+]
+notes = [
+  "not installed: meshes/, textures/: these files are made for the 2006 version of Oblivion. Oblivion Remastered does not use its models, textures and menus",
+]

@@ -1,0 +1,12 @@
+schema = 1
+
+# An outfit for CNS, whose .json names what its pak has.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up Suit CNS/MadeUpSuit.dekcns.json", to = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit.dekcns.json" },
+  { file = "Made Up Suit CNS/MadeUpSuit_P.pak", to = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.pak" },
+  { file = "Made Up Suit CNS/MadeUpSuit_P.ucas", to = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.ucas" },
+  { file = "Made Up Suit CNS/MadeUpSuit_P.utoc", to = "game:SB/Content/Paks/~mods/CustomNanosuitSystem/MadeUpSuit_P.utoc" },
+]

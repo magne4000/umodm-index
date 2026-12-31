@@ -1,0 +1,9 @@
+schema = 1
+
+# A plugin by itself, as most are.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up Rings.esp", to = "game:OblivionRemastered/Content/Dev/ObvData/Data/Made Up Rings.esp" },
+]

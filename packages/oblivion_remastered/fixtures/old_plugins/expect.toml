@@ -1,0 +1,14 @@
+schema = 1
+
+# Two plugins of a script extender: one is for the 2006 game's, whose folder has the
+# same name, and OBSE64 does not load it.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "OBSE/Plugins/MadeUpNew.dll", to = "game:OblivionRemastered/Binaries/Win64/OBSE/Plugins/MadeUpNew.dll" },
+  { file = "OBSE/Plugins/MadeUpOld.dll", to = "game:OblivionRemastered/Binaries/Win64/OBSE/Plugins/MadeUpOld.dll" },
+]
+
+[mod.metadata."OBSE/Plugins/MadeUpOld.dll"]
+Unfit = "old_plugin"

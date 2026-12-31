@@ -1,0 +1,17 @@
+schema = 1
+
+# A mod of two halves, each in the folder it goes to: a plugin for the old engine, and
+# its pak for Unreal.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up Armour/Data/MadeUpArmour.esp", to = "game:OblivionRemastered/Content/Dev/ObvData/Data/MadeUpArmour.esp" },
+  { file = "Made Up Armour/Data/SyncMap/MadeUpArmour.ini", to = "game:OblivionRemastered/Content/Dev/ObvData/Data/SyncMap/MadeUpArmour.ini" },
+  { file = "Made Up Armour/Paks/~mods/MadeUpArmour_P.pak", to = "game:OblivionRemastered/Content/Paks/~mods/MadeUpArmour_P.pak" },
+  { file = "Made Up Armour/Paks/~mods/MadeUpArmour_P.ucas", to = "game:OblivionRemastered/Content/Paks/~mods/MadeUpArmour_P.ucas" },
+  { file = "Made Up Armour/Paks/~mods/MadeUpArmour_P.utoc", to = "game:OblivionRemastered/Content/Paks/~mods/MadeUpArmour_P.utoc" },
+]
+notes = [
+  "not installed: Made Up Armour/readme.txt",
+]

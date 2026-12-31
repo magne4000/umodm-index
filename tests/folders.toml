@@ -142,6 +142,54 @@ what = "Steam and Epic Games"
 files = ["MarvelRivals_Launcher.exe", "MarvelGame/Marvel.exe"]
 
 [[copy]]
+game = "oblivion_remastered"
+what = "Steam"
+files = [
+  "OblivionRemastered.exe",
+  "OblivionRemastered/Binaries/Win64/OblivionRemastered-Win64-Shipping.exe",
+  "OblivionRemastered/Content/Dev/ObvData/Data/Oblivion.esm",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCBattlehornCastle.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCFrostcrag.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCHorseArmor.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCMehrunesRazor.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCOrrery.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCShiveringIsles.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCSpellTomes.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCThievesDen.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCVileLair.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/Knights.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/AltarESPMain.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/AltarDeluxe.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/AltarGymNavigation.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/TamrielLeveledRegion.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/Plugins.txt",
+]
+
+[[copy]]
+game = "oblivion_remastered"
+what = "Xbox"
+files = [
+  "gamelaunchhelper.exe",
+  "OblivionRemastered/Binaries/WinGDK/OblivionRemastered-WinGDK-Shipping.exe",
+  "OblivionRemastered/Content/Dev/ObvData/Data/Oblivion.esm",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCBattlehornCastle.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCFrostcrag.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCHorseArmor.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCMehrunesRazor.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCOrrery.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCShiveringIsles.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCSpellTomes.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCThievesDen.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/DLCVileLair.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/Knights.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/AltarESPMain.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/AltarDeluxe.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/AltarGymNavigation.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/TamrielLeveledRegion.esp",
+  "OblivionRemastered/Content/Dev/ObvData/Data/Plugins.txt",
+]
+
+[[copy]]
 game = "palworld"
 what = "Steam"
 files = ["Palworld.exe", "Pal/Binaries/Win64/Palworld-Win64-Shipping.exe"]
@@ -267,6 +315,24 @@ files = ["FFVII.exe", "FFVII_LAUNCHER.exe", "ff7/resources/ff7_1.02/ff7_en", "ff
 game = "ff7"
 what = "GOG, the 2026 edition"
 files = ["FFVII.exe", "goggame-1698970154.info", "ff7/resources/ff7_1.02/ff7_en"]
+
+[[copy]]
+game = "stalker2"
+what = "Steam, GOG and Epic Games"
+files = ["Stalker2.exe", "Stalker2/Binaries/Win64/Stalker2-Win64-Shipping.exe"]
+
+[[copy]]
+game = "stalker2"
+what = "Xbox"
+files = [
+  "gamelaunchhelper.exe",
+  "Stalker2/Binaries/WinGDK/Stalker2-WinGDK-Shipping.exe",
+]
+
+[[copy]]
+game = "stellar_blade"
+what = "Steam and Epic Games"
+files = ["SB.exe", "SB/Binaries/Win64/SB-Win64-Shipping.exe"]
 
 [[copy]]
 game = "terraria"

@@ -1,0 +1,12 @@
+schema = 1
+
+# The films of the game's menu.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Menu/made_up_menu.bk2", to = "game:SB/Content/Movies/Menu/made_up_menu.bk2" },
+]
+notes = [
+  "not installed: readme.txt",
+]

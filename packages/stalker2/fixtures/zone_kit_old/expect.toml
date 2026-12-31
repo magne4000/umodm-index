@@ -1,0 +1,15 @@
+schema = 1
+
+# What it made before, as the Steam Workshop has it too.
+[[mod]]
+id = "artifact"
+name = "artifact"
+provides = ["stalker2/MadeUpNight"]
+files = [
+  { file = "Stalker2/Mods/MadeUpNight/Content/Paks/Windows/MadeUpNightStalker2-Windows.pak", to = "game:Stalker2/Content/Paks/~mods/artifact/MadeUpNightStalker2-Windows.pak" },
+  { file = "Stalker2/Mods/MadeUpNight/Content/Paks/Windows/MadeUpNightStalker2-Windows.ucas", to = "game:Stalker2/Content/Paks/~mods/artifact/MadeUpNightStalker2-Windows.ucas" },
+  { file = "Stalker2/Mods/MadeUpNight/Content/Paks/Windows/MadeUpNightStalker2-Windows.utoc", to = "game:Stalker2/Content/Paks/~mods/artifact/MadeUpNightStalker2-Windows.utoc" },
+]
+notes = [
+  "not installed: Stalker2/Mods/MadeUpNight/MadeUpNight.uplugin",
+]
