@@ -138,6 +138,16 @@ provides = ["nexus/2400", "pathoschild.smapi", "smapi.consolecommands", "smapi.s
 [mod_organizer]
 mods = "game:Mods"
 
+# SMAPI's log says which mods loaded, and why it skipped one. It lies beside the
+# saves: https://stardewvalleywiki.com/Modding:Player_Guide/Troubleshooting
+[[log]]
+format = "smapi"
+file = "%APPDATA%/StardewValley/ErrorLogs/SMAPI-latest.txt"
+
+[log.native]
+linux = "%CONFIG%/StardewValley/ErrorLogs/SMAPI-latest.txt"
+macos = "%CONFIG%/StardewValley/ErrorLogs/SMAPI-latest.txt"
+
 [verify]
 mode = "runtime_log"
 

@@ -163,6 +163,10 @@ writes = ["MelonLoader/**", "Mods", "Plugins", "UserLibs", "UserData"]
 provides = ["thunderstore/LavaGang-MelonLoader"]
 
 # MelonLoader's log says which mods loaded.
+[[log]]
+format = "melonloader"
+file = "MelonLoader/Latest.log"
+
 [verify]
 mode = "runtime_log"
 

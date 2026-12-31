@@ -107,6 +107,10 @@ settings = [
 ]
 
 # tModLoader's client.log says which mods loaded, and why one did not.
+[[log]]
+format = "tmodloader"
+file = "tModLoader-Logs/client.log"
+
 [verify]
 mode = "runtime_log"
 

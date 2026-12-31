@@ -193,6 +193,11 @@ writes = [
   "ReadyOrNot/Content/Paks/LogicMods",
 ]
 
+# UE4SS says which mods it started.
+[[log]]
+format = "ue4ss"
+file = "ReadyOrNot/Binaries/Win64/ue4ss/UE4SS.log"
+
 [verify]
 mode = "static"
 

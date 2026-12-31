@@ -218,6 +218,17 @@ at = "instance:shaderpacks/{folder}"
 find = ["assets/**"]
 at = "instance:resourcepacks/{folder}"
 
+# The loader says in the game's log which mods it found, and which it refused.
+[[log]]
+format = "fabric"
+file = "logs/latest.log"
+loaders = ["fabric"]
+
+[[log]]
+format = "forge"
+file = "logs/latest.log"
+loaders = ["neoforge", "forge"]
+
 [verify]
 mode = "runtime_log"
 

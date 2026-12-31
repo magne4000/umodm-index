@@ -189,6 +189,10 @@ settings = [
 ]
 
 # BepInEx's log says which plugins loaded.
+[[log]]
+format = "bepinex"
+file = "BepInEx/LogOutput.log"
+
 [verify]
 mode = "runtime_log"
 

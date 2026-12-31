@@ -213,6 +213,12 @@ mods = "game:Data"
 settings = ["settings:Fallout4.ini", "settings:Fallout4Prefs.ini", "settings:Fallout4Custom.ini"]
 plugins = "plugins"
 
+# F4SE says which plugins it loaded: `gLog.OpenRelative` in
+# https://github.com/ianpatt/f4se/blob/master/f4se/f4se.cpp
+[[log]]
+format = "skse"
+file = "settings:F4SE/f4se.log"
+
 [verify]
 mode = "static"
 

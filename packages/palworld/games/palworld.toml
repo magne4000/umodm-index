@@ -321,6 +321,11 @@ folder = "Pal/Binaries/Win64/ue4ss"
 at = "Mods/NativeMods/UE4SS"
 when = "Mods/NativeMods/UE4SS/UE4SS.dll"
 
+# UE4SS says which mods it started.
+[[log]]
+format = "ue4ss"
+file = "Pal/Binaries/Win64/ue4ss/UE4SS.log"
+
 [verify]
 mode = "static"
 

@@ -213,6 +213,12 @@ mods = "game:Data"
 settings = ["settings:Skyrim.ini", "settings:SkyrimPrefs.ini", "settings:SkyrimCustom.ini"]
 plugins = "plugins"
 
+# SKSE says which plugins it loaded: `gLog.OpenRelative` in
+# https://github.com/ianpatt/skse64/blob/master/skse64/skse64.cpp
+[[log]]
+format = "skse"
+file = "settings:SKSE/skse64.log"
+
 [verify]
 mode = "static"
 

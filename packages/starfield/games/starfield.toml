@@ -238,6 +238,12 @@ mods = "game:Data"
 settings = ["settings:StarfieldPrefs.ini", "settings:StarfieldCustom.ini"]
 plugins = "plugins"
 
+# SFSE says which plugins it loaded: `DebugLog::openRelative` in
+# https://github.com/ianpatt/sfse/blob/master/sfse/sfse.cpp
+[[log]]
+format = "skse"
+file = "settings:SFSE/Logs/sfse.txt"
+
 [verify]
 mode = "static"
 
