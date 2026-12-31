@@ -1,0 +1,77 @@
+schema = 1
+game = "skyrimvr"
+
+# The game, with what umodm installs for mods of the flat one as their archives hold
+# it.
+[tree]
+files = [
+  "Data/Dawnguard.esm",
+  "Data/Dragonborn.esm",
+  "Data/HearthFires.esm",
+  "Data/Skyrim - Misc.bsa",
+  "Data/Skyrim.esm",
+  "Data/SkyrimVR.esm",
+  "Data/Update.esm",
+  "SkyrimVR.exe",
+  "openvr_api.dll",
+]
+
+[versions]
+game = "1.4.15.0"
+
+[[hook]]
+id = "sksevr"
+present = false
+artifact = [
+  "Data/Scripts/Actor.pex",
+  "Data/Scripts/Game.pex",
+  "Data/Scripts/Source/Game.psc",
+  "sksevr_1_4_15.dll",
+  "sksevr_loader.exe",
+  "sksevr_readme.txt",
+  "sksevr_steam_loader.dll",
+]
+
+[[hook]]
+id = "address_library"
+present = false
+artifact = [
+  "Data/SKSE/Plugins/version-1-4-15-0.csv",
+]
+
+[[hook]]
+id = "esl_support"
+present = false
+artifact = [
+  "Data/SKSE/Plugins/skyrimvresl.dll",
+  "Data/SKSE/Plugins/skyrimvresl.pdb",
+  "Data/Scripts/Game.pex",
+  "Data/Scripts/Source/Game.psc",
+]
+
+# A mod of the flat game, with a plugin its script extender alone loads.
+[[mod]]
+id = "madeup"
+name = "Made Up Mod"
+files = ["Data/MadeUp.esp", "Data/SKSE/Plugins/MadeUp.dll"]
+
+[mod.metadata."Data/MadeUp.esp"]
+Format = 170
+
+[mod.metadata."Data/SKSE/Plugins/MadeUp.dll"]
+Unfit = "flat_plugin"
+
+# A light plugin.
+[[mod]]
+id = "light"
+name = "Made Up Light"
+files = ["Data/Light.esl"]
+
+# A plugin its author saved with the flat game's newer Creation Kit.
+[[mod]]
+id = "newer"
+name = "Made Up Newer"
+files = ["Data/Newer.esp"]
+
+[mod.metadata."Data/Newer.esp"]
+Format = 171

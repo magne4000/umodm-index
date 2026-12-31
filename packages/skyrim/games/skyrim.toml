@@ -1,0 +1,258 @@
+schema = 1
+
+# The Skyrim of 2011, its Legendary Edition included: a 32-bit program with an
+# older plugin list than the Special Edition's. Plugins.txt holds the active
+# plugins alone, without a `*`, in the order the game loads them, its own add-ons
+# among them. A loose file in Data/ outranks every archive, and which loose file
+# wins is in no game file: the manager holds that priority. SKSE is a loader the
+# game starts through, which umodm installs for the mods that need it.
+
+[game]
+id = "skyrim"
+title = "Skyrim"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/72850/library_600x900_2x.jpg"
+family = "gamebryo"
+exe = "TESV.exe"
+# Enderal runs on this very program, in a folder of its own.
+# https://github.com/Ortham/libloadorder/blob/master/src/lib.rs
+exe_not_beside = ["Enderal Launcher.exe"]
+
+# No other store has it: https://www.pcgamingwiki.com/wiki/The_Elder_Scrolls_V:_Skyrim
+[stores]
+steam = "72850"
+
+[sources]
+wabbajack = "Skyrim"
+nexus = "skyrim"
+
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Mod Organizer"
+provides = ["nexus/1334", "github/ModOrganizer2/modorganizer"]
+pages = ["https://www.modorganizer.org/"]
+
+[[manager]]
+name = "TesModManager"
+provides = ["nexus/5010"]
+
+[[manager]]
+name = "Skyrim Mod Manager"
+provides = ["nexus/57044"]
+
+[roots]
+game = "%GAME%"
+userdata = "%LOCALAPPDATA%/Skyrim"
+settings = "%DOCUMENTS%/My Games/Skyrim"
+
+# What loads beside the game's program and is a mod on its own: the libraries of
+# ENB, of ReShade and SweetFX, and of the two mods that load before SKSE, by the
+# names of Windows' own they take, with their settings and shaders. The game draws
+# with DirectX 9.
+# https://stepmodifications.org/wiki/SkyrimLE:ENBoost
+# https://www.nexusmods.com/skyrim/mods/75795
+# https://www.nexusmods.com/skyrim/mods/50305
+[[layout]]
+find = [
+  "d3d9.dll", "d3d9_*.dll", "d3dx9_42.dll", "d3dx9_42_.dll", "dinput8.dll",
+  "winmm.dll", "version.dll", "d3dcompiler_*.dll", "ssme.ini",
+  "enbseries.ini", "enblocal.ini", "enbinjector.ini", "enbseries.dll",
+  "enbseries/**", "enb*.fx", "enb*.bmp", "enb*.tga", "effect.txt",
+  "SweetFX/**", "SweetFX_*.txt", "injector.ini",
+  "dxvk.conf", "ReShade.ini", "ReShadePreset.ini", "reshade-shaders/**",
+]
+take = [
+  "d3d9.dll", "d3d9_*.dll", "d3dx9_42.dll", "d3dx9_42_.dll", "dinput8.dll",
+  "winmm.dll", "version.dll", "d3dcompiler_*.dll", "ssme.ini",
+  "enbhost.exe", "ENBInjector.exe",
+  "enbseries.ini", "enblocal.ini", "enbinjector.ini", "enbseries.dll",
+  "enbseries/**", "enb*.fx", "enb*.bmp", "enb*.tga", "enb*.png", "enb*.dds",
+  "enb*.txt", "enb*.ini", "effect.txt",
+  "SweetFX/**", "SweetFX_*.txt", "injector.ini",
+  "dxvk.conf", "ReShade.ini", "ReShadePreset.ini", "reshade-shaders/**",
+]
+at = "game:"
+
+# What a mod's files look like: a plugin, an archive, or a folder of Data/. Mod
+# Organizer 2 looks for the same names, Vortex for lodsettings/ and lsdata/ too,
+# Nexus Mod Manager for seq/ and grass/, and Wrye Bash for the last four.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/skyrim/skyrimmoddatachecker.h
+# https://github.com/Nexus-Mods/Vortex/blob/master/src/renderer/src/extensions/installer_fomod_shared/utils/gameSupport.ts
+# https://github.com/Nexus-Mods/Nexus-Mod-Manager/blob/master/Game%20Modes/Definitions/Skyrim/game.json
+# https://github.com/wrye-bash/wrye-bash/blob/dev/Mopy/bash/game/skyrim/__init__.py
+[[layout]]
+find = [
+  "*.esp", "*.esm", "*.bsa",
+  "fonts/**", "interface/**", "menus/**", "meshes/**", "music/**",
+  "scripts/**", "shaders/**", "sound/**", "strings/**", "textures/**",
+  "Plugins/Sumwunn/**",
+  "trees/**", "video/**", "facegen/**", "materials/**", "skse/**",
+  "distantlod/**", "asi/**", "Tools/**", "MCM/**", "distantland/**",
+  "mits/**", "dllplugins/**", "SkyProc Patchers/**", "CalienteTools/**",
+  "NetScriptFramework/**", "shadersfx/**", "Nemesis_Engine/**",
+  "lodsettings/**", "lsdata/**", "seq/**", "grass/**",
+  "dialogueviews/**", "DynDOLOD/**", "OSA/**", "mapweathers/**",
+]
+at = "game:Data"
+
+# A translation of a mod's menus, without the folder it lies in.
+[[layout]]
+find = ["translations/*.txt"]
+at = "game:Data/interface"
+
+# These settings files are mods on their own too, but say nothing of what
+# lies beside them: an ENB preset, for one, has .ini files and goes in the
+# game folder.
+[[layout]]
+find = ["*.ini", "*.modgroups"]
+take = ["*.ini", "*.modgroups"]
+at = "game:Data"
+
+[[plane]]
+id = "content"
+substance = "content"
+root = "game:Data"
+collision = "override"
+install = ["fomod"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The game follows the order of this list since 1.4.26. Its first two masters load
+# without being there, but Update.esm then loads after the others; the add-ons
+# and the three plugins of the High Resolution Texture Pack load only from it.
+# https://blog.ortham.net/posts/2012-08-02-skyrim-load-orders-for-devs
+# https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs
+# It is in the code page of the player's Windows, with the line ends of Windows, as
+# Mod Organizer 2 writes it.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/gamebryo/gamebryogameplugins.cpp
+[[plane]]
+id = "plugins"
+substance = "data"
+root = "userdata:"
+collision = "override"
+order = "file"
+carrier = "userdata:Plugins.txt"
+write = true
+semantics = "masters_first"
+semantics_params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"], first = [
+  "Skyrim.esm",
+  "Update.esm",
+  "Dawnguard.esm",
+  "HearthFires.esm",
+  "Dragonborn.esm",
+] }
+writer_params = { line_ending = "crlf", encoding = "ansi" }
+
+# What lies beside the game's program: ENB, and the libraries that load with it. A
+# mod says so only in a modlist, which knows where each file goes.
+[[plane]]
+id = "game_folder"
+substance = "binary"
+root = "game:"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The game's settings, which a modlist brings its own of: each profile keeps its
+# own copy of them, and the player's come back with the profile's leaving.
+[[plane]]
+id = "settings"
+substance = "data"
+root = "settings:"
+collision = "copy_once"
+route = [{ glob = "**", as = "copy_once" }]
+
+# The game reads a loose file instead of an archive's with this key set, which is
+# its default: a player's own settings may say otherwise. The game's launcher
+# writes Skyrim.ini, with the archives the voices are in: umodm makes none of its
+# own. Players found that this game ignores a SkyrimCustom.ini.
+# https://stepmodifications.org/wiki/Guide:Skyrim_INI/Archive
+# https://stepmodifications.org/wiki/Guide:Skyrim_Configuration_Settings
+# https://forums.nexusmods.com/topic/965662-skyrimcustomini-file-does-it-work
+[[hook]]
+id = "archive_invalidation"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "Skyrim.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1", waits = true },
+]
+
+# A plugin named by a test file key is loaded outside the list, without its
+# archive; and the game's launcher empties the list, unless its own page of
+# plugins is on.
+# https://stepmodifications.org/wiki/Guide:Skyrim_INI/General
+# https://stepmodifications.org/wiki/Guide:Skyrim_Configuration_Settings
+[[hook]]
+id = "plugin_list"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "Skyrim.ini", op = "ini_clear", expr = "[General] sTestFile*" },
+  { root = "settings", file = "SkyrimPrefs.ini", op = "ini", expr = "[Launcher] bEnableFileSelection=1", waits = true },
+]
+
+# SKSE, for the game's last version alone. Its authors publish it on their site and
+# on Nexus Mods, the same file, and ask that nobody else does (its readme): umodm
+# gets it from them for each player. Steam has it too, where it lies beside the
+# game's program as this one does.
+# https://skse.silverlock.org/
+# https://www.nexusmods.com/skyrim/mods/100216
+# Its scripts give the game's own the functions it adds.
+[[hook]]
+id = "skse"
+name = "SKSE"
+kind = "script_extender"
+class = "managed"
+runs_on = { versions = ["1.9.32"] }
+page = "https://skse.silverlock.org/"
+needed_by = ["Data/SKSE/**", "Data/MCM/**"]
+files = ["skse_loader.exe", "skse_1_9_32.dll", "skse_steam_loader.dll", "**.pex"]
+launch = { exe = "skse_loader.exe" }
+fetch = [
+  { source = "file", project = "https://skse.silverlock.org/beta/skse_1_07_03.7z", release = "1.7.3", sha256 = "1825024212a20a6a197bbcd308073b497e516139ad48d60685d5b18ab4bbe76d", folder = "skse_*" },
+  { source = "nexus", project = "100216", folder = "skse_*" },
+]
+provides = ["nexus/100216"]
+
+# How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
+# with it: their own files show it.
+[mod_organizer]
+mods = "game:Data"
+settings = ["settings:Skyrim.ini", "settings:SkyrimPrefs.ini"]
+plugins = "plugins"
+
+# Files that Wabbajack's lists take from the game, and that a copy of the same
+# version may not have as their authors do.
+[[mod_organizer.get]]
+files = [
+  "Skyrim_default.ini", "Data/Interface/Translate_*", "Data/Strings/*_English.*",
+  "Data/Skyrim - Voices*",
+]
+how = "the modlist needs the game in English. In Steam, open the game's Properties, then Language, choose English and wait for the download"
+
+[[mod_organizer.get]]
+files = ["Data/Dawnguard.*", "Data/HearthFires.*", "Data/Dragonborn.*"]
+how = "the modlist needs the three DLCs of Skyrim: Dawnguard, Hearthfire and Dragonborn"
+
+[[mod_organizer.get]]
+files = ["Data/HighResTexturePack*"]
+how = "the modlist needs the High Resolution Texture Pack, a free DLC. Get it on its page in Steam"
+
+[[mod_organizer.get]]
+files = ["CreationKit.*", "Data/Scripts.rar", "Papyrus Compiler/**", "ssce*.dll", "lex/**"]
+how = "the modlist needs the Creation Kit, a free tool. Install Skyrim Creation Kit in Steam"
+
+# SKSE says which plugins it loaded: `gLog.OpenRelative` in its skse/skse.cpp, as
+# SKSE64 does: https://github.com/ianpatt/skse64/blob/master/skse64/skse64.cpp
+[[log]]
+format = "skse"
+file = "settings:SKSE/skse.log"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

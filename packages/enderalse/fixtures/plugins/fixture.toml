@@ -1,0 +1,34 @@
+schema = 1
+game = "enderalse"
+
+# The game as its store installs it, with the script extender it comes with.
+[tree]
+files = [
+  "Data/Dawnguard.esm",
+  "Data/Dragonborn.esm",
+  "Data/Enderal - Forgotten Stories.esm",
+  "Data/Enderal - Forgotten Stories.ini",
+  "Data/HearthFires.esm",
+  "Data/SKSE/Plugins/versionlib-1-7-104-0.bin",
+  "Data/SkyUI_SE.esp",
+  "Data/Skyrim.esm",
+  "Data/Update.esm",
+  "Data/_ResourcePack.esl",
+  "Data/ccBGSSSE001-Fish.esm",
+  "Enderal Launcher.exe",
+  "SkyrimSE.exe",
+  "skse64_1_7_104.dll",
+  "skse64_loader.exe",
+]
+
+[versions]
+game = "1.7.104.0"
+
+[[hook]]
+id = "skse64"
+present = true
+
+[[mod]]
+id = "madeup"
+name = "Made Up Mod"
+files = ["Data/MadeUp.esp", "Data/SKSE/Plugins/MadeUp.dll"]

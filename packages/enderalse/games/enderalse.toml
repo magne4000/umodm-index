@@ -1,0 +1,213 @@
+schema = 1
+
+# Enderal: Forgotten Stories (Special Edition), a game of its own made of Skyrim
+# Special Edition's program and new data. It comes with SKSE64, whose plugins give it
+# its own settings and plugin list, so that a player's Skyrim keeps its own: started
+# without SKSE64, it reads Skyrim's.
+# https://github.com/Davipb/SkyrimRedirector
+# https://mod.pub/enderal-se/38-enderal-se
+
+[game]
+id = "enderalse"
+title = "Enderal Special Edition"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/976620/library_600x900_2x.jpg"
+family = "gamebryo"
+exe = "SkyrimSE.exe"
+# Skyrim Special Edition has this very program. A copy laid by hand over Skyrim has
+# no launcher, and reads Skyrim's settings and plugin list: it is Skyrim's.
+# https://github.com/Ortham/libloadorder/blob/master/src/lib.rs
+exe_beside = ["Enderal Launcher.exe"]
+runs = ["Enderal Launcher.exe"]
+
+[stores]
+steam = "976620"
+gog = "1708684988"
+
+[store.gog]
+roots = { userdata = "%LOCALAPPDATA%/Enderal Special Edition GOG", settings = "%DOCUMENTS%/My Games/Enderal Special Edition GOG" }
+
+[sources]
+wabbajack = "EnderalSpecialEdition"
+nexus = "enderalspecialedition"
+
+[roots]
+game = "%GAME%"
+userdata = "%LOCALAPPDATA%/Enderal Special Edition"
+settings = "%DOCUMENTS%/My Games/Enderal Special Edition"
+
+# What loads beside the game's program and is a mod on its own: the libraries
+# of script extender plugins, ENB, ReShade and DXVK, by the names of Windows'
+# own they take, and the settings of ENB and ReShade.
+# https://www.nexusmods.com/skyrimspecialedition/mods/17230
+[[layout]]
+find = [
+  "d3d9.dll", "d3d11.dll", "d3dx9_42.dll", "dinput8.dll", "dxgi.dll",
+  "iphlpapi.dll", "version.dll", "winhttp.dll", "winmm.dll", "tbb*.dll",
+  "xSE PluginPreloader.xml", "d3dcompiler_*.dll", "enbseries.ini", "enblocal.ini",
+  "enbseries/**", "dxvk.conf", "ReShade.ini", "ReShadePreset.ini",
+  "reshade-shaders/**",
+]
+take = [
+  "d3d9.dll", "d3d11.dll", "d3dx9_42.dll", "dinput8.dll", "dxgi.dll",
+  "iphlpapi.dll", "version.dll", "winhttp.dll", "winmm.dll", "tbb*.dll",
+  "xSE PluginPreloader.xml", "d3dcompiler_*.dll", "enbseries.ini", "enblocal.ini",
+  "enbseries/**", "dxvk.conf", "ReShade.ini", "ReShadePreset.ini",
+  "reshade-shaders/**",
+]
+at = "game:"
+
+# What a mod's files look like: a plugin, an archive, or a folder of Data/.
+# Mod Organizer 2 looks for the same names, Vortex for lodsettings/ and
+# lsdata/ too, and Nexus Mod Manager for seq/.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/skyrimse/skyrimsemoddatachecker.h
+# https://github.com/Nexus-Mods/Vortex/blob/master/src/renderer/src/extensions/installer_fomod_shared/utils/gameSupport.ts
+# https://github.com/Nexus-Mods/Nexus-Mod-Manager/blob/master/Game%20Modes/Definitions/SkyrimSE/game.json
+[[layout]]
+find = [
+  "*.esp", "*.esm", "*.esl", "*.bsa",
+  "fonts/**", "interface/**", "menus/**", "meshes/**", "music/**",
+  "scripts/**", "shaders/**", "sound/**", "strings/**", "textures/**",
+  "trees/**", "video/**", "facegen/**", "materials/**", "skse/**",
+  "distantlod/**", "asi/**", "Tools/**", "MCM/**", "distantland/**",
+  "mits/**", "dllplugins/**", "CalienteTools/**", "NetScriptFramework/**",
+  "shadersfx/**", "Nemesis_Engine/**", "Platform/**", "grass/**",
+  "LightPlacer/**", "mainmenuwallpapers/**", "MainMenuVideo/**",
+  "PBRMaterialObjects/**", "PBRNifPatcher/**", "PBRTextureSets/**",
+  "Pandora_Engine/**",
+  "lodsettings/**", "lsdata/**", "seq/**",
+]
+at = "game:Data"
+
+# A translation of a mod's menus, without the folder it lies in.
+# https://www.nexusmods.com/skyrimspecialedition/mods/12604?tab=files
+[[layout]]
+find = ["translations/*.txt"]
+at = "game:Data/interface"
+
+# These settings files are mods on their own too, but say nothing of what
+# lies beside them: an ENB preset, for one, has .ini files and goes in the
+# game folder.
+[[layout]]
+find = ["*.ini", "*.modgroups"]
+take = ["*.ini", "*.modgroups"]
+at = "game:Data"
+
+# SKSE's plugins look the game's functions up in a file for its version, and stop
+# the game without one. A mod has them all, up to the version its author knew.
+# https://github.com/CharmedBaryon/CommonLibSSE-NG/blob/main/include/REL/ID.h
+# https://www.nexusmods.com/skyrimspecialedition/mods/32444
+[[plane]]
+id = "content"
+substance = "content"
+root = "game:Data"
+collision = "override"
+install = ["fomod"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+per_version = ["SKSE/Plugins/version-{game}.bin", "SKSE/Plugins/versionlib-{game}.bin"]
+
+# A master loads before its dependants. The game loads Skyrim's masters, empty here
+# but for the first, and four Creations as empty, without listing them, and reads a
+# plugin as active when its line starts with `*`. Its own master and its menus come
+# first in the list: its launcher puts them back where they are missing.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/enderalse/enderalsegameplugins.cpp
+# https://git.eddoursul.win/enderal/enderalse/src/branch/development/source/Launcher/Enderal%20Launcher.au3
+[[plane]]
+id = "plugins"
+substance = "data"
+root = "userdata:"
+collision = "override"
+order = "file"
+carrier = "userdata:Plugins.txt"
+write = true
+semantics = "masters_first"
+semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"], first = [
+  "Skyrim.esm",
+  "Update.esm",
+  "Dawnguard.esm",
+  "HearthFires.esm",
+  "Dragonborn.esm",
+  "Enderal - Forgotten Stories.esm",
+  "SkyUI_SE.esp",
+] }
+writer_params = { prefix = "*", line_ending = "crlf", encoding = "ansi", skip = [
+  "Skyrim.esm",
+  "Update.esm",
+  "Dawnguard.esm",
+  "HearthFires.esm",
+  "Dragonborn.esm",
+  "_ResourcePack.esl",
+  "cc???SSE???-*",
+], game_writes = { comment = "#" } }
+
+# What lies beside the game's program: ENB and ReShade, and the libraries that load
+# with it. A mod says so only in a modlist, which knows where each file goes.
+[[plane]]
+id = "game_folder"
+substance = "binary"
+root = "game:"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The game's settings, which a modlist brings its own of: each profile keeps its
+# own copy of them, and the player's come back with the profile's leaving.
+[[plane]]
+id = "settings"
+substance = "data"
+root = "settings:"
+collision = "copy_once"
+route = [{ glob = "**", as = "copy_once" }]
+
+# A plugin named by a test file key is loaded outside the list. Loose files need no
+# setting: the game's own master has it in the settings beside it.
+# https://github.com/Ortham/libloadorder/blob/master/src/ini.rs
+# https://git.eddoursul.win/enderal/enderalse/raw/tag/2.1.4.4/Enderal%20-%20Forgotten%20Stories.ini
+[[hook]]
+id = "plugin_list"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "Enderal.ini", op = "ini_clear", expr = "[General] sTestFile*" },
+  { root = "settings", file = "EnderalCustom.ini", op = "ini_clear", expr = "[General] sTestFile*" },
+]
+
+# The game comes with SKSE64 for the version of its program each store has, and with
+# scripts of its own in the place of SKSE64's: umodm starts the game by it, and puts
+# none in its place. Pages of Skyrim's mods ask for it.
+[[hook]]
+id = "skse64"
+name = "SKSE64"
+kind = "script_extender"
+class = "verified"
+requires = "skse64_loader.exe"
+page = "https://skse.silverlock.org/"
+why = "SKSE64 comes with the game, and is missing from this copy. Have your store verify the game's files"
+launch = { exe = "skse64_loader.exe" }
+
+# How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
+# with it: their own files show it.
+[mod_organizer]
+mods = "game:Data"
+settings = ["settings:Enderal.ini", "settings:EnderalPrefs.ini", "settings:EnderalCustom.ini"]
+plugins = "plugins"
+
+# SKSE64 keeps its log in Skyrim's folder, whose name says the store:
+# https://github.com/ianpatt/skse64/blob/master/skse64/skse64.cpp
+[[log]]
+format = "skse"
+file = "%DOCUMENTS%/My Games/Skyrim Special Edition/SKSE/skse64.log"
+
+[[log]]
+format = "skse"
+file = "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/SKSE/skse64.log"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

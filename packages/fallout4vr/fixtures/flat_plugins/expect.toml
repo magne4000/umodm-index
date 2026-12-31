@@ -1,0 +1,24 @@
+schema = 1
+
+# Which plugins of the script extender are made for the flat game alone, by the
+# functions they have and by the files they look for.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "F4SE/Plugins/addresses.dll", to = "game:Data/F4SE/Plugins/addresses.dll" },
+  { file = "F4SE/Plugins/both.dll", to = "game:Data/F4SE/Plugins/both.dll" },
+  { file = "F4SE/Plugins/every.dll", to = "game:Data/F4SE/Plugins/every.dll" },
+  { file = "F4SE/Plugins/flat.dll", to = "game:Data/F4SE/Plugins/flat.dll" },
+  { file = "F4SE/Plugins/library.dll", to = "game:Data/F4SE/Plugins/library.dll" },
+  { file = "F4SE/Plugins/wide.dll", to = "game:Data/F4SE/Plugins/wide.dll" },
+]
+
+[mod.metadata."F4SE/Plugins/addresses.dll"]
+Unfit = "flat_addresses"
+
+[mod.metadata."F4SE/Plugins/flat.dll"]
+Unfit = "flat_plugin"
+
+[mod.metadata."F4SE/Plugins/wide.dll"]
+Unfit = "flat_addresses"

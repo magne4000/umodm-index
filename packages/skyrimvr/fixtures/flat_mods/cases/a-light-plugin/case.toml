@@ -1,0 +1,94 @@
+schema = 1
+
+# The game does not see a light plugin by itself: what adds it comes with the mod,
+# and what that needs.
+# Of the script two of them bring, the changed one goes in.
+
+[profile]
+name = "a-light-plugin"
+mods = ["light"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "sksevr"
+files = [
+  "game:sksevr_loader.exe",
+  "game:sksevr_1_4_15.dll",
+  "game:sksevr_steam_loader.dll",
+  "game:Data/Scripts/Actor.pex",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "install_hook"
+hook = "address_library"
+files = ["game:Data/SKSE/Plugins/version-1-4-15-0.csv"]
+
+[[expect.effect]]
+seq = 2
+kind = "install_hook"
+hook = "esl_support"
+files = ["game:Data/SKSE/Plugins/skyrimvresl.dll", "game:Data/Scripts/Game.pex"]
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "light:Data/Light.esl"
+target = "game:Data/Light.esl"
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:SkyrimVR.ini"
+op = "ini"
+expr = "[Archive] bInvalidateOlderFiles=1"
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["light"]
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "plugins"
+carrier = "userdata:Plugins.txt"
+write = true
+entries = [
+  "Skyrim.esm",
+  "Update.esm",
+  "Dawnguard.esm",
+  "HearthFires.esm",
+  "Dragonborn.esm",
+  "SkyrimVR.esm",
+  "Light.esl",
+]
+
+[[expect.effect]]
+seq = 7
+kind = "set_launch"
+exe = "game:sksevr_loader.exe"
+
+[[expect.finding]]
+status = "hook_note"
+severity = "info"
+hook = "esl_support"
+note = "its author recommends starting a new game"
+
+[[expect.file]]
+path = "userdata:Plugins.txt"
+text = "*Light.esl\r\n"
+
+[[expect.file]]
+path = "game:Data/Scripts/Game.pex"
+text = "hook esl_support Data/Scripts/Game.pex\n"

@@ -1,0 +1,12 @@
+schema = 1
+
+# What stands in for the headset's library goes beside the game's program, as does what a
+# mod made for Root Builder has in its folder of that name.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Root/opencomposite.ini", to = "game:opencomposite.ini" },
+  { file = "Root/openvr_api.dll", to = "game:openvr_api.dll" },
+  { file = "textures/madeup/a.dds", to = "game:Data/textures/madeup/a.dds" },
+]

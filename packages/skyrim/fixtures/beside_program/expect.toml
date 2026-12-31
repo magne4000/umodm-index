@@ -1,0 +1,14 @@
+schema = 1
+
+# ENB and its settings go beside the game's program, with the program that gives them
+# more memory.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "d3d9.dll", to = "game:d3d9.dll" },
+  { file = "enbhost.exe", to = "game:enbhost.exe" },
+  { file = "enblocal.ini", to = "game:enblocal.ini" },
+  { file = "enbseries/madeup.fx", to = "game:enbseries/madeup.fx" },
+]
+notes = ["not installed: readme.txt"]

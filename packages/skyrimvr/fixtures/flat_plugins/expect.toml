@@ -1,0 +1,24 @@
+schema = 1
+
+# Which plugins of the script extender are made for the flat game alone, by the
+# functions they have and by the files they look for.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "SKSE/Plugins/addresses.dll", to = "game:Data/SKSE/Plugins/addresses.dll" },
+  { file = "SKSE/Plugins/both.dll", to = "game:Data/SKSE/Plugins/both.dll" },
+  { file = "SKSE/Plugins/every.dll", to = "game:Data/SKSE/Plugins/every.dll" },
+  { file = "SKSE/Plugins/flat.dll", to = "game:Data/SKSE/Plugins/flat.dll" },
+  { file = "SKSE/Plugins/library.dll", to = "game:Data/SKSE/Plugins/library.dll" },
+  { file = "SKSE/Plugins/wide.dll", to = "game:Data/SKSE/Plugins/wide.dll" },
+]
+
+[mod.metadata."SKSE/Plugins/addresses.dll"]
+Unfit = "flat_addresses"
+
+[mod.metadata."SKSE/Plugins/flat.dll"]
+Unfit = "flat_plugin"
+
+[mod.metadata."SKSE/Plugins/wide.dll"]
+Unfit = "flat_addresses"

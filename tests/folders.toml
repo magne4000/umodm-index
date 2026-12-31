@@ -308,6 +308,46 @@ files = ["WowT.exe"]
 
 # What no game may take: a folder of the store above the games, and what is
 # close to a game without being it.
+[[copy]]
+game = "enderal"
+what = "Steam"
+files = ["TESV.exe", "Enderal Launcher.exe", "skse_loader.exe", "Data/Enderal - Forgotten Stories.esm"]
+
+[[copy]]
+game = "enderalse"
+what = "Steam and GOG"
+files = ["SkyrimSE.exe", "Enderal Launcher.exe", "skse64_loader.exe", "Data/Enderal - Forgotten Stories.esm"]
+
+[[copy]]
+game = "fallout4"
+what = "Steam, GOG and Epic Games"
+files = ["Fallout4.exe", "Fallout4Launcher.exe", "Data/Fallout4.esm"]
+
+[[copy]]
+game = "fallout4vr"
+what = "Steam"
+files = ["Fallout4VR.exe", "openvr_api.dll", "Data/Fallout4.esm", "Data/Fallout4_VR.esm"]
+
+[[copy]]
+game = "skyrim"
+what = "Steam"
+files = ["TESV.exe", "SkyrimLauncher.exe", "Data/Skyrim.esm"]
+
+[[copy]]
+game = "skyrimse"
+what = "Steam, GOG and Epic Games"
+files = ["SkyrimSE.exe", "SkyrimSELauncher.exe", "Data/Skyrim.esm"]
+
+[[copy]]
+game = "skyrimse"
+what = "Steam, with Enderal laid over it by hand"
+files = ["SkyrimSE.exe", "SkyrimSELauncher.exe", "Data/Skyrim.esm", "Data/Enderal - Forgotten Stories.esm"]
+
+[[copy]]
+game = "skyrimvr"
+what = "Steam"
+files = ["SkyrimVR.exe", "openvr_api.dll", "Data/Skyrim.esm", "Data/SkyrimVR.esm"]
+
 [[wrong]]
 what = "Steam's folder of games"
 files = ["Palworld/Palworld.exe", "REPO/REPO.exe", "tModLoader.txt"]

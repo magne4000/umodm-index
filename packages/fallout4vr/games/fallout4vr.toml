@@ -1,0 +1,314 @@
+schema = 1
+
+# Fallout 4's data of 2018 under another program: the same plugin list, archives and
+# loose files, and the same mods, from the same site. What it lacks is light plugins,
+# those and the archives of the flat game's newer Creation Kit, and all that is made
+# for the flat game's program: umodm installs what adds the first two, and tells the
+# mods that need the rest. F4SEVR is a loader the game starts through, which umodm
+# installs for the mods that need it.
+
+[game]
+id = "fallout4vr"
+title = "Fallout 4 VR"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/611660/library_600x900_2x.jpg"
+family = "gamebryo"
+exe = "Fallout4VR.exe"
+
+# No other store has it:
+# https://github.com/loot/loot/blob/master/crates/loot-rs/src/game/detection/generic.rs
+[stores]
+steam = "611660"
+
+[sources]
+wabbajack = "Fallout4VR"
+nexus = "fallout4"
+
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Fallout 4 VR Mod Manager"
+provides = ["nexus/31190"]
+
+[[manager]]
+name = "Fallout 4 Mod Manager"
+provides = ["nexus/495"]
+
+[roots]
+game = "%GAME%"
+userdata = "%LOCALAPPDATA%/Fallout4VR"
+settings = "%DOCUMENTS%/My Games/Fallout4VR"
+
+# What loads beside the game's program and is a mod on its own: the libraries
+# of script extender plugins, ReShade and DXVK, by the names of Windows' own they
+# take, those that take the place of the headset's own library, or change what it is
+# given, and their settings.
+# https://www.nexusmods.com/fallout4/mods/33946
+# https://www.nexusmods.com/fallout4/mods/48934
+# https://github.com/fholger/vrperfkit
+[[layout]]
+find = [
+  "d3d9.dll", "d3d11.dll", "d3dx9_42.dll", "dinput8.dll", "dxgi.dll",
+  "iphlpapi.dll", "version.dll", "winhttp.dll", "winmm.dll", "tbb*.dll",
+  "xSE PluginPreloader.xml", "d3dcompiler_*.dll", "enbseries.ini", "enblocal.ini",
+  "enbseries/**", "dxvk.conf", "ReShade*.ini", "reshade-shaders/**",
+  "openvr_api.dll", "opencomposite.ini", "vrperfkit.yml", "x3daudio1_7.dll", "hrtf/**",
+  "fo4_openvr.cfg",
+]
+take = [
+  "d3d9.dll", "d3d11.dll", "d3dx9_42.dll", "dinput8.dll", "dxgi.dll",
+  "iphlpapi.dll", "version.dll", "winhttp.dll", "winmm.dll", "tbb*.dll",
+  "xSE PluginPreloader.xml", "d3dcompiler_*.dll", "enbseries.ini", "enblocal.ini",
+  "enbseries/**", "dxvk.conf", "ReShade*.ini", "reshade-shaders/**",
+  "openvr_api.dll", "opencomposite.ini", "vrperfkit.yml", "x3daudio1_7.dll", "hrtf/**",
+  "fo4_openvr.cfg",
+]
+at = "game:"
+
+# What a mod made for Mod Organizer's Root Builder has for the game's own folder.
+# https://kezyma.github.io/#/rootbuilder
+[[layout]]
+find = ["Root/**"]
+take = ["Root/**"]
+at = "game:"
+strip = 1
+beside = true
+
+# What a mod's files look like: a plugin, an archive, or a folder of Data/.
+# Mod Organizer 2 looks for the same names, and Vortex for the last six
+# folders too.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/fallout4/fallout4moddatachecker.h
+# https://github.com/Nexus-Mods/Vortex/blob/master/src/renderer/src/extensions/installer_fomod_shared/utils/gameSupport.ts
+[[layout]]
+find = [
+  "*.esp", "*.esm", "*.esl", "*.ba2", "*.csg", "*.cdx",
+  "interface/**", "meshes/**", "music/**", "scripts/**", "sound/**",
+  "strings/**", "textures/**", "trees/**", "video/**", "materials/**",
+  "f4se/**", "distantlod/**", "asi/**", "Tools/**", "MCM/**",
+  "distantland/**", "mits/**", "dllplugins/**", "CalienteTools/**",
+  "shadersfx/**", "aaf/**",
+  "shaders/**", "fonts/**", "facegen/**", "menus/**", "lodsettings/**",
+  "lsdata/**",
+]
+at = "game:Data"
+
+# A translation of a mod's menus, without the folder it lies in.
+[[layout]]
+find = ["translations/*.txt"]
+at = "game:Data/interface"
+
+# These settings files are mods on their own too, but say nothing of what
+# lies beside them: an ENB preset, for one, has .ini files and goes in the
+# game folder.
+[[layout]]
+find = ["*.ini", "*.modgroups"]
+take = ["*.ini", "*.modgroups"]
+at = "game:Data"
+
+# What does not work under this program. F4SEVR loads a plugin only through a
+# function that those made for the flat game since its version 1.10.980 lack: lines
+# 257 to 298 of f4se/PluginManager.cpp in its archive.
+# https://f4se.silverlock.org/
+[[unfit]]
+id = "flat_plugin"
+files = ["Data/F4SE/Plugins/*.dll"]
+holds = ["F4SEPlugin_Load"]
+unless = ["F4SEPlugin_Query"]
+why = "an F4SE plugin was made for Fallout 4 only"
+
+# And one that looks the game's functions up in the flat game's files alone may
+# close the game when it finds none.
+# https://github.com/Ryan-rsm-McKenzie/CommonLibF4/blob/67173f8d44b9a928dbab983d25e576ac5f1e83ac/CommonLibF4/include/REL/Relocation.h#L597
+# https://github.com/libxse/commonlib-shared/blob/main/src/REL/IDDB.cpp
+# https://github.com/alandtse/CommonLibF4/blob/15f504eacd90df1e586767c02f21a5f329c3f821/CommonLibF4/src/REL/IDDB.cpp#L79-L83
+[[unfit]]
+id = "flat_addresses"
+files = ["Data/F4SE/Plugins/*.dll"]
+holds = ["Plugins/version-{}.bin", "{}-{}.bin"]
+unless = ["VR Address Library", "Plugins/version-{}.csv"]
+why = "an F4SE plugin made for Fallout 4 only may stop the game from starting"
+
+# The game reads the archives of the flat game's first version alone.
+# https://github.com/alandtse/Buffout4/blob/0a9e036fae9cb42f469a4b8af5bdbf2d0cba8f40/src/Fixes/BackportedBA2Support.h
+[[unfit]]
+id = "newer_archives"
+files = ["Data/*.ba2"]
+says = { field = "Format", above = 1 }
+works_with = ["Data/F4SE/Plugins/Buffout4.dll"]
+why = "its archives were made for a newer version of Fallout 4"
+how = "Add Buffout 4 NG and VR from Nexus Mods (https://www.nexusmods.com/fallout4/mods/64880), which reads them."
+
+[[plane]]
+id = "content"
+substance = "content"
+root = "game:Data"
+collision = "override"
+install = ["fomod"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# A master loads before its dependants. The game loads its own two masters without
+# listing them, Fallout4_VR.esm after every other plugin, and twice when the list has
+# it; it reads a plugin as active when its line starts with `*`. Its add-ons are not
+# sold for it: players copy them from the flat game.
+# https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs
+# https://github.com/1001Bits/RuntimeBaker/blob/79a3c152d7acfa7a36c5407cd7dfecb5bc53ffd1/scan/src/LoadOrder.h
+# The list is in the code page of the player's Windows, with its line ends, as Mod
+# Organizer 2 writes it.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/creation/creationgameplugins.cpp
+[[plane]]
+id = "plugins"
+substance = "data"
+root = "userdata:"
+collision = "override"
+order = "file"
+carrier = "userdata:Plugins.txt"
+write = true
+semantics = "masters_first"
+semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"], first = [
+  "Fallout4.esm",
+  "DLCRobot.esm",
+  "DLCworkshop01.esm",
+  "DLCCoast.esm",
+  "DLCworkshop02.esm",
+  "DLCworkshop03.esm",
+  "DLCNukaWorld.esm",
+] }
+writer_params = { prefix = "*", line_ending = "crlf", encoding = "ansi", skip = [
+  "Fallout4.esm",
+  "Fallout4_VR.esm",
+], game_writes = { comment = "#" } }
+
+# What lies beside the game's program: ENB and ReShade, and the libraries that load
+# with it. A mod says so only in a modlist, which knows where each file goes.
+[[plane]]
+id = "game_folder"
+substance = "binary"
+root = "game:"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The game's settings, which a modlist brings its own of: each profile keeps its
+# own copy of them, and the player's come back with the profile's leaving.
+[[plane]]
+id = "settings"
+substance = "data"
+root = "settings:"
+collision = "copy_once"
+route = [{ glob = "**", as = "copy_once" }]
+
+# The game reads a loose file instead of an archive's only with these keys set,
+# which its own settings leave out: Mod Organizer 2 sets both, and Vortex too.
+# The game makes Fallout4Custom.ini empty, and reads it last.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/fallout4/fallout4bsainvalidation.cpp
+# https://github.com/Nexus-Mods/Vortex/blob/master/extensions/gamebryo-archive-invalidation/src/index.ts
+[[hook]]
+id = "archive_invalidation"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "Fallout4Custom.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
+  { root = "settings", file = "Fallout4Custom.ini", op = "ini", expr = "[Archive] sResourceDataDirsFinal=" },
+]
+
+# A plugin named by a test file key is tested: the game loads it, and ignores
+# Plugins.txt.
+# https://github.com/Ortham/libloadorder/blob/master/src/ini.rs
+[[hook]]
+id = "plugin_list"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "Fallout4.ini", op = "ini_clear", expr = "[General] sTestFile*" },
+  { root = "settings", file = "Fallout4Custom.ini", op = "ini_clear", expr = "[General] sTestFile*" },
+]
+
+# F4SEVR, for the game's last version alone. Its authors publish it on their site
+# and on Nexus Mods, and ask that nobody else does (its readme): umodm gets it from
+# them for each player.
+# https://f4se.silverlock.org/
+# https://www.nexusmods.com/fallout4/mods/42159
+# The pages of the flat game's mods ask for F4SE, whose place it takes here.
+# Its scripts give the game's own the functions it adds.
+[[hook]]
+id = "f4sevr"
+name = "F4SEVR"
+kind = "script_extender"
+class = "managed"
+runs_on = { versions = ["1.2.72"] }
+page = "https://f4se.silverlock.org/"
+needed_by = ["Data/F4SE/**", "Data/MCM/**"]
+files = ["f4sevr_loader.exe", "f4sevr_1_2_72.dll", "f4sevr_steam_loader.dll", "**.pex"]
+launch = { exe = "f4sevr_loader.exe" }
+fetch = [
+  { source = "file", project = "https://f4se.silverlock.org/beta/f4sevr_0_6_21.7z", release = "0.6.21", sha256 = "df5b27b29007052ccee236304ffe9b029b9d2fcf8e2ee2118205a6d0be700fb3", folder = "f4sevr_*" },
+  { source = "nexus", project = "42159", folder = "f4sevr_*" },
+]
+provides = ["nexus/42159", "nexus/42147"]
+
+# F4SE's plugins look the game's functions up in a file for its version. The flat
+# game's Address Library, which their pages ask for, has none for this one.
+# https://www.nexusmods.com/fallout4/mods/64879
+[[hook]]
+id = "address_library"
+name = "VR Address Library"
+kind = "address_library"
+class = "managed"
+page = "https://www.nexusmods.com/fallout4/mods/64879"
+needed_by = ["Data/F4SE/Plugins/*.dll"]
+files = ["Data/F4SE/Plugins/version-1-2-72-0.csv"]
+fetch = { source = "github", project = "alandtse/fallout_vr_address_library", file = "vr_addresslib-*.7z", at = "Data" }
+provides = ["nexus/64879", "nexus/47327"]
+
+# The game does not see a light plugin, and leaves out one saved by the flat game's
+# Creation Kit since 2019, whose format is 1.0. This mod has it load both, a light
+# plugin as a full one until the player says otherwise in its settings; every list
+# for this game has it. Its author publishes it on Nexus Mods alone.
+# https://www.nexusmods.com/fallout4/mods/91141
+[[hook]]
+id = "daytripper4"
+name = "Daytripper 4"
+kind = "light_plugins"
+class = "managed"
+page = "https://www.nexusmods.com/fallout4/mods/91141"
+needed_by = ["Data/*.esl"]
+needed_when = [{ files = ["Data/*.esp", "Data/*.esm"], says = { field = "Format", above = 95 } }]
+files = [
+  "Data/F4SE/Plugins/Daytripper4.dll",
+  "Data/F4SE/Plugins/Daytripper4.toml",
+  "Data/F4SE/Plugins/Daytripper4.ccc",
+  "Data/F4SE/Plugins/SmallFileApi.dll",
+]
+fetch = { source = "nexus", project = "91141", file = "Daytripper4-*" }
+provides = ["nexus/91141"]
+
+# How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
+# with it: their own files show it.
+[mod_organizer]
+mods = "game:Data"
+settings = ["settings:Fallout4.ini", "settings:Fallout4Prefs.ini", "settings:Fallout4Custom.ini"]
+plugins = "plugins"
+
+# Files that Wabbajack's lists take from the game, and that a copy of the same
+# version may not have as their authors do.
+[[mod_organizer.get]]
+files = ["Data/DLC*"]
+how = "the modlist needs the DLCs of Fallout 4. Copy the files that start with DLC from the Data folder of Fallout 4 to this game's"
+
+[[mod_organizer.get]]
+files = ["Fallout4.ini", "Data/* - Voices*"]
+how = "the modlist needs the game in English. In Steam, open the game's Properties, then Language, choose English and wait for the download"
+
+# F4SEVR says which plugins it loaded, in line 42 of its f4se/f4se.cpp.
+[[log]]
+format = "skse"
+file = "settings:F4SE/f4sevr.log"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

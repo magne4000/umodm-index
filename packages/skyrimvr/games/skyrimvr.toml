@@ -1,0 +1,303 @@
+schema = 1
+
+# Skyrim Special Edition's data under another program, of early 2018: the same
+# plugin list, archives and loose files, and the same mods, from the same site.
+# What it lacks is light plugins and all that is made for the flat game's program:
+# umodm installs what adds the first, and tells the mods that need the second.
+# SKSEVR is a loader the game starts through, which umodm installs for the mods
+# that need it.
+
+[game]
+id = "skyrimvr"
+title = "Skyrim VR"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/611670/library_600x900_2x.jpg"
+family = "gamebryo"
+exe = "SkyrimVR.exe"
+
+# No other store has it: https://www.pcgamingwiki.com/wiki/The_Elder_Scrolls_V:_Skyrim_VR
+[stores]
+steam = "611670"
+
+[sources]
+wabbajack = "SkyrimVR"
+nexus = "skyrimspecialedition"
+
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Mod Organizer 2"
+provides = ["nexus/6194", "github/ModOrganizer2/modorganizer"]
+pages = ["https://www.modorganizer.org/"]
+
+[roots]
+game = "%GAME%"
+userdata = "%LOCALAPPDATA%/Skyrim VR"
+settings = "%DOCUMENTS%/My Games/Skyrim VR"
+
+# What loads beside the game's program and is a mod on its own: the libraries
+# of script extender plugins, ENB, ReShade and DXVK, by the names of Windows' own
+# they take, those that take the place of the headset's own library, or change what
+# it is given, and their settings.
+# https://www.nexusmods.com/skyrimspecialedition/mods/85389
+# https://github.com/fholger/vrperfkit
+# https://www.nexusmods.com/skyrimspecialedition/mods/1897
+[[layout]]
+find = [
+  "d3d9.dll", "d3d11.dll", "d3dx9_42.dll", "dinput8.dll", "dxgi.dll",
+  "iphlpapi.dll", "version.dll", "winhttp.dll", "winmm.dll", "tbb*.dll",
+  "xSE PluginPreloader.xml", "d3dcompiler_*.dll", "enbseries.ini", "enblocal.ini",
+  "enbseries/**", "dxvk.conf", "ReShade*.ini", "reshade-shaders/**",
+  "openvr_api.dll", "opencomposite.ini", "vrperfkit.yml", "x3daudio1_7.dll", "hrtf/**",
+  "SkyrimVR_ENB.dll", "amd_fidelityfx_*.dll", "Gestures/**",
+]
+take = [
+  "d3d9.dll", "d3d11.dll", "d3dx9_42.dll", "dinput8.dll", "dxgi.dll",
+  "iphlpapi.dll", "version.dll", "winhttp.dll", "winmm.dll", "tbb*.dll",
+  "xSE PluginPreloader.xml", "d3dcompiler_*.dll", "enbseries.ini", "enblocal.ini",
+  "enbseries/**", "dxvk.conf", "ReShade*.ini", "reshade-shaders/**",
+  "openvr_api.dll", "opencomposite.ini", "vrperfkit.yml", "x3daudio1_7.dll", "hrtf/**",
+  "SkyrimVR_ENB.dll", "amd_fidelityfx_*.dll", "Gestures/**",
+]
+at = "game:"
+
+# What a mod made for Mod Organizer's Root Builder has for the game's own folder.
+# https://kezyma.github.io/#/rootbuilder
+[[layout]]
+find = ["Root/**"]
+take = ["Root/**"]
+at = "game:"
+strip = 1
+beside = true
+
+# What a mod's files look like: a plugin, an archive, or a folder of Data/.
+# Mod Organizer 2 looks for the same names, Vortex for lodsettings/ and
+# lsdata/ too, and Nexus Mod Manager for seq/.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/skyrimse/skyrimsemoddatachecker.h
+# https://github.com/Nexus-Mods/Vortex/blob/master/src/renderer/src/extensions/installer_fomod_shared/utils/gameSupport.ts
+# https://github.com/Nexus-Mods/Nexus-Mod-Manager/blob/master/Game%20Modes/Definitions/SkyrimSE/game.json
+[[layout]]
+find = [
+  "*.esp", "*.esm", "*.esl", "*.bsa",
+  "fonts/**", "interface/**", "menus/**", "meshes/**", "music/**",
+  "scripts/**", "shaders/**", "sound/**", "strings/**", "textures/**",
+  "Plugins/Sumwunn/**",
+  "trees/**", "video/**", "facegen/**", "materials/**", "skse/**",
+  "distantlod/**", "asi/**", "Tools/**", "MCM/**", "distantland/**",
+  "mits/**", "dllplugins/**", "CalienteTools/**", "NetScriptFramework/**",
+  "shadersfx/**", "Nemesis_Engine/**", "Platform/**", "grass/**",
+  "LightPlacer/**", "mainmenuwallpapers/**", "MainMenuVideo/**",
+  "PBRMaterialObjects/**", "PBRNifPatcher/**", "PBRTextureSets/**",
+  "Pandora_Engine/**",
+  "lodsettings/**", "lsdata/**", "seq/**",
+]
+at = "game:Data"
+
+# A translation of a mod's menus, without the folder it lies in.
+# https://www.nexusmods.com/skyrimspecialedition/mods/12604?tab=files
+[[layout]]
+find = ["translations/*.txt"]
+at = "game:Data/interface"
+
+# These settings files are mods on their own too, but say nothing of what
+# lies beside them: an ENB preset, for one, has .ini files and goes in the
+# game folder.
+[[layout]]
+find = ["*.ini", "*.modgroups"]
+take = ["*.ini", "*.modgroups"]
+at = "game:Data"
+
+# What does not work under this program. SKSEVR loads a plugin only through a
+# function that those made for the flat game since its version 1.6 lack.
+# https://github.com/Odie/sksevr-mirror/blob/master/skse64/PluginManager.cpp#L286-L328
+[[unfit]]
+id = "flat_plugin"
+files = ["Data/SKSE/Plugins/*.dll"]
+holds = ["SKSEPlugin_Load"]
+unless = ["SKSEPlugin_Query"]
+why = "an SKSE plugin was made for Skyrim Special Edition only"
+
+# And one that looks the game's functions up in the flat game's files alone closes
+# the game when it finds none.
+# https://github.com/CharmedBaryon/CommonLibSSE-NG/blob/main/include/REL/ID.h#L301-L323
+# https://github.com/libxse/commonlib-shared/blob/main/src/REL/IDDB.cpp
+[[unfit]]
+id = "flat_addresses"
+files = ["Data/SKSE/Plugins/*.dll"]
+holds = ["Plugins/version-{}.bin", "Plugins/versionlib-{}.bin", "{}-{}.bin"]
+unless = ["Plugins/version-{}.csv"]
+why = "an SKSE plugin made for Skyrim Special Edition only may stop the game from starting"
+
+[[plane]]
+id = "content"
+substance = "content"
+root = "game:Data"
+collision = "override"
+install = ["fomod"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# A master loads before its dependants. The game loads its own six masters without
+# listing them, and reads a plugin as active when its line starts with `*`.
+# https://github.com/Ortham/libloadorder/blob/master/src/game_settings.rs
+# The list is in the code page of the player's Windows, with its line ends, as Mod
+# Organizer 2 writes it.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/creation/creationgameplugins.cpp
+[[plane]]
+id = "plugins"
+substance = "data"
+root = "userdata:"
+collision = "override"
+order = "file"
+carrier = "userdata:Plugins.txt"
+write = true
+semantics = "masters_first"
+semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"], first = [
+  "Skyrim.esm",
+  "Update.esm",
+  "Dawnguard.esm",
+  "HearthFires.esm",
+  "Dragonborn.esm",
+  "SkyrimVR.esm",
+] }
+writer_params = { prefix = "*", line_ending = "crlf", encoding = "ansi", skip = [
+  "Skyrim.esm",
+  "Update.esm",
+  "Dawnguard.esm",
+  "HearthFires.esm",
+  "Dragonborn.esm",
+  "SkyrimVR.esm",
+], game_writes = { comment = "#" } }
+
+# What lies beside the game's program: ENB and ReShade, and the libraries that load
+# with it. A mod says so only in a modlist, which knows where each file goes.
+[[plane]]
+id = "game_folder"
+substance = "binary"
+root = "game:"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The game's settings, which a modlist brings its own of: each profile keeps its
+# own copy of them, and the player's come back with the profile's leaving.
+[[plane]]
+id = "settings"
+substance = "data"
+root = "settings:"
+collision = "copy_once"
+route = [{ glob = "**", as = "copy_once" }]
+
+# The game reads a loose file instead of an archive's with this key set, which is
+# its default: a player's own settings may say otherwise. SkyrimVR.ini is the
+# player's: the game reads it, and never makes it.
+# https://modding.wiki/en/skyrim/users/infernalryan/skyrim-initial-setup-vr
+# https://github.com/Nexus-Mods/Vortex/blob/master/extensions/gamebryo-archive-invalidation/src/util/gameSupport.ts
+[[hook]]
+id = "archive_invalidation"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "SkyrimVR.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
+]
+
+# Every guide has the game read its list of plugins by this key, which the flat
+# game's launcher sets: this one has no launcher.
+# https://www.uploadvr.com/use-mods-skyrim-vr-pc
+[[hook]]
+id = "plugin_list"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "SkyrimPrefs.ini", op = "ini", expr = "[Launcher] bEnableFileSelection=1", waits = true },
+]
+
+# SKSEVR, for the game's last version alone. Its authors publish it on their site
+# and on Nexus Mods, and ask that nobody else does (its readme): umodm gets it from
+# them for each player.
+# https://skse.silverlock.org/
+# https://www.nexusmods.com/skyrimspecialedition/mods/30457
+# The pages of the flat game's mods ask for SKSE64, whose place it takes here.
+# Its scripts give the game's own the functions it adds.
+[[hook]]
+id = "sksevr"
+name = "SKSEVR"
+kind = "script_extender"
+class = "managed"
+runs_on = { versions = ["1.4.15"] }
+page = "https://skse.silverlock.org/"
+needed_by = ["Data/SKSE/**", "Data/MCM/**"]
+files = ["sksevr_loader.exe", "sksevr_1_4_15.dll", "sksevr_steam_loader.dll", "**.pex"]
+launch = { exe = "sksevr_loader.exe" }
+fetch = [
+  { source = "file", project = "https://skse.silverlock.org/beta/sksevr_2_00_12.7z", release = "2.0.12", sha256 = "f03df5d8663f2c9a781f830fb0809c63a9a0e3b626d6d1a96e38493f81a3c9ad", folder = "sksevr_*" },
+  { source = "nexus", project = "30457", folder = "sksevr_*" },
+]
+provides = ["nexus/30457", "nexus/30379"]
+
+# SKSE's plugins look the game's functions up in a file for its version. The flat
+# game's Address Library, which their pages ask for, has none for this one.
+# https://www.nexusmods.com/skyrimspecialedition/mods/58101
+[[hook]]
+id = "address_library"
+name = "VR Address Library"
+kind = "address_library"
+class = "managed"
+page = "https://www.nexusmods.com/skyrimspecialedition/mods/58101"
+needed_by = ["Data/SKSE/Plugins/*.dll"]
+files = ["Data/SKSE/Plugins/version-1-4-15-0.csv"]
+fetch = { source = "github", project = "alandtse/skyrim_vr_address_library", file = "vr_addresslib-*.7z", at = "Data" }
+provides = ["nexus/58101", "nexus/32444"]
+
+# The game does not see a light plugin, and stops at one saved by the flat game's
+# newer Creation Kit, whose format is 1.71. This mod has it load both; Backported
+# Extended ESL Support, which pages ask for, does so for the flat game alone. It
+# brings a changed script of SKSEVR's.
+# https://github.com/Nightfallstorm/SkyrimVRESL
+# https://www.nexusmods.com/skyrimspecialedition/mods/106441
+[[hook]]
+id = "esl_support"
+name = "Skyrim VR ESL Support"
+kind = "light_plugins"
+class = "managed"
+page = "https://www.nexusmods.com/skyrimspecialedition/mods/106712"
+needed_by = ["Data/*.esl"]
+needed_when = [{ files = ["Data/*.esp", "Data/*.esm"], says = { field = "Format", above = 170 } }]
+files = ["Data/SKSE/Plugins/skyrimvresl.dll", "Data/Scripts/Game.pex"]
+writes = ["Data/SKSE/Plugins/SkyrimVRESL.ini"]
+fetch = { source = "github", project = "Nightfallstorm/SkyrimVRESL", file = "skyrimvresl_*.7z" }
+provides = ["nexus/106712", "nexus/106441"]
+note = "its author recommends starting a new game"
+
+# How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
+# with it: their own files show it.
+[mod_organizer]
+mods = "game:Data"
+settings = ["settings:SkyrimVR.ini", "settings:SkyrimPrefs.ini", "settings:SkyrimCustom.ini"]
+plugins = "plugins"
+
+# Files that Wabbajack's lists take from the game, and that a copy of the same
+# version may not have as their authors do.
+[[mod_organizer.get]]
+files = [
+  "Skyrim.ini", "Data/Skyrim - Voices_*", "Data/Strings/**", "Data/Interface/Translate_*",
+]
+how = "the modlist needs the game in English. In Steam, open the game's Properties, then Language, choose English and wait for the download"
+
+[[mod_organizer.get]]
+files = ["Data/cc*", "Data/_ResourcePack.*"]
+how = "the modlist needs Creations of Skyrim Special Edition. Copy them from its Data folder to this game's"
+
+# SKSEVR says which plugins it loaded: `gLog.OpenRelative` in
+# https://github.com/Odie/sksevr-mirror/blob/master/skse64/skse64.cpp
+[[log]]
+format = "skse"
+file = "settings:SKSE/sksevr.log"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

@@ -1,0 +1,92 @@
+schema = 1
+
+# The game's own plugins come first, in their order and not by name, then the
+# mods' masters. The list has them all, without a `*`, in the code page of Windows.
+
+[profile]
+name = "load-order"
+mods = ["armour", "patch"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "armour:Data/Armure étoilée.esp"
+target = "game:Data/Armure étoilée.esp"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "armour:Data/textures/madeup/a.dds"
+target = "game:Data/textures/madeup/a.dds"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "patch:Data/Patch.esm"
+target = "game:Data/Patch.esm"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Skyrim.ini"
+op = "ini"
+expr = "[Archive] bInvalidateOlderFiles=1"
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "plugin_list"
+target = "settings:Skyrim.ini"
+op = "ini_clear"
+expr = "[General] sTestFile*"
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "plugin_list"
+target = "settings:SkyrimPrefs.ini"
+op = "ini"
+expr = "[Launcher] bEnableFileSelection=1"
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["armour", "patch"]
+
+[[expect.effect]]
+seq = 7
+kind = "write_order"
+plane = "plugins"
+carrier = "userdata:Plugins.txt"
+write = true
+entries = [
+  "Skyrim.esm",
+  "Update.esm",
+  "Dawnguard.esm",
+  "HearthFires.esm",
+  "Dragonborn.esm",
+  "Patch.esm",
+  "HighResTexturePack01.esp",
+  "Armure étoilée.esp",
+]
+
+[[expect.file]]
+path = "settings:Skyrim.ini"
+text = "[General]\nsLanguage=ENGLISH\nsTestFile1=\n\n[Archive]\nsResourceArchiveList=Skyrim - Misc.bsa\nbInvalidateOlderFiles=1\n"
+
+[[expect.file]]
+path = "settings:SkyrimPrefs.ini"
+text = "[Launcher]\nbEnableFileSelection=1\n"
+
+[[expect.file]]
+path = "userdata:Plugins.txt"
+sha256 = "03a1c4dcf7015e5cafeebd999981db416036b6fedb7c5c75beb5755027cffdcd"

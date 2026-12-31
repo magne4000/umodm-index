@@ -26,7 +26,12 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `stardew` | Stardew Valley | `manifest`, a format that reads each mod folder's `manifest.json`: its UniqueID and version, and the mods it needs |
 | `mele` | Mass Effect Legendary Edition | `moddesc`, a format that reads ME3Tweaks Mod Manager mods (`moddesc.ini`) and DLC folders, with their mount priorities; `merge`, a transform that applies their merge files (`.m3m`) and the lists Mod Manager reads in DLC folders to the games' packages and settings. This package is under the GPL-3, as Mod Manager's own code is |
 | `skyrimse` | Skyrim Special Edition | none |
+| `skyrim` | Skyrim, the 2011 one | none |
+| `skyrimvr` | Skyrim VR | none |
+| `enderal` | Enderal | none |
+| `enderalse` | Enderal Special Edition | none |
 | `fallout4` | Fallout 4 | none |
+| `fallout4vr` | Fallout 4 VR | none |
 | `starfield` | Starfield | none |
 | `oblivion` | The Elder Scrolls IV: Oblivion | none |
 | `fallout3` | Fallout 3 | none |

@@ -55,7 +55,9 @@ def main() -> int:
                 head = file["game"]
                 refused = add(f"other {index} {game}", game, folder).get("refused", {})
                 said = (refused.get("error"), refused.get("game"))
-                named = head["exe"] in refused.get("programs", [])
+                # Of two games whose programs have one name, a file beside it tells.
+                tells = {head["exe"], *head.get("exe_beside", []), *head.get("exe_not_beside", [])}
+                named = tells & {*refused.get("programs", []), refused.get("others")}
                 if said != ("wrong_folder", head["title"]) or not named:
                     problems.append(f"{copy['what']} given for {game}: {refused or 'taken'}")
 

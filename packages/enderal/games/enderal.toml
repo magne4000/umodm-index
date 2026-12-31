@@ -1,0 +1,199 @@
+schema = 1
+
+# Enderal: Forgotten Stories of 2019, a game of its own made of Skyrim's program of
+# 2011 and new data. It comes with SKSE, whose plugins give it its own settings and
+# plugin list, so that a player's Skyrim keeps its own: started without SKSE, it
+# reads Skyrim's.
+# https://github.com/Davipb/SkyrimRedirector
+
+[game]
+id = "enderal"
+title = "Enderal"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/933480/library_600x900_2x.jpg"
+family = "gamebryo"
+exe = "TESV.exe"
+# Skyrim has this very program.
+# https://github.com/Ortham/libloadorder/blob/master/src/lib.rs
+exe_beside = ["Enderal Launcher.exe"]
+runs = ["Enderal Launcher.exe"]
+
+[stores]
+steam = "933480"
+
+[sources]
+wabbajack = "Enderal"
+nexus = "enderal"
+
+[roots]
+game = "%GAME%"
+userdata = "%LOCALAPPDATA%/Enderal"
+settings = "%DOCUMENTS%/My Games/Enderal"
+
+# What loads beside the game's program and is a mod on its own: the libraries of
+# ENB, of ReShade and SweetFX, and of the two mods that load before SKSE, by the
+# names of Windows' own they take, with their settings and shaders. The game draws
+# with DirectX 9.
+# https://stepmodifications.org/wiki/SkyrimLE:ENBoost
+# https://www.nexusmods.com/skyrim/mods/75795
+# https://www.nexusmods.com/skyrim/mods/50305
+[[layout]]
+find = [
+  "d3d9.dll", "d3d9_*.dll", "d3dx9_42.dll", "d3dx9_42_.dll", "dinput8.dll",
+  "winmm.dll", "version.dll", "d3dcompiler_*.dll", "ssme.ini",
+  "enbseries.ini", "enblocal.ini", "enbinjector.ini", "enbseries.dll",
+  "enbseries/**", "enb*.fx", "enb*.bmp", "enb*.tga", "effect.txt",
+  "SweetFX/**", "SweetFX_*.txt", "injector.ini",
+  "dxvk.conf", "ReShade.ini", "ReShadePreset.ini", "reshade-shaders/**",
+]
+take = [
+  "d3d9.dll", "d3d9_*.dll", "d3dx9_42.dll", "d3dx9_42_.dll", "dinput8.dll",
+  "winmm.dll", "version.dll", "d3dcompiler_*.dll", "ssme.ini",
+  "enbhost.exe", "ENBInjector.exe",
+  "enbseries.ini", "enblocal.ini", "enbinjector.ini", "enbseries.dll",
+  "enbseries/**", "enb*.fx", "enb*.bmp", "enb*.tga", "enb*.png", "enb*.dds",
+  "enb*.txt", "enb*.ini", "effect.txt",
+  "SweetFX/**", "SweetFX_*.txt", "injector.ini",
+  "dxvk.conf", "ReShade.ini", "ReShadePreset.ini", "reshade-shaders/**",
+]
+at = "game:"
+
+# What a mod's files look like: a plugin, an archive, or a folder of Data/. Mod
+# Organizer 2 looks for the same names, Vortex for lodsettings/ and lsdata/ too,
+# Nexus Mod Manager for seq/ and grass/, and Wrye Bash for the last four.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/skyrim/skyrimmoddatachecker.h
+# https://github.com/Nexus-Mods/Vortex/blob/master/src/renderer/src/extensions/installer_fomod_shared/utils/gameSupport.ts
+# https://github.com/Nexus-Mods/Nexus-Mod-Manager/blob/master/Game%20Modes/Definitions/Skyrim/game.json
+# https://github.com/wrye-bash/wrye-bash/blob/dev/Mopy/bash/game/skyrim/__init__.py
+[[layout]]
+find = [
+  "*.esp", "*.esm", "*.bsa",
+  "fonts/**", "interface/**", "menus/**", "meshes/**", "music/**",
+  "scripts/**", "shaders/**", "sound/**", "strings/**", "textures/**",
+  "Plugins/Sumwunn/**",
+  "trees/**", "video/**", "facegen/**", "materials/**", "skse/**",
+  "distantlod/**", "asi/**", "Tools/**", "MCM/**", "distantland/**",
+  "mits/**", "dllplugins/**", "SkyProc Patchers/**", "CalienteTools/**",
+  "NetScriptFramework/**", "shadersfx/**", "Nemesis_Engine/**",
+  "lodsettings/**", "lsdata/**", "seq/**", "grass/**",
+  "dialogueviews/**", "DynDOLOD/**", "OSA/**", "mapweathers/**",
+]
+at = "game:Data"
+
+# A translation of a mod's menus, without the folder it lies in.
+[[layout]]
+find = ["translations/*.txt"]
+at = "game:Data/interface"
+
+# These settings files are mods on their own too, but say nothing of what
+# lies beside them: an ENB preset, for one, has .ini files and goes in the
+# game folder.
+[[layout]]
+find = ["*.ini", "*.modgroups"]
+take = ["*.ini", "*.modgroups"]
+at = "game:Data"
+
+[[plane]]
+id = "content"
+substance = "content"
+root = "game:Data"
+collision = "override"
+install = ["fomod"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The game loads its plugins in the order of this list, its own master among them,
+# between Skyrim.esm and Update.esm, as its authors say.
+# https://steamcommunity.com/app/933480/discussions/0/2282708683266447787/
+# It is in the code page of the player's Windows, with the line ends of Windows, as
+# Mod Organizer 2 writes it.
+# https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/gamebryo/gamebryogameplugins.cpp
+[[plane]]
+id = "plugins"
+substance = "data"
+root = "userdata:"
+collision = "override"
+order = "file"
+carrier = "userdata:plugins.txt"
+write = true
+semantics = "masters_first"
+semantics_params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"], first = [
+  "Skyrim.esm",
+  "Enderal - Forgotten Stories.esm",
+  "Update.esm",
+] }
+writer_params = { line_ending = "crlf", encoding = "ansi" }
+
+# What lies beside the game's program: ENB and ReShade, and the libraries that load
+# with it. A mod says so only in a modlist, which knows where each file goes.
+[[plane]]
+id = "game_folder"
+substance = "binary"
+root = "game:"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The game's settings, which a modlist brings its own of: each profile keeps its
+# own copy of them, and the player's come back with the profile's leaving.
+[[plane]]
+id = "settings"
+substance = "data"
+root = "settings:"
+collision = "copy_once"
+route = [{ glob = "**", as = "copy_once" }]
+
+# The game reads a loose file instead of an archive's with this key set, which is
+# its default: a player's own settings may say otherwise. The game's launcher makes
+# Enderal.ini, with the archives it reads.
+# https://stepmodifications.org/wiki/Guide:Skyrim_INI/Archive
+[[hook]]
+id = "archive_invalidation"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "Enderal.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1", waits = true },
+]
+
+# A plugin named by a test file key is loaded outside the list.
+# https://github.com/Ortham/libloadorder/blob/master/src/ini.rs
+[[hook]]
+id = "plugin_list"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "settings", file = "Enderal.ini", op = "ini_clear", expr = "[General] sTestFile*" },
+]
+
+# The game comes with its own build of SKSE, and with scripts of its own in the place
+# of SKSE's: umodm starts the game by it, and puts none in its place.
+[[hook]]
+id = "skse"
+name = "SKSE"
+kind = "script_extender"
+class = "verified"
+requires = "skse_loader.exe"
+page = "https://skse.silverlock.org/"
+why = "SKSE comes with the game, and is missing from this copy. Have Steam verify the game's files"
+launch = { exe = "skse_loader.exe" }
+
+# How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
+# with it: their own files show it.
+[mod_organizer]
+mods = "game:Data"
+settings = ["settings:Enderal.ini", "settings:EnderalPrefs.ini"]
+plugins = "plugins"
+
+# SKSE keeps its log in Skyrim's folder: `gLog.OpenRelative` in its skse/skse.cpp.
+[[log]]
+format = "skse"
+file = "%DOCUMENTS%/My Games/Skyrim/SKSE/skse.log"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

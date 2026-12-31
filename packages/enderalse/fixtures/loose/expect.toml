@@ -1,0 +1,13 @@
+schema = 1
+
+# A plugin, its archive and a texture in a wrapper folder: they go to Data. The
+# readme is left out.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Made Up/MadeUp.bsa", to = "game:Data/MadeUp.bsa" },
+  { file = "Made Up/MadeUp.esp", to = "game:Data/MadeUp.esp" },
+  { file = "Made Up/textures/madeup/a.dds", to = "game:Data/textures/madeup/a.dds" },
+]
+notes = ["not installed: Made Up/readme.txt"]

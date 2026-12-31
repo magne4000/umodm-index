@@ -1,0 +1,29 @@
+schema = 1
+game = "skyrim"
+
+# The game before its first start, SKSE as its archive holds it, and a mod with a
+# library SKSE loads.
+[tree]
+files = [
+  "TESV.exe",
+]
+
+[versions]
+game = "1.9.32.0"
+
+[[hook]]
+id = "skse"
+present = false
+artifact = [
+  "Data/scripts/Source/actor.psc",
+  "Data/scripts/actor.pex",
+  "skse_1_9_32.dll",
+  "skse_loader.exe",
+  "skse_readme.txt",
+  "skse_steam_loader.dll",
+]
+
+[[mod]]
+id = "madeup"
+name = "Made Up Mod"
+files = ["Data/SKSE/Plugins/MadeUp.dll"]

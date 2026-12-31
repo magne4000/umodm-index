@@ -1,0 +1,29 @@
+schema = 1
+game = "skyrim"
+
+# A Steam copy with its add-ons, by name as a folder lists them, and the settings the
+# game's launcher wrote, one of a test among them.
+[tree]
+files = [
+  "Data/Dawnguard.esm",
+  "Data/Dragonborn.esm",
+  "Data/HearthFires.esm",
+  "Data/HighResTexturePack01.esp",
+  "Data/Skyrim.esm",
+  "Data/Update.esm",
+  "TESV.exe",
+]
+
+[bytes]
+"settings:Skyrim.ini" = "Skyrim.ini"
+"settings:SkyrimPrefs.ini" = "SkyrimPrefs.ini"
+
+[[mod]]
+id = "armour"
+name = "Made Up Armour"
+files = ["Data/Armure étoilée.esp", "Data/textures/madeup/a.dds"]
+
+[[mod]]
+id = "patch"
+name = "Made Up Patch"
+files = ["Data/Patch.esm"]

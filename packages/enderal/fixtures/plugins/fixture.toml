@@ -1,0 +1,27 @@
+schema = 1
+game = "enderal"
+
+# The game as its store installs it, with the script extender it comes with.
+[tree]
+files = [
+  "Data/Enderal - Forgotten Stories.esm",
+  "Data/Skyrim.esm",
+  "Data/Update.esm",
+  "Enderal Launcher.exe",
+  "TESV.exe",
+  "skse_1_9_32.dll",
+  "skse_loader.exe",
+  "skse_steam_loader.dll",
+]
+
+[versions]
+game = "1.9.32.0"
+
+[[hook]]
+id = "skse"
+present = true
+
+[[mod]]
+id = "madeup"
+name = "Made Up Mod"
+files = ["Data/MadeUp.esp", "Data/SKSE/Plugins/MadeUp.dll"]

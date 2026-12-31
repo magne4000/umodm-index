@@ -1,0 +1,85 @@
+schema = 1
+game = "fallout4vr"
+
+# The game, with what umodm installs for mods of the flat one as their archives hold
+# it.
+[tree]
+files = [
+  "Data/DLCCoast.esm",
+  "Data/DLCRobot.esm",
+  "Data/Fallout4 - Misc.ba2",
+  "Data/Fallout4.esm",
+  "Data/Fallout4_VR.esm",
+  "Fallout4VR.exe",
+  "openvr_api.dll",
+]
+
+[versions]
+game = "1.2.72.0"
+
+[[hook]]
+id = "f4sevr"
+present = false
+artifact = [
+  "Data/Scripts/Actor.pex",
+  "Data/Scripts/Source/Actor.psc",
+  "f4sevr_1_2_72.dll",
+  "f4sevr_loader.exe",
+  "f4sevr_readme.txt",
+  "f4sevr_steam_loader.dll",
+]
+
+[[hook]]
+id = "address_library"
+present = false
+artifact = [
+  "Data/F4SE/Plugins/version-1-2-72-0.csv",
+]
+
+[[hook]]
+id = "daytripper4"
+present = false
+artifact = [
+  "Data/F4SE/Plugins/Daytripper4.ccc",
+  "Data/F4SE/Plugins/Daytripper4.dll",
+  "Data/F4SE/Plugins/Daytripper4.pdb",
+  "Data/F4SE/Plugins/Daytripper4.toml",
+  "Data/F4SE/Plugins/SmallFileApi.dll",
+]
+
+# A mod of the flat game, with a plugin its script extender alone loads.
+[[mod]]
+id = "madeup"
+name = "Made Up Mod"
+files = ["Data/MadeUp.esp", "Data/F4SE/Plugins/MadeUp.dll"]
+
+[mod.metadata."Data/MadeUp.esp"]
+Format = 95
+
+[mod.metadata."Data/F4SE/Plugins/MadeUp.dll"]
+Unfit = "flat_plugin"
+
+# A light plugin.
+[[mod]]
+id = "light"
+name = "Made Up Light"
+files = ["Data/Light.esl"]
+
+# A plugin its author saved with the flat game's newer Creation Kit.
+[[mod]]
+id = "newer"
+name = "Made Up Newer"
+files = ["Data/Newer.esp"]
+
+[mod.metadata."Data/Newer.esp"]
+Format = 100
+
+# An archive of the flat game's newer format.
+[[mod]]
+id = "archives"
+name = "Made Up Archives"
+files = ["Data/Newer - Main.ba2"]
+
+[mod.metadata."Data/Newer - Main.ba2"]
+Format = 8
+Unfit = "newer_archives"

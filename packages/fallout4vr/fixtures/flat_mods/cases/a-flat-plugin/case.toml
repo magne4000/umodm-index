@@ -1,0 +1,95 @@
+schema = 1
+
+# The mod goes in, with the script extender and its address library, and the plan says
+# that its plugin is for the flat game.
+
+[profile]
+name = "a-flat-plugin"
+mods = ["madeup"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "f4sevr"
+files = [
+  "game:f4sevr_loader.exe",
+  "game:f4sevr_1_2_72.dll",
+  "game:f4sevr_steam_loader.dll",
+  "game:Data/Scripts/Actor.pex",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "install_hook"
+hook = "address_library"
+files = ["game:Data/F4SE/Plugins/version-1-2-72-0.csv"]
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "madeup:Data/MadeUp.esp"
+target = "game:Data/MadeUp.esp"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "madeup:Data/F4SE/Plugins/MadeUp.dll"
+target = "game:Data/F4SE/Plugins/MadeUp.dll"
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout4Custom.ini"
+op = "ini"
+expr = "[Archive] bInvalidateOlderFiles=1"
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:Fallout4Custom.ini"
+op = "ini"
+expr = "[Archive] sResourceDataDirsFinal="
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["madeup"]
+
+[[expect.effect]]
+seq = 7
+kind = "write_order"
+plane = "plugins"
+carrier = "userdata:Plugins.txt"
+write = true
+entries = [
+  "Fallout4.esm",
+  "DLCRobot.esm",
+  "DLCCoast.esm",
+  "Fallout4_VR.esm",
+  "MadeUp.esp",
+]
+
+[[expect.effect]]
+seq = 8
+kind = "set_launch"
+exe = "game:f4sevr_loader.exe"
+
+[[expect.finding]]
+status = "unsupported_build"
+severity = "warning"
+mod = "madeup"
+note = "its plugin is for the flat game"
+
+[[expect.file]]
+path = "userdata:Plugins.txt"
+text = "*DLCRobot.esm\r\n*DLCCoast.esm\r\n*MadeUp.esp\r\n"

@@ -1,0 +1,11 @@
+schema = 1
+
+# An installer that is code, as the menus every mod asks for have: it looks for SKSE,
+# then installs the whole mod. umodm runs none, and needs none here.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "MadeUp.bsa", to = "game:Data/MadeUp.bsa" },
+  { file = "MadeUp.esp", to = "game:Data/MadeUp.esp" },
+]

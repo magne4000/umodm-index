@@ -392,6 +392,24 @@ nvse = [
 ]
 
 [[loader]]
+game = "skyrimvr"
+build = "1.4.15.0"
+has = ["SkyrimVR.exe", "openvr_api.dll", "Data/Skyrim.esm", "Data/SkyrimVR.esm"]
+mod = "game:Data/Lamps.esl"
+wrote = ["Data/SKSE/Plugins/SkyrimVRESL.ini"]
+
+[loader.hooks]
+sksevr = [
+  "sksevr_loader.exe",
+  "sksevr_1_4_15.dll",
+  "sksevr_steam_loader.dll",
+  "Data/Scripts/Actor.pex",
+  "Data/Scripts/Game.pex",
+]
+address_library = ["Data/SKSE/Plugins/version-1-4-15-0.csv"]
+esl_support = ["Data/SKSE/Plugins/skyrimvresl.dll", "Data/Scripts/Game.pex"]
+
+[[loader]]
 game = "morrowind"
 has = ["Morrowind.exe", "Morrowind.ini", "Data Files/Morrowind.esm", "Data Files/Splash/"]
 mod = "game:Data Files/MWSE/mods/lamps/main.lua"
