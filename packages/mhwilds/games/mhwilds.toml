@@ -67,7 +67,7 @@ at = "game:reframework/plugins"
 [[layout]]
 find = ["*.ct"]
 take = ["*.ct"]
-refused = "it is a table for Cheat Engine, which opens it beside the game"
+refused = "it is a Cheat Engine table, not a mod. Open it in Cheat Engine while the game runs"
 
 [[layout]]
 find = ["*.lua"]

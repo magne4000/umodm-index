@@ -108,7 +108,8 @@ fn merges_change_a_property_one_after_the_other() {
         assert!(merged.data(thing).unwrap().ends_with(b"rest"));
     }
     let error = apply(&effects, None, files).unwrap_err();
-    assert!(error.contains("the game lacks game:Game/ME3"), "{error}");
+    assert!(error.starts_with("Game/ME3"), "{error}");
+    assert!(error.ends_with("is missing from the game"), "{error}");
 }
 
 #[test]

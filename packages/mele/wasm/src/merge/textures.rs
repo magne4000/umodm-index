@@ -40,7 +40,7 @@ pub fn packages(text: &str) -> Result<Vec<String>, String> {
 
 fn read(text: &str) -> Result<Manifest, String> {
     serde_json::from_str(&super::tables::strict(text))
-        .map_err(|error| format!("it does not read: {error}"))
+        .map_err(|error| format!("it is invalid JSON: {error}"))
 }
 
 /// The number a pixel format goes by.
@@ -212,7 +212,7 @@ fn entry(
 ) -> Result<(), String> {
     let class = package.class_name(index);
     if !class.ends_with("Texture2D") && class != "TextureFlipBook" {
-        return Err(format!("it is a {class}, no texture"));
+        return Err(format!("it is a {class}, not a texture"));
     }
     let bytes = package.data(index)?;
     let from = props::start(package, index, &bytes, Some(&Types::default()))?;

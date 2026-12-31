@@ -125,7 +125,7 @@ pub fn compile(paths: &[&str], texts: &[&[u8]], read: &Read<'_>) -> Result<Optio
                 wads.push((path, wad));
             }
             Ok(None) => {}
-            Err(why) => notes.push(format!("{path} {why}: left out")),
+            Err(why) => notes.push(format!("{path} was not installed because {why}")),
         }
     }
     let patches = with(&["deh", "bex"]);
@@ -134,21 +134,20 @@ pub fn compile(paths: &[&str], texts: &[&[u8]], read: &Read<'_>) -> Result<Optio
     if parts.is_empty() {
         return match packages.first() {
             Some(path) => Err(format!(
-                "{path} is made for a source port such as GZDoom: DOOM + DOOM II reads WADs and \
-                 DeHackEd patches, not PK3 archives"
+                "{path} only works with GZDoom and other source ports. DOOM + DOOM II needs WAD \
+                 files or DeHackEd patches"
             )),
             None if notes.is_empty() => Ok(None),
-            None => Err(format!("nothing to load: {}", notes.join("; "))),
+            None => Err(format!("nothing to install: {}", notes.join("; "))),
         };
     }
     notes.extend(packages.iter().map(|path| {
-        format!("{path} is a PK3 archive, which only source ports such as GZDoom read: left out")
+        format!("{path} was not installed because it only works with GZDoom and other source ports")
     }));
     for (path, wad) in &wads {
         if !wad.foreign.is_empty() {
             notes.push(format!(
-                "{path} holds {}, which only source ports such as GZDoom read: the game passes \
-                 over it",
+                "parts of {path} only work with GZDoom and other source ports ({})",
                 wad.foreign.join(", ")
             ));
         }
@@ -238,7 +237,8 @@ pub fn compile(paths: &[&str], texts: &[&[u8]], read: &Read<'_>) -> Result<Optio
     };
     if numbered && episodes {
         out.notes.push(
-            "it holds maps of both DOOM and DOOM II: the game shows those of the one it starts"
+            "the mod has maps for DOOM and DOOM II. Only the maps of the game you start are \
+             available"
                 .into(),
         );
     }
@@ -254,13 +254,13 @@ pub fn compile(paths: &[&str], texts: &[&[u8]], read: &Read<'_>) -> Result<Optio
             0,
             Value {
                 id: ANY.into(),
-                name: "The one the other mods are for".into(),
+                name: "The game your other mods need".into(),
             },
         );
     }
     out.choices.push(Choice {
         id: GAME.into(),
-        name: "The game to start".into(),
+        name: "Game to start".into(),
         default: default.into(),
         values,
     });
@@ -281,7 +281,7 @@ fn read_wad(path: &str, read: &Read<'_>) -> Result<Option<Wad>, String> {
         return Ok(None);
     };
     if header.len() < 12 || !(header.starts_with(b"IWAD") || header.starts_with(b"PWAD")) {
-        return Err("is not a WAD".into());
+        return Err("it is not a WAD file".into());
     }
     let number = |at: usize| {
         u64::from(u32::from_le_bytes([
@@ -296,7 +296,7 @@ fn read_wad(path: &str, read: &Read<'_>) -> Result<Option<Wad>, String> {
         return Ok(None);
     };
     if (list.len() as u64) < length {
-        return Err("is cut short".into());
+        return Err("it is damaged (unexpected end of file)".into());
     }
     let lumps: Vec<String> = list
         .as_chunks::<16>()
@@ -485,9 +485,11 @@ mod tests {
         let error = run(&[("mod.pk3", Vec::new())]).unwrap_err();
         assert!(error.contains("source port"), "{error}");
         let error = run(&[("mod.wad", b"PK\x03\x04 not a WAD".to_vec())]).unwrap_err();
-        assert!(error.contains("mod.wad is not a WAD"), "{error}");
+        let why = "mod.wad was not installed because it is not a WAD file";
+        assert!(error.contains(why), "{error}");
         let cut = wad(&["MAP01", "THINGS"])[..20].to_vec();
-        assert!(run(&[("mod.wad", cut)]).unwrap_err().contains("cut short"));
+        let error = run(&[("mod.wad", cut)]).unwrap_err();
+        assert!(error.contains("unexpected end of file"), "{error}");
         let compiled = run(&[
             ("mod.wad", wad(&["DECORATE", "ZSCRIPT", "ZSCRIPT"])),
             ("mod.pk3", Vec::new()),
@@ -495,7 +497,7 @@ mod tests {
         .unwrap()
         .unwrap();
         assert_eq!(compiled.notes.len(), 2, "{:?}", compiled.notes);
-        assert!(compiled.notes[1].contains("DECORATE, ZSCRIPT,"));
+        assert!(compiled.notes[1].contains("(DECORATE, ZSCRIPT)"));
         assert!(run(&[("readme.txt", Vec::new())]).unwrap().is_none());
     }
 }

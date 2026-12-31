@@ -36,7 +36,7 @@ place = [
 [[layout]]
 find = ["LCSaveFile?"]
 take = ["LCSaveFile?"]
-refused = "it is a saved game, and yours are never umodm's to replace: the game reads it from %USERPROFILE%/AppData/LocalLow/ZeekerssRBLX/Lethal Company"
+refused = "it is a saved game, not a mod. The game reads saves from %USERPROFILE%/AppData/LocalLow/ZeekerssRBLX/Lethal Company"
 
 # A Thunderstore package holds BepInEx's folders without BepInEx/ above them,
 # or the plugin itself, which gets a folder of its own. LethalLevelLoader

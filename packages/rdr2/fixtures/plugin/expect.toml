@@ -11,6 +11,6 @@ files = [
   { file = "MadeUp/words/en.txt", to = "game:MadeUp/words/en.txt" },
 ]
 notes = [
-  "it bundles Ultimate ASI Loader, which is not installed: umodm installs its own",
+  "the included Ultimate ASI Loader was not installed (umodm installs it separately)",
   "not installed: README.md",
 ]

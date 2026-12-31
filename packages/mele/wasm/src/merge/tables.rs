@@ -22,7 +22,7 @@ pub struct Part {
 }
 
 pub fn read(text: &str) -> Result<Vec<Part>, String> {
-    serde_json::from_str(&strict(text)).map_err(|error| format!("it does not read: {error}"))
+    serde_json::from_str(&strict(text)).map_err(|error| format!("it is invalid JSON: {error}"))
 }
 
 /// A JSON text without the comments and the commas before a closing bracket

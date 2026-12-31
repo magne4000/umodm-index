@@ -230,7 +230,7 @@ pub fn read_delta(text: &str) -> Result<Vec<(String, String, Section)>, String> 
     let parts = sections.iter().map(|(name, section)| {
         let (file, name) = name
             .split_once(' ')
-            .ok_or_else(|| format!("its section [{name}] names no settings file"))?;
+            .ok_or_else(|| format!("its section [{name}] does not name a settings file"))?;
         Ok((stem(file).to_owned(), name.to_owned(), section.clone()))
     });
     parts.collect()
@@ -310,7 +310,7 @@ pub fn apply(
         }
         if config.get(&file).is_none() {
             if !is_known(&file) {
-                return Err(format!("no settings file {file} exists"));
+                return Err(format!("the settings file {file} does not exist"));
             }
             let path = if first {
                 format!("..\\..\\BIOGame\\Config\\{file}.ini")
@@ -441,7 +441,7 @@ fn hash(text: &str) -> u32 {
 pub fn read_compiled(bytes: &[u8]) -> Result<Config, String> {
     let mut r = Reader::new(bytes, 0);
     if r.i32()? as u32 != COMPILED || r.i32()? != 1 {
-        return Err("it is no settings file of the third game".into());
+        return Err("it is not a settings file of Mass Effect 3".into());
     }
     r.take(8)?;
     let [strings, tree, index] = [r.count()?, r.count()?, r.count()?];
@@ -470,8 +470,8 @@ pub fn read_compiled(bytes: &[u8]) -> Result<Config, String> {
         loop {
             let mut node = nodes.len() as i32 - 1;
             while node >= 0 {
-                let bit = bits.next().flatten().ok_or("a value passes the end")?;
-                node = nodes.get(node as usize).ok_or("a value does not decode")?[usize::from(bit)];
+                let bit = bits.next().flatten().ok_or("unexpected end of file")?;
+                node = nodes.get(node as usize).ok_or("a value is damaged")?[usize::from(bit)];
             }
             match (-1 - node) as u16 {
                 0 => break Ok(String::from_utf16_lossy(&units)),

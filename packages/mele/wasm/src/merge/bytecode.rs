@@ -13,7 +13,7 @@ pub fn walk(w: &mut Walker<'_>, r: &mut Reader<'_>, end: usize) -> Result<(), St
     if r.at == end {
         Ok(())
     } else {
-        Err("its script passes its own end".into())
+        Err("its script is damaged: unexpected end".into())
     }
 }
 
@@ -26,7 +26,7 @@ fn parameters(w: &mut Walker<'_>, r: &mut Reader<'_>, deep: u32) -> Result<(), S
 /// Walks one expression, and says which it is.
 fn expression(w: &mut Walker<'_>, r: &mut Reader<'_>, deep: u32) -> Result<u8, String> {
     if deep > 200 {
-        return Err("its script nests too deep".into());
+        return Err("its script has too many nested levels".into());
     }
     let deep = deep + 1;
     let at = r.at;

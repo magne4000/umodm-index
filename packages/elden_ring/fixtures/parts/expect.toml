@@ -10,4 +10,4 @@ files = [
   { file = "c2050.chrbnd.dcx", to = "game:Game/mod/chr/c2050.chrbnd.dcx" },
   { file = "c2050_h.texbnd.dcx", to = "game:Game/mod/chr/c2050_h.texbnd.dcx" },
 ]
-notes = ["not installed: ER0000.sl2: it is a saved game, and yours are never umodm's to replace: the game reads it from the folder of your Steam number in %APPDATA%/EldenRing"]
+notes = ["not installed: ER0000.sl2: it is a saved game, not a mod. The game reads saves from the folder of your Steam ID in %APPDATA%/EldenRing"]

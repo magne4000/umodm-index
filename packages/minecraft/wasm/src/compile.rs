@@ -69,7 +69,7 @@ pub fn read(file: &Ranges<'_>) -> Jar {
             }
         }
         Err(Unread::Pending) => {}
-        Err(Unread::Bad(why)) => jar.notes.push(format!("umodm did not read the jar: {why}")),
+        Err(Unread::Bad(why)) => jar.notes.push(format!("the jar could not be read: {why}")),
     }
     jar
 }
@@ -134,7 +134,7 @@ fn own(file: &Ranges<'_>, entries: &[Entry], notes: &mut Vec<String>) -> Vec<Dec
                 }
                 all.extend(declared);
             }
-            Err(why) => notes.push(format!("umodm did not read its {name}: {why}")),
+            Err(why) => notes.push(format!("{name} could not be read: {why}")),
         }
     }
     if pending {
@@ -172,7 +172,9 @@ fn inside(
         .filter_map(|jar| entries.iter().find(|entry| entry.name == *jar))
         .collect();
     if listed.iter().map(|entry| entry.packed()).sum::<u64>() > INSIDE {
-        notes.push("the jars inside it are too large for umodm to read".to_owned());
+        notes.push(
+            "the mods included in the jar were not checked because they are too large".to_owned(),
+        );
         return;
     }
     // Every one is asked for before any is waited for.
@@ -283,7 +285,7 @@ pub fn compile(jars: Vec<(String, Jar)>) -> Option<Compiled> {
                     })
             };
             let sided = own.sided.iter().filter(|(id, _)| !names.contains(id));
-            let sided = sided.map(|(id, side)| format!("on a {side} it also needs {id}"));
+            let sided = sided.map(|(id, side)| format!("on the {side}, the mod also needs {id}"));
             for note in sided.chain(own.notes) {
                 if !compiled.notes.contains(&note) {
                     compiled.notes.push(note);
@@ -492,7 +494,7 @@ mod tests {
             ]
         );
         assert_eq!(lamps.conflicts, ["rust@<2.0"]);
-        assert_eq!(lamps.notes, ["on a client it also needs menu"]);
+        assert_eq!(lamps.notes, ["on the client, the mod also needs menu"]);
 
         // For two loaders at once, each with needs of its own.
         let mut both = files.to_vec();
@@ -516,7 +518,7 @@ mod tests {
             lamps.provides,
             ["lamps@1.4.0", "lamps_api@2.0", "lights-api@2.0", "shine@3"]
         );
-        assert_eq!(lamps.notes, ["on a client it also needs menu"]);
+        assert_eq!(lamps.notes, ["on the client, the mod also needs menu"]);
     }
 
     #[test]
@@ -544,7 +546,7 @@ mod tests {
         assert!(forge.id.is_empty(), "umodm names it after its file");
         assert_eq!(
             forge.notes,
-            ["umodm did not read its META-INF/mods.toml: it names no mod"]
+            ["META-INF/mods.toml could not be read: it lists no mod"]
         );
         assert_eq!(
             compile(vec![("lib.jar".into(), jar(&[("a.class", b"")]))]),

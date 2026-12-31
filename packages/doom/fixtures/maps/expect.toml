@@ -12,7 +12,7 @@ files = [{ file = "MadeUp/madeup.wad", to = "game:mods/madeup/madeup.wad" }]
 
 [[mod.choice]]
 id = "game"
-name = "The game to start"
+name = "Game to start"
 default = "plutonia"
 values = [
   { id = "doom", name = "The Ultimate DOOM" },

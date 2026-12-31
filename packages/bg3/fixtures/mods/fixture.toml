@@ -100,7 +100,7 @@ conflicts = ["f1c7a2e0-0000-4000-8000-0000000007c5"]
 
 [[mod.choice]]
 id = "variant"
-name = "Which Lanterns.pak"
+name = "Version of Lanterns.pak"
 default = "Bright"
 values = [{ id = "Bright" }, { id = "Dim" }]
 

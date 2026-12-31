@@ -54,13 +54,13 @@ entries = ["torches"]
 status = "hook_missing"
 severity = "warning"
 hook = "bg3se-macos"
-note = "it is for the game's build for Windows alone, and this copy is the build for macOS, whose scripts run with BG3SE-macOS, which umodm does not install, since it changes the game's own program: install it yourself: see https://github.com/tdimino/bg3se-macos/releases"
+note = "BG3 Script Extender is for the Windows version of the game. On macOS, install BG3SE-macOS yourself"
 
 [[expect.finding]]
 status = "hook_missing"
 severity = "warning"
 hook = "native_mod_loader-macos"
-note = "it loads mods made for Windows, and this copy is the game's build for macOS, which runs none"
+note = "Native Mod Loader is for the Windows version of the game"
 
 [[expect.file]]
 path = "game:Contents/Data/Generated/Public/Shared/Assets/Torch.dds"

@@ -139,7 +139,7 @@ impl transform::Guest for Package {
             return Err(format!("no transform named {name}"));
         }
         let effect = serde_json::from_str::<param_merge::Effect>(&effect)
-            .map_err(|error| format!("bad effect: {error}"))?;
+            .map_err(|error| format!("invalid effect: {error}"))?;
         let inputs: Vec<(&str, &[u8])> = inputs
             .iter()
             .map(|input| (input.name.as_str(), input.bytes.as_slice()))

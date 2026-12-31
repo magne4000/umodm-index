@@ -1,5 +1,5 @@
 id = "ff7"
-version = "0.11.0"
+version = "0.11.1"
 api = "1.42"
 games = ["ff7"]
 

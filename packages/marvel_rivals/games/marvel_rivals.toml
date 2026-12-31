@@ -96,7 +96,7 @@ class = "verified"
 requires = "MarvelGame/Marvel/Binaries/Win64/dsound.dll"
 needed_by = ["MarvelGame/Marvel/Content/Paks/~mods/**.utoc"]
 provides = ["nexus/2940", "nexus/14652"]
-why = "the game loads no such mod without it, and umodm does not install it, since it turns off a check of the game's while it runs, and accounts are banned for that"
+why = "umodm does not install UTOC Signature Bypass. It disables a check of the game, and accounts are banned for using it"
 page = "https://www.nexusmods.com/marvelrivals/mods/2940"
 
 # UE4SS would load blueprint mods from LogicMods, but it injects code, which the
@@ -110,7 +110,7 @@ kind = "ue4ss"
 class = "verified"
 requires = "MarvelGame/Marvel/Binaries/Win64/ue4ss/UE4SS.dll"
 needed_by = ["MarvelGame/Marvel/Content/Paks/LogicMods/**"]
-why = "umodm does not install it, since the game's anti-cheat detects the code it injects, and accounts are banned for it"
+why = "umodm does not install UE4SS. The game's anti-cheat detects it, and accounts are banned for using it"
 page = "https://www.marvelrivals.com/announcements/20261015/40955_1316797.html"
 
 [verify]

@@ -14,8 +14,8 @@ contract = "elden_ring/mod"
 files = ["mod/parts/am_m_1000.partsbnd.dcx", "mod/regulation.bin"]
 strip = ["mod"]
 notes = [
-  "it bundles Mod Engine 2, which is not installed: umodm installs Mod Engine 3, which does its work",
-  "left out readme.txt: it lies outside the mod folder mod/",
+  "the included Mod Engine 2 was not installed (umodm uses Mod Engine 3 instead)",
+  "readme.txt was not installed because it is outside the mod's folder",
 ]
 
 [[mod.merge]]

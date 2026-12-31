@@ -58,7 +58,7 @@ pub fn packages(text: &str) -> Result<Vec<String>, String> {
 
 fn read(text: &str) -> Result<Manifest, String> {
     serde_json::from_str(&super::tables::strict(text))
-        .map_err(|error| format!("it does not read: {error}"))
+        .map_err(|error| format!("it is invalid JSON: {error}"))
 }
 
 /// The plot number that says what a member of the squad wears, and in the

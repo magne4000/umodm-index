@@ -56,12 +56,12 @@ at = "game:nativePC"
 # starts the game in its own way.
 [[layout]]
 find = ["*.exe"]
-refused = "it is a program, not files the game reads: umodm runs none, so keep it in a folder of its own and start it yourself"
+refused = "it is a program, not a mod. Extract it to its own folder and start it yourself"
 
 [[layout]]
 find = ["*.ct"]
 take = ["*.ct"]
-refused = "it is a table for Cheat Engine, which opens it beside the game"
+refused = "it is a Cheat Engine table, not a mod. Open it in Cheat Engine while the game runs"
 
 [[layout]]
 find = ["*.ini"]

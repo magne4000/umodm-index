@@ -33,7 +33,7 @@ pub fn render(
         _ => return Err(format!("modsettings takes no writer_params, not {params}")),
     }
     let metadata: Vec<BTreeMap<String, BTreeMap<String, Value>>> =
-        serde_json::from_str(metadata).map_err(|error| format!("bad metadata: {error}"))?;
+        serde_json::from_str(metadata).map_err(|error| format!("invalid metadata: {error}"))?;
     if metadata.len() != entries.len() {
         return Err(format!(
             "{} entries but {} metadata objects",
@@ -50,9 +50,8 @@ pub fn render(
                 .position(|m| m.uuid.eq_ignore_ascii_case(&module.uuid))
             {
                 return Err(format!(
-                    "mods {} and {entry} both ship module {} ({}): the game loads it once; \
-                     keep one of them",
-                    owners[at], module.uuid, module.name
+                    "{} and {entry} contain the same module, {} ({}). Keep only one of them",
+                    owners[at], module.name, module.uuid
                 ));
             }
             mods.push(module);
@@ -208,7 +207,7 @@ mod tests {
         )
         .expect_err("a module twice");
         assert!(
-            error.contains("mods lib and copy both ship module"),
+            error.contains("lib and copy contain the same module"),
             "{error}"
         );
     }

@@ -226,7 +226,7 @@ impl Source {
         let packed = self
             .bytes
             .get(at..at + packed)
-            .ok_or("a block passes the file's end")?;
+            .ok_or("unexpected end of file")?;
         let block = Rc::new(cache.decoder.block(packed, size)?);
         if cache.order.len() >= KEPT
             && let Some(old) = cache.order.pop_front()
@@ -241,13 +241,13 @@ impl Source {
     fn read(&self, start: usize, size: usize) -> Result<Vec<u8>, String> {
         if self.chunks.is_empty() {
             let bytes = self.bytes.get(start..start + size);
-            return Ok(bytes.ok_or("data passes the file's end")?.to_vec());
+            return Ok(bytes.ok_or("unexpected end of file")?.to_vec());
         }
         let mut out = Vec::with_capacity(size);
         let mut index = self.chunks.partition_point(|c| c.start + c.size <= start);
         let end = start + size;
         while start + out.len() < end {
-            let chunk = self.chunks.get(index).ok_or("data passes the last chunk")?;
+            let chunk = self.chunks.get(index).ok_or("unexpected end of file")?;
             let mut at = chunk.start;
             for (i, block) in chunk.blocks.iter().enumerate() {
                 let next = at + block.size;
@@ -313,7 +313,8 @@ impl<'a> Reader<'a> {
             .at
             .checked_add(count)
             .filter(|&end| end <= self.bytes.len());
-        let end = end.ok_or_else(|| format!("{count} bytes at {} pass the end", self.at))?;
+        let end =
+            end.ok_or_else(|| format!("unexpected end of file ({count} bytes at {})", self.at))?;
         let taken = &self.bytes[self.at..end];
         self.at = end;
         Ok(taken)
@@ -404,19 +405,20 @@ pub fn put_string(out: &mut Vec<u8>, text: &str, game: Game) {
 
 impl Package {
     pub fn read(file: &str, bytes: Rc<[u8]>) -> Result<Self, String> {
-        Self::parse(file, bytes).map_err(|error| format!("{file} does not read: {error}"))
+        Self::parse(file, bytes)
+            .map_err(|error| format!("{file} is damaged or not supported: {error}"))
     }
 
     fn parse(file: &str, bytes: Rc<[u8]>) -> Result<Self, String> {
         let mut r = Reader::new(&bytes, 0);
         if r.u32()? != TAG {
-            return Err("it is no package".into());
+            return Err("it is not a package".into());
         }
         let versions = (r.u16()?, r.u16()?);
         let game = [Game::Le1, Game::Le2, Game::Le3]
             .into_iter()
             .find(|game| game.versions() == versions)
-            .ok_or_else(|| format!("version {versions:?} is not the Legendary Edition's"))?;
+            .ok_or_else(|| format!("it is not for the Legendary Edition (version {versions:?})"))?;
         r.i32()?;
         let folder = r.at;
         r.string()?;

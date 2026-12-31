@@ -119,7 +119,7 @@ impl Parts {
     fn own(&self, name: &str) -> Result<&[u8], String> {
         let path = format!("{OWN}{name}").to_lowercase();
         let found = self.inputs.get(&path).map(Vec::as_slice);
-        found.ok_or_else(|| format!("{path} is not there"))
+        found.ok_or_else(|| format!("{path} is missing"))
     }
 
     /// The package the game loads under `name`: the one of the last DLC that
@@ -151,7 +151,7 @@ impl Parts {
                 best = Some((priority, path));
             }
         }
-        let (_, path) = best.ok_or_else(|| format!("the game lacks {name}"))?;
+        let (_, path) = best.ok_or_else(|| format!("{name} is missing from the game"))?;
         Package::read(stem(name), self.inputs[path].as_slice().into())
     }
 

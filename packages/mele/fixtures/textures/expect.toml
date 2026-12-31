@@ -8,4 +8,4 @@ name = "artifact"
 files = [
   { file = "Game/ME1/Binaries/Win64/ASI/madeup.asi", to = "game:Game/ME1/Binaries/Win64/ASI/madeup.asi" },
 ]
-notes = ["not installed: Textures/: it is a texture package, which the program Mass Effect Modder writes into the game's own files by steps umodm cannot run"]
+notes = ["not installed: Textures/: it is a texture package for Mass Effect Modder, which umodm cannot install"]

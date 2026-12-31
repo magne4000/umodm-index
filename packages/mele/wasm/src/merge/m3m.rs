@@ -111,8 +111,8 @@ struct Asset<'a> {
 
 /// Unpacks a raw LZMA stream after its five bytes of properties.
 fn unpack(packed: &[u8], size: usize) -> Result<Vec<u8>, String> {
-    let broken = |error: &dyn std::fmt::Display| format!("it does not unpack: {error}");
-    let (head, stream) = packed.split_at_checked(5).ok_or("it does not unpack")?;
+    let broken = |error: &dyn std::fmt::Display| format!("it is damaged: {error}");
+    let (head, stream) = packed.split_at_checked(5).ok_or("it is damaged")?;
     let dictionary = u32::from_le_bytes([head[1], head[2], head[3], head[4]]);
     let mut reader =
         lzma_rust2::LzmaReader::new_with_props(stream, size as u64, head[0], dictionary, None)
@@ -126,7 +126,7 @@ fn unpack(packed: &[u8], size: usize) -> Result<Vec<u8>, String> {
     if out.len() == size {
         Ok(out)
     } else {
-        Err(broken(&"it is cut short"))
+        Err(broken(&"unexpected end of file"))
     }
 }
 
@@ -144,7 +144,7 @@ fn start(r: &mut Reader<'_>) -> Result<(u8, String), String> {
             let manifest = unpack(r.take(packed)?, size)?;
             Reader::new(&manifest, 0).string()?
         }
-        other => return Err(format!("it is of version {other}, and this reads 1 and 2")),
+        other => return Err(format!("its version is not supported ({other})")),
     };
     Ok((version, manifest))
 }

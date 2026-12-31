@@ -7,7 +7,7 @@ id = "artifact"
 name = "artifact"
 notes = [
   "not installed: Made Up/preview.png",
-  "Made Up/Engine.ini gives several values to [Core.System] Paths: umodm sets one, so it leaves yours",
+  "some settings of Made Up/Engine.ini were not applied because they have several values: [Core.System] Paths",
 ]
 
 [[mod.setting]]

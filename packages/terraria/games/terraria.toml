@@ -51,14 +51,14 @@ base = { game = "1.4.4", loader = "tmodloader" }
 # https://www.nexusmods.com/terraria/mods/135
 [[layout]]
 find = ["TerrariaInjector.exe", "TerrariaModder/core/**", "manifest.json"]
-refused = "it is made for TerrariaModder, another mod loader: umodm runs the game through tModLoader, whose mods are .tmod files"
+refused = "it is made for TerrariaModder. umodm only installs mods for tModLoader (.tmod files)"
 
 # A world or a character is a saved game.
 # https://terraria.wiki.gg/wiki/World#Where_worlds_are_saved
 [[layout]]
 find = ["*.wld", "*.twld", "*.plr", "*.tplr"]
 take = ["*.wld*", "*.twld*", "*.plr*", "*.tplr*"]
-refused = "it is a saved world or character, and yours are never umodm's to replace: the game reads worlds from Worlds and characters from Players, in Documents/My Games/Terraria/tModLoader"
+refused = "it is a saved world or character, not a mod. The game reads them from the folders Worlds and Players in Documents/My Games/Terraria/tModLoader"
 
 # A resource pack is the folder that holds its pack.json. The player turns it on in
 # the game's settings.

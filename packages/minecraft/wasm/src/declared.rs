@@ -81,7 +81,7 @@ pub fn fabric(bytes: &[u8]) -> Result<Declared, String> {
     };
     let id = text(&file, "id");
     if id.is_empty() {
-        return Err("it names no id".to_owned());
+        return Err("the mod's id is missing".to_owned());
     }
     Ok(Declared {
         loader: "fabric",
@@ -116,10 +116,10 @@ pub fn quilt(bytes: &[u8]) -> Result<Declared, String> {
     let file = json(bytes)?;
     let loader = file
         .get("quilt_loader")
-        .ok_or_else(|| "it has no quilt_loader".to_owned())?;
+        .ok_or_else(|| "quilt_loader is missing".to_owned())?;
     let id = text(loader, "id");
     if id.is_empty() {
-        return Err("it names no id".to_owned());
+        return Err("the mod's id is missing".to_owned());
     }
     let mut notes = Vec::new();
     let mut asks = |key: &str| -> Vec<(String, Asks)> {
@@ -146,7 +146,7 @@ pub fn quilt(bytes: &[u8]) -> Result<Declared, String> {
                         .collect();
                     if key == "depends" {
                         notes.push(format!(
-                            "it needs one of {}, which umodm does not check",
+                            "the mod needs one of these mods: {}. Check that you have one",
                             ids.join(", ")
                         ));
                     }
@@ -262,7 +262,7 @@ pub fn forge(bytes: &[u8], built: Option<&str>) -> Result<Vec<Declared>, String>
         })
         .collect();
     if declared.is_empty() {
-        return Err("it names no mod".to_owned());
+        return Err("it lists no mod".to_owned());
     }
     Ok(declared)
 }

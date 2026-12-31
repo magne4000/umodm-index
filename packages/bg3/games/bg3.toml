@@ -205,7 +205,7 @@ system = "linux"
 requires = "bin/libbg3le.so"
 needed_by = ["Data/Mods/*/ScriptExtender/Config.json"]
 provides = ["bg3se", "nexus/2172", "nexus/25431"]
-why = "it is for the game's build for Windows alone, and this copy is the build for Linux, whose scripts run with bg3le, which umodm neither installs nor sees: install it yourself, or choose Proton for the game in Steam"
+why = "BG3 Script Extender is for the Windows version of the game. On Linux, install bg3le yourself (umodm cannot detect it) or choose Proton for the game in Steam"
 page = "https://www.nexusmods.com/baldursgate3/mods/25431"
 
 # The one for macOS changes the game's own program, by its installer.
@@ -219,7 +219,7 @@ system = "macos"
 requires = "Contents/MacOS/libbg3se.dylib"
 needed_by = ["Data/Mods/*/ScriptExtender/Config.json"]
 provides = ["bg3se", "nexus/2172"]
-why = "it is for the game's build for Windows alone, and this copy is the build for macOS, whose scripts run with BG3SE-macOS, which umodm does not install, since it changes the game's own program: install it yourself"
+why = "BG3 Script Extender is for the Windows version of the game. On macOS, install BG3SE-macOS yourself"
 page = "https://github.com/tdimino/bg3se-macos/releases"
 
 # The Native Mod Loader, which loads bin/NativeMods/: "Extract both
@@ -254,7 +254,7 @@ system = "linux"
 requires = "bin/bink2w64_original.dll"
 needed_by = ["bin/NativeMods/**.dll"]
 provides = ["nexus/944"]
-why = "it loads mods made for Windows, and this copy is the game's build for Linux, which runs none: choose Proton for the game in Steam to play with them"
+why = "Native Mod Loader is for the Windows version of the game. Choose Proton for the game in Steam to use it"
 
 [[hook]]
 id = "native_mod_loader-macos"
@@ -265,7 +265,7 @@ system = "macos"
 requires = "bin/bink2w64_original.dll"
 needed_by = ["bin/NativeMods/**.dll"]
 provides = ["nexus/944"]
-why = "it loads mods made for Windows, and this copy is the game's build for macOS, which runs none"
+why = "Native Mod Loader is for the Windows version of the game"
 
 [verify]
 mode = "static"

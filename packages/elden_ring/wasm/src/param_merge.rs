@@ -51,8 +51,8 @@ fn mod_regulation<'i>(effect: &Effect, inputs: &'i [(&str, &[u8])]) -> Result<&'
                 "" => member("regulation.bin"),
                 root => member(&format!("{root}/regulation.bin")),
             })
-            .ok_or_else(|| format!("{} ships no regulation.bin", effect.src)),
-        [only] => member(only).ok_or_else(|| format!("{}:{only} is not given", effect.src)),
+            .ok_or_else(|| format!("regulation.bin is missing from {}", effect.src)),
+        [only] => member(only).ok_or_else(|| format!("{only} is missing from {}", effect.src)),
         more => Err(format!(
             "a merge names one regulation.bin, not {}: {}",
             more.len(),
@@ -62,7 +62,8 @@ fn mod_regulation<'i>(effect: &Effect, inputs: &'i [(&str, &[u8])]) -> Result<&'
 }
 
 fn decoded(which: &str, bytes: &[u8]) -> Result<Regulation, String> {
-    regulation::decode(bytes).map_err(|error| format!("{which} does not read: {error}"))
+    regulation::decode(bytes)
+        .map_err(|error| format!("{which} is damaged or not supported: {error}"))
 }
 
 /// Applies one `merge_package` effect: `prior`, the target's bytes, none
@@ -87,7 +88,7 @@ pub fn apply(
             let base = inputs
                 .iter()
                 .find_map(|(name, bytes)| (*name == BASE).then_some(*bytes))
-                .ok_or_else(|| format!("the game's {BASE} is not given"))?;
+                .ok_or("Game/regulation.bin is missing from the game")?;
             decoded("the game's Game/regulation.bin", base)?
         }
     };
@@ -184,9 +185,13 @@ mod tests {
             None,
             &inputs[..1],
         );
-        assert!(no_base.unwrap_err().contains(BASE));
+        let missing = "Game/regulation.bin is missing from the game";
+        assert_eq!(no_base.unwrap_err(), missing);
         let other = apply(&effect("overhaul", &[], &[]), None, &inputs);
-        assert_eq!(other.unwrap_err(), "overhaul ships no regulation.bin");
+        assert_eq!(
+            other.unwrap_err(),
+            "regulation.bin is missing from overhaul"
+        );
         let bad = apply(
             &effect("randomizer", &["EquipParamWeapon"], &[]),
             None,

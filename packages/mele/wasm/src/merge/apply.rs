@@ -428,7 +428,7 @@ impl Target {
         let mut data = self.package.data(export)?.into_owned();
         // Its base, the next field and its size come first.
         let at = props::end(&self.package, export, &data)? + 12;
-        let flags = data.get_mut(at + 1).ok_or("it is cut short")?;
+        let flags = data.get_mut(at + 1).ok_or("unexpected end of file")?;
         *flags &= !0x40;
         self.package.set_data(export, data);
         Ok(())

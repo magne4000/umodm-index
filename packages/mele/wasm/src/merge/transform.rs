@@ -31,7 +31,7 @@ impl Effect {
         let own = self.members.iter().filter(move |member| is(member, kind));
         own.map(|member| {
             let bytes = members.get(&format!("{}:{member}", self.src));
-            let bytes = bytes.ok_or_else(|| format!("{}:{member} is not given", self.src))?;
+            let bytes = bytes.ok_or_else(|| format!("{member} is missing from {}", self.src))?;
             Ok((file_name(member), bytes.as_slice()))
         })
     }
@@ -73,9 +73,9 @@ pub fn apply(
 ) -> Result<Vec<u8>, String> {
     let read = |effect: &String| serde_json::from_str::<Effect>(effect);
     let effects = effects.iter().map(read).collect::<Result<Vec<_>, _>>();
-    let effects = effects.map_err(|error| format!("bad effect: {error}"))?;
+    let effects = effects.map_err(|error| format!("invalid effect: {error}"))?;
     let target = effects.first().ok_or("no effect to apply")?.target.clone();
-    let game = game(&target).ok_or_else(|| format!("{target} is of no game known"))?;
+    let game = game(&target).ok_or_else(|| format!("{target} is for an unknown game"))?;
     let (game_files, members): (Vec<_>, Vec<_>) = inputs
         .into_iter()
         .partition(|(path, _)| path.starts_with("game:"));
@@ -93,7 +93,7 @@ pub fn apply(
     if is(file, "ini") || is(file, "bin") && !file.starts_with("GlobalShaderCache") {
         return settings(game, file, prior, &effects, &members);
     }
-    let prior = prior.ok_or_else(|| format!("the game lacks {target}"))?;
+    let prior = prior.ok_or_else(|| missing(&target))?;
     if is(file, "pcc") {
         return package(file, prior, &effects, &members, game_files);
     }
@@ -177,11 +177,17 @@ fn table(
             Ok((name, bytes)) => name.eq_ignore_ascii_case(&part.from).then_some(Ok(bytes)),
             Err(error) => Some(Err(error)),
         });
-        let from = from.ok_or_else(|| format!("{} is not given", part.from))??;
+        let from = from.ok_or_else(|| format!("{} is missing from the mod", part.from))??;
         let from = Package::read(stem(&part.from), from.into())?;
         tables::merge(&mut to.package, &to.types, &part, &from)?;
     }
     Ok(())
+}
+
+/// Says that the game has no `file`, a path of a root or a name.
+fn missing(file: &str) -> String {
+    let file = file.strip_prefix("game:").unwrap_or(file);
+    format!("{file} is missing from the game")
 }
 
 /// Applies config deltas to a file of settings.
@@ -197,7 +203,7 @@ fn settings(
     let mut only = None;
     match (game, prior) {
         (Game::Le1, prior) => {
-            settings = config::read_bundle(prior.ok_or_else(|| format!("the game lacks {file}"))?)?;
+            settings = config::read_bundle(prior.ok_or_else(|| missing(file))?)?;
         }
         (Game::Le2, prior) => {
             only = Some(stem(file));
@@ -250,7 +256,7 @@ fn overrides(
     let manifests: Vec<String> = manifests.into_iter().map(|(_, text)| text).collect();
     textures::combine(game, dlc, &manifests, &|name| {
         let bytes = packages.get(&name.to_lowercase());
-        let bytes = bytes.ok_or_else(|| format!("{name} is not given"))?;
+        let bytes = bytes.ok_or_else(|| format!("{name} is missing from the mod"))?;
         Package::read(stem(name), (*bytes).into())
     })
 }

@@ -8,4 +8,4 @@ name = "artifact"
 files = [
   { file = "scripts/madeup.cs", to = "game:scripts/madeup.cs" },
 ]
-notes = ["not installed: By hand/ (3 files): its files go inside the game's own archives, which umodm does not edit: look for the mod as an add-on, a script, or whole .rpf archives"]
+notes = ["not installed: By hand/ (3 files): its files go inside the game's .rpf archives, which umodm does not edit. Look for a version of the mod made as an add-on, a script or full .rpf archives"]

@@ -251,5 +251,5 @@ fn the_fixture_compiles_to_its_expectation() {
     );
     assert_eq!(compiled.metadata.len(), 1);
     assert_eq!(compiled.notes.len(), 1, "{:?}", compiled.notes);
-    assert!(compiled.notes[0].starts_with("FixtureMod/FixtureOverride.pak holds no module"));
+    assert!(compiled.notes[0].starts_with("the load order of FixtureMod/FixtureOverride.pak"));
 }

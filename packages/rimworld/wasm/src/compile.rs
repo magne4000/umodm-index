@@ -66,7 +66,7 @@ pub fn compile(
         if folders.iter().any(|folder| root.starts_with(folder.root)) {
             continue;
         }
-        let read = bytes(file).ok_or_else(|| format!("{file} was not read"))?;
+        let read = bytes(file).ok_or_else(|| format!("{file} could not be read"))?;
         let about = About::read(read, game.as_deref()).map_err(|why| format!("{file}: {why}"))?;
         folders.push(Folder { root, file, about });
     }
@@ -152,7 +152,7 @@ pub fn compile(
             && !about.supported.contains(game)
         {
             notes.push(format!(
-                "{} is made for RimWorld {}, and the game is {game}: it may not work there",
+                "{} is made for RimWorld {}. It may not work with {game}",
                 about.name,
                 about.supported.join(", ")
             ));
@@ -167,8 +167,11 @@ pub fn compile(
         .collect();
     if let Some(path) = outside.first() {
         notes.push(match outside.len() - 1 {
-            0 => format!("{path} lies outside a mod's folder: left out"),
-            more => format!("{path} and {more} more files lie outside a mod's folder: left out"),
+            0 => format!("{path} was not installed because it is outside the mod's folder"),
+            more => format!(
+                "{path} and {more} more were not installed because they are outside the mod's \
+                 folder"
+            ),
         });
     }
 
@@ -241,7 +244,7 @@ impl Asks {
         for id in &about.incompatible {
             match expansion(id) {
                 Some(expansion) => self.notes.push(format!(
-                    "{} says it does not work with the {expansion} expansion",
+                    "{} does not work with the {expansion} expansion",
                     about.name
                 )),
                 None if own.contains(id.as_str()) || id == CORE => {}
@@ -436,10 +439,10 @@ mod tests {
     fn what_cannot_load_is_refused_by_name() {
         let old = "<ModMetaData><name>Old</name></ModMetaData>".to_owned();
         let error = run(&[("About/About.xml", old)], None).unwrap_err();
-        assert!(error.contains("no packageId"), "{error}");
+        assert!(error.contains("packageId is missing"), "{error}");
         let broken = run(&[("About/About.xml", "<ModMetaData>".into())], None).unwrap_err();
         assert!(
-            broken.starts_with("About/About.xml: it is not XML"),
+            broken.starts_with("About/About.xml: invalid XML"),
             "{broken}"
         );
         assert!(

@@ -11,5 +11,5 @@ files = [
 ]
 notes = [
   "not installed: Data/",
-  "Data/Config/items.xml would replace a file of the game's own, which 7 Days to Die patches itself from each mod's folder: umodm never replaces it",
+  "Data/Config/items.xml cannot be installed because it replaces an original file of 7 Days to Die",
 ]

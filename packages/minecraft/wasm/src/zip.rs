@@ -66,18 +66,18 @@ fn u32_at(bytes: &[u8], at: usize) -> Option<u32> {
 
 /// The entries of the zip in `file`.
 pub fn entries(file: &Ranges<'_>) -> Result<Vec<Entry>, Unread> {
-    const CUT: Unread = Unread::Bad("its table is cut short");
+    const CUT: Unread = Unread::Bad("unexpected end of file");
     let tail_at = file.size.saturating_sub(END + COMMENT);
     let tail = file.get(tail_at, file.size - tail_at)?;
     let end = (0..=tail.len().saturating_sub(END as usize))
         .rev()
         .find(|&at| tail[at..].starts_with(b"PK\x05\x06"))
-        .ok_or(Unread::Bad("it is not a zip"))?;
+        .ok_or(Unread::Bad("it is not a zip archive"))?;
     let count = u16_at(&tail, end + 10).ok_or(CUT)?;
     let size = u32_at(&tail, end + 12).ok_or(CUT)?;
     let offset = u32_at(&tail, end + 16).ok_or(CUT)?;
     if count == u16::MAX || size == u32::MAX || offset == u32::MAX {
-        return Err(Unread::Bad("it is a zip64"));
+        return Err(Unread::Bad("zip64 archives are not supported"));
     }
     let table = file.get(u64::from(offset), u64::from(size))?;
     let mut entries = Vec::with_capacity(usize::from(count));
@@ -105,11 +105,11 @@ pub fn entries(file: &Ranges<'_>) -> Result<Vec<Entry>, Unread> {
 
 /// The bytes of `entry` of `file`.
 pub fn bytes(file: &Ranges<'_>, entry: &Entry) -> Result<Vec<u8>, Unread> {
-    const CUT: Unread = Unread::Bad("an entry is cut short");
+    const CUT: Unread = Unread::Bad("unexpected end of file");
     let about = LOCAL + entry.name.len() as u64 + EXTRA + entry.packed;
     let local = file.get(entry.offset, about)?;
     if !local.starts_with(b"PK\x03\x04") {
-        return Err(Unread::Bad("an entry is not where its table says"));
+        return Err(Unread::Bad("the archive is damaged"));
     }
     let length = |field| u16_at(&local, field).map(usize::from).ok_or(CUT);
     let start = LOCAL as usize + length(26)? + length(28)?;
@@ -118,8 +118,10 @@ pub fn bytes(file: &Ranges<'_>, entry: &Entry) -> Result<Vec<u8>, Unread> {
     match entry.method {
         0 => Ok(packed.to_vec()),
         8 => decompress_to_vec_with_limit(packed, LARGEST)
-            .map_err(|_| Unread::Bad("an entry does not inflate")),
-        _ => Err(Unread::Bad("an entry is packed in a way jars are not")),
+            .map_err(|_| Unread::Bad("a file in it cannot be decompressed")),
+        _ => Err(Unread::Bad(
+            "the compression of a file in it is not supported",
+        )),
     }
 }
 

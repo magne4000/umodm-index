@@ -52,9 +52,8 @@ pub fn compile(paths: &[&str], bytes: &Bytes<'_>) -> Result<Option<Value>, Strin
         .any(|path| INSTALLERS.contains(&path.rsplit('/').next().unwrap_or(path)))
     {
         return Err(
-            "this is SMAPI, the loader, and no mod: umodm installs it by itself with the first \
-             mod"
-            .to_owned(),
+            "this is SMAPI, the mod loader, not a mod. umodm installs it with your first mod"
+                .to_owned(),
         );
     }
     let installer = |path: &&str| path.to_lowercase().ends_with("fomod/moduleconfig.xml");
@@ -73,7 +72,7 @@ pub fn compile(paths: &[&str], bytes: &Bytes<'_>) -> Result<Option<Value>, Strin
         if folders.iter().any(|folder| root.starts_with(folder.root)) {
             continue;
         }
-        let read = bytes(file).ok_or_else(|| format!("{file} was not read"))?;
+        let read = bytes(file).ok_or_else(|| format!("{file} could not be read"))?;
         let manifest = Manifest::read(read).map_err(|why| format!("{file}: {why}"))?;
         folders.push(Folder { root, manifest });
     }
@@ -158,10 +157,7 @@ pub fn compile(paths: &[&str], bytes: &Bytes<'_>) -> Result<Option<Value>, Strin
         if let Some(game) = &manifest.game {
             push(
                 &mut notes,
-                format!(
-                    "{} needs Stardew Valley {game} or later: SMAPI skips it in an older one",
-                    manifest.name
-                ),
+                format!("{} needs Stardew Valley {game} or later", manifest.name),
             );
         }
     }
@@ -173,8 +169,11 @@ pub fn compile(paths: &[&str], bytes: &Bytes<'_>) -> Result<Option<Value>, Strin
         .collect();
     if let Some(path) = outside.first() {
         notes.push(match outside.len() - 1 {
-            0 => format!("{path} lies outside a mod's folder: left out"),
-            more => format!("{path} and {more} more files lie outside a mod's folder: left out"),
+            0 => format!("{path} was not installed because it is outside the mod's folder"),
+            more => format!(
+                "{path} and {more} more were not installed because they are outside the mod's \
+                 folder"
+            ),
         });
     }
 
@@ -324,10 +323,10 @@ mod tests {
     fn what_is_no_mod_is_told_apart() {
         assert!(run(&[("Content/a.xnb", String::new())]).unwrap().is_none());
         let smapi = run(&[("SMAPI 4/install on Windows.bat", String::new())]).unwrap_err();
-        assert!(smapi.contains("the loader"), "{smapi}");
+        assert!(smapi.contains("the mod loader"), "{smapi}");
         let broken = run(&[("A/manifest.json", "{".into())]).unwrap_err();
         assert!(
-            broken.starts_with("A/manifest.json: it is not JSON"),
+            broken.starts_with("A/manifest.json: invalid JSON"),
             "{broken}"
         );
         let installer = [

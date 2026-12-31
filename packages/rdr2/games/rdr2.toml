@@ -37,7 +37,7 @@ game = "%GAME%"
 [[layout]]
 find = ["SRDR3????", "SRDR3????.bak"]
 take = ["SRDR3????", "SRDR3????.bak"]
-refused = "it is a saved game, and yours are never umodm's to replace: the game reads it from Documents/Rockstar Games/Red Dead Redemption 2/Profiles"
+refused = "it is a saved game, not a mod. The game reads saves from Documents/Rockstar Games/Red Dead Redemption 2/Profiles"
 
 # A mod is the folder that holds its install.xml. Without one, LML reads the
 # stream/ and replace/ folders every mod shares: a folder of the game's

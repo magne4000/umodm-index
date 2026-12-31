@@ -57,7 +57,7 @@ impl About {
     /// field of that version's own replaces the general one.
     pub fn read(bytes: &[u8], game: Option<&str>) -> Result<Self, String> {
         let text = decode(bytes);
-        let document = Document::parse(&text).map_err(|e| format!("it is not XML ({e})"))?;
+        let document = Document::parse(&text).map_err(|e| format!("invalid XML ({e})"))?;
         let root = document.root_element();
         let field = |name: &str| child(root, name).map(content).unwrap_or_default();
         // `xByVersion` holds a `v1.5` for each version it speaks of.
@@ -80,16 +80,12 @@ impl About {
         };
         let id = field("packageId").to_lowercase();
         if id.is_empty() {
-            return Err(
-                "it has no packageId: the mod is made for RimWorld 1.0 or older, and later \
-                 versions cannot list it"
-                    .into(),
-            );
+            return Err("the mod is made for RimWorld 1.0 or older (packageId is missing)".into());
         }
         let allowed = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-');
         if !id.chars().all(allowed) || id.ends_with('.') {
             return Err(format!(
-                "its packageId {id:?} is not letters, digits and periods"
+                "the packageId {id:?} is invalid. Only letters, digits and periods are allowed"
             ));
         }
         let version = field("modVersion");

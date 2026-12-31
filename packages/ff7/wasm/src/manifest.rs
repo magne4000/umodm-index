@@ -31,7 +31,7 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Error::Xml(error) => write!(f, "mod.xml is not well-formed XML: {error}"),
+            Error::Xml(error) => write!(f, "mod.xml is not valid XML: {error}"),
             Error::Root(name) => write!(f, "mod.xml's root element is <{name}>, not <ModInfo>"),
         }
     }
@@ -211,46 +211,40 @@ pub fn parse(bytes: &[u8]) -> Result<Manifest, Error> {
                 .options
                 .push(config_option(node, &mut manifest.previews)),
             "LoadLibrary" => manifest.notes.push(format!(
-                "LoadLibrary {}: native code is not loaded",
+                "{} will not be loaded because native libraries are not supported",
                 inner_text(node).trim()
             )),
             "LoadAssembly" => manifest.notes.push(format!(
-                "LoadAssembly {}: .NET code is not loaded",
+                "{} will not be loaded because .NET libraries are not supported",
                 inner_text(node).trim()
             )),
             "LoadPlugin" => manifest.notes.push(format!(
-                "LoadPlugin {}: 7th Heaven plugins are not loaded",
+                "{} will not be loaded because 7th Heaven plugins are not supported",
                 inner_text(node).trim()
             )),
             "LoadPrograms" => {
                 for program in elements(node) {
                     let path = child_text(program, "PathToProgram");
-                    manifest
-                        .notes
-                        .push(format!("LoadProgram {path}: programs are not run"));
+                    manifest.notes.push(format!(
+                        "{path} will not start with the game. Start it yourself if the mod needs it"
+                    ));
                 }
             }
             "FFNxConfig" => manifest.ffnx.extend(elements(node).map(ffnx_setting)),
-            "Variable" => manifest.notes.push(variable(node)),
-            // 7th Heaven's own editor writes an empty `<Variables />`; its
-            // reader takes `/ModInfo/Variable` alone.
-            "Variables" => {
-                for child in elements(node) {
-                    manifest.notes.push(variable(child));
-                }
-            }
+            // Names for live game state: a folder that waits on it has a note.
+            "Variable" | "Variables" => {}
             "Compatibility" => compatibility(node, &mut manifest),
             "OrderConstraints" => order_constraints(node, &mut manifest),
             other => manifest
                 .notes
-                .push(format!("manifest element <{other}> is not read")),
+                .push(format!("<{other}> in mod.xml is not supported")),
         }
     }
     let made_for = languages.join(",");
     if !languages.is_empty() && !made_for.split(',').any(is_english) {
         manifest.notes.push(format!(
-            "it is made for the game in another language ({made_for}), and 7th Heaven does not \
-             load it in the English one"
+            "the mod is made for the game in another language ({made_for}). It may not work in \
+             English"
         ));
     }
     manifest.id = id.unwrap_or_default();
@@ -340,7 +334,7 @@ fn folder(node: Node<'_, '_>) -> Folder {
 /// named without case.
 fn when_condition(node: Node<'_, '_>, depth: usize) -> Condition {
     if depth >= MAX_DEPTH {
-        return Condition::Unknown(format!("conditions nested past {MAX_DEPTH}"));
+        return Condition::Unknown(format!("more than {MAX_DEPTH} nested conditions"));
     }
     let children = || {
         elements(node)
@@ -365,7 +359,7 @@ fn when_condition(node: Node<'_, '_>, depth: usize) -> Condition {
 /// without case.
 fn runtime_condition(node: Node<'_, '_>, depth: usize) -> Condition {
     if depth >= MAX_DEPTH {
-        return Condition::Unknown(format!("conditions nested past {MAX_DEPTH}"));
+        return Condition::Unknown(format!("more than {MAX_DEPTH} nested conditions"));
     }
     let children = || {
         elements(node)
@@ -441,37 +435,19 @@ fn ffnx_setting(setting: Node<'_, '_>) -> FfnxSetting {
     }
 }
 
-/// The note for one `<Variable>`: a name for live game state.
-fn variable(node: Node<'_, '_>) -> String {
-    format!(
-        "Variable {} = {}: live game state is not read",
-        attr(node, "Name"),
-        inner_text(node).trim()
-    )
-}
-
 /// What `<Compatibility>` requires and forbids, and the notes for the
-/// settings it constrains, which no install contract can say, and for its
-/// order constraints, which 7th Heaven reads only under `<ModInfo>`.
+/// settings it constrains, which no install contract can say.
 fn compatibility(node: Node<'_, '_>, manifest: &mut Manifest) {
     for rule in elements(node) {
         match rule.tag_name().name() {
             "Require" => manifest.requires.push(compat_entry(rule)),
             "Forbid" => manifest.forbids.push(compat_entry(rule)),
             "Setting" => manifest.notes.push(setting(rule)),
-            "OrderConstraints" => {
-                for hint in elements(rule) {
-                    manifest.notes.push(format!(
-                        "Compatibility OrderConstraints <{}> {}: not read, as 7th Heaven reads \
-                         order constraints only under ModInfo",
-                        hint.tag_name().name(),
-                        inner_text(hint).trim()
-                    ));
-                }
-            }
+            // 7th Heaven reads them only under `<ModInfo>`.
+            "OrderConstraints" => {}
             name => manifest
                 .notes
-                .push(format!("Compatibility element <{name}> is not read")),
+                .push(format!("<{name}> in mod.xml is not supported")),
         }
     }
 }
@@ -489,15 +465,15 @@ fn compat_entry(node: Node<'_, '_>) -> CompatEntry {
 
 /// The note for one `<Compatibility><Setting>`.
 fn setting(node: Node<'_, '_>) -> String {
-    let mut rule = String::from("Compatibility Setting: ");
+    let mut rule = String::new();
     let mine = child_text(node, "MyID");
     if !mine.is_empty() {
-        rule.push_str(&format!("while {mine} = {}, ", child_text(node, "MyValue")));
+        rule.push_str(&format!("when {mine} is {}, ", child_text(node, "MyValue")));
     }
     rule.push_str(&format!(
-        "mod {}'s {}",
-        child_text(node, "ModID"),
-        child_text(node, "TheirID")
+        "the option {} of the mod {}",
+        child_text(node, "TheirID"),
+        child_text(node, "ModID")
     ));
     let require = child_text(node, "Require");
     if !require.is_empty() {
@@ -508,9 +484,10 @@ fn setting(node: Node<'_, '_>) -> String {
         .map(|n| inner_text(n).trim().to_string())
         .collect();
     if !forbid.is_empty() {
-        rule.push_str(&format!(" must not be {}", forbid.join(" or ")));
+        let and = if require.is_empty() { "" } else { " and" };
+        rule.push_str(&format!("{and} must not be {}", forbid.join(" or ")));
     }
-    rule.push_str(": not checked");
+    rule.push_str(". Check this yourself");
     rule
 }
 
@@ -523,7 +500,7 @@ fn order_constraints(node: Node<'_, '_>, manifest: &mut Manifest) {
             "After" => manifest.after.push(id),
             name => manifest
                 .notes
-                .push(format!("OrderConstraints element <{name}> is not read")),
+                .push(format!("<{name}> in mod.xml is not supported")),
         }
     }
 }
@@ -562,7 +539,7 @@ mod tests {
 </ModInfo>"#;
 
     #[test]
-    fn a_manifest_gives_up_its_folders_options_and_notes() {
+    fn a_manifest_gives_its_folders_and_options() {
         let manifest = parse(XML.as_bytes()).expect("parses");
         assert_eq!(manifest.name, "Test Mod");
         assert_eq!(manifest.previews, ["7h\\off.png", "7h\\logo.png"]);
@@ -600,8 +577,7 @@ mod tests {
         assert_eq!(manifest.forbids[0].versions, None);
         // 7th Heaven reads order constraints only under `<ModInfo>`.
         assert!(manifest.after.is_empty());
-        assert_eq!(manifest.notes.len(), 1, "{:#?}", manifest.notes);
-        assert!(manifest.notes[0].contains("<After> 00000000-0000-0000-0000-000000000003"));
+        assert!(manifest.notes.is_empty(), "{:#?}", manifest.notes);
     }
 
     #[test]

@@ -41,7 +41,7 @@ file = "game:Game/ME3/BioGame/DLC/DLC_MOD_Rival/CookedPCConsole/Mount.dlc"
 id = "dlc/dlc_mod_rival"
 
 [[mod.need]]
-note = "it cannot be with the DLC DLC_MOD_Rival: remove that one"
+note = "the DLC DLC_MOD_Rival to be removed (they do not work together)"
 when = [{ "dlc/dlc_mod_rival" = ["missing"] }]
 
 [[mod.option]]

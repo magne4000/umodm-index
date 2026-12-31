@@ -293,16 +293,18 @@ pub enum Refusal {
 impl std::fmt::Display for Refusal {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Unread(path) => write!(f, "{path} is listed but its bytes were not given"),
+            Self::Unread(path) => write!(f, "{path} could not be read"),
             Self::NoInstallation => f.write_str(
-                "the mod ships a regulation.bin: reading which params it changes needs the \
-                 game's own Game/regulation.bin; add the Elden Ring installation first",
+                "the mod changes regulation.bin, which cannot be read without the game. Add Elden \
+                 Ring to umodm first, then add the mod again",
             ),
-            Self::Regulation { which, error } => write!(f, "{which} does not read: {error}"),
+            Self::Regulation { which, error } => {
+                write!(f, "{which} is damaged or not supported: {error}")
+            }
             Self::Incompatible { param, detail } => write!(
                 f,
-                "the mod's regulation.bin does not fit this game's: its {param} has {detail}; \
-                 the mod was made for another version of Elden Ring"
+                "the mod is made for another version of Elden Ring (regulation.bin: {param} has \
+                 {detail})"
             ),
         }
     }
@@ -371,12 +373,10 @@ fn loader_of(path: &str) -> Option<Loader> {
 /// What to say of the mod loaders `paths` bundle.
 fn bundled(paths: &[String]) -> impl Iterator<Item = String> {
     let has = |loader| paths.iter().any(|path| loader_of(path) == Some(loader));
-    let two = has(Loader::Two).then_some(
-        "it bundles Mod Engine 2, which is not installed: umodm installs Mod Engine 3, which does \
-         its work",
-    );
+    let two = has(Loader::Two)
+        .then_some("the included Mod Engine 2 was not installed (umodm uses Mod Engine 3 instead)");
     let three = has(Loader::Three)
-        .then_some("it bundles Mod Engine 3, which is not installed: umodm installs its own");
+        .then_some("the included Mod Engine 3 was not installed (umodm installs it separately)");
     two.into_iter().chain(three).map(str::to_owned)
 }
 
@@ -467,7 +467,7 @@ fn profiles<'a>(paths: &[String], read: &impl Fn(&str) -> Option<&'a [u8]>) -> F
                 found.beside.get_or_insert(own);
             }
             Ok(Some(own)) => usable.push(own),
-            Err(why) => found.notes.push(format!("{path} cannot be read: {why}")),
+            Err(why) => found.notes.push(format!("{path} could not be read: {why}")),
         }
     }
     // One made for the loader that loads the mod says more than one for another.
@@ -486,12 +486,15 @@ fn profiles<'a>(paths: &[String], read: &impl Fn(&str) -> Option<&'a [u8]>) -> F
         };
         if rank(&own) > best {
             found.notes.push(if own.missing.is_empty() {
-                format!("{} is not followed: the mod has another profile", own.path)
+                format!(
+                    "{} was not used because the mod has another profile",
+                    own.path
+                )
             } else {
                 let missing = own.missing.join(", ");
                 format!(
-                    "{} is not followed: it loads {missing}, which the mod does not ship. To have \
-                     both, add that mod too",
+                    "{} was not used because it needs {missing}, from another mod. To use both, \
+                     add that mod too",
                     own.path
                 )
             });
@@ -529,8 +532,7 @@ fn by_folder<'a>(
     });
     compiled.notes.extend(bundled(paths));
     compiled.notes.extend(left_out(&outside, &root, |part| {
-        let shown = if root.is_empty() { "" } else { "/" };
-        format!("left out {part}: it lies outside the mod folder {root}{shown}")
+        format!("{part} was not installed because it is outside the mod's folder")
     }));
     if let Some(member) = regulation {
         merge(member, read, &mut compiled)?;
@@ -574,12 +576,6 @@ fn by_profile<'a>(
         ..Mod::default()
     };
     if let Some(member) = placed.regulation() {
-        if !profile.serves(member) {
-            compiled.notes.push(format!(
-                "{member} goes in too: the folders of {} have none",
-                file_name(&profile.path)
-            ));
-        }
         merge(member, read, &mut compiled)?;
     }
     let taken: HashSet<&str> = placed.files.iter().map(|(file, _)| *file).collect();
@@ -592,7 +588,7 @@ fn by_profile<'a>(
     compiled
         .notes
         .extend(left_out(&rest, folder(&profile.path), |part| {
-            format!("left out {part}: {name} does not use it")
+            format!("{part} was not installed because {name} does not use it")
         }));
     compiled.files = placed.into_files();
     Ok(compiled)
@@ -637,7 +633,7 @@ fn by_choice<'a>(
                 merge(member, read, &mut compiled)?;
             }
         }
-        let own = said(profile).map(|note| format!("with the profile {name}: {note}"));
+        let own = said(profile).map(|note| format!("version {name}: {note}"));
         compiled.notes.extend(own);
         compiled
             .settings
@@ -678,8 +674,7 @@ fn slug(name: &str) -> String {
 fn said(profile: &Profile) -> impl Iterator<Item = String> {
     let missing = (!profile.missing.is_empty()).then(|| {
         format!(
-            "{} loads {}, which the mod does not ship: add that mod too",
-            file_name(&profile.path),
+            "the mod needs {}, from another mod. Add that mod too",
             profile.missing.join(", ")
         )
     });
@@ -843,9 +838,8 @@ fn merge<'a>(
     let (theirs, ours) = (version(&modded), version(&base));
     if theirs != ours {
         compiled.notes.push(format!(
-            "regulation.bin is regulation {theirs}, the game's is {ours}: each row the game \
-             changed between them counts as the mod's change, and merging it puts back \
-             the mod's version of the row"
+            "the mod's regulation.bin is for another version of the game ({theirs}, yours is \
+             {ours}). It may undo changes of your version"
         ));
     }
     let records: Vec<String> = regulation::diff(&base, &modded)
@@ -997,8 +991,8 @@ mod tests {
         assert_eq!(
             compiled.notes,
             [
-                "it bundles Mod Engine 2, which is not installed: umodm installs Mod Engine 3, which does its work",
-                "left out readme.txt: it lies outside the mod folder Game/mod/",
+                "the included Mod Engine 2 was not installed (umodm uses Mod Engine 3 instead)",
+                "readme.txt was not installed because it is outside the mod's folder",
             ]
         );
         assert!(compiled.merges.is_empty());
@@ -1079,13 +1073,13 @@ natives = [{ path = "mod/dll/b.dll" }, { path = "mod/dll/a.dll", load_early = tr
         assert_eq!(
             compiled.notes[..2],
             [
-                "it bundles Mod Engine 3, which is not installed: umodm installs its own",
-                "it plays on a save of its own, BIG.sl2: Mod Engine 3 copies yours into it the first time, and yours stays as it is",
+                "the included Mod Engine 3 was not installed (umodm installs it separately)",
+                "the mod uses a separate save, BIG.sl2, copied from yours the first time",
             ]
         );
         assert_eq!(
             compiled.notes[2],
-            "left out Big/start.bat: big.me3 does not use it"
+            "Big/start.bat was not installed because big.me3 does not use it"
         );
     }
 
@@ -1159,9 +1153,8 @@ mods = [{ name = "ui", path = "ui" }, { name = "base", path = "base" }]
         assert_eq!(
             read.notes,
             [
-                "it bundles Mod Engine 2, which is not installed: umodm installs Mod Engine 3, which does its work",
-                "Big/regulation.bin goes in too: the folders of config_eldenring.toml have none",
-                "left out Big/optional/ (1 file): config_eldenring.toml does not use it",
+                "the included Mod Engine 2 was not installed (umodm uses Mod Engine 3 instead)",
+                "Big/optional/ (1 file) was not installed because config_eldenring.toml does not use it",
             ]
         );
     }
@@ -1200,7 +1193,7 @@ mods = [{ name = "ui", path = "ui" }, { name = "base", path = "base" }]
         assert_eq!(
             compiled.notes,
             [
-                "a coop.me3 is not followed: it loads SeamlessCoop/ersc.dll, which the mod does not ship. To have both, add that mod too"
+                "a coop.me3 was not used because it needs SeamlessCoop/ersc.dll, from another mod. To use both, add that mod too"
             ]
         );
     }
@@ -1266,7 +1259,7 @@ mods = [{ name = "ui", path = "ui" }, { name = "base", path = "base" }]
         assert_eq!(compiled.files, members(&["parts/a"]));
         assert_eq!(
             compiled.notes,
-            ["x.me3 cannot be read: it is a profile of version v9"]
+            ["x.me3 could not be read: profile version v9 is not supported"]
         );
     }
 
@@ -1316,7 +1309,7 @@ mods = [{ name = "ui", path = "ui" }, { name = "base", path = "base" }]
         .unwrap();
         assert_eq!(compiled.notes.len(), 1);
         assert!(
-            compiled.notes[0].contains("regulation 11210000"),
+            compiled.notes[0].contains("another version of the game (11210000,"),
             "{}",
             compiled.notes[0]
         );
@@ -1334,7 +1327,7 @@ mods = [{ name = "ui", path = "ui" }, { name = "base", path = "base" }]
         assert!(
             refusal
                 .to_string()
-                .starts_with("the mod's regulation.bin does not read"),
+                .starts_with("the mod's regulation.bin is damaged or not supported"),
             "{refusal}"
         );
     }

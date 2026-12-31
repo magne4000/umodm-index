@@ -1,4 +1,4 @@
 id = "rdr2"
-version = "0.7.0"
+version = "0.7.1"
 api = "1.33"
 games = ["rdr2"]

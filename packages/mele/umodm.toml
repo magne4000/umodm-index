@@ -1,5 +1,5 @@
 id = "mele"
-version = "1.4.0"
+version = "1.4.1"
 api = "1.33"
 games = ["mele"]
 

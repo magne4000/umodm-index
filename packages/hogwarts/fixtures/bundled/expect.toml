@@ -9,4 +9,4 @@ name = "artifact"
 files = [
   { file = "Phoenix/Binaries/Win64/Mods/MadeUpKeys/Scripts/main.lua", to = "game:Phoenix/Binaries/Win64/Mods/MadeUpKeys/Scripts/main.lua" },
 ]
-notes = ["it bundles UE4SS, which is not installed: umodm installs its own"]
+notes = ["the included UE4SS was not installed (umodm installs it separately)"]

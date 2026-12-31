@@ -32,23 +32,23 @@ game = "%GAME%"
 [[layout]]
 find = ["*.oiv"]
 take = ["*.oiv"]
-refused = "it is a package for OpenIV, which edits the game's own archives by steps umodm cannot run: look for the mod as an add-on, a script, or whole .rpf archives"
+refused = "it is an OpenIV package, which umodm cannot install. Look for a version of the mod made as an add-on, a script or full .rpf archives"
 
 [[layout]]
 find = ["update/**.rpf/**", "x64*.rpf/**", "common.rpf/**"]
 take = ["update/**.rpf/**", "x64*.rpf/**", "common.rpf/**"]
-refused = "its files go inside the game's own archives, which umodm does not edit: look for the mod as an add-on, a script, or whole .rpf archives"
+refused = "its files go inside the game's .rpf archives, which umodm does not edit. Look for a version of the mod made as an add-on, a script or full .rpf archives"
 
 # A model or a table of vehicles by itself is what somebody puts in one by hand.
 [[layout]]
 find = ["*.ydd", "*.yft", "handling.meta", "vehicles.meta", "popgroups.ymt"]
 take = ["*.ydd", "*.yft", "*.ytd", "*.ymt", "*.meta", "*/*.ydd", "*/*.ytd"]
-refused = "its files go inside the game's own archives, which umodm does not edit: look for the mod as an add-on, a script, or whole .rpf archives"
+refused = "its files go inside the game's .rpf archives, which umodm does not edit. Look for a version of the mod made as an add-on, a script or full .rpf archives"
 
 [[layout]]
 find = ["SGTA5????", "SGTA5????.bak"]
 take = ["SGTA5????", "SGTA5????.bak"]
-refused = "it is a saved game, and yours are never umodm's to replace: the game reads it from Documents/Rockstar Games/GTAV Enhanced/Profiles"
+refused = "it is a saved game, not a mod. The game reads saves from Documents/Rockstar Games/GTAV Enhanced/Profiles"
 
 # An add-on pack is the folder that holds its dlc.rpf, and the game knows the
 # pack by that folder's name. An edited archive ships at its path in the game,

@@ -55,14 +55,14 @@ pub fn mounted(path: &str) -> Option<&str> {
 /// The mount priority `bytes`, a DLC folder's mount file for `game`, gives.
 pub fn priority(game: Game, bytes: &[u8]) -> Result<i64, String> {
     let short = |at: usize| {
-        let bytes = bytes.get(at..at + 2).ok_or("it is too short")?;
+        let bytes = bytes.get(at..at + 2).ok_or("unexpected end of file")?;
         Ok(i64::from(u16::from_le_bytes([bytes[0], bytes[1]])))
     };
     match game {
         Game::Le1 => Ini::parse(bytes)
             .get("ME1DLCMOUNT", "ModMount")
             .and_then(|value| value.parse().ok())
-            .ok_or_else(|| "it gives no ModMount number in [ME1DLCMOUNT]".into()),
+            .ok_or_else(|| "ModMount is missing or invalid in [ME1DLCMOUNT]".into()),
         Game::Le2 => short(0x0C),
         Game::Le3 => short(0x10),
     }
@@ -72,7 +72,7 @@ pub fn priority(game: Game, bytes: &[u8]) -> Result<i64, String> {
 /// other packages, which the Legendary Edition cannot load.
 pub fn game_of(bytes: &[u8]) -> Result<Game, &'static str> {
     match bytes.first() {
-        None => Err("no game: it is empty"),
+        None => Err("an unknown game"),
         Some(0) => Err("the original Mass Effect 2"),
         Some(0xAC) => Ok(Game::Le2),
         Some(_) if bytes.get(4..8) == Some(&[0xAC, 0x02, 0, 0]) => {

@@ -13,7 +13,7 @@ pub fn number(file: &str) -> Option<usize> {
 pub fn merge(cache: &[u8], replaced: &[(usize, &[u8])]) -> Result<Vec<u8>, String> {
     let mut r = Reader::new(cache, 0);
     if r.take(4)? != b"BMSG" {
-        return Err("it is no global shader cache".into());
+        return Err("it is not a global shader cache".into());
     }
     // The versions, the platform, then a checksum for each kind of shader.
     r.take(9)?;
@@ -46,7 +46,7 @@ pub fn merge(cache: &[u8], replaced: &[(usize, &[u8])]) -> Result<Vec<u8>, Strin
         let size = r.count()?;
         let after = r.at + size;
         if end < after || end > cache.len() {
-            return Err(format!("shader {number} passes the end"));
+            return Err(format!("unexpected end of file in shader {number}"));
         }
         out.extend(&cache[start..end_at]);
         let place = out.len();

@@ -132,7 +132,7 @@ pub fn compile(
         [] if has_installer(paths) => Ok(None),
         [] => bare(paths, read),
         [first, second, ..] if depth(first) == depth(second) => Err(format!(
-            "it holds several mods ({}): stage the folder of the one you want",
+            "the archive contains several mods ({}). Extract it, then add the one you want",
             found
                 .iter()
                 .map(|p| p.as_str())
@@ -140,7 +140,7 @@ pub fn compile(
                 .join(", ")
         )),
         [moddesc, ..] => {
-            let bytes = read(moddesc).ok_or("moddesc.ini lies too deep in the archive")?;
+            let bytes = read(moddesc).ok_or("moddesc.ini is in too many nested folders")?;
             let root = &moddesc[..moddesc.len() - "moddesc.ini".len()];
             described(paths, root, &Ini::parse(bytes), read, starts).map(Some)
         }
@@ -178,13 +178,13 @@ fn bare(paths: &[String], read: &Bytes<'_>) -> Result<Option<Mod>, String> {
             Ok(Game::Le1)
         };
         let game = game.map_err(|other| {
-            format!("{path} is for {other}, not the Legendary Edition: umodm cannot install it")
+            format!("the mod is for {other}, not the Legendary Edition ({path})")
         })?;
         let known = mounts.insert(dlc.to_ascii_lowercase(), (folder, dlc, game));
         if let Some((other, ..)) = known {
             return Err(format!(
-                "{other} and {folder} are two versions of one DLC: stage the folder of the one \
-                 you want"
+                "the archive contains two versions of one DLC ({other}, {folder}). Extract it, \
+                 then add the one you want"
             ));
         }
     }
@@ -289,8 +289,7 @@ fn described(
         "LE3" => Game::Le3,
         other => {
             return Err(format!(
-                "its moddesc.ini says it is for {other}, not a game of the Legendary Edition \
-                 (LE1, LE2 or LE3): umodm cannot install it"
+                "the mod is for {other}, not the Legendary Edition (LE1, LE2 or LE3)"
             ));
         }
     };
@@ -331,7 +330,7 @@ impl<'a> Reader<'a> {
         self.files
             .get(&clean(path).to_ascii_lowercase())
             .copied()
-            .ok_or_else(|| format!("moddesc.ini names {path}, which the archive lacks"))
+            .ok_or_else(|| format!("{path}, listed in moddesc.ini, is missing from the archive"))
     }
 
     /// The files of `folder`, each with its path there.
@@ -348,7 +347,7 @@ impl<'a> Reader<'a> {
             .collect();
         if found.is_empty() {
             return Err(format!(
-                "moddesc.ini names the folder {folder}, which the archive lacks"
+                "the folder {folder}, listed in moddesc.ini, is missing from the archive"
             ));
         }
         Ok(found)
@@ -517,7 +516,7 @@ impl<'a> Reader<'a> {
         let dlc = Dlc::parse(item);
         if dlc.more && !self.is_own(dlc.name) {
             self.out.notes.push(format!(
-                "it asks for a version or an option of {}: umodm only checks that it is there",
+                "the mod needs a certain version or option of {}. Check that you have it",
                 dlc.name
             ));
         }
@@ -546,7 +545,7 @@ impl<'a> Reader<'a> {
         };
         terms.unwrap_or_else(|| {
             self.out.notes.push(format!(
-                "{:?} applies on {condition}, which umodm cannot check: left out",
+                "the option {:?} was skipped because its condition is not supported ({condition})",
                 name_of(alternate)
             ));
             never()
@@ -681,7 +680,7 @@ impl<'a> Reader<'a> {
             for key in list(keys) {
                 let (wanted, key) = wanted(key);
                 let other = known_as(alternates, key)
-                    .ok_or_else(|| format!("moddesc.ini depends on {key}, an option it lacks"))?;
+                    .ok_or_else(|| format!("the option {key} is missing from moddesc.ini"))?;
                 // Of options that each follow the other, as two that leave
                 // each other out do, only the later follows.
                 if other > at && follows(alternates, other, at) {
@@ -805,7 +804,7 @@ impl<'a> Reader<'a> {
                 self.merge_files(&files, &alternate.picked, Some(&alternate.id))?;
             }
             other => self.out.notes.push(format!(
-                "{:?} does {other}, which umodm does not know: left out",
+                "the option {:?} was skipped because it is not supported ({other})",
                 alternate.name()
             )),
         }
@@ -860,19 +859,22 @@ impl<'a> Reader<'a> {
                 });
                 if item.contains("optionkey") {
                     self.out.notes.push(format!(
-                        "it needs an option of {}: umodm only checks that the mod is there",
+                        "the mod needs an option of {}. Check that it is selected",
                         dlc.name
                     ));
                 }
             } else {
                 let when = self.asks(item);
-                let how = if dlc.not { "cannot be with" } else { "needs" };
-                let note = format!("it {how} the DLC {}", dlc.name);
+                let note = if dlc.not {
+                    apart(dlc.name)
+                } else {
+                    format!("the DLC {}", dlc.name)
+                };
                 self.out.needs.push(Need { when, note });
             }
         }
         if !names.is_empty() {
-            let note = format!("it needs one of the DLC {}", names.join(", "));
+            let note = format!("one of these DLCs: {}", names.join(", "));
             self.out.needs.push(Need { when: any, note });
         }
         let own: Vec<String> = self
@@ -880,14 +882,15 @@ impl<'a> Reader<'a> {
             .into_iter()
             .map(|(_, folder)| folder.to_ascii_lowercase())
             .collect();
-        for (key, why) in [
-            ("incompatiblecustomdlc", "cannot be with"),
-            ("outdatedcustomdlc", "takes the place of"),
-        ] {
+        for key in ["incompatiblecustomdlc", "outdatedcustomdlc"] {
             for dlc in ini.list("CUSTOMDLC", key) {
                 if !own.contains(&dlc.to_ascii_lowercase()) {
                     let when = self.missing(dlc);
-                    let note = format!("it {why} the DLC {dlc}: remove that one");
+                    let note = if key == "outdatedcustomdlc" {
+                        format!("the DLC {dlc} to be removed (this mod replaces it)")
+                    } else {
+                        apart(dlc)
+                    };
                     self.out.needs.push(Need { when, note });
                 }
             }
@@ -908,7 +911,8 @@ impl<'a> Reader<'a> {
             ];
             if !known.iter().any(|known| known.eq_ignore_ascii_case(header)) {
                 self.out.notes.push(format!(
-                    "its [{header}] part is ME3Tweaks Mod Manager's to install: left out"
+                    "the [{header}] part of the mod was not installed. It needs ME3Tweaks Mod \
+                     Manager"
                 ));
             }
         }
@@ -920,8 +924,8 @@ impl<'a> Reader<'a> {
         placements.retain(|p| !p.when.is_empty() && !is_file_list(&p.placed.to));
         if placements.is_empty() {
             return Err(match self.out.notes.first() {
-                Some(note) => format!("umodm can install nothing of it: {note}"),
-                None => "its moddesc.ini installs nothing".into(),
+                Some(note) => format!("nothing to install: {note}"),
+                None => "nothing to install: moddesc.ini lists no files".into(),
             });
         }
         let files: Vec<Placed> = placements.iter().map(|p| p.placed.clone()).collect();
@@ -998,6 +1002,11 @@ impl<'a> Reader<'a> {
         }
         Ok(self.out)
     }
+}
+
+/// The note of a need that the DLC `name` is not there. It follows "the mod needs".
+fn apart(name: &str) -> String {
+    format!("the DLC {name} to be removed (they do not work together)")
 }
 
 /// A DLC folder as a requirement names it: `DLC_MOD_EGM`, maybe with a sign
@@ -1331,7 +1340,10 @@ mod tests {
             "CookedPCConsole/Startup_DEU.pcc? T MergeMods/b.m3m"
         );
         assert_eq!(m.merges[1].when, Some(is("more", YES)));
-        assert_eq!(m.notes, ["c.m3m is left out: it is for Le2, another game"]);
+        assert_eq!(
+            m.notes,
+            ["c.m3m was not installed: it is for another game (Le2)"]
+        );
         assert!(m.options.iter().any(|option| {
             option.files[0].to == "game:Game/ME3/MergeMods/b.m3m" && option.when == is("more", YES)
         }));
@@ -1570,9 +1582,9 @@ mod tests {
         assert_eq!(
             needs,
             [
-                "it needs the DLC DLC_HEN_PR",
-                "it needs one of the DLC DLC_MOD_P, DLC_MOD_Q",
-                "it takes the place of the DLC DLC_MOD_Old: remove that one",
+                "the DLC DLC_HEN_PR",
+                "one of these DLCs: DLC_MOD_P, DLC_MOD_Q",
+                "the DLC DLC_MOD_Old to be removed (this mod replaces it)",
             ]
         );
         assert_eq!(m.needs[1].when.len(), 2);
@@ -1592,7 +1604,7 @@ mod tests {
             (
                 "[BASEGAME]\nmergemods=a.m3m",
                 &[][..],
-                "names MergeMods/a.m3m",
+                "MergeMods/a.m3m, listed in moddesc.ini, is missing",
             ),
             (
                 "[CUSTOMDLC]\nsourcedirs=DLC_MOD_A",

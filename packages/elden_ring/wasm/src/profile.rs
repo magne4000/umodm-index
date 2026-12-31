@@ -79,7 +79,7 @@ pub fn folder(path: &str) -> &str {
 /// `files`. None when it is for another game, or no profile after all; `Err`
 /// says why it cannot be read.
 pub fn read(path: &str, bytes: &[u8], files: &[String]) -> Result<Option<Profile>, String> {
-    let text = std::str::from_utf8(bytes).map_err(|_| "it is not text in UTF-8".to_owned())?;
+    let text = std::str::from_utf8(bytes).map_err(|_| "it is not UTF-8 text".to_owned())?;
     let text = text.trim_start_matches('\u{feff}');
     let table: Table = text
         .parse()
@@ -198,8 +198,8 @@ fn config(table: &Table, tree: &Tree<'_>) -> Option<Profile> {
 fn me3(table: &Table, tree: &Tree<'_>) -> Result<Option<Profile>, String> {
     match table.get("profileVersion").and_then(Value::as_str) {
         Some("v1") => {}
-        Some(other) => return Err(format!("it is a profile of version {other}")),
-        None => return Err("it gives no profileVersion".into()),
+        Some(other) => return Err(format!("profile version {other} is not supported")),
+        None => return Err("profileVersion is missing".into()),
     }
     let games: Vec<&str> = entries(table, &["supports"])
         .filter_map(|own| own.get("game")?.as_str())
@@ -295,8 +295,7 @@ fn ordered<T>(list: Vec<Entry<T>>, notes: &mut Vec<String>) -> Vec<T> {
                     Some(other) if after => first[index].push(other),
                     Some(other) => first[other].push(index),
                     None => notes.push(format!(
-                        "{} asks to load {} {other}, which is another mod's: say it in the order \
-                         of your mods",
+                        "{} must load {} {other}, from another mod. Set this in your load order",
                         entry.id,
                         if after { "after" } else { "before" },
                     )),
@@ -336,7 +335,9 @@ fn how(own: &Table, name: &str, notes: &mut Vec<String>) -> String {
             (None, Some(ms)) => {
                 how.push_str(&format!(", initializer = {{ delay = {{ ms = {ms} }} }}"));
             }
-            (None, None) => notes.push(format!("the initializer of {name} is not one umodm knows")),
+            (None, None) => notes.push(format!(
+                "{name} may not work because its initializer is not supported"
+            )),
         }
     }
     if let Some(last) = own.get("finalizer").and_then(Value::as_str) {
@@ -357,8 +358,7 @@ fn options(table: &Table, profile: &mut Profile) {
                 .settings
                 .push(format!("savefile = {}", quoted(name)));
             profile.notes.push(format!(
-                "it plays on a save of its own, {name}: Mod Engine 3 copies yours into it the \
-                 first time, and yours stays as it is"
+                "the mod uses a separate save, {name}, copied from yours the first time"
             ));
         }
     }
@@ -390,9 +390,7 @@ fn options(table: &Table, profile: &mut Profile) {
     }
     if on("start_online") == Some(true) {
         profile.notes.push(
-            "it asks to start the game online, for a server of its own: umodm starts Elden Ring \
-             offline, where mods cannot get you banned"
-                .into(),
+            "the mod asks to play online, but umodm starts Elden Ring offline to avoid bans".into(),
         );
     }
 }
@@ -484,7 +482,7 @@ path = '../SeamlessCoop/ersc.dll'
         assert_eq!(natives, ["Big Mod/mod/dll/B.dll", "Big Mod/mod/dll/A.dll"]);
         assert_eq!(read.missing, ["../SeamlessCoop/ersc.dll"]);
         assert_eq!(read.settings, [r#"savefile = "ER0000.big""#]);
-        assert!(read.notes[0].contains("a save of its own, ER0000.big"));
+        assert!(read.notes[0].contains("a separate save, ER0000.big"));
     }
 
     #[test]
@@ -560,9 +558,7 @@ natives = [
         assert_eq!(natives, ["b.dll", "a.dll"]);
         assert_eq!(
             read.notes,
-            [
-                "a.dll asks to load after ersc.dll, which is another mod's: say it in the order of your mods"
-            ]
+            ["a.dll must load after ersc.dll, from another mod. Set this in your load order"]
         );
     }
 

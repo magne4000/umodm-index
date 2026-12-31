@@ -7,4 +7,4 @@ name = "artifact"
 files = [
   { file = "SFSE/Plugins/madeup.dll", to = "game:Data/SFSE/Plugins/madeup.dll" },
 ]
-notes = ["not installed: madeup.asi: it is for an ASI loader, which umodm does not install in Starfield: take the file for SFSE from the same page"]
+notes = ["not installed: madeup.asi: it needs an ASI loader, which umodm does not install for Starfield. Download the SFSE version from the same page"]

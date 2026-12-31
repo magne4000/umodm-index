@@ -20,7 +20,7 @@ conflicts = ["f1c7a2e0-0000-4000-8000-0000000007c4"]
 
 [[mod.choice]]
 id = "variant"
-name = "Which Torches.pak"
+name = "Version of Torches.pak"
 default = "Bright"
 values = [{ id = "Bright" }, { id = "Dim" }]
 

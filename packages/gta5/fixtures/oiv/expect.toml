@@ -7,4 +7,4 @@ name = "artifact"
 files = [
   { file = "madeup.asi", to = "game:madeup.asi" },
 ]
-notes = ["not installed: Install with OpenIV/: it is a package for OpenIV, which edits the game's own archives by steps umodm cannot run: look for the mod as an add-on, a script, or whole .rpf archives"]
+notes = ["not installed: Install with OpenIV/: it is an OpenIV package, which umodm cannot install. Look for a version of the mod made as an add-on, a script or full .rpf archives"]

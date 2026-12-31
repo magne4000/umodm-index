@@ -24,7 +24,7 @@ impl Decoder {
         match self.0.read_from_slice(packed, &mut out) {
             Ok(read) if read == size => Ok(out),
             Ok(read) => Err(format!("a block holds {read} bytes, not {size}")),
-            Err(error) => Err(format!("a block does not decode: {error}")),
+            Err(error) => Err(format!("a block cannot be decompressed: {error}")),
         }
     }
 }

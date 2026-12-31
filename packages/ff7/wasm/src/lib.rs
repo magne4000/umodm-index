@@ -119,7 +119,7 @@ impl format::Guest for Package {
         };
         let is_it = |file: &&format::File| compile::is_mod_xml(&file.path, &folder);
         let Some(mod_xml) = files.iter().find(is_it) else {
-            return Err("mod.xml is listed but its bytes were not given".into());
+            return Err("mod.xml could not be read".into());
         };
         let compiled =
             compile::compile(&paths, &folder, &mod_xml.bytes).map_err(|error| error.to_string())?;

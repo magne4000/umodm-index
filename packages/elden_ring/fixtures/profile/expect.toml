@@ -17,10 +17,10 @@ files = [
   { file = "Big Mod/mod/regulation.bin", to = "game:Game/mod/regulation.bin" },
 ]
 notes = [
-  "it bundles Mod Engine 3, which is not installed: umodm installs its own",
-  "it plays on a save of its own, ER0000.big: Mod Engine 3 copies yours into it the first time, and yours stays as it is",
-  "left out Big Mod/start big mod.bat: big mod.me3 does not use it",
-  "Big Mod/me3/big mod - coop.me3 is not followed: it loads ./../SeamlessCoop/ersc.dll, which the mod does not ship. To have both, add that mod too",
+  "the included Mod Engine 3 was not installed (umodm installs it separately)",
+  "the mod uses a separate save, ER0000.big, copied from yours the first time",
+  "Big Mod/start big mod.bat was not installed because big mod.me3 does not use it",
+  "Big Mod/me3/big mod - coop.me3 was not used because it needs ./../SeamlessCoop/ersc.dll, from another mod. To use both, add that mod too",
 ]
 
 [mod.metadata]

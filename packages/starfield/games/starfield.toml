@@ -55,7 +55,7 @@ at = "game:"
 [[layout]]
 find = ["*.asi"]
 take = ["*.asi"]
-refused = "it is for an ASI loader, which umodm does not install in Starfield: take the file for SFSE from the same page"
+refused = "it needs an ASI loader, which umodm does not install for Starfield. Download the SFSE version from the same page"
 
 # What a mod's files look like: a plugin, an archive, or a folder of Data/.
 # Mod Organizer 2 looks for the names up to aaf/, Vortex for those after it

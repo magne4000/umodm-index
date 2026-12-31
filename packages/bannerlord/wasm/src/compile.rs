@@ -50,8 +50,8 @@ pub fn compile(paths: &[&str], bytes: &Bytes<'_>) -> Result<Option<Value>, Strin
         let own = paths
             .iter()
             .find(|path| path.starts_with(root) && path.len() == root.len() + SUB_MODULE.len());
-        let own = own.ok_or_else(|| format!("{root} holds no SubModule.xml"))?;
-        let read = bytes(own).ok_or_else(|| format!("{own} was not read"))?;
+        let own = own.ok_or_else(|| format!("SubModule.xml is missing from {root}"))?;
+        let read = bytes(own).ok_or_else(|| format!("{own} could not be read"))?;
         let read = Module::read(read).map_err(|error| format!("{own}: {error}"))?;
         modules.extend(read.map(|module| (root, module)));
     }
@@ -78,10 +78,11 @@ pub fn compile(paths: &[&str], bytes: &Bytes<'_>) -> Result<Option<Value>, Strin
     let mut notes = Vec::new();
     if let Some(first) = outside.first() {
         notes.push(match outside.len() - 1 {
-            0 => format!("{first} lies outside a module's folder: left out"),
-            more => {
-                format!("{first} and {more} more files lie outside a module's folder: left out")
-            }
+            0 => format!("{first} was not installed because it is outside the mod's folder"),
+            more => format!(
+                "{first} and {more} more were not installed because they are outside the mod's \
+                 folder"
+            ),
         });
     }
 

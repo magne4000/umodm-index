@@ -49,7 +49,7 @@ pub fn emails(files: &[String], condition: i32, transition: i32) -> Result<Vec<E
     let mut emails: Vec<Email> = Vec::new();
     for text in files {
         let manifest: Manifest = serde_json::from_str(&super::tables::strict(text))
-            .map_err(|error| format!("a file of messages does not read: {error}"))?;
+            .map_err(|error| format!("a file of messages is invalid JSON: {error}"))?;
         if Game::parse(&manifest.game) != Some(Game::Le2) {
             return Err(format!(
                 "the messages of {} are for {}",

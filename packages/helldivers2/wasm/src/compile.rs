@@ -42,7 +42,7 @@ pub fn compile(paths: &[&str], bytes: &Bytes<'_>) -> Result<Option<Value>, Strin
     if !paths.iter().any(|path| is_patch(path)) {
         return Ok(None);
     }
-    let read = bytes(own).ok_or_else(|| format!("{own} was not read"))?;
+    let read = bytes(own).ok_or_else(|| format!("{own} could not be read"))?;
     let Some(manifest) = Manifest::read(read) else {
         return Ok(None);
     };
@@ -192,9 +192,11 @@ impl<'p> Mod<'p> {
         let folder = slashed(folder);
         let when = when.unwrap_or_else(|| json!({}));
         if self.files(&folder).next().is_none() {
-            let place = if folder.is_empty() { "." } else { &folder };
-            self.notes
-                .push(format!("its manifest names {place}, which holds no patch"));
+            self.notes.push(if folder.is_empty() {
+                format!("there are no mod files beside {MANIFEST}")
+            } else {
+                format!("the folder {folder}, listed in {MANIFEST}, contains no mod files")
+            });
             return;
         }
         let same = |(known, _): &&mut (String, Vec<Value>)| known.eq_ignore_ascii_case(&folder);
@@ -248,8 +250,9 @@ impl<'p> Mod<'p> {
             .filter(|path| is_patch(path) && !placed.contains(*path))
             .count();
         if left > 0 {
+            let files = if left == 1 { "file" } else { "files" };
             notes.push(format!(
-                "not installed: {left} patches its manifest does not name"
+                "not installed: {left} {files} not listed in {MANIFEST}"
             ));
         }
         let mut made = Map::new();
@@ -406,7 +409,7 @@ mod tests {
         );
         assert_eq!(
             made["notes"],
-            json!(["not installed: 1 patches its manifest does not name"])
+            json!(["not installed: 1 file not listed in manifest.json"])
         );
     }
 
@@ -442,7 +445,7 @@ mod tests {
         );
         assert_eq!(
             made["notes"],
-            json!(["its manifest names gone, which holds no patch"])
+            json!(["the folder gone, listed in manifest.json, contains no mod files"])
         );
         let other = |_: &str| Some(&b"{}"[..]);
         assert_eq!(compile(&[MANIFEST, "a.dll"], &other), Ok(None));

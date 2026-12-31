@@ -159,7 +159,7 @@ impl Choices {
         for option in options {
             if option.id.is_empty() {
                 notes.push(format!(
-                    "ConfigOption {:?} has no ID: left out",
+                    "the option {:?} was skipped because it has no ID",
                     option.name
                 ));
                 continue;
@@ -176,7 +176,8 @@ impl Choices {
                     Ok(n) if offered.iter().any(|(o, _)| *o == i64::from(n)) => {}
                     Ok(n) => offered.push((i64::from(n), name.clone())),
                     Err(_) => notes.push(format!(
-                        "ConfigOption {}'s value {number:?} is not a number: left out",
+                        "a value of the option {} was skipped because it is not a number \
+                         ({number:?})",
                         option.id
                     )),
                 }
@@ -185,13 +186,13 @@ impl Choices {
             if offered.is_empty() {
                 let Some(default) = default else {
                     notes.push(format!(
-                        "ConfigOption {} offers no value: left out",
+                        "the option {} was skipped because it has no values",
                         option.id
                     ));
                     continue;
                 };
                 notes.push(format!(
-                    "ConfigOption {} offers no value: only its default, {default}",
+                    "the option {} cannot be changed: its only value is {default}",
                     option.id
                 ));
                 offered.push((default, String::new()));
@@ -200,7 +201,7 @@ impl Choices {
                 Some(at) => at,
                 None => {
                     notes.push(format!(
-                        "ConfigOption {}'s default {:?} is not one of its values: {} instead",
+                        "the default value of the option {} is invalid ({:?}). {} is used instead",
                         option.id, option.default, offered[0].0
                     ));
                     0
@@ -249,11 +250,13 @@ impl Choices {
             Condition::Not(child) => Expr::Not(Box::new(self.expr(child)?)),
             Condition::Option(text) => match when::comparison(text) {
                 Comparison::Always(held) => Expr::Const(held),
-                Comparison::Ffnx(key) => return Err(format!("reads the FFNx option {key}")),
+                Comparison::Ffnx(key) => {
+                    return Err(format!("it depends on the FFNx setting {key}"));
+                }
                 Comparison::Option { id, test } => {
                     let Some(choice) = self.find(&id) else {
                         return Err(format!(
-                            "reads ConfigOption {id}, which the mod does not declare"
+                            "it depends on the option {id}, which the mod does not have"
                         ));
                     };
                     test.map_or(Expr::Const(false), |(op, number)| Expr::Cmp {
@@ -264,13 +267,9 @@ impl Choices {
                 }
             },
             Condition::Language(held) => Expr::Const(*held),
-            Condition::RuntimeVar(var) => {
-                return Err(format!("turns on by live game state ({var})"));
-            }
+            Condition::RuntimeVar(var) => return Err(live(var)),
             Condition::Unknown(what) => {
-                return Err(format!(
-                    "has a condition this format does not read ({what})"
-                ));
+                return Err(format!("its condition is not supported ({what})"));
             }
         })
     }
@@ -293,18 +292,18 @@ impl Choices {
                 .chain(conditions)
                 .find_map(Condition::live)
             {
-                return Err(format!("turns on by live game state ({var})"));
+                return Err(live(var));
             }
             if folder
                 .conditions
                 .iter()
                 .any(|(apply_to, _)| !apply_to.is_empty())
             {
-                return Err("gates its files one by one (ApplyTo)".into());
+                return Err("it has conditions for single files (ApplyTo)".into());
             }
             match folder.conditions.first() {
                 Some((_, condition)) => parts.push(condition),
-                None => return Err("declares no condition for its files".into()),
+                None => return Err("it has no condition".into()),
             }
         }
         self.all_terms(parts)
@@ -321,10 +320,16 @@ impl Choices {
         );
         when::terms(&expr, &self.offered).map_err(|combinations| {
             format!(
-                "depends on {combinations} combinations of choices, more than {MOST_COMBINATIONS}"
+                "it depends on too many combinations of choices ({combinations}, at most \
+                 {MOST_COMBINATIONS})"
             )
         })
     }
+}
+
+/// Why a folder that waits on `var`, of the running game, is not installed.
+fn live(var: &str) -> String {
+    format!("it depends on what happens in the game ({var})")
 }
 
 /// Whether two names are the same without case.
@@ -370,7 +375,7 @@ fn under<'a>(path: &'a str, folder: &str) -> &'a str {
 const UNPLACED: [(&str, &str, &str); 1] = [(
     "save",
     "save",
-    "under save/ left out: umodm does not replace the player's saves",
+    "skipped because umodm does not install saves",
 )];
 
 /// The folders 7th Heaven serves music from, the one it serves on Steam
@@ -491,7 +496,7 @@ pub fn mod_folder(paths: &[String]) -> Result<Option<String>, String> {
         [] => Ok(None),
         [folder] => Ok(Some((*folder).to_string())),
         several => Err(format!(
-            "it holds several mods, {}: unpack it, and add those you want one by one",
+            "the archive contains several mods ({}). Extract it, then add each mod separately",
             several.join(", ")
         )),
     }
@@ -552,14 +557,9 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
     let mut folders: Vec<(String, String)> = Vec::new();
     let mut declared: Vec<Option<usize>> = Vec::new();
     for folder in &manifest.folders {
-        let kind = if folder.conditional {
-            "Conditional"
-        } else {
-            "ModFolder"
-        };
         let Some(path) = folder_path(&folder.path) else {
             notes.push(format!(
-                "{kind} folder {:?} is not a folder inside the archive: left out",
+                "the folder {:?} was not installed because its path is invalid",
                 folder.path
             ));
             declared.push(None);
@@ -646,11 +646,6 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
                 pending.len() - 1
             }
         };
-        let kind = if folder.conditional {
-            "Conditional"
-        } else {
-            "ModFolder"
-        };
         match choices.terms(folder) {
             Ok(terms) => {
                 let (_, all, hext) = &mut pending[slot];
@@ -668,12 +663,13 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
                 match hext {
                     Some(terms) => {
                         notes.push(format!(
-                            "{kind} folder {path} {why}: left out but for its Hext, which 7th Heaven \
-                             applies whatever the game's state"
+                            "only the Hext patches of the folder {path} were installed because {why}"
                         ));
                         pending[slot].2.get_or_insert_with(Vec::new).extend(terms);
                     }
-                    None => notes.push(format!("{kind} folder {path} {why}: left out")),
+                    None => {
+                        notes.push(format!("the folder {path} was not installed because {why}"))
+                    }
                 }
             }
         }
@@ -727,8 +723,7 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
 
     if left_at_root > 0 {
         notes.push(format!(
-            "{} outside every declared folder left out: 7th Heaven serves them only while every folder \
-             is off",
+            "{} skipped (not used by mod.xml)",
             counted(left_at_root, "")
         ));
     }
@@ -870,7 +865,8 @@ fn ffnx_patches(
         for (id, wanted) in &setting.when {
             let Ok(wanted) = wanted.parse::<i32>() else {
                 notes.push(format!(
-                    "FFNxConfig {}'s condition {id} = {wanted:?} is not a number: left out",
+                    "the FFNx setting {} was skipped because its condition is not a number \
+                     ({id} = {wanted:?})",
                     setting.key
                 ));
                 continue 'settings;
@@ -882,8 +878,8 @@ fn ffnx_patches(
                     number: i64::from(wanted),
                 }),
                 None => notes.push(format!(
-                    "FFNxConfig {}'s condition {id} = {wanted} names no choice of this mod: \
-                     set whatever other mods' settings of that id",
+                    "the FFNx setting {} depends on {id}, an option of another mod. It is always \
+                     applied",
                     setting.key
                 )),
             }
@@ -903,8 +899,8 @@ fn ffnx_patches(
             Ok(terms) => terms,
             Err(combinations) => {
                 notes.push(format!(
-                    "FFNxConfig {} depends on {combinations} combinations of choices, more than \
-                     {MOST_COMBINATIONS}: left out",
+                    "the FFNx setting {} was skipped because it depends on too many combinations \
+                     of choices ({combinations}, at most {MOST_COMBINATIONS})",
                     setting.key
                 ));
                 continue;
@@ -956,7 +952,7 @@ fn relations(manifest: &Manifest, notes: &mut Vec<String>) -> Relations {
             let text = manifest.version.as_deref().unwrap_or("0");
             let at = version(text).unwrap_or_else(|| {
                 notes.push(format!(
-                    "Version {text:?} is not a decimal: provided as 0, as 7th Heaven reads it"
+                    "the mod's version is not a number ({text:?}). It is read as version 0"
                 ));
                 "0".into()
             });
@@ -964,7 +960,7 @@ fn relations(manifest: &Manifest, notes: &mut Vec<String>) -> Relations {
         }
         None if manifest.id.is_empty() => {}
         None => notes.push(format!(
-            "ID {:?} is not a GUID: no other mod can name this one",
+            "the mod's ID is invalid ({:?}). Other mods cannot depend on it",
             manifest.id
         )),
     }
@@ -982,7 +978,7 @@ fn relations(manifest: &Manifest, notes: &mut Vec<String>) -> Relations {
         let Some(id) = other(entry) else {
             if guid(&entry.mod_id).is_none() {
                 notes.push(format!(
-                    "requires mod {:?} ({}): not a GUID, not checked",
+                    "the mod needs {:?} ({}), but this ID is invalid. Check that you have that mod",
                     entry.mod_id, entry.description
                 ));
             }
@@ -1013,9 +1009,8 @@ fn relations(manifest: &Manifest, notes: &mut Vec<String>) -> Relations {
                 };
                 let listed: Vec<&str> = several.iter().map(|(_, text)| *text).collect();
                 notes.push(format!(
-                    "requires mod {id} ({}) at version {}: umodm checks only that it is \
-                     {written} or later",
-                    entry.description,
+                    "the mod needs {} {}. umodm only checks for {written} or later",
+                    relations.titles.get(&id).unwrap_or(&id),
                     listed.join(" or ")
                 ));
                 push(&mut relations.depends, format!("{id}@>={least}"));
@@ -1028,7 +1023,8 @@ fn relations(manifest: &Manifest, notes: &mut Vec<String>) -> Relations {
         match other(entry) {
             Some(id) => push(&mut relations.conflicts, id),
             None if guid(&entry.mod_id).is_none() => notes.push(format!(
-                "forbids mod {:?} ({}): not a GUID, not checked",
+                "the mod does not work with {:?} ({}), but this ID is invalid. Check that you do \
+                 not have that mod",
                 entry.mod_id, entry.description
             )),
             None => {}
@@ -1051,12 +1047,14 @@ fn relations(manifest: &Manifest, notes: &mut Vec<String>) -> Relations {
             match guid(text) {
                 Some(id) if Some(&id) == own.as_ref() => {}
                 Some(id) if word == "after" && required.contains(&id) => notes.push(format!(
-                    "loads after mod {id}: order not enforced, as it requires that mod, which \
-                     umodm loads before it, so this mod wins over it"
+                    "if this mod and {} change the same file, the one from this mod is used, \
+                     although it asks for the opposite",
+                    relations.titles.get(&id).unwrap_or(&id)
                 )),
                 Some(id) => push(list, id),
                 None => notes.push(format!(
-                    "loads {word} mod {text:?}: not a GUID, order not enforced"
+                    "the mod asks to load {word} {text:?}, but this ID is invalid. Check your \
+                     load order"
                 )),
             }
         }
@@ -1248,7 +1246,7 @@ mod tests {
                 "name": "[Test] No Folders 2",
                 "files": ["battle/a.bin", "hext/x.txt", "Music_Ogg/m.ogg"],
                 "notes": [
-                    "1 save file under save/ left out: umodm does not replace the player's saves",
+                    "1 save file skipped because umodm does not install saves",
                 ],
             })
         );
@@ -1300,9 +1298,8 @@ mod tests {
                     { "id": "speed/fast", "when": [{ "Speed": ["1", "2"] }], "files": ["speed/fast/c.txt"] },
                 ],
                 "notes": [
-                    "ConfigOption Speed's default \"9\" is not one of its values: 0 instead",
-                    "1 file outside every declared folder left out: 7th Heaven serves them only while \
-                     every folder is off",
+                    "the default value of the option Speed is invalid (\"9\"). 0 is used instead",
+                    "1 file skipped (not used by mod.xml)",
                 ],
             })
         );
@@ -1387,9 +1384,9 @@ mod tests {
         assert_eq!(
             compiled["notes"],
             serde_json::json!([
-                "Conditional folder Event/Wallmarket turns on by live game state (FieldID): left out",
-                "ModFolder folder ffnx reads the FFNx option enable_lighting: left out",
-                "ModFolder folder other reads ConfigOption Missing, which the mod does not declare: left out",
+                "the folder Event/Wallmarket was not installed because it depends on what happens in the game (FieldID)",
+                "the folder ffnx was not installed because it depends on the FFNx setting enable_lighting",
+                "the folder other was not installed because it depends on the option Missing, which the mod does not have",
             ])
         );
     }
@@ -1434,9 +1431,9 @@ mod tests {
         assert_eq!(
             compiled["notes"],
             serde_json::json!([
-                "Conditional folder c turns on by live game state (FieldID): left out but for its \
-                 Hext, which 7th Heaven applies whatever the game's state",
-                "1 save file under save/ left out: umodm does not replace the player's saves",
+                "only the Hext patches of the folder c were installed because it depends on what \
+                 happens in the game (FieldID)",
+                "1 save file skipped because umodm does not install saves",
             ])
         );
     }

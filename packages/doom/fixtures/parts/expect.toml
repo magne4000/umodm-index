@@ -9,7 +9,7 @@ name = "artifact"
 contract = "doom/wad"
 files = []
 notes = [
-  "hud.wad holds DECORATE, which only source ports such as GZDoom read: the game passes over it",
+  "parts of hud.wad only work with GZDoom and other source ports (DECORATE)",
 ]
 
 [[mod.choice]]
@@ -26,10 +26,10 @@ values = [{ id = "yes", name = "Yes" }, { id = "no", name = "No" }]
 
 [[mod.choice]]
 id = "game"
-name = "The game to start"
+name = "Game to start"
 default = "any"
 values = [
-  { id = "any", name = "The one the other mods are for" },
+  { id = "any", name = "The game your other mods need" },
   { id = "doom", name = "The Ultimate DOOM" },
   { id = "doom2", name = "DOOM II" },
   { id = "tnt", name = "TNT: Evilution" },

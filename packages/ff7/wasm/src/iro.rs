@@ -85,23 +85,31 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Error::NotAnIro => write!(f, "not an IRO archive: it does not open with IROS"),
+            Error::NotAnIro => write!(f, "this is not an IRO archive"),
             Error::Version(version) => {
-                write!(f, "unknown IRO version {version:#010x}, not 0x00010002")
+                write!(f, "IRO version {version:#010x} is not supported")
             }
-            Error::Truncated(what) => write!(f, "truncated IRO archive: it ends inside {what}"),
+            Error::Truncated(what) => write!(
+                f,
+                "the IRO archive is damaged: unexpected end of file in {what}"
+            ),
             Error::ShortRecord(index) => {
-                write!(f, "IRO table record {index} is shorter than its own fields")
+                write!(
+                    f,
+                    "the IRO archive is damaged: record {index} of its table is too short"
+                )
             }
             Error::Flags(path, flags) => write!(
                 f,
-                "{path} is stored with flags {flags:#x}: only 0 (plain) and 2 (LZMA) are read"
+                "the compression of {path} is not supported (flags {flags:#x})"
             ),
-            Error::PastEnd(path) => write!(f, "{path}'s stored bytes lie past the archive's end"),
+            Error::PastEnd(path) => {
+                write!(f, "the IRO archive is damaged: {path} is incomplete")
+            }
             Error::Undecodable(path) => {
                 write!(
                     f,
-                    "{path}'s LZMA payload does not decode to its stated length"
+                    "the IRO archive is damaged: {path} cannot be decompressed"
                 )
             }
         }

@@ -44,12 +44,13 @@ fn own(id: &str) -> &str {
 /// metadata (member path -> field -> value), in load order.
 pub fn render(prior: Option<&[u8]>, metadata: &str) -> Result<Vec<u8>, String> {
     let entries: Vec<BTreeMap<String, BTreeMap<String, Value>>> =
-        serde_json::from_str(metadata).map_err(|e| format!("bad metadata: {e}"))?;
+        serde_json::from_str(metadata).map_err(|e| format!("invalid metadata: {e}"))?;
     let text = prior.map_or_else(|| EMPTY.to_owned(), decode);
-    let document = Document::parse(&text).map_err(|e| format!("ModsConfig.xml is not XML: {e}"))?;
+    let document =
+        Document::parse(&text).map_err(|e| format!("ModsConfig.xml is not valid XML: {e}"))?;
     let root = document.root_element();
     let child = |name: &str| root.children().find(|node| node.has_tag_name(name));
-    let active = child("activeMods").ok_or("ModsConfig.xml has no activeMods list")?;
+    let active = child("activeMods").ok_or("activeMods is missing from ModsConfig.xml")?;
     let mut mine: Vec<&str> = active
         .children()
         .filter(Node::is_comment)

@@ -105,7 +105,7 @@ id = "echo"
 name = "Echo"
 contract = "ff7/seventh_heaven"
 strip = ["Echo"]
-notes = ["Conditional folder Echo/Night turns on by live game state (PPV): left out"]
+notes = ["the folder Echo/Night was not installed because it depends on what happens in the game (PPV)"]
 
 [[mod.option]]
 id = "Echo"

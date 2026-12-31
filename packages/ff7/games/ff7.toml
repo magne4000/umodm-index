@@ -306,48 +306,48 @@ place = [
 [[layout]]
 find = ["*.ff7"]
 take = ["*.ff7"]
-refused = "it is a saved game: put it among yours by hand"
+refused = "it is a saved game, not a mod. Copy it to the folder of your saves yourself"
 
 [[layout]]
 find = ["*.iro"]
 take = ["*.iro"]
-refused = "it is a mod by itself: unpack the archive it came in, and add this file"
+refused = "it is a separate mod. Extract it from the archive, then add it to umodm"
 
 [[layout]]
 find = ["*.irop"]
 take = ["*.irop"]
-refused = "it patches an .iro in 7th Heaven's own library: get the whole mod instead"
+refused = "it only updates a mod installed in 7th Heaven. Download the full mod instead"
 
 [[layout]]
 find = ["mods_loader.ini"]
 take = ["mods_loader.ini", "*.dll", "plugins/**"]
-refused = "it loads mods in the place of FFNx, which umodm installs: add the mods made for it, without it"
+refused = "it is another mod loader, not needed with umodm, which uses FFNx. Add only the mods made for it"
 
 [[layout]]
 find = ["*.exe"]
 take = ["*.exe"]
-refused = "it is a program: umodm neither runs one for a mod nor puts one in the place of the game's"
+refused = "it is a program. umodm does not run a mod's programs or replace the game's"
 
 [[layout]]
 find = ["*.dll"]
 take = ["*.dll", "*.ini"]
-refused = "it adds code to the program the game starts with by itself. With mods it starts with FFNx, which loads none"
+refused = "it does not work with FFNx, which runs the game when it has mods"
 
 [[layout]]
 find = ["*.ips"]
 take = ["*.ips"]
-refused = "it patches ff7.exe, the program of 1998, which these editions do not have"
+refused = "it is made for the 1998 version of the game (ff7.exe)"
 
 [[layout]]
 find = ["*.ct"]
 take = ["*.ct"]
-refused = "it is a table for Cheat Engine, which changes the game while it runs"
+refused = "it is a Cheat Engine table, not a mod. Open it in Cheat Engine while the game runs"
 
 # Square Enix's own driver draws them, which FFNx takes the place of.
 [[layout]]
 find = ["data/png/**", "png/buttons*.png"]
 take = ["data/png/**", "png/buttons*.png"]
-refused = "it changes the pictures of buttons the game shows by itself. With mods it starts with FFNx, which shows none of them"
+refused = "it changes button images that are not used with FFNx, which runs the game when it has mods"
 
 # The game's data/ folder, or a part of it. FFNx opens a whole LGP archive, as
 # any file of data/, from override/ first.
@@ -499,7 +499,7 @@ settings = [
   { file = "ff7_en.exe", op = "large_address", expr = "" },
   { file = "data/kernel/window.bin", op = "copy", expr = "ff7/workingdir/data/lang-ja/kernel/window.bin", unless = ["data/kernel/window.bin"] },
 ]
-note = "the game starts without its launcher, in English, and keeps its saves apart from those you made without mods, in ff7/workingdir/save; game_language in FFNx.toml sets another language"
+note = "the game will start in English, without its launcher. Saves made with mods are kept separately, in ff7/workingdir/save. To change the language, edit game_language in FFNx.toml"
 
 [verify]
 mode = "static"

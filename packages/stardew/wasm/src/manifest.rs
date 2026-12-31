@@ -37,14 +37,14 @@ impl Manifest {
     pub fn read(bytes: &[u8]) -> Result<Self, String> {
         let text = String::from_utf8_lossy(bytes);
         let json: Value = serde_json::from_str(&strict(text.trim_start_matches('\u{feff}')))
-            .map_err(|e| format!("it is not JSON: {e}"))?;
+            .map_err(|e| format!("invalid JSON: {e}"))?;
         let fields = json.as_object().ok_or("it is not a JSON object")?;
-        let written = text_of(fields, "UniqueID").ok_or("it has no UniqueID")?;
+        let written = text_of(fields, "UniqueID").ok_or("UniqueID is missing")?;
         let safe = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-');
         if !written.chars().all(safe) {
             return Err(format!(
-                "its UniqueID {written:?} has a character SMAPI refuses: letters, digits, `.`, \
-                 `_` and `-` are allowed"
+                "the UniqueID {written:?} is invalid. Only letters, digits, `.`, `_` and `-` are \
+                 allowed"
             ));
         }
         let mut needs: Vec<Need> = Vec::new();
@@ -256,10 +256,10 @@ mod tests {
     #[test]
     fn what_smapi_refuses_is_refused() {
         for (text, why) in [
-            ("{ \"Name\": \"x\" }", "no UniqueID"),
-            ("{ \"UniqueID\": \"a b\" }", "a character"),
+            ("{ \"Name\": \"x\" }", "UniqueID is missing"),
+            ("{ \"UniqueID\": \"a b\" }", "\"a b\" is invalid"),
             ("[]", "not a JSON object"),
-            ("{ \"UniqueID\": \"a\" ", "not JSON"),
+            ("{ \"UniqueID\": \"a\" ", "invalid JSON"),
         ] {
             let error = Manifest::read(text.as_bytes()).unwrap_err();
             assert!(error.contains(why), "{error}");

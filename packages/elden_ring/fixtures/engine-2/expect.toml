@@ -15,8 +15,8 @@ files = [
   { file = "tool/tool.ini", to = "game:Game/mod/tool/tool.ini" },
 ]
 notes = [
-  "it bundles Mod Engine 2, which is not installed: umodm installs Mod Engine 3, which does its work",
-  "left out old/ (1 file): config_eldenring.toml does not use it",
+  "the included Mod Engine 2 was not installed (umodm uses Mod Engine 3 instead)",
+  "old/ (1 file) was not installed because config_eldenring.toml does not use it",
 ]
 
 [mod.metadata]

@@ -54,13 +54,13 @@ entries = ["torches"]
 status = "hook_missing"
 severity = "warning"
 hook = "bg3se-linux"
-note = "it is for the game's build for Windows alone, and this copy is the build for Linux, whose scripts run with bg3le, which umodm neither installs nor sees: install it yourself, or choose Proton for the game in Steam: see https://www.nexusmods.com/baldursgate3/mods/25431"
+note = "BG3 Script Extender is for the Windows version of the game. On Linux, install bg3le yourself (umodm cannot detect it) or choose Proton for the game in Steam"
 
 [[expect.finding]]
 status = "hook_missing"
 severity = "warning"
 hook = "native_mod_loader-linux"
-note = "it loads mods made for Windows, and this copy is the game's build for Linux, which runs none: choose Proton for the game in Steam to play with them"
+note = "Native Mod Loader is for the Windows version of the game. Choose Proton for the game in Steam to use it"
 
 [[expect.file]]
 path = "game:Data/Generated/Public/Shared/Assets/Torch.dds"

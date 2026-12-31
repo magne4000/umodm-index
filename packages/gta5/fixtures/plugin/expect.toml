@@ -11,7 +11,7 @@ files = [
   { file = "MadeUp/art/map.png", to = "game:MadeUp/art/map.png" },
 ]
 notes = [
-  "it bundles Script Hook V, which is not installed: umodm installs its own",
-  "it bundles Ultimate ASI Loader, which is not installed: umodm installs its own",
+  "the included Script Hook V was not installed (umodm installs it separately)",
+  "the included Ultimate ASI Loader was not installed (umodm installs it separately)",
   "not installed: Readme.txt",
 ]

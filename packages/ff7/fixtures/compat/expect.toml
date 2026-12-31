@@ -17,7 +17,7 @@ schema = 1
 # the sixth mod keeps it above, winning: that mod loads before it
 # (load_after). After Base Mod, which it requires, is noted and left out:
 # umodm loads a dependency first. An order constraint that names no GUID is
-# noted, and so is one inside Compatibility, which 7th Heaven does not read.
+# noted; one inside Compatibility, which 7th Heaven does not read, is not.
 #
 # Each FFNxConfig key applies while its attributes hold, the last setting of
 # a key that holds winning: speedhack_max is 8.0 at speed 4 and 2.0 otherwise.
@@ -44,12 +44,11 @@ conflicts = ["eeeeeeee-0000-0000-0000-000000000005"]
 load_after = ["ffffffff-0000-0000-0000-000000000006"]
 load_before = ["77777777-0000-0000-0000-000000000007"]
 notes = [
-  "FFNxConfig enable_bilinear's condition Shadows = 1 names no choice of this mod: set whatever other mods' settings of that id",
-  "requires mod dddddddd-0000-0000-0000-000000000004 (Tools Mod) at version 1.5 or 1.07: umodm checks only that it is 1.07 or later",
-  "loads after mod bbbbbbbb-0000-0000-0000-000000000002: order not enforced, as it requires that mod, which umodm loads before it, so this mod wins over it",
-  "loads after mod \"Base Mod\": not a GUID, order not enforced",
-  "Compatibility Setting: while Light = 1, mod bbbbbbbb-0000-0000-0000-000000000002's Shadows must be 0: not checked",
-  "Compatibility OrderConstraints <Before> 99999999-0000-0000-0000-000000000009: not read, as 7th Heaven reads order constraints only under ModInfo",
+  "the FFNx setting enable_bilinear depends on Shadows, an option of another mod. It is always applied",
+  "the mod needs Tools Mod 1.5 or 1.07. umodm only checks for 1.07 or later",
+  "if this mod and Base Mod change the same file, the one from this mod is used, although it asks for the opposite",
+  "the mod asks to load after \"Base Mod\", but this ID is invalid. Check your load order",
+  "when Light is 1, the option Shadows of the mod bbbbbbbb-0000-0000-0000-000000000002 must be 0. Check this yourself",
 ]
 
 [[mod.choice]]

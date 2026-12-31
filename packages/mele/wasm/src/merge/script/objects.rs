@@ -212,7 +212,7 @@ pub struct ClassData {
 impl ClassData {
     pub fn read(package: &Package, index: i32) -> Result<Self> {
         let data = package.data(index)?;
-        let head = data.get(..4).ok_or("it is cut short")?.to_vec();
+        let head = data.get(..4).ok_or("unexpected end of file")?.to_vec();
         let mut r = Reader::new(&data, 4);
         let state = StateData::parts(head, &mut r)?;
         let pairs = |r: &mut Reader<'_>| -> Result<Vec<(RawName, i32)>> {

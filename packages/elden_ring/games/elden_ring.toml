@@ -122,18 +122,18 @@ at = "game:Game/mod/chr"
 [[layout]]
 find = ["*.sl2", "*.sl2.bak", "*.co2", "*.co2.bak"]
 take = ["*.sl2", "*.sl2.bak", "*.co2", "*.co2.bak"]
-refused = "it is a saved game, and yours are never umodm's to replace: the game reads it from the folder of your Steam number in %APPDATA%/EldenRing"
+refused = "it is a saved game, not a mod. The game reads saves from the folder of your Steam ID in %APPDATA%/EldenRing"
 
 [[layout]]
 find = ["*.ct"]
 take = ["*.ct"]
-refused = "it is a table for Cheat Engine, which opens it beside the game"
+refused = "it is a Cheat Engine table, not a mod. Open it in Cheat Engine while the game runs"
 
 # A mod's profile, when nothing else of the mod is beside it.
 [[layout]]
 find = ["*.me3"]
 take = ["*.me3"]
-refused = "it is a profile for Mod Engine 3, which umodm writes by itself for the mods you have"
+refused = "it is a Mod Engine 3 profile, not a mod. umodm creates its own"
 
 [[layout]]
 find = [
@@ -158,7 +158,7 @@ at = "game:Game"
 [[layout]]
 find = ["mod_loader_config.ini"]
 take = ["dinput8.dll", "mod_loader_config.ini"]
-refused = "it is Elden Mod Loader, whose work Mod Engine 3 does here, which umodm installs by itself with the first mod"
+refused = "it is Elden Mod Loader, which is not needed. umodm uses Mod Engine 3 instead"
 
 # An .asi is a DLL by another name, such as ReShade's.
 [[layout]]
@@ -222,7 +222,7 @@ name = "Mod Engine 2"
 kind = "modengine2"
 class = "managed"
 replaced_by = "me3"
-why = "its authors stopped working on it, and made Mod Engine 3"
+why = "Mod Engine 2 is no longer updated"
 files = [
   "Game/modengine2_launcher.exe",
   "Game/config_eldenring.toml",

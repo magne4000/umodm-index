@@ -129,7 +129,7 @@ impl Merges<'_, '_> {
             };
             if let Err(error) = manifest.and_then(|text| self.merge_file(file, &text, when)) {
                 self.notes
-                    .push(format!("{} is left out: {error}", file_name(file)));
+                    .push(format!("{} was not installed: {error}", file_name(file)));
             }
         }
     }
@@ -137,7 +137,7 @@ impl Merges<'_, '_> {
     fn merge_file(&mut self, file: &str, manifest: &str, when: &Terms) -> Result<(), String> {
         let (game, packages) = m3m::files(manifest)?;
         if game != self.package_game() {
-            return Err(format!("it is for {game:?}, another game"));
+            return Err(format!("it is for another game ({game:?})"));
         }
         // One name in a manifest may come twice.
         let mut targets: BTreeMap<String, (bool, Vec<String>)> = BTreeMap::new();
@@ -213,7 +213,8 @@ impl Merges<'_, '_> {
                 continue;
             }
             if let Err(error) = self.in_folder(kind, dlc, name, &file.placed.file, &when) {
-                self.notes.push(format!("{name} is left out: {error}"));
+                self.notes
+                    .push(format!("{name} was not installed: {error}"));
             }
         }
     }
@@ -283,7 +284,7 @@ impl Merges<'_, '_> {
         for name in names {
             let known = self.named(dlc, name);
             if known.is_empty() {
-                return Err(format!("the mod lacks {name}, which it names"));
+                return Err(format!("{name} is missing from the mod"));
             }
             let mut next = Vec::new();
             for (members, when) in &ways {
@@ -297,7 +298,7 @@ impl Merges<'_, '_> {
                 }
             }
             if next.len() > WAYS {
-                return Err("its files come together in too many ways".into());
+                return Err("it depends on too many combinations of choices".into());
             }
             ways = next;
         }
@@ -348,7 +349,7 @@ impl Merges<'_, '_> {
                 files.sort_by_key(|file| file.to_lowercase());
                 files.dedup_by_key(|file| file.to_lowercase());
                 if let Some(other) = files.iter().find(|file| !config::is_known(file)) {
-                    return Err(format!("no settings file {other} exists"));
+                    return Err(format!("the settings file {other} does not exist"));
                 }
                 let targets = match self.game {
                     Game::Le1 => vec!["CookedPCConsole/Coalesced_INT.bin".to_owned()],

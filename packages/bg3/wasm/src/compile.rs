@@ -134,15 +134,11 @@ pub mod field {
 const SCRIPT_EXTENDER: &str = "bg3se";
 
 /// The loaders' own files, by file name: they are hooks (the game file's
-/// `[[hook]]`s, id and name), which umodm installs itself, never a mod's.
-const HOOK_FILES: [(&str, &str, &str); 3] = [
-    ("DWrite.dll", "bg3se", "BG3 Script Extender"),
-    ("bink2w64.dll", "native_mod_loader", "Native Mod Loader"),
-    (
-        "bink2w64_original.dll",
-        "native_mod_loader",
-        "Native Mod Loader",
-    ),
+/// `[[hook]]`s, by name), which umodm installs itself, never a mod's.
+const HOOK_FILES: [(&str, &str); 3] = [
+    ("DWrite.dll", "BG3 Script Extender"),
+    ("bink2w64.dll", "Native Mod Loader"),
+    ("bink2w64_original.dll", "Native Mod Loader"),
 ];
 
 /// The folders a pak's file tree starts with, which `Data/` overrides.
@@ -214,7 +210,7 @@ pub fn compile(
 ) -> Result<Option<Mod>, String> {
     let mut members = Vec::new();
     let mut notes = Vec::new();
-    let mut hooks: Vec<(&str, &str)> = Vec::new();
+    let mut hooks: Vec<&str> = Vec::new();
     // What the game reads nowhere, by the folder at the top that holds it.
     let mut others: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     let mut sorted: Vec<&String> = paths.iter().collect();
@@ -228,15 +224,14 @@ pub fn compile(
     for path in sorted.iter().copied() {
         let parts: Vec<&str> = path.split('/').collect();
         let file = parts[parts.len() - 1];
-        if let Some((_, id, name)) = HOOK_FILES
+        if let Some((_, name)) = HOOK_FILES
             .iter()
-            .find(|(hook_file, ..)| file.eq_ignore_ascii_case(hook_file))
+            .find(|(hook_file, _)| file.eq_ignore_ascii_case(hook_file))
         {
             notes.push(format!(
-                "{path} is the {name}'s (hook {id}): left out, umodm installs it with the mods \
-                 that need it"
+                "{path} was not installed because umodm installs {name} separately"
             ));
-            hooks.push((id, name));
+            hooks.push(name);
             continue;
         }
         match classify(&parts, &natives) {
@@ -246,19 +241,19 @@ pub fn compile(
                 target,
             }),
             Kind::Bin => notes.push(format!(
-                "{path} goes in the game's bin/ outside bin/NativeMods/, where no plane is: \
-                 left out"
+                "{path} was not installed because umodm only installs files of the game's bin \
+                 folder in bin/NativeMods"
             )),
             Kind::Other if is_doc(path) => {}
             Kind::Other => others.entry(parts[0]).or_default().push(path),
         }
     }
-    notes.extend(others.iter().map(|(top, files)| {
-        let what = match files[..] {
-            [file] => format!("{file} lies"),
-            _ => format!("{top}/ ({} files) lies", files.len()),
-        };
-        format!("{what} outside Data/, bin/NativeMods/ and the Mods folder: left out")
+    notes.extend(others.iter().map(|(top, files)| match files[..] {
+        [file] => format!("{file} was not installed because it is not in a folder the game reads"),
+        _ => format!(
+            "{top}/ ({} files) was not installed because it is not a folder the game reads",
+            files.len()
+        ),
     }));
 
     // Leaving a member out can drop a folder from `strip`, which moves the
@@ -267,27 +262,25 @@ pub fn compile(
     let strip = loop {
         let strip = strip_of(&members);
         let count = members.len();
-        members.retain(|m| match place(&m.path, &strip) {
-            Some(target) if target.eq_ignore_ascii_case(&m.target) => true,
-            landed => {
+        members.retain(|m| {
+            let lands =
+                place(&m.path, &strip).is_some_and(|target| target.eq_ignore_ascii_case(&m.target));
+            if !lands {
                 notes.push(format!(
-                    "{} would land at {}, not {}, once its folder is stripped: left out",
-                    m.path,
-                    landed.as_deref().unwrap_or("no place"),
-                    m.target
+                    "{} was not installed because its folder does not match the rest of the mod",
+                    m.path
                 ));
-                false
             }
+            lands
         });
         if members.len() == count {
             break strip;
         }
     };
     if members.is_empty() {
-        if let Some((id, name)) = hooks.first() {
+        if let Some(name) = hooks.first() {
             return Err(format!(
-                "this is the {name} (hook {id}), not a mod: umodm installs it by itself with the \
-                 mods that need it"
+                "this is {name}, not a mod. umodm installs it with the mods that need it"
             ));
         }
         if !notes.is_empty() {
@@ -314,18 +307,11 @@ pub fn compile(
                 modules.push((pak.path.clone(), meta));
             }
             Ok(_) => notes.push(format!(
-                "{} holds no module (no meta.lsx of its own): the game loads it from Mods \
-                 without a modsettings.lsx entry, so its load order cannot be set",
+                "the load order of {} cannot be changed because it contains no meta.lsx",
                 pak.path
             )),
             Err(error) => match from_info(&pak.path, &paks, &info) {
-                Some(meta) => {
-                    notes.push(format!(
-                        "{}'s meta.lsx cannot be read ({error}): its module comes from info.json",
-                        pak.path
-                    ));
-                    modules.push((pak.path.clone(), meta));
-                }
+                Some(meta) => modules.push((pak.path.clone(), meta)),
                 None => return Err(format!("{}: {error}", pak.path)),
             },
         }
@@ -599,7 +585,7 @@ fn variants(
             });
         }
         choices.push(Choice {
-            name: format!("Which {target}"),
+            name: format!("Version of {target}"),
             default: values[0].to_owned(),
             values: values
                 .iter()
@@ -818,7 +804,7 @@ fn info_json(paths: &[&String], bytes: &Bytes<'_>) -> Result<Vec<ModMeta>, Strin
         return Ok(Vec::new());
     };
     let Some(raw) = bytes(path) else {
-        return Err(format!("{path} is listed but its bytes were not given"));
+        return Err(format!("{path} could not be read"));
     };
     let raw = raw.strip_prefix(b"\xef\xbb\xbf").unwrap_or(raw);
     // A malformed info.json only loses its fallback.
@@ -885,7 +871,7 @@ fn is_hook_file(path: &str) -> bool {
     let file = path.rsplit('/').next().unwrap_or(path);
     HOOK_FILES
         .iter()
-        .any(|(hook_file, ..)| file.eq_ignore_ascii_case(hook_file))
+        .any(|(hook_file, _)| file.eq_ignore_ascii_case(hook_file))
 }
 
 fn is_doc(path: &str) -> bool {
@@ -1018,7 +1004,7 @@ mod tests {
             ]
         );
         assert_eq!(bare.notes.len(), 1, "{:?}", bare.notes);
-        assert!(bare.notes[0].starts_with("Other.toml lies outside"));
+        assert!(bare.notes[0].starts_with("Other.toml was not installed because it is not in"));
 
         let shipped = compiled(&[
             ("WASD/bin/NativeMods/WASD.dll", vec![]),
@@ -1050,19 +1036,19 @@ mod tests {
             ]
         );
         assert_eq!(shipped.notes.len(), 1, "{:?}", shipped.notes);
-        assert!(shipped.notes[0].starts_with("Extras/ (2 files) lies outside"));
+        assert!(shipped.notes[0].starts_with("Extras/ (2 files) was not installed because"));
     }
 
     #[test]
     fn the_loaders_are_hooks_not_mods() {
         let se = run(&[("DWrite.dll", vec![])]).expect_err("a hook");
-        assert!(se.contains("hook bg3se"), "{se}");
+        assert!(se.contains("this is BG3 Script Extender"), "{se}");
         let nml = run(&[
             ("bin/bink2w64.dll", vec![]),
             ("bin/bink2w64_original.dll", vec![]),
         ])
         .expect_err("a hook");
-        assert!(nml.contains("hook native_mod_loader"), "{nml}");
+        assert!(nml.contains("this is Native Mod Loader"), "{nml}");
 
         let bundled = compiled(&[
             ("bin/NativeMods/Camera.dll", vec![]),
@@ -1075,13 +1061,13 @@ mod tests {
             bundled
                 .notes
                 .iter()
-                .any(|n| n.contains("hook native_mod_loader"))
+                .any(|n| n.contains("umodm installs Native Mod Loader separately"))
         );
         assert!(
             bundled
                 .notes
                 .iter()
-                .any(|n| n.starts_with("bin/dxgi.dll goes in"))
+                .any(|n| n.starts_with("bin/dxgi.dll was not installed"))
         );
     }
 
@@ -1091,7 +1077,7 @@ mod tests {
         assert_eq!(run(&[]), Ok(None));
         let error = run(&[("bin/dxgi.dll", vec![])]).expect_err("nothing the game reads");
         assert!(
-            error.starts_with("nothing to install: bin/dxgi.dll goes in"),
+            error.starts_with("nothing to install: bin/dxgi.dll was not installed"),
             "{error}"
         );
     }
@@ -1116,7 +1102,7 @@ mod tests {
         let choice = &m.choices[0];
         assert_eq!(
             (choice.id.as_str(), choice.name.as_str()),
-            ("variant", "Which Mod.pak")
+            ("variant", "Version of Mod.pak")
         );
         assert_eq!(choice.default, "Dark");
         assert_eq!(
@@ -1182,7 +1168,7 @@ mod tests {
             targets(&m),
             ["userdata:Mods/Mod.pak", "game:Data/Public/Mod/a.txt"]
         );
-        assert!(m.notes[0].starts_with("Data/b.txt would land at game:bin/NativeMods/b.txt"));
+        assert!(m.notes[0].starts_with("Data/b.txt was not installed because its folder"));
     }
 
     #[test]
@@ -1240,7 +1226,7 @@ mod tests {
             module_pak("28ac9ce2-2aba-8cda-b3b5-6e922f71b6b8", "GustavDev", 0, &[]),
         )]);
         assert!(m.provides.is_empty() && m.metadata.is_empty());
-        assert!(m.notes[0].starts_with("Fixer.pak holds no module"));
+        assert!(m.notes[0].starts_with("the load order of Fixer.pak cannot be changed"));
     }
 
     #[test]
@@ -1277,11 +1263,7 @@ mod tests {
             m.titles,
             BTreeMap::from([(B.to_owned(), "Core".to_owned())])
         );
-        assert!(
-            m.notes[0].starts_with("Odd.pak's meta.lsx cannot be read"),
-            "{:?}",
-            m.notes
-        );
+        assert!(m.notes.is_empty(), "{:?}", m.notes);
         assert_eq!(m.files, ["Odd.pak"]);
 
         let error = run(&[("Odd.pak", odd)]).expect_err("no fallback");
