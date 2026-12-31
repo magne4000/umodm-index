@@ -213,6 +213,21 @@ mods = "game:Data"
 settings = ["settings:Fallout4.ini", "settings:Fallout4Prefs.ini", "settings:Fallout4Custom.ini"]
 plugins = "plugins"
 
+# Files that Wabbajack's lists take from the game, and that a copy of the same
+# version may not have as their authors do: the voices are those of the copy's
+# language, which Fallout4_Default.ini says too.
+[[mod_organizer.get]]
+files = ["Fallout4_Default.ini", "Data/* - Voices_en*", "Data/* - voices_en*"]
+how = "it is made with the game in English: in Steam, open the game's Properties, then Language, choose English, and wait for the download"
+
+[[mod_organizer.get]]
+files = ["Data/DLC*"]
+how = "it needs the game's six add-ons, which its Game of the Year Edition has"
+
+[[mod_organizer.get]]
+files = ["Data/cc*"]
+how = "it needs the game's Creations: start the game, open Creations, and download those you own"
+
 # F4SE says which plugins it loaded: `gLog.OpenRelative` in
 # https://github.com/ianpatt/f4se/blob/master/f4se/f4se.cpp
 [[log]]

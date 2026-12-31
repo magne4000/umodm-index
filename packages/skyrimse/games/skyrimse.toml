@@ -213,6 +213,32 @@ mods = "game:Data"
 settings = ["settings:Skyrim.ini", "settings:SkyrimPrefs.ini", "settings:SkyrimCustom.ini"]
 plugins = "plugins"
 
+# Files that Wabbajack's lists take from the game, and that a new copy of the
+# same version may not have as their authors do. Steam's copy in another
+# language says so in Skyrim_Default.ini.
+# https://skyrimunificationproject.github.io/01Support/Install%20Issues
+[[mod_organizer.get]]
+files = ["Skyrim_Default.ini"]
+how = "it is made with the game in English: in Steam, open the game's Properties, then Language, choose English, and wait for the download"
+
+# Steam's Rare Curios is not the one the game itself downloads.
+# http://www.wabbajack.org/discord_bot_tags/tags/permanent/game/skyrim/curios.html
+[[mod_organizer.get]]
+files = ["Data/ccBGSSSE037-Curios.*"]
+how = "it needs Rare Curios as the game itself downloads it: delete the two files of that name in the game's Data folder, start the game, open Creations, and download Rare Curios there"
+
+# https://wiki.wabbajack.org/user_documentation/Troubleshooting%20FAQ.html
+[[mod_organizer.get]]
+files = ["Data/cc*"]
+how = "it needs the game's Creations, most of which come with the Anniversary Edition: start the game, open Creations, then Options, choose to download all the Creation Club Creations you own, and keep the game's window in front until it is done"
+
+[[mod_organizer.get]]
+files = [
+  "CreationKit.*", "SkyrimReservedAddOnIndexes.txt", "Data/Scripts.zip", "flowchartx64.dll",
+  "p4com64.dll", "ssce*.dll", "lex/**", "Papyrus Compiler/**", "Tools/**",
+]
+how = "it needs the Creation Kit, a free tool of the game's makers: install Skyrim Special Edition: Creation Kit in Steam"
+
 # SKSE says which plugins it loaded: `gLog.OpenRelative` in
 # https://github.com/ianpatt/skse64/blob/master/skse64/skse64.cpp
 [[log]]
