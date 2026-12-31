@@ -3,9 +3,8 @@ schema = 1
 # tModLoader is its own Steam application beside the game, with its own saves
 # folder among the user's. Mods are .tmod files in the Mods folder there, and
 # tModLoader resolves their dependencies at load. It loads the mods
-# Mods/enabled.json lists, and a file placed by hand starts disabled: the player
-# ticks it in the in-game Mods menu. This package places the files and does not
-# write enabled.json yet.
+# Mods/enabled.json lists, which its in-game Mods menu writes: umodm turns its own
+# on there, and leaves the player's.
 
 [game]
 id = "terraria"
@@ -94,6 +93,18 @@ order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
+
+# The mods that are on, by the name a mod's file has: `SaveEnabledMods` and
+# `LoadEnabledMods` write and read a list of names there, and the mods an enabled
+# one needs come on with it.
+# https://github.com/tModLoader/tModLoader/blob/1.4.4/patches/tModLoader/Terraria/ModLoader/Core/ModOrganizer.cs
+[[hook]]
+id = "mods_on"
+kind = "setting"
+class = "managed"
+settings = [
+  { root = "userdata", file = "Mods/enabled.json", op = "json_list", expr = '{"items": [{targets}]}', targets = { glob = "*.tmod", each = '"{stem}"' } },
+]
 
 # tModLoader's client.log says which mods loaded, and why one did not.
 [verify]

@@ -1,0 +1,46 @@
+schema = 1
+
+# A script is loaded only with an option of its own.
+
+[profile]
+name = "script"
+mods = ["script"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "script:Script.ts4script"
+target = "userdata:Mods/Script.ts4script"
+
+[[expect.effect]]
+seq = 1
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:Options.ini"
+op = "ini"
+expr = "[options] modsdisabled=0"
+
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "scripts_on"
+target = "userdata:Options.ini"
+op = "ini"
+expr = "[options] scriptmodsenabled=1"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["script"]
+
+[[expect.file]]
+path = "userdata:Options.ini"
+text = "[options]\r\nfullscreen = 1\r\nscriptmodsenabled = 1\r\nmodsdisabled = 0\r\nuiscale = 100\r\n"

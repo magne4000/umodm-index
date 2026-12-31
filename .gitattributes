@@ -1,2 +1,4 @@
 # Text files keep LF on Windows too: a package's hash is that of its bytes.
 * text=auto eol=lf
+# What a game wrote is kept byte for byte, its line ends too.
+packages/*/fixtures/** -text

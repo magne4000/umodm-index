@@ -1,0 +1,28 @@
+schema = 1
+game = "minecraft"
+
+# The game ran, with a pack of the player's own on.
+[tree]
+files = ["options.txt"]
+
+[bytes]
+"tree:options.txt" = "options.txt"
+
+[[mod]]
+id = "faithful"
+name = "Faithful"
+contract = "resourcepack"
+files = ["Faithful 32x.zip"]
+
+[[mod]]
+id = "folder"
+name = "A pack that is a folder"
+contract = "resourcepack"
+files = ["Made Up/pack.mcmeta", "Made Up/assets/minecraft/lang/en_us.json"]
+
+# A modpack's own files: its options are copied at the first start, by a mod.
+[[mod]]
+id = "pack_files"
+name = "A pack's own files"
+contract = "raw_layout"
+files = [{ file = "overrides/config/yosbr/options.txt", to = "instance:config/yosbr/options.txt" }]

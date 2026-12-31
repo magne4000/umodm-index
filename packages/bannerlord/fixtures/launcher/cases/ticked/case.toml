@@ -1,0 +1,95 @@
+schema = 1
+
+# The module that was off is on, the new one is beside it, and the player's and
+# the game's own stay as they are.
+
+[profile]
+name = "ticked"
+mods = ["made_up", "other"]
+
+[expect]
+status = "ready"
+verification = "constraint"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "made_up:MadeUp/SubModule.xml"
+target = "game:Modules/MadeUp/SubModule.xml"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "other:Other/SubModule.xml"
+target = "game:Modules/Other/SubModule.xml"
+
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "modules_on"
+target = "userdata:Configs/LauncherData.xml"
+op = "xml_list"
+expr = '{"at": "/UserData/SingleplayerData/ModDatas/UserModData", "id": "Id", "on": "IsSelected", "items": ["MadeUp", "Other"]}'
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "modules_on"
+target = "userdata:Configs/LauncherData.xml"
+op = "xml_list"
+expr = '{"at": "/UserData/MultiplayerData/ModDatas/UserModData", "id": "Id", "on": "IsSelected", "items": ["MadeUp", "Other"]}'
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "modules"
+carrier = "profile"
+write = false
+entries = ["made_up", "other"]
+
+[[expect.file]]
+path = "userdata:Configs/LauncherData.xml"
+text = '''
+<?xml version="1.0" encoding="utf-8"?>
+<UserData xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <GameType>Singleplayer</GameType>
+  <SingleplayerData>
+    <ModDatas>
+      <UserModData>
+        <Id>Native</Id>
+        <LastKnownVersion>v1.3.15.110062</LastKnownVersion>
+        <IsSelected>true</IsSelected>
+      </UserModData>
+      <UserModData>
+        <Id>MadeUp</Id>
+        <LastKnownVersion>v1.2.0.0</LastKnownVersion>
+        <IsSelected>true</IsSelected>
+      </UserModData>
+      <UserModData>
+        <Id>Other</Id>
+        <IsSelected>true</IsSelected>
+      </UserModData>
+      <UserModData>
+        <Id>OwnModule</Id>
+        <LastKnownVersion>v1.0.0.0</LastKnownVersion>
+        <IsSelected>true</IsSelected>
+      </UserModData>
+    </ModDatas>
+  </SingleplayerData>
+  <MultiplayerData>
+    <ModDatas>
+      <UserModData>
+        <Id>MadeUp</Id>
+        <IsSelected>true</IsSelected>
+      </UserModData>
+      <UserModData>
+        <Id>Other</Id>
+        <IsSelected>true</IsSelected>
+      </UserModData>
+    </ModDatas>
+  </MultiplayerData>
+  <DLLCheckData>
+    <DLLData />
+  </DLLCheckData>
+</UserData>'''

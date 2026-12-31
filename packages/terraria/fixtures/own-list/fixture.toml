@@ -1,0 +1,15 @@
+schema = 1
+game = "terraria"
+
+# The player has mods of tModLoader's Workshop on, in the list as tModLoader
+# writes it.
+[tree]
+files = ["start-tModLoader.bat", "start-tModLoader.sh", "tModLoader.dll"]
+
+[bytes]
+"userdata:Mods/enabled.json" = "enabled.json"
+
+[[mod]]
+id = "made_up"
+name = "Made Up"
+files = ["MadeUpMod.tmod"]

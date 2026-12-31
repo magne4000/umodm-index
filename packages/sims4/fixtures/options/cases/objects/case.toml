@@ -1,0 +1,38 @@
+schema = 1
+
+# Mods are on. Scripts stay off, as no mod has one.
+
+[profile]
+name = "objects"
+mods = ["objects"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "objects:Objects.package"
+target = "userdata:Mods/Objects.package"
+
+[[expect.effect]]
+seq = 1
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:Options.ini"
+op = "ini"
+expr = "[options] modsdisabled=0"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["objects"]
+
+[[expect.file]]
+path = "userdata:Options.ini"
+text = "[options]\r\nfullscreen = 1\r\nscriptmodsenabled = 0\r\nmodsdisabled = 0\r\nuiscale = 100\r\n"

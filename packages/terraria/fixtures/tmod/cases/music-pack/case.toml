@@ -1,7 +1,7 @@
 schema = 1
 
 # The music pack needs the mod it adds music to: the plan adds it, before
-# its dependent.
+# its dependent, and turns both on.
 
 [profile]
 name = "music-pack"
@@ -24,6 +24,14 @@ kind = "place_file"
 src = "calamity_music:CalamityModMusic.tmod"
 target = "userdata:Mods/CalamityModMusic.tmod"
 
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:Mods/enabled.json"
+op = "json_list"
+expr = '{"items": ["CalamityMod", "CalamityModMusic"]}'
+
 [[expect.finding]]
 status = "dependency_added"
 severity = "info"
@@ -37,3 +45,7 @@ text = "calamity:CalamityMod.tmod\n"
 [[expect.file]]
 path = "userdata:Mods/CalamityModMusic.tmod"
 text = "calamity_music:CalamityModMusic.tmod\n"
+
+[[expect.file]]
+path = "userdata:Mods/enabled.json"
+text = "[\"CalamityMod\",\"CalamityModMusic\"]"

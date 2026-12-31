@@ -125,8 +125,8 @@ substance = "data"
 root = "instance:config"
 collision = "copy_once"
 
-# A resource pack is a zip or a folder; the player turns it on and orders it in
-# the game's own menu.
+# A resource pack is a zip or a folder. The game keeps those that are on, and
+# their order, in options.txt, which its menu writes.
 [[plane]]
 id = "resourcepacks"
 substance = "content"
@@ -192,6 +192,22 @@ place = [{ glob = "**", at = "plane" }]
 [[install]]
 id = "shader"
 place = [{ glob = "**", at = "plane" }]
+
+# The packs that are on, the last above the others. The game names one by its
+# file before 1.13, and with `file/` before it since: each passes over the other's
+# name. It leaves out one made for another of its versions. `ResourcePackRepository`
+# and `Options.loadSelectedResourcePacks` of the game, as its mods' tools decompile
+# it. A modpack that brings its own options, there or for a mod that copies them
+# at the first start, chose what is on.
+# https://github.com/TwelveIterationMods/DefaultOptions
+# https://github.com/shedaniel/your-options-shall-be-respected
+[[hook]]
+id = "packs_on"
+kind = "setting"
+class = "managed"
+settings = [
+  { file = "options.txt", op = "json_list", expr = '{"line": "resourcePacks:", "items": [{targets}]}', targets = { at = "instance:resourcepacks", glob = "**", each = '"{name}", "file/{name}"' }, unless = ["**options.txt"] },
+]
 
 # A pack from a file: both work as a folder too.
 [[layout]]

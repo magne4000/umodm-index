@@ -1,0 +1,30 @@
+schema = 1
+
+# The mod is on beside the player's own, which stay as they are.
+
+[profile]
+name = "added"
+mods = ["made_up"]
+
+[expect]
+status = "ready"
+verification = "runtime_log"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "made_up:MadeUpMod.tmod"
+target = "userdata:Mods/MadeUpMod.tmod"
+
+[[expect.effect]]
+seq = 1
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:Mods/enabled.json"
+op = "json_list"
+expr = '{"items": ["MadeUpMod"]}'
+
+[[expect.file]]
+path = "userdata:Mods/enabled.json"
+text = "[\r\n  \"OwnMod\",\r\n  \"OtherMod\",\r\n  \"MadeUpMod\"\r\n]"

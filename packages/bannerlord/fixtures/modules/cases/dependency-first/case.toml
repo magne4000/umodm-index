@@ -1,7 +1,8 @@
 schema = 1
 
 # The profile asks for one module; the plan adds the module it depends on,
-# just before it, and places each module's folder under Modules/.
+# just before it, places each module's folder under Modules/, and turns both on
+# in the launcher, which was never started.
 
 [profile]
 name = "dependency-first"
@@ -50,6 +51,22 @@ target = "game:Modules/PlayerSettlement/ModuleData/settlement_templates.xml"
 
 [[expect.effect]]
 seq = 6
+kind = "set_setting"
+hook = "modules_on"
+target = "userdata:Configs/LauncherData.xml"
+op = "xml_list"
+expr = '{"at": "/UserData/SingleplayerData/ModDatas/UserModData", "id": "Id", "on": "IsSelected", "items": ["Bannerlord.Harmony", "PlayerSettlement"]}'
+
+[[expect.effect]]
+seq = 7
+kind = "set_setting"
+hook = "modules_on"
+target = "userdata:Configs/LauncherData.xml"
+op = "xml_list"
+expr = '{"at": "/UserData/MultiplayerData/ModDatas/UserModData", "id": "Id", "on": "IsSelected", "items": ["Bannerlord.Harmony", "PlayerSettlement"]}'
+
+[[expect.effect]]
+seq = 8
 kind = "write_order"
 plane = "modules"
 carrier = "profile"
@@ -65,3 +82,35 @@ note = "pulled in by player_settlement: Bannerlord.Harmony"
 [[expect.file]]
 path = "game:Modules/PlayerSettlement/SubModule.xml"
 text = "player_settlement:PlayerSettlement/SubModule.xml\n"
+
+[[expect.file]]
+path = "userdata:Configs/LauncherData.xml"
+text = '''
+<?xml version="1.0" encoding="utf-8"?>
+<UserData>
+  <SingleplayerData>
+    <ModDatas>
+      <UserModData>
+        <Id>Bannerlord.Harmony</Id>
+        <IsSelected>true</IsSelected>
+      </UserModData>
+      <UserModData>
+        <Id>PlayerSettlement</Id>
+        <IsSelected>true</IsSelected>
+      </UserModData>
+    </ModDatas>
+  </SingleplayerData>
+  <MultiplayerData>
+    <ModDatas>
+      <UserModData>
+        <Id>Bannerlord.Harmony</Id>
+        <IsSelected>true</IsSelected>
+      </UserModData>
+      <UserModData>
+        <Id>PlayerSettlement</Id>
+        <IsSelected>true</IsSelected>
+      </UserModData>
+    </ModDatas>
+  </MultiplayerData>
+</UserData>
+'''

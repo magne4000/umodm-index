@@ -1,0 +1,62 @@
+schema = 1
+
+# Both packs are on, above the player's own.
+
+[profile]
+name = "packs-on"
+mods = ["faithful", "folder"]
+base = { game = "1.21.1", loader = "none" }
+
+[expect]
+status = "ready"
+verification = "runtime_log"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "faithful:Faithful 32x.zip"
+target = "instance:resourcepacks/Faithful 32x.zip"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "folder:Made Up/pack.mcmeta"
+target = "instance:resourcepacks/Made Up/pack.mcmeta"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "folder:Made Up/assets/minecraft/lang/en_us.json"
+target = "instance:resourcepacks/Made Up/assets/minecraft/lang/en_us.json"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "packs_on"
+target = "instance:options.txt"
+op = "json_list"
+expr = '{"line": "resourcePacks:", "items": ["Faithful 32x.zip", "file/Faithful 32x.zip", "Made Up", "file/Made Up"]}'
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "resourcepacks"
+carrier = "profile"
+write = false
+entries = ["faithful", "folder"]
+
+[[expect.effect]]
+seq = 5
+kind = "set_base"
+game = "1.21.1"
+loader = "none"
+
+[[expect.file]]
+path = "instance:options.txt"
+text = '''
+version:3955
+resourcePacks:["vanilla","file/Own.zip","Faithful 32x.zip","file/Faithful 32x.zip","Made Up","file/Made Up"]
+incompatibleResourcePacks:[]
+lang:en_us
+'''

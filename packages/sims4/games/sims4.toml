@@ -3,8 +3,9 @@ schema = 1
 # The floor of the model: no loader, no order file, no transform. Mods are
 # .package and .ts4script files in the Mods folder under the user's
 # documents, Electronic Arts/The Sims 4, and nothing records which mod owns
-# one. The game loads none of them until the player checks Enable Custom
-# Content and Mods in Game Options, Other, and relaunches.
+# one. The game loads none of them until Enable Custom Content and Mods is
+# checked in Game Options, Other, and scripts only with Script Mods Allowed:
+# umodm checks both, as an update of the game unchecks them.
 
 [game]
 id = "sims4"
@@ -100,6 +101,28 @@ order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
+
+# What the two options are in the file the game keeps them all in, as Vortex and
+# PlumbBuddy set them. The game makes it the first time it starts.
+# https://github.com/Nexus-Mods/Vortex/blob/master/extensions/games/game-sims4/src/index.js
+# https://github.com/Llama-Logic/PlumbBuddy/blob/main/PlumbBuddy/Services/Scans/Setting/ScriptModSettingScan.cs
+[[hook]]
+id = "mods_on"
+kind = "setting"
+class = "managed"
+needed_by = ["userdata:Mods/**"]
+settings = [
+  { root = "userdata", file = "Options.ini", op = "ini", expr = "[options] modsdisabled=0", waits = true },
+]
+
+[[hook]]
+id = "scripts_on"
+kind = "setting"
+class = "managed"
+needed_by = ["userdata:Mods/**.ts4script"]
+settings = [
+  { root = "userdata", file = "Options.ini", op = "ini", expr = "[options] scriptmodsenabled=1", waits = true },
+]
 
 [verify]
 mode = "static"

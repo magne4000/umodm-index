@@ -1,0 +1,4 @@
+version:3955
+resourcePacks:["vanilla","file/Own.zip"]
+incompatibleResourcePacks:[]
+lang:en_us

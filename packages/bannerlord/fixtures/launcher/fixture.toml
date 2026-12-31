@@ -1,0 +1,23 @@
+schema = 1
+game = "bannerlord"
+
+# The launcher's list, as it writes it: the game's own modules, one of the
+# player's that is on, and a module of umodm's that a launch turned off.
+[tree]
+files = [
+  "bin/Win64_Shipping_Client/TaleWorlds.MountAndBlade.Launcher.exe",
+  "Modules/Native/SubModule.xml",
+]
+
+[bytes]
+"userdata:Configs/LauncherData.xml" = "LauncherData.xml"
+
+[[mod]]
+id = "made_up"
+name = "Made Up"
+files = ["MadeUp/SubModule.xml"]
+
+[[mod]]
+id = "other"
+name = "Other"
+files = ["Other/SubModule.xml"]

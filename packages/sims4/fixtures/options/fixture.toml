@@ -1,0 +1,20 @@
+schema = 1
+game = "sims4"
+
+# The game started once, and mods are off, as it has them at first and after an
+# update.
+[tree]
+files = ["Game/Bin/TS4_x64.exe"]
+
+[bytes]
+"userdata:Options.ini" = "Options.ini"
+
+[[mod]]
+id = "objects"
+name = "Objects"
+files = ["Objects.package"]
+
+[[mod]]
+id = "script"
+name = "Script"
+files = ["Script.ts4script"]

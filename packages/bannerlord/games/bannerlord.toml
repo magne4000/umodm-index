@@ -2,9 +2,8 @@ schema = 1
 
 # A module is a folder under Modules/ with a SubModule.xml at its root, which
 # declares the module's id and the modules it depends on. The game's launcher
-# activates modules and sorts them so a dependency loads before its
-# dependants, and keeps that in its own state: this package does not write
-# it, so the user ticks a new module in the launcher. A dependency is
+# keeps the ones that are on in its own list, where umodm turns its own on, and
+# sorts them so a dependency loads before its dependants. A dependency is
 # resolved before the plan, and a missing one refuses the plan.
 
 [game]
@@ -49,6 +48,13 @@ steam_workshop = "261550"
 
 [roots]
 game = "%GAME%"
+userdata = "%DOCUMENTS%/Mount and Blade II Bannerlord"
+
+# The server's own build for Linux, beside the one for Windows. It is told its
+# modules when it starts, and has no list of them.
+[native.linux]
+exe_server = ["bin/Linux64_Shipping_Server/dotnet"]
+roots = { userdata = "%DATA%/Mount and Blade II Bannerlord" }
 
 # The `module` format reads a module's SubModule.xml, and gives it the folder of
 # its id. It leaves an archive that holds one module several times, whose folder
@@ -84,6 +90,22 @@ order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
+
+# The modules that are on, in the game's launcher and in BLSE's: each once by its
+# id, which is its folder's name, with those of the game itself. The launcher
+# leaves out of a list the modules that are not for it: one for multiplayer is
+# only in that one.
+# `UserDataManager` and `LauncherModsVM` of the launcher, decompiled:
+# https://github.com/BannerlordCode/bannerlord-1.3.15/tree/HEAD/TaleWorlds.MountAndBlade.Launcher.Library
+[[hook]]
+id = "modules_on"
+kind = "setting"
+class = "managed"
+system = "windows"
+settings = [
+  { root = "userdata", file = "Configs/LauncherData.xml", op = "xml_list", expr = '{"at": "/UserData/SingleplayerData/ModDatas/UserModData", "id": "Id", "on": "IsSelected", "items": [{targets}]}', targets = { at = "game:Modules", glob = "*/SubModule.xml", each = '"{name}"' } },
+  { root = "userdata", file = "Configs/LauncherData.xml", op = "xml_list", expr = '{"at": "/UserData/MultiplayerData/ModDatas/UserModData", "id": "Id", "on": "IsSelected", "items": [{targets}]}', targets = { at = "game:Modules", glob = "*/SubModule.xml", each = '"{name}"' } },
+]
 
 # The launcher's order must satisfy the dependencies the modules declare.
 [verify]
