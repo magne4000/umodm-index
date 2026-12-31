@@ -67,6 +67,36 @@ files = [
 ]
 
 [[copy]]
+game = "bg3"
+what = "Steam and GOG, for Windows"
+files = ["bin/bg3.exe", "bin/bg3_dx11.exe", "Data/Gustav.pak"]
+
+[[copy]]
+game = "bg3"
+what = "Steam, for Linux"
+files = ["bin/bg3", "Data/Gustav.pak"]
+
+[[copy]]
+game = "bg3"
+what = "Steam, for macOS"
+on = "darwin"
+files = [
+  "Baldur's Gate 3.app/Contents/MacOS/Baldur's Gate 3",
+  "Baldur's Gate 3.app/Contents/Data/Gustav.pak",
+]
+taken = "Baldur's Gate 3.app"
+
+[[copy]]
+game = "bg3"
+what = "for macOS, by its application"
+files = [
+  "Baldur's Gate 3.app/Contents/MacOS/Baldur's Gate 3",
+  "Baldur's Gate 3.app/Contents/Data/Gustav.pak",
+]
+given = "Baldur's Gate 3.app"
+taken = "Baldur's Gate 3.app"
+
+[[copy]]
 game = "gta5"
 what = "Steam"
 files = ["GTA5_Enhanced.exe", "PlayGTAV.exe", "update/update.rpf"]
@@ -160,9 +190,55 @@ what = "Steam"
 files = ["REPO.exe", "UnityPlayer.dll"]
 
 [[copy]]
+game = "rimworld"
+what = "Steam and GOG, for Windows"
+files = ["RimWorld.exe", "Version.txt", "Data/Core/About/About.xml"]
+
+[[copy]]
+game = "rimworld"
+what = "Steam and GOG, for Linux"
+files = ["RimWorld", "Version.txt", "Data/Core/About/About.xml"]
+
+[[copy]]
+game = "rimworld"
+what = "Steam, for macOS"
+on = "darwin"
+files = ["RimWorld.app/Contents/MacOS/RimWorld", "RimWorld.app/Version.txt"]
+taken = "RimWorld.app"
+
+[[copy]]
+game = "rimworld"
+what = "for macOS, by its application"
+files = ["RimWorld.app/Contents/MacOS/RimWorld", "RimWorld.app/Version.txt"]
+given = "RimWorld.app"
+taken = "RimWorld.app"
+
+[[copy]]
+game = "rimworld"
+what = "1.6 for macOS, by its application"
+files = ["RimWorldMac.app/Contents/MacOS/RimWorld by Ludeon Studios"]
+given = "RimWorldMac.app"
+taken = "RimWorldMac.app"
+
+[[copy]]
 game = "schedule1"
 what = "Steam"
 files = ["Schedule I.exe", "UnityPlayer.dll"]
+
+[[copy]]
+game = "silksong"
+what = "Steam and GOG, for Windows"
+files = ["Hollow Knight Silksong.exe", "UnityPlayer.dll"]
+
+[[copy]]
+game = "silksong"
+what = "Steam and GOG, for Linux"
+files = ["Hollow Knight Silksong", "UnityPlayer.so"]
+
+[[copy]]
+game = "silksong"
+what = "Steam and GOG, for macOS"
+files = ["Hollow Knight Silksong.app/Contents/MacOS/Hollow Knight Silksong"]
 
 [[copy]]
 game = "sims4"
@@ -261,6 +337,11 @@ files = ["valheim.exe", "UnityPlayer.dll"]
 game = "valheim"
 what = "Steam, for Linux"
 files = ["valheim.x86_64", "UnityPlayer.so"]
+
+[[copy]]
+game = "valheim"
+what = "Steam, for macOS"
+files = ["valheim.app/Contents/MacOS/Valheim"]
 
 [[copy]]
 game = "valheim"

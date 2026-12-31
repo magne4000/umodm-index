@@ -55,6 +55,20 @@ wrote = ["BepInEx/LogOutput.log", "BepInEx/cache/a.dat", "preloader_20261230_101
 rewrote = ["BepInEx/config/BepInEx.cfg"]
 
 [[loader]]
+game = "valheim"
+on = "darwin"
+has = ["valheim.app/Contents/MacOS/Valheim"]
+hooks = { bepinex-macos = ["run_bepinex.sh", "libdoorstop.dylib", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = [
+  "BepInEx/LogOutput.log",
+  "BepInEx/cache/a.dat",
+  "preloader_20261230_101112_131.log",
+  "valheim.app/Contents/MacOS/preloader_20261230_101112_131.log",
+]
+rewrote = ["BepInEx/config/BepInEx.cfg"]
+
+[[loader]]
 game = "silksong"
 has = ["Hollow Knight Silksong.exe", "Hollow Knight Silksong_Data/"]
 hooks = { bepinex = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/BepInEx.dll"] }
@@ -69,6 +83,20 @@ has = ["Hollow Knight Silksong", "Hollow Knight Silksong_Data/"]
 hooks = { bepinex-linux = ["run_bepinex.sh", "libdoorstop.so", "BepInEx/core/BepInEx.dll"] }
 mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
 wrote = ["BepInEx/LogOutput.log", "BepInEx/cache/a.dat", "preloader_20261230_101112_131.log"]
+rewrote = ["BepInEx/config/BepInEx.cfg"]
+
+[[loader]]
+game = "silksong"
+on = "darwin"
+has = ["Hollow Knight Silksong.app/Contents/MacOS/Hollow Knight Silksong"]
+hooks = { bepinex-macos = ["run_bepinex.sh", "libdoorstop.dylib", "BepInEx/core/BepInEx.dll"] }
+mod = "game:BepInEx/plugins/Lamps/Lamps.dll"
+wrote = [
+  "BepInEx/LogOutput.log",
+  "BepInEx/cache/a.dat",
+  "preloader_20261230_101112_131.log",
+  "Hollow Knight Silksong.app/Contents/MacOS/preloader_20261230_101112_131.log",
+]
 rewrote = ["BepInEx/config/BepInEx.cfg"]
 
 [[loader]]
