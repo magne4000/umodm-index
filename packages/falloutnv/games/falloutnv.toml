@@ -88,6 +88,14 @@ find = [
 ]
 at = "game:Data"
 
+# A plugin of xNVSE's, zipped by itself with what it reads: a library in no folder
+# that says so. One that comes with a program is the program's, and one beside
+# Data/ goes beside the game's.
+[[layout]]
+find = ["*.dll"]
+at = "game:Data/NVSE/Plugins"
+unless = ["**.exe", "Data/**", "*/Data/**"]
+
 # These settings files are mods on their own too, but say nothing of what
 # lies beside them: an ENB preset, for one, has .ini files and goes in the
 # game folder.

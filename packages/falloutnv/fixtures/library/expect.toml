@@ -1,0 +1,12 @@
+schema = 1
+
+# A plugin of xNVSE's zipped by itself, with its settings: xNVSE loads it from its
+# own folder.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "madeup.dll", to = "game:Data/NVSE/Plugins/madeup.dll" },
+  { file = "madeup.ini", to = "game:Data/NVSE/Plugins/madeup.ini" },
+]
+notes = ["not installed: readme.txt"]

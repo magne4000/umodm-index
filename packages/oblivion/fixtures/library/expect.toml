@@ -1,0 +1,12 @@
+schema = 1
+
+# A plugin of OBSE's zipped by itself, with its settings: OBSE loads it from its
+# own folder.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "madeup.dll", to = "game:Data/OBSE/Plugins/madeup.dll" },
+  { file = "madeup.ini", to = "game:Data/OBSE/Plugins/madeup.ini" },
+]
+notes = ["not installed: readme.txt"]
