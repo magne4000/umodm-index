@@ -439,7 +439,8 @@ mod tests {
         assert_eq!(game(&[("a.wad", doom2.clone())]), "doom2");
         // A lump that only looks like a map is none.
         assert_eq!(game(&[("a.wad", wad(&["MAP01", "SHTGA0"]))]), "any");
-        let text = b"Title      : Made Up 2\r\nGame: DOOM2\r\nIWAD needed : Plutonia.wad\r\n".to_vec();
+        let text =
+            b"Title      : Made Up 2\r\nGame: DOOM2\r\nIWAD needed : Plutonia.wad\r\n".to_vec();
         let pack = [("a.wad", doom2), ("a.txt", text.clone())];
         assert_eq!(game(&pack), "plutonia");
         assert_eq!(run(&pack).unwrap().unwrap().name, "Made Up 2");
