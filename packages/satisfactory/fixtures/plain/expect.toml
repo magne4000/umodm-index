@@ -1,0 +1,17 @@
+schema = 1
+
+# A mod in a folder of another name, for every build of the game. It needs the
+# loader, and does without another mod, but not with a version it was not made
+# for. The readme beside it is left out.
+[[mod]]
+id = "made-up-lamps"
+name = "Made Up Lamps"
+contract = "satisfactory/mod"
+files = [
+  { file = "MadeUpLamps-main/MadeUpLamps.uplugin", to = "MadeUpLamps/MadeUpLamps.uplugin" },
+  { file = "MadeUpLamps-main/Resources/Icon128.png", to = "MadeUpLamps/Resources/Icon128.png" },
+]
+provides = ["ficsit/MadeUpLamps@1.2.0"]
+depends = ["ficsit/SML@>=3.12.0 <4.0.0-", "satisfactory@>=520140"]
+conflicts = ["ficsit/MadeUpPaint@<0.4.1 || >=0.5.0-"]
+titles = { "ficsit/SML" = "SML" }

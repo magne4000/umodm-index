@@ -1,0 +1,27 @@
+schema = 1
+
+# The server's own SML, and the mod's files for it.
+
+[profile]
+name = "linux"
+mods = ["lamps"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "sml-linux-server"
+files = [
+  "game:FactoryGame/Mods/SML/SML.uplugin",
+  "game:FactoryGame/Mods/SML/Binaries/Linux/libFactoryServer-SML-Linux-Shipping.so",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "lamps:LinuxServer/MadeUpLamps.uplugin"
+target = "game:FactoryGame/Mods/MadeUpLamps/MadeUpLamps.uplugin"

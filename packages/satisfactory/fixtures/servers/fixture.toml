@@ -1,0 +1,70 @@
+schema = 1
+game = "satisfactory"
+system = "linux"
+side = "server"
+
+# A dedicated server for Linux.
+[tree]
+dirs = ["FactoryGame/Content/Paks"]
+files = [
+  "FactoryServer.sh",
+  "Engine/Binaries/Linux/FactoryServer-Linux-Shipping",
+  "Engine/Binaries/Linux/FactoryServer-Linux-Shipping.version",
+]
+
+[versions]
+game = "588266"
+
+[[hook]]
+id = "sml-linux-server"
+present = false
+artifact = [
+  "FactoryGame/Mods/SML/SML.uplugin",
+  "FactoryGame/Mods/SML/Binaries/Linux/libFactoryServer-SML-Linux-Shipping.so",
+]
+told = { version = "3.12.1", game = ">=520140" }
+
+# A file with a folder for each build.
+[[mod]]
+id = "lamps"
+name = "Made Up Lamps"
+contract = "satisfactory/mod"
+files = []
+provides = ["ficsit/MadeUpLamps@1.0.0"]
+depends = ["ficsit/SML@>=3.12.0 <4.0.0-"]
+
+[[mod.fact]]
+id = "build"
+build = true
+
+[[mod.option]]
+id = "Windows"
+when = [{ build = ["windows"] }]
+files = [{ file = "Windows/MadeUpLamps.uplugin", to = "MadeUpLamps/MadeUpLamps.uplugin" }]
+
+[[mod.option]]
+id = "LinuxServer"
+when = [{ build = ["linux-server"] }]
+files = [{ file = "LinuxServer/MadeUpLamps.uplugin", to = "MadeUpLamps/MadeUpLamps.uplugin" }]
+
+# One with files for the game alone.
+[[mod]]
+id = "hud"
+name = "Made Up HUD"
+contract = "satisfactory/mod"
+files = []
+provides = ["ficsit/MadeUpHud@1.0.0"]
+depends = ["ficsit/SML@>=3.12.0 <4.0.0-"]
+
+[[mod.fact]]
+id = "build"
+build = true
+
+[[mod.need]]
+when = [{ build = ["windows"] }]
+note = "the game: its file is not for a Windows server or a Linux server"
+
+[[mod.option]]
+id = "Windows"
+when = [{ build = ["windows"] }]
+files = [{ file = "MadeUpHud.uplugin", to = "MadeUpHud/MadeUpHud.uplugin" }]

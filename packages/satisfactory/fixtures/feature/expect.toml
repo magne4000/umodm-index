@@ -1,0 +1,15 @@
+schema = 1
+
+# A mod that loads as a feature of the game: its folder is among those of the
+# game's features.
+[[mod]]
+id = "made-up-season"
+name = "Made Up Season"
+contract = "satisfactory/mod"
+files = [
+  { file = "Config/MadeUpSeason.ini", to = "GameFeatures/MadeUpSeason/Config/MadeUpSeason.ini" },
+  { file = "MadeUpSeason.uplugin", to = "GameFeatures/MadeUpSeason/MadeUpSeason.uplugin" },
+]
+provides = ["ficsit/MadeUpSeason@1.0.0"]
+depends = ["ficsit/SML@>=3.12.0"]
+titles = { "ficsit/SML" = "SML" }

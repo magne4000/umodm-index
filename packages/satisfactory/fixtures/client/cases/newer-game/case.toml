@@ -1,0 +1,17 @@
+schema = 1
+
+# SML stops the game when a mod is for a newer one: the plan refuses it first.
+
+[profile]
+name = "newer-game"
+mods = ["rails"]
+
+[expect]
+status = "refused"
+reason = "rails needs version 600000 of the game, which is at 588266"
+
+[[expect.finding]]
+status = "missing_dependency"
+severity = "error"
+mod = "rails"
+note = "the game is older than the mod asks for"

@@ -1,0 +1,1 @@
+{ "Version": 1, "SemVersion": "1.0.0", "FriendlyName": "Made Up Season", "GameFeature": true, "Plugins": [{ "Name": "SML", "SemVersion": ">=3.12.0", "Enabled": true }] }

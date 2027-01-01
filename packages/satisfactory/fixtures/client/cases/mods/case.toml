@@ -1,0 +1,35 @@
+schema = 1
+
+# SML comes with the mod, and the other manager's mod is the one it needs: nothing
+# of it changes.
+
+[profile]
+name = "mods"
+mods = ["lamps"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "sml"
+files = [
+  "game:FactoryGame/Mods/SML/SML.uplugin",
+  "game:FactoryGame/Mods/SML/Binaries/Win64/FactoryGameSteam-SML-Win64-Shipping.dll",
+  "game:FactoryGame/Mods/SML/Config/AccessTransformers.ini",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "lamps:MadeUpLamps.uplugin"
+target = "game:FactoryGame/Mods/MadeUpLamps/MadeUpLamps.uplugin"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "lamps:Content/Paks/Windows/MadeUpLampsFactoryGame-Windows.pak"
+target = "game:FactoryGame/Mods/MadeUpLamps/Content/Paks/Windows/MadeUpLampsFactoryGame-Windows.pak"

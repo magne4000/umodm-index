@@ -1,0 +1,161 @@
+schema = 1
+
+# A mod is an Unreal plugin, `FactoryGame/Mods/<Reference>/`, which the game loads
+# by itself as it starts. What it is, and the versions of the game, of SML and of
+# other mods it takes, is in its `.uplugin`, which the `mod` format reads. SML, the
+# mod loader, is a plugin like the others: it stops the game as it starts when one
+# of those versions does not hold.
+# https://docs.ficsit.app/satisfactory-modding/latest/Development/BeginnersGuide/ReleaseMod.html
+
+[game]
+id = "satisfactory"
+title = "Satisfactory"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/526870/8968499686cff74b539c70ca1b44d671562d63dc/library_capsule_2x.jpg"
+family = "ue_pak"
+# What Steam starts: https://api.steamcmd.net/v1/info/526870
+exe = "FactoryGameSteam.exe"
+# The copy from Epic Games, and both before the 1.0.
+# https://satisfactory.wiki.gg/wiki/Launch_arguments
+exe_also = ["FactoryGameEGS.exe", "FactoryGame.exe"]
+# https://api.steamcmd.net/v1/info/1690800
+exe_server = ["FactoryServer.exe"]
+# What each of them starts, beside the engine's libraries.
+runs = ["Engine/Binaries/*/FactoryGame*-Shipping*", "Engine/Binaries/*/FactoryServer*-Shipping*"]
+# The number mods ask for, `CL#588266` in the game's menu: the program says the
+# engine's version alone.
+version = { file = "Engine/Binaries/*/Factory*-Shipping.version", field = "Changelist" }
+
+# Epic's name for it: https://github.com/JosefNemec/Playnite/issues/2002
+[stores]
+steam = "526870"
+epic = "CrabEA"
+
+# The experimental branch, which Epic has as another game.
+[store.epic]
+also = ["CrabTest"]
+
+# "Satisfactory Dedicated Server", a tool of Steam's.
+[store.steam]
+also = ["1690800"]
+
+[sources]
+ficsit = "satisfactory"
+
+[roots]
+game = "%GAME%"
+
+# The game itself is for Windows alone: Steam runs it with Proton.
+[native.linux]
+exe_server = ["FactoryServer.sh"]
+
+# A mod's files are its own: two that bring one plugin are two versions of one mod.
+# Satisfactory Mod Manager puts its mods there too, and the game loads them all.
+[[plane]]
+id = "mods"
+substance = "archive"
+root = "game:FactoryGame/Mods"
+collision = "error"
+install = ["satisfactory/mod"]
+also_from = { program = "Satisfactory Mod Manager", folders = ["*", "GameFeatures/*"] }
+
+# The settings of SML and of the mods, which they write with their defaults.
+# https://docs.ficsit.app/satisfactory-modding/latest/faq.html#Files_ModConfig
+[[plane]]
+id = "configs"
+substance = "data"
+root = "game:FactoryGame/Configs"
+collision = "copy_once"
+
+[[install]]
+id = "satisfactory/mod"
+place = [{ glob = "**", at = "plane" }]
+
+# SML's releases have an archive for each build of the game. Its page on ficsit.app
+# has the same ones.
+# https://github.com/satisfactorymodding/SatisfactoryModLoader/releases
+[[hook]]
+id = "sml"
+name = "Satisfactory Mod Loader"
+kind = "sml"
+class = "managed"
+side = "client"
+page = "https://ficsit.app/mod/SML"
+files = [
+  "FactoryGame/Mods/SML/SML.uplugin",
+  "FactoryGame/Mods/SML/Binaries/Win64/FactoryGameSteam-SML-Win64-Shipping.dll",
+  "FactoryGame/Mods/SML/**",
+]
+says = { file = "FactoryGame/Mods/SML/SML.uplugin", version = "SemVersion", game = "GameVersion" }
+provides = ["ficsit/SML", "github/satisfactorymodding/SatisfactoryModLoader"]
+writes = ["FactoryGame/Configs"]
+
+[hook.fetch]
+source = "github"
+project = "satisfactorymodding/SatisfactoryModLoader"
+file = "SML-Windows.zip"
+at = "FactoryGame/Mods/SML"
+tree = "Mods/SML"
+
+[[hook]]
+id = "sml-windows-server"
+name = "Satisfactory Mod Loader"
+kind = "sml"
+class = "managed"
+side = "server"
+system = "windows"
+page = "https://ficsit.app/mod/SML"
+files = [
+  "FactoryGame/Mods/SML/SML.uplugin",
+  "FactoryGame/Mods/SML/Binaries/Win64/FactoryServer-SML-Win64-Shipping.dll",
+  "FactoryGame/Mods/SML/**",
+]
+says = { file = "FactoryGame/Mods/SML/SML.uplugin", version = "SemVersion", game = "GameVersion" }
+provides = ["ficsit/SML", "github/satisfactorymodding/SatisfactoryModLoader"]
+writes = ["FactoryGame/Configs"]
+
+[hook.fetch]
+source = "github"
+project = "satisfactorymodding/SatisfactoryModLoader"
+file = "SML-WindowsServer.zip"
+at = "FactoryGame/Mods/SML"
+tree = "Mods/SML"
+
+[[hook]]
+id = "sml-linux-server"
+name = "Satisfactory Mod Loader"
+kind = "sml"
+class = "managed"
+side = "server"
+system = "linux"
+page = "https://ficsit.app/mod/SML"
+files = [
+  "FactoryGame/Mods/SML/SML.uplugin",
+  "FactoryGame/Mods/SML/Binaries/Linux/libFactoryServer-SML-Linux-Shipping.so",
+  "FactoryGame/Mods/SML/**",
+]
+says = { file = "FactoryGame/Mods/SML/SML.uplugin", version = "SemVersion", game = "GameVersion" }
+provides = ["ficsit/SML", "github/satisfactorymodding/SatisfactoryModLoader"]
+writes = ["FactoryGame/Configs"]
+
+[hook.fetch]
+source = "github"
+project = "satisfactorymodding/SatisfactoryModLoader"
+file = "SML-LinuxServer.zip"
+at = "FactoryGame/Mods/SML"
+tree = "Mods/SML"
+
+# The game's log, in which SML lists the mods it loaded; a server's is in its folder.
+# https://docs.ficsit.app/satisfactory-modding/latest/faq.html#Files_Logs
+[[log]]
+format = "sml"
+file = "%LOCALAPPDATA%/FactoryGame/Saved/Logs/FactoryGame.log"
+
+[[log]]
+format = "sml"
+file = "FactoryGame/Saved/Logs/FactoryGame.log"
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

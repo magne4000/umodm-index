@@ -1,0 +1,35 @@
+schema = 1
+
+# The other manager has the mod too: the profile's goes over it, and an undo puts
+# the other back.
+
+[profile]
+name = "another-manager"
+mods = ["kit"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "sml"
+files = [
+  "game:FactoryGame/Mods/SML/SML.uplugin",
+  "game:FactoryGame/Mods/SML/Binaries/Win64/FactoryGameSteam-SML-Win64-Shipping.dll",
+  "game:FactoryGame/Mods/SML/Config/AccessTransformers.ini",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "kit:MadeUpKit.uplugin"
+target = "game:FactoryGame/Mods/MadeUpKit/MadeUpKit.uplugin"
+
+[[expect.finding]]
+status = "incompatible"
+severity = "warning"
+mod = "kit"
+note = "the other manager has it already"

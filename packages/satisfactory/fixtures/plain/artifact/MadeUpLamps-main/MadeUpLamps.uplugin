@@ -1,0 +1,13 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.2.0",
+	"SemVersion": "1.2.0",
+	"GameVersion": ">=520140",
+	"FriendlyName": "Made Up Lamps",
+	"Plugins": [
+		{ "Name": "SML", "SemVersion": "^3.12.0", "Enabled": true },
+		{ "Name": "MadeUpPaint", "SemVersion": "^0.4.1", "Enabled": true, "Optional": true },
+		{ "Name": "EnhancedInput", "Enabled": true, "BasePlugin": true }, // the engine's own
+	]
+}

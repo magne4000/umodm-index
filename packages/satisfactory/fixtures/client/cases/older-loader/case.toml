@@ -1,0 +1,17 @@
+schema = 1
+
+# No release of SML in the library is one the mod takes.
+
+[profile]
+name = "older-loader"
+mods = ["belts"]
+
+[expect]
+status = "refused"
+reason = "belts needs a version of SML before 3, and 3.12.1 is the one there"
+
+[[expect.finding]]
+status = "missing_dependency"
+severity = "error"
+mod = "belts"
+note = "SML is newer than the mod takes"

@@ -602,3 +602,25 @@ game = "project_zomboid"
 what = "server for Linux"
 server = true
 files = ["start-server.sh", "ProjectZomboid64", "java/projectzomboid.jar", "jre64/bin/java"]
+
+[[copy]]
+game = "satisfactory"
+what = "Steam"
+files = ["FactoryGameSteam.exe", "Engine/Binaries/Win64/FactoryGameSteam-Win64-Shipping.exe"]
+
+[[copy]]
+game = "satisfactory"
+what = "Epic Games"
+files = ["FactoryGameEGS.exe", "Engine/Binaries/Win64/FactoryGameEGS-Win64-Shipping.exe"]
+
+[[copy]]
+game = "satisfactory"
+what = "server for Windows"
+server = true
+files = ["FactoryServer.exe", "Engine/Binaries/Win64/FactoryServer-Win64-Shipping-Cmd.exe"]
+
+[[copy]]
+game = "satisfactory"
+what = "server for Linux"
+server = true
+files = ["FactoryServer.sh", "Engine/Binaries/Linux/FactoryServer-Linux-Shipping"]

@@ -1083,3 +1083,45 @@ keeps = ["Stalker2/Binaries/Win64/ue4ss/Mods/Mine/Scripts/main.lua"]
 
 [loader.hooks]
 ue4ss = ["Stalker2/Binaries/Win64/dwmapi.dll", "Stalker2/Binaries/Win64/ue4ss/UE4SS.dll", "Stalker2/Binaries/Win64/ue4ss/UE4SS-settings.ini", "Stalker2/Binaries/Win64/ue4ss/Mods/mods.txt"]
+
+[[loader]]
+game = "satisfactory"
+has = ["FactoryGameSteam.exe", "Engine/Binaries/Win64/FactoryGameSteam-Win64-Shipping.exe", "FactoryGame/Content/Paks/"]
+mod = "game:FactoryGame/Mods/Lamps/Lamps.uplugin"
+asks = ["ficsit/SML"]
+wrote = ["FactoryGame/Configs/SML.cfg", "FactoryGame/Configs/Lamps.cfg"]
+
+[loader.hooks]
+sml = [
+  "FactoryGame/Mods/SML/SML.uplugin",
+  "FactoryGame/Mods/SML/Binaries/Win64/FactoryGameSteam-SML-Win64-Shipping.dll",
+  "FactoryGame/Mods/SML/Content/Paks/Windows/SMLFactoryGame-Windows.pak",
+]
+
+[[loader]]
+game = "satisfactory"
+has = ["FactoryServer.exe", "Engine/Binaries/Win64/FactoryServer-Win64-Shipping-Cmd.exe", "FactoryGame/Content/Paks/"]
+mod = "game:FactoryGame/Mods/Lamps/Lamps.uplugin"
+asks = ["ficsit/SML"]
+wrote = ["FactoryGame/Configs/SML.cfg", "FactoryGame/Configs/Lamps.cfg"]
+
+[loader.hooks]
+sml-windows-server = [
+  "FactoryGame/Mods/SML/SML.uplugin",
+  "FactoryGame/Mods/SML/Binaries/Win64/FactoryServer-SML-Win64-Shipping.dll",
+  "FactoryGame/Mods/SML/Content/Paks/WindowsServer/SMLFactoryGame-WindowsServer.pak",
+]
+
+[[loader]]
+game = "satisfactory"
+has = ["FactoryServer.sh", "Engine/Binaries/Linux/FactoryServer-Linux-Shipping", "FactoryGame/Content/Paks/"]
+mod = "game:FactoryGame/Mods/Lamps/Lamps.uplugin"
+asks = ["ficsit/SML"]
+wrote = ["FactoryGame/Configs/SML.cfg", "FactoryGame/Configs/Lamps.cfg"]
+
+[loader.hooks]
+sml-linux-server = [
+  "FactoryGame/Mods/SML/SML.uplugin",
+  "FactoryGame/Mods/SML/Binaries/Linux/libFactoryServer-SML-Linux-Shipping.so",
+  "FactoryGame/Mods/SML/Content/Paks/LinuxServer/SMLFactoryGame-LinuxServer.pak",
+]

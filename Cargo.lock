@@ -907,6 +907,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "umodm-package-satisfactory"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "wit-bindgen",
+]
+
+[[package]]
 name = "umodm-package-starbound"
 version = "0.0.0"
 dependencies = [

@@ -1,0 +1,36 @@
+schema = 1
+
+# A mod as its tools zip it: a folder for each build of the game, one of which
+# installs. This one has none for a Windows server.
+[[mod]]
+id = "made-up-rails"
+name = "Made Up Rails"
+contract = "satisfactory/mod"
+files = []
+provides = ["ficsit/MadeUpRails@2.0.0"]
+depends = ["ficsit/SML@>=3.12.0 <4.0.0-"]
+titles = { "ficsit/SML" = "SML" }
+
+[[mod.fact]]
+id = "build"
+build = true
+
+[[mod.need]]
+when = [{ build = ["windows", "linux-server"] }]
+note = "the game or a Linux server: its file is not for a Windows server"
+
+[[mod.option]]
+id = "Windows"
+when = [{ build = ["windows"] }]
+files = [
+  { file = "Windows/Content/Paks/Windows/MadeUpRailsFactoryGame-Windows.pak", to = "MadeUpRails/Content/Paks/Windows/MadeUpRailsFactoryGame-Windows.pak" },
+  { file = "Windows/MadeUpRails.uplugin", to = "MadeUpRails/MadeUpRails.uplugin" },
+]
+
+[[mod.option]]
+id = "LinuxServer"
+when = [{ build = ["linux-server"] }]
+files = [
+  { file = "LinuxServer/Content/Paks/LinuxServer/MadeUpRailsFactoryGame-LinuxServer.pak", to = "MadeUpRails/Content/Paks/LinuxServer/MadeUpRailsFactoryGame-LinuxServer.pak" },
+  { file = "LinuxServer/MadeUpRails.uplugin", to = "MadeUpRails/MadeUpRails.uplugin" },
+]

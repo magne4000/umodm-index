@@ -1,0 +1,17 @@
+schema = 1
+
+# A mod with no file for the server's build is refused.
+
+[profile]
+name = "game-only"
+mods = ["hud"]
+
+[expect]
+status = "refused"
+reason = "hud has no file for a Linux server"
+
+[[expect.finding]]
+status = "need_unmet"
+severity = "error"
+mod = "hud"
+note = "the game: its file is not for a Windows server or a Linux server"

@@ -1,0 +1,12 @@
+id = "satisfactory"
+version = "0.1.0"
+api = "1.54"
+games = ["satisfactory"]
+
+# A Satisfactory mod: an Unreal plugin, or one for each build of the game, with
+# what its `.uplugin` says of itself: its name, its version, the mods it needs and
+# the folder it goes in. SML, the mod loader, is one too.
+[[provides]]
+kind = "format"
+name = "mod"
+reads = ["*.uplugin", "*/*.uplugin", "*/*/*.uplugin", "*/*/*/*.uplugin"]

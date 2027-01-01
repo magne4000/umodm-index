@@ -72,6 +72,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `palworld` | Palworld | none |
 | `hogwarts` | Hogwarts Legacy | none |
 | `ready_or_not` | Ready or Not | none |
+| `satisfactory` | Satisfactory | `mod`, a format that reads the `.uplugin` of a mod: its reference and version, the versions of the game, of the Satisfactory Mod Loader and of the mods it needs, and the files for each build of the game |
 | `marvel_rivals` | Marvel Rivals | none |
 | `oblivion_remastered` | The Elder Scrolls IV: Oblivion Remastered | none |
 | `stellar_blade` | Stellar Blade | none |
