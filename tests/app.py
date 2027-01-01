@@ -5,6 +5,8 @@ import os
 import subprocess
 import sys
 import tomllib
+from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 INDEX = Path(__file__).resolve().parent.parent
@@ -31,9 +33,27 @@ def lay(folder: Path, files: list[str]) -> Path:
     return folder
 
 
+def each(do: Callable, items: Iterable) -> list:
+    """What `do` gives for each of `items`, as many at once as there are cores: nearly
+    all the time goes to umodm's own processes."""
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        return list(pool.map(do, items))
+
+
+def build(games: Iterable[str]) -> None:
+    """Builds the code of the packages of `games` that have some, once."""
+
+    def check(package: Path) -> None:
+        subprocess.run([UMODM, "package", "check", package], check=True, stdout=sys.stderr)
+
+    packages = [INDEX / "packages" / game for game in sorted(set(games))]
+    each(check, [it for it in packages if (it / "wasm").is_dir() and not (it / "package.wasm").is_file()])
+
+
 class App:
     """umodm with its data and the user's folder under `base`, and the
-    packages of `games`, as this index has them."""
+    packages of `games`, as this index has them, built (see `build`). The fewer they
+    are, the sooner it starts."""
 
     def __init__(self, base: Path, games: list[str]) -> None:
         self.home = lay(base / "home", ["empty"])
@@ -41,14 +61,12 @@ class App:
             "UMODM_DATA_DIR": str(base / "data"),
             "HOME": str(self.home),
             "USERPROFILE": str(self.home),
+            # All is gone at the end: a debug build need not wait for the drive.
+            "UMODM_TEST_NO_WAIT": "1",
         }
         self.call("package", "dev", "on")
         for game in games:
-            package = INDEX / "packages" / game
-            if (package / "wasm").is_dir() and not (package / "package.wasm").is_file():
-                # The check builds the package's code.
-                subprocess.run([UMODM, "package", "check", package], check=True, stdout=sys.stderr)
-            self.do("package", "local", "add", str(package))
+            self.do("package", "local", "add", str(INDEX / "packages" / game))
 
     def call(self, *args: str) -> dict:
         run = subprocess.run(

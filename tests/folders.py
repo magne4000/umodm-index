@@ -13,19 +13,21 @@ import sys
 import tempfile
 from pathlib import Path
 
-from app import INDEX, App, game_file, lay, toml
+from app import INDEX, App, build, each, game_file, lay, toml
 
 
 def main() -> int:
     listed = toml(INDEX / "tests/folders.toml")
     copies = [c for c in listed["copy"] if c.get("on", sys.platform) == sys.platform]
     games = {game: game_file(game) for game in sorted({copy["game"] for copy in copies})}
-    problems = []
+    build(games)
     with tempfile.TemporaryDirectory() as temp:
         base = Path(temp).resolve()
-        app = App(base, list(games))
+        # A umodm for each game: whether it takes a folder depends on no other.
+        apps = dict(zip(games, each(lambda game: App(base / "apps" / game, [game]), games)))
 
         def add(name: str, game: str, folder: Path) -> dict:
+            app = apps[game]
             roots = app.roots(game, folder)
             reply = app.call("game", "add", game, "--id", name, *roots, "--build", "1")
             if "installation" in reply:
@@ -34,32 +36,37 @@ def main() -> int:
                 return {"taken": Path(added["roots"][primary]), "side": added["side"]}
             return {"refused": reply["error"]}
 
-        for index, copy in enumerate(copies):
+        def own(at: int) -> str | None:
+            """What is wrong with how its game takes the copy `at`."""
+            copy = copies[at]
             what = f"{copy['game']}, {copy['what']}"
-            folder = lay(base / f"copy {index}", copy["files"])
-            given = folder / copy.get("given", ".")
-            answer = add(f"copy {index}", copy["game"], given)
+            folder = lay(base / f"copy {at}", copy["files"])
+            answer = add(f"copy {at}", copy["game"], folder / copy.get("given", "."))
             wanted = folder / copy.get("taken", ".")
             if not answer.get("taken") or not answer["taken"].samefile(wanted):
-                problems.append(f"{what}: {answer}, not {wanted}")
-            elif (answer["side"] == "server") != copy.get("server", False):
-                problems.append(f"{what}: taken as {answer['side']}")
+                return f"{what}: {answer}, not {wanted}"
+            if (answer["side"] == "server") != copy.get("server", False):
+                return f"{what}: taken as {answer['side']}"
+            return None
 
-        others = [(copy["game"], copy) for copy in copies]
-        others += [(None, wrong) for wrong in listed["wrong"]]
-        for index, (own, copy) in enumerate(others):
+        def other(question: tuple[str, str, Path]) -> str | None:
+            """What is wrong with how a game refuses the copy of another."""
+            what, game, folder = question
+            head = games[game]["game"]
+            refused = add(folder.name, game, folder).get("refused", {})
+            said = (refused.get("error"), refused.get("game"))
+            # Of two games whose programs have one name, a file beside it tells.
+            tells = {head["exe"], *head.get("exe_beside", []), *head.get("exe_not_beside", [])}
+            named = tells & {*refused.get("programs", []), refused.get("others")}
+            if said != ("wrong_folder", head["title"]) or not named:
+                return f"{what} given for {game}: {refused or 'taken'}"
+            return None
+
+        others = []
+        for index, copy in enumerate(copies + listed["wrong"]):
             folder = lay(base / f"other {index}", copy["files"]) / copy.get("given", ".")
-            for game, file in games.items():
-                if game == own:
-                    continue
-                head = file["game"]
-                refused = add(f"other {index} {game}", game, folder).get("refused", {})
-                said = (refused.get("error"), refused.get("game"))
-                # Of two games whose programs have one name, a file beside it tells.
-                tells = {head["exe"], *head.get("exe_beside", []), *head.get("exe_not_beside", [])}
-                named = tells & {*refused.get("programs", []), refused.get("others")}
-                if said != ("wrong_folder", head["title"]) or not named:
-                    problems.append(f"{copy['what']} given for {game}: {refused or 'taken'}")
+            others += [(copy["what"], game, folder) for game in games if game != copy.get("game")]
+        problems = [it for it in each(own, range(len(copies))) + each(other, others) if it]
 
     for problem in problems:
         print(f"error: {problem}", file=sys.stderr)

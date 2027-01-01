@@ -14,7 +14,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from app import INDEX, App, game_file, lay, toml
+from app import INDEX, App, build, each, game_file, lay, toml
 
 
 # The headers of a 32-bit program for Windows, and nothing else.
@@ -97,13 +97,16 @@ def main() -> int:
             installed = "replaced_by" not in hook
             if installed and "writes" in hook and (package.name, hook["id"]) not in tried:
                 problems.append(f"{package.name}: what {hook['id']} writes is in no test")
-    for loader in loaders:
-        if loader.get("on", sys.platform) != sys.platform:
-            continue
-        what = f"{loader['game']}, {' and '.join(loader['hooks'])}"
+    here = [loader for loader in loaders if loader.get("on", sys.platform) == sys.platform]
+    build(loader["game"] for loader in here)
+
+    def undone(loader: dict) -> tuple[set[str], set[str]]:
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp).resolve()
-            more, less = left(App(base, [loader["game"]]), base, loader)
+            return left(App(base, [loader["game"]]), base, loader)
+
+    for loader, (more, less) in zip(here, each(undone, here)):
+        what = f"{loader['game']}, {' and '.join(loader['hooks'])}"
         if more:
             problems.append(f"{what}: the undo left {', '.join(sorted(more))}")
         if less:
