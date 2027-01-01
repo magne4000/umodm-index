@@ -744,7 +744,7 @@ esl_support = ["Data/SKSE/Plugins/skyrimvresl.dll", "Data/Scripts/Game.pex"]
 game = "morrowind"
 has = ["Morrowind.exe", "Morrowind.ini", "Data Files/Morrowind.esm", "Data Files/Splash/"]
 mod = "game:Data Files/MWSE/mods/lamps/main.lua"
-wrote = ["MWSE.log", "mgeXE.log"]
+wrote = ["Data Files/MWSE/config/MWSE.json", "MWSE.log", "mgeXE.log"]
 rewrote = ["mge3/MGE.ini"]
 
 [loader.hooks]
@@ -753,6 +753,7 @@ mwse = [
   "lua51.dll",
   "libcrypto-1_1.dll",
   "libssl-1_1.dll",
+  "Data Files/MWSE/config/readme.txt",
   "Data Files/MWSE/core/initialize.lua",
   "Data Files/MWSE/lib/readme.txt",
   "Data Files/Meshes/mwse/widgets.nif",

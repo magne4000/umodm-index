@@ -88,6 +88,11 @@ macos = ["%HOME%/Library/Preferences/openmw"]
 find = ["ModOrganizer.exe"]
 refused = "it is the mod manager Mod Organizer 2, not a mod. umodm replaces it"
 
+# It writes that it did its work in `mcpatch/installed`, as its window closes.
+[[layout]]
+find = ["Morrowind Code Patch.exe"]
+refused = "it changes the game's own program, so only you can run it. Extract it in the game folder, start Morrowind Code Patch.exe there, apply its patches, then close its window"
+
 # What a mod's files look like: a plugin, an archive, or a folder of Data Files/,
 # as Mod Organizer 2 looks for them, with what OpenMW reads besides.
 # https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/morrowind/morrowindmoddatachecker.h
@@ -275,7 +280,9 @@ collision = "copy_once"
 # updater takes.
 # https://mwse.github.io/MWSE/#installation
 # https://github.com/MWSE/MWSE/releases/tag/build-automatic
-# A glob that starts with ** is for folders where mods have files too.
+# A glob that starts with ** is for folders where mods have files too. It saves its
+# settings at each start, and stops the game where their folder is missing: its
+# release has a file there to make it.
 [[hook]]
 id = "mwse"
 name = "MWSE"
@@ -287,6 +294,7 @@ files = [
   "lua51.dll",
   "libcrypto-1_1.dll",
   "libssl-1_1.dll",
+  "Data Files/MWSE/config/readme.txt",
   "Data Files/MWSE/core/**",
   "**/MWSE/lib/**",
   "Data Files/Meshes/mwse/**",
@@ -303,6 +311,10 @@ provides = ["nexus/45468"]
 # https://github.com/Hrnchamd/MGE-XE/blob/master/src/main.cpp
 # https://github.com/Hrnchamd/MGE-XE/blob/master/src/mge/configuration.cpp
 # https://www.nexusmods.com/morrowind/mods/41102?tab=files
+# Two others go on with it, and a build of theirs that the player gives takes its
+# place: each lacks some of its files, and has a program of its own for distant land.
+# https://www.nexusmods.com/morrowind/mods/57200
+# https://www.nexusmods.com/morrowind/mods/59957
 [[hook]]
 id = "mge_xe"
 name = "MGE XE"
@@ -318,24 +330,23 @@ files = [
   "d3d8.dll",
   "dinput8.dll",
   "MGEXEgui.exe",
-  "SlimDX.dll",
   "mge3/MGE*",
-  "mge3/*.lng",
-  "mge3/*.dds",
   "**mge3/**",
-  "Data Files/shaders/core/**",
-  "Data Files/shaders/core-mods/**",
-  "Data Files/textures/MGE/**",
+  "**/shaders/core/**",
+  "**/shaders/core-mods/**",
+  "**/textures/MGE/**",
   "Data Files/MWSE/mods/MGE XE Options/**",
   "**/shaders/XEshaders/**",
   "**_dist.nif",
 ]
+also = ["SlimDX.dll", "Newtonsoft.Json.dll", "customfunctions.dat", "d3d9.dll", "mgeHost64.exe"]
+bundled = ["Data Files/XE Sky Variations.esp"]
 settings = [
   { file = "mge3/MGE.ini", op = "ini", expr = "[Misc] Internal MWSE Disabled=False" },
 ]
 writes = ["mgeXE.log"]
 fetch = { source = "nexus", project = "41102", file = "MGE XE Manual Install*" }
-provides = ["nexus/41102", "nexus/45468"]
+provides = ["nexus/41102", "nexus/45468", "nexus/57200", "nexus/59957"]
 
 # MWSE says at the start that it does not work without the Morrowind Code Patch,
 # a program that changes the game's own, which umodm does not run: its folder
@@ -499,3 +510,16 @@ drop = [
   "[Saves] character",
   "[GUI] scaling factor",
 ]
+
+# MWSE says which of its mods failed, and runs the others.
+# https://github.com/MWSE/MWSE/blob/master/misc/package/Data%20Files/MWSE/core/startLuaMods.lua
+[[log]]
+format = "mwse"
+file = "MWSE.log"
+game_engine = "game"
+
+# OpenMW names each plugin it reads.
+[[log]]
+format = "openmw"
+file = "openmw/settings/openmw.log"
+game_engine = "openmw"
