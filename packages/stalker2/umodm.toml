@@ -1,4 +1,4 @@
 id = "stalker2"
-version = "0.2.0"
-api = "1.59"
+version = "0.2.1"
+api = "2.0"
 games = ["stalker2"]

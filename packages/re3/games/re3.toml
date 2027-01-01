@@ -34,9 +34,6 @@ name = "Fluffy Mod Manager"
 provides = ["nexus/8"]
 pages = ["https://www.fluffyquack.com/"]
 
-[roots]
-game = "%GAME%"
-
 # Xbox's copy reads natives/msg, a folder mods alone make.
 # https://github.com/kagenocookie/RE-Engine-Lib
 [[moved]]
@@ -126,50 +123,30 @@ refused = "it is a Cheat Engine table, not a mod. Open it in Cheat Engine while 
 
 [[layout]]
 find = ["data*.bin"]
-take = ["**"]
 refused = "it is a saved game, not a mod. The game reads saves from userdata/YOUR_STEAM_ID/952060/remote/win64_save in the folder of Steam"
 
 # The mod paks, beside the game's own: their numbers are their order. What mods
 # put beside the game's program is here too.
 [[plane]]
 id = "paks"
-substance = "archive"
 root = "game:"
-collision = "override"
 install = ["natives_or_pak"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Loose files that replace what the paks hold. No game file records which mod
 # owns one, so the manager's order picks the winner.
 [[plane]]
 id = "natives"
-substance = "content"
 root = "game:natives"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # REFramework's Lua scripts and plugins.
 [[plane]]
 id = "reframework"
-substance = "script"
 root = "game:reframework"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # What the player sets in REFramework's menu, which writes it beside the game's
 # program: it follows the profile, as a mod's settings do.
 [[plane]]
 id = "reframework_config"
-substance = "data"
 root = "game:re2_fw_config.txt"
 collision = "copy_once"
 
@@ -182,8 +159,6 @@ collision = "copy_once"
 [[hook]]
 id = "reframework"
 name = "REFramework"
-kind = "reframework"
-class = "managed"
 edition = "today"
 files = ["dinput8.dll"]
 # Some mods ship one they changed, which the player may choose in its place.
@@ -218,8 +193,6 @@ settings = [
 [[hook]]
 id = "reframework_without_ray_tracing"
 name = "REFramework"
-kind = "reframework"
-class = "managed"
 edition = "without_ray_tracing"
 files = ["dinput8.dll"]
 # Some mods ship one they changed, which the player may choose in its place.
@@ -247,9 +220,3 @@ settings = [
 [[log]]
 format = "reframework"
 file = "re2_framework_log.txt"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

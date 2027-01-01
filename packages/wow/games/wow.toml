@@ -80,13 +80,6 @@ named = [
 # refuses the pair instead of letting one overwrite the other.
 [[plane]]
 id = "addons"
-substance = "script"
 root = "instance:Interface/AddOns"
 collision = "error"
 install = ["raw_layout"]
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

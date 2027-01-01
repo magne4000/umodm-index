@@ -1,4 +1,4 @@
 id = "7dtd"
-version = "0.7.0"
-api = "1.32"
+version = "0.7.1"
+api = "2.0"
 games = ["7dtd"]

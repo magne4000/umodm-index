@@ -1,6 +1,6 @@
 id = "witcher3"
-version = "0.2.0"
-api = "1.52"
+version = "0.2.1"
+api = "2.0"
 games = ["witcher3"]
 
 # What a mod changes of the game's own: of each script, and of each XML file in its

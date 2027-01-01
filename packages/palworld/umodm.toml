@@ -1,4 +1,4 @@
 id = "palworld"
-version = "0.11.0"
-api = "1.59"
+version = "0.11.1"
+api = "2.0"
 games = ["palworld"]

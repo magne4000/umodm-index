@@ -1,6 +1,6 @@
 id = "project_zomboid"
-version = "0.1.0"
-api = "1.53"
+version = "0.1.1"
+api = "2.0"
 games = ["project_zomboid"]
 
 # A mod by its mod.info: its id, what it requires, what it does not work with and

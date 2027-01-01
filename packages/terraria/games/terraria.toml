@@ -18,6 +18,7 @@ exe = "start-tModLoader.bat"
 # The .NET it brings, which runs the game and its server.
 # https://github.com/tModLoader/tModLoader/blob/1.4.4/patches/tModLoader/Terraria/release_extras/LaunchUtils/ScriptCaller.sh
 runs = ["dotnet/**dotnet", "dotnet/**dotnet.exe"]
+verify = "runtime_log"
 
 # tModLoader's: https://store.steampowered.com/app/1281930/
 [stores]
@@ -30,7 +31,6 @@ steam_workshop = "1281930"
 # The saves folder of each system:
 # https://raw.githubusercontent.com/wiki/tModLoader/tModLoader/Basic-tModLoader-Usage-Guide.md
 [roots]
-game = "%GAME%"
 userdata = "%DOCUMENTS%/My Games/Terraria/tModLoader"
 
 # What Steam starts on both systems: https://api.steamcmd.net/v1/info/1281930
@@ -80,7 +80,6 @@ at = "userdata:Mods"
 # twice, and the plan refuses the pair.
 [[plane]]
 id = "mods"
-substance = "archive"
 root = "userdata:Mods"
 collision = "error"
 install = ["raw_layout"]
@@ -88,13 +87,7 @@ install = ["raw_layout"]
 # Each has a folder of its own, and the player orders them in the game.
 [[plane]]
 id = "resource_packs"
-substance = "content"
 root = "userdata:ResourcePacks"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The mods that are on, by the name a mod's file has: `SaveEnabledMods` and
 # `LoadEnabledMods` write and read a list of names there, and the mods an enabled
@@ -102,8 +95,6 @@ semantics = "priority_asc"
 # https://github.com/tModLoader/tModLoader/blob/1.4.4/patches/tModLoader/Terraria/ModLoader/Core/ModOrganizer.cs
 [[hook]]
 id = "mods_on"
-kind = "setting"
-class = "managed"
 settings = [
   { root = "userdata", file = "Mods/enabled.json", op = "json_list", expr = '{"items": [{targets}]}', targets = { glob = "*.tmod", each = '"{stem}"' } },
 ]
@@ -112,9 +103,3 @@ settings = [
 [[log]]
 format = "tmodloader"
 file = "tModLoader-Logs/client.log"
-
-[verify]
-mode = "runtime_log"
-
-[undo]
-model = "reversible"

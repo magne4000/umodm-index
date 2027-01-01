@@ -12,6 +12,7 @@ picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1092790/l
 family = "unity_loader"
 # https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/inscryption.yml
 exe = "Inscryption.exe"
+verify = "runtime_log"
 
 # https://www.gogdb.org/product/1224800338
 # https://egdata.app/builds/69e4949db2806b84fe26232a
@@ -36,9 +37,6 @@ exe = ["Inscryption.x86_64"]
 # https://www.gogdb.org/manifest/deb470a2c34bd27b54244d527fa397b5
 [native.macos]
 exe = ["Inscryption.app/Contents/MacOS/Inscryption"]
-
-[roots]
-game = "%GAME%"
 
 # A mod ships either a plugin folder or the game root's layout: its paths
 # under BepInEx/ land from the game root, the rest in BepInEx/plugins.
@@ -108,52 +106,27 @@ at = "game:BepInEx/config"
 # https://github.com/MADH95/JSONLoader/blob/master/V1Code/Utils/JLUtils.cs
 [[plane]]
 id = "plugins"
-substance = "content"
 root = "game:BepInEx/plugins"
-collision = "override"
 install = ["bepinex"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 makes = [{ from = "**.jldr", name = "{stem}.jldr2" }]
 
 # Preloader patchers, which BepInEx runs before the game's code loads.
 [[plane]]
 id = "patchers"
-substance = "content"
 root = "game:BepInEx/patchers"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Libraries plugins share, each in a folder beside the loader's own.
 [[plane]]
 id = "core"
-substance = "content"
 root = "game:BepInEx/core"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Patches of the game's code that the MonoMod loader applies.
 [[plane]]
 id = "monomod"
-substance = "content"
 root = "game:BepInEx/monomod"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "config"
-substance = "data"
 root = "game:BepInEx/config"
 collision = "copy_once"
 
@@ -164,7 +137,6 @@ collision = "copy_once"
 [[hook]]
 id = "bepinex"
 name = "BepInEx"
-kind = "preloader"
 system = "windows"
 files = ["winhttp.dll", "version.dll", "doorstop_config.ini", "BepInEx/core/*"]
 writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "BepInEx/plugins/MMHOOK/**", "preloader_*.log"]
@@ -180,8 +152,6 @@ provides = [
 [[hook]]
 id = "bepinex-xbox"
 name = "BepInEx"
-kind = "setting"
-class = "managed"
 system = "windows"
 stores = ["xbox"]
 settings = [
@@ -200,7 +170,6 @@ settings = [
 [[hook]]
 id = "bepinex-linux"
 name = "BepInEx"
-kind = "preloader"
 system = "linux"
 files = ["run_bepinex.sh", "libdoorstop.so", "BepInEx/core/*"]
 launch = { exe = "run_bepinex.sh", wraps = true }
@@ -221,7 +190,6 @@ provides = [
 [[hook]]
 id = "bepinex-macos"
 name = "BepInEx"
-kind = "preloader"
 system = "macos"
 files = ["run_bepinex.sh", "libdoorstop.dylib", "BepInEx/core/*"]
 launch = { exe = "run_bepinex.sh", args = ["Inscryption.app/Contents/MacOS/Inscryption"] }
@@ -243,9 +211,3 @@ provides = [
 [[log]]
 format = "bepinex"
 file = "BepInEx/LogOutput.log"
-
-[verify]
-mode = "runtime_log"
-
-[undo]
-model = "reversible"

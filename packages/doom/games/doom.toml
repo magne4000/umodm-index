@@ -19,9 +19,6 @@ exe = "rerelease/DOOM.exe"
 [stores]
 steam = "2280"
 
-[roots]
-game = "%GAME%"
-
 # A mod is one or more WADs, or DeHackEd patches. The package's `wad` format
 # reads them first; this says the same to an installer, and to the search for
 # where a mod starts in its archive.
@@ -38,21 +35,9 @@ at = "game:mods/{folder}"
 # Doom, whichever game the maps are for.
 [[plane]]
 id = "wads"
-substance = "archive"
 root = "game:mods"
-collision = "override"
 install = ["raw_layout"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 launch_files = [
   { files = ["**.wad"], args = ["-file"] },
   { files = ["**.deh", "**.bex"], args = ["-deh"] },
 ]
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

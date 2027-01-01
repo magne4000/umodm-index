@@ -12,6 +12,7 @@ picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1966720/l
 family = "unity_loader"
 # https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/lethal-company.yml
 exe = "Lethal Company.exe"
+verify = "runtime_log"
 
 [stores]
 steam = "1966720"
@@ -19,9 +20,6 @@ steam = "1966720"
 [sources]
 thunderstore = "lethal-company"
 nexus = "lethalcompany"
-
-[roots]
-game = "%GAME%"
 
 # A mod ships either a plugin folder or the game root's layout: its paths
 # under BepInEx/ land from the game root, the rest in BepInEx/plugins.
@@ -88,58 +86,33 @@ at = "game:BepInEx/config"
 name = "MelonLoader"
 provides = ["thunderstore/LavaGang-MelonLoader", "github/LavaGang/MelonLoader"]
 files = ["MelonLoader/**"]
-holds = "MelonLoader"
-unless = "BepInEx"
+holds = ["MelonLoader"]
+lacks = ["BepInEx"]
 
 # Each plugin has a folder of its own, so two mods rarely ship one path; when
 # they do, the manager's order picks the winner.
 [[plane]]
 id = "plugins"
-substance = "content"
 root = "game:BepInEx/plugins"
-collision = "override"
 install = ["bepinex"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Preloader patchers, which BepInEx runs before the game's code loads.
 [[plane]]
 id = "patchers"
-substance = "content"
 root = "game:BepInEx/patchers"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Libraries plugins share, each in a folder beside the loader's own.
 [[plane]]
 id = "core"
-substance = "content"
 root = "game:BepInEx/core"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Patches of the game's code that the MonoMod loader applies.
 [[plane]]
 id = "monomod"
-substance = "content"
 root = "game:BepInEx/monomod"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "config"
-substance = "data"
 root = "game:BepInEx/config"
 collision = "copy_once"
 
@@ -149,7 +122,6 @@ collision = "copy_once"
 [[hook]]
 id = "bepinex"
 name = "BepInEx"
-kind = "preloader"
 files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
 fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_win_x64_5.*.zip" }
 writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "BepInEx/plugins/MMHOOK/**", "preloader_*.log"]
@@ -163,9 +135,3 @@ provides = [
 [[log]]
 format = "bepinex"
 file = "BepInEx/LogOutput.log"
-
-[verify]
-mode = "runtime_log"
-
-[undo]
-model = "reversible"

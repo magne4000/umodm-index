@@ -34,7 +34,6 @@ nexus = "stellarblade"
 gamebanana = "22632"
 
 [roots]
-game = "%GAME%"
 appdata = "%LOCALAPPDATA%"
 
 # A profile for UEVR holds scripts as UE4SS's mods do.
@@ -76,7 +75,7 @@ beside = true
 [[layout]]
 find = ["*.utoc"]
 take = ["*.pak", "*.ucas", "*.utoc"]
-holds = "\u0000ModActor.uasset"
+holds = ["\u0000ModActor.uasset"]
 at = "game:SB/Content/Paks/LogicMods"
 beside = true
 
@@ -175,76 +174,39 @@ at = "game:SB/Binaries/Win64"
 # profile is installed.
 [[plane]]
 id = "paks"
-substance = "archive"
 root = "game:SB/Content/Paks"
-collision = "override"
 install = ["raw_layout"]
-order = "name"
-carrier = "derived:filename"
-write = false
-semantics = "pak_mount_ascending"
-order_glob = "~mods/**.pak"
+order = { semantics = "pak_mount_ascending", glob = "~mods/**.pak" }
 
 # CNS's mods. An outfit's .json may come again in another mod, with other settings:
 # the last in the order is the one CNS reads.
 [[plane]]
 id = "outfits"
-substance = "content"
 root = "game:SB/Content/Paks/~mods/CustomNanosuitSystem"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "dna_mods"
-substance = "script"
 root = "game:SB/DNA"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # What the player saved in CNS's menu lies here: a mod's own is there until then.
 # https://github.com/Dekita/SB-CustomNanosuitSystem-Docs/blob/main/guides/cns-changelog.md
 [[plane]]
 id = "dna_settings"
-substance = "data"
 root = "game:SB/DNA/Saved"
 collision = "copy_once"
 route = [{ glob = "**", as = "copy_once" }]
 
 [[plane]]
 id = "movies"
-substance = "content"
 root = "game:SB/Content/Movies"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "splash"
-substance = "content"
 root = "game:SB/Content/Splash"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "binaries"
-substance = "script"
 root = "game:SB/Binaries/Win64"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 elsewhere = [{ folder = "Mods", at = "game:SB/Binaries/Win64/ue4ss/Mods" }]
 
 # CNS, by Dekita, with DNA:UE, the loader it runs on since 3.0. The releases before
@@ -254,8 +216,6 @@ elsewhere = [{ folder = "Mods", at = "game:SB/Binaries/Win64/ue4ss/Mods" }]
 [[hook]]
 id = "cns"
 name = "Custom Nanosuit System"
-kind = "cns"
-class = "managed"
 page = "https://www.nexusmods.com/stellarblade/mods/1496"
 files = [
   "SB/Binaries/Win64/version.dll",
@@ -283,7 +243,6 @@ writes = ["SB/DNA/Saved/DNA.log", "SB/DNA/Saved/*.log"]
 [[hook]]
 id = "ue4ss"
 name = "UE4SS"
-kind = "ue4ss"
 files = [
   "SB/Binaries/Win64/dwmapi.dll",
   "SB/Binaries/Win64/ue4ss/UE4SS.dll",
@@ -344,9 +303,3 @@ writes = [
 [[log]]
 format = "ue4ss"
 file = "SB/Binaries/Win64/ue4ss/UE4SS.log"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

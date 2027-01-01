@@ -47,7 +47,6 @@ name = "Mod Hub"
 provides = ["nexus/2017"]
 
 [roots]
-game = "%GAME%"
 appdata = "%LOCALAPPDATA%"
 
 # A profile for UEVR holds scripts as UE4SS's mods do.
@@ -177,15 +176,9 @@ at = "game:Pal/Content/Paks/~mods"
 # pak alone carries the priority.
 [[plane]]
 id = "paks"
-substance = "archive"
 root = "game:Pal/Content/Paks"
-collision = "override"
 install = ["raw_layout"]
-order = "name"
-carrier = "derived:filename"
-write = false
-semantics = "pak_mount_ascending"
-order_glob = "~mods/**.pak"
+order = { semantics = "pak_mount_ascending", glob = "~mods/**.pak" }
 
 # What lies beside the game's program: UE4SS's folder, with its mods in
 # ue4ss/Mods, and the libraries the game loads itself. Until 3.0.1 UE4SS read
@@ -193,13 +186,7 @@ order_glob = "~mods/**.pak"
 # https://pwmodding.wiki/docs/users/ue4ss/troubleshooting
 [[plane]]
 id = "binaries"
-substance = "script"
 root = "game:Pal/Binaries/Win64"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 elsewhere = [{ folder = "Mods", at = "game:Pal/Binaries/Win64/ue4ss/Mods" }]
 
 # PalSchema's settings, which it writes with its defaults: they follow the
@@ -207,7 +194,6 @@ elsewhere = [{ folder = "Mods", at = "game:Pal/Binaries/Win64/ue4ss/Mods" }]
 # https://github.com/Okaetsu/PalSchema/blob/main/src/Utility/Config.cpp
 [[plane]]
 id = "palschema_config"
-substance = "data"
 root = "game:Pal/Binaries/Win64/ue4ss/Mods/PalSchema/config"
 collision = "copy_once"
 
@@ -221,7 +207,6 @@ collision = "copy_once"
 [[hook]]
 id = "ue4ss"
 name = "UE4SS"
-kind = "ue4ss"
 files = [
   "Pal/Binaries/Win64/dwmapi.dll",
   "Pal/Binaries/Win64/ue4ss/UE4SS.dll",
@@ -296,8 +281,6 @@ writes = [
 [[hook]]
 id = "palschema"
 name = "PalSchema"
-kind = "palschema"
-class = "managed"
 files = [
   "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/dlls/main.dll",
   "Pal/Binaries/Win64/ue4ss/Mods/PalSchema/enabled.txt",
@@ -342,9 +325,3 @@ when = "Mods/NativeMods/UE4SS/UE4SS.dll"
 [[log]]
 format = "ue4ss"
 file = "Pal/Binaries/Win64/ue4ss/UE4SS.log"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

@@ -37,7 +37,6 @@ steam_workshop = "1643320"
 modio = "5761"
 
 [roots]
-game = "%GAME%"
 appdata = "%LOCALAPPDATA%"
 
 # A profile for UEVR holds scripts as UE4SS's mods do.
@@ -212,40 +211,22 @@ at = "game:Stalker2/Binaries/Win64"
 # installed.
 [[plane]]
 id = "paks"
-substance = "archive"
 root = "game:Stalker2/Content/Paks"
-collision = "override"
 install = ["raw_layout"]
-order = "name"
-carrier = "derived:filename"
-write = false
-semantics = "pak_mount_ascending"
-order_glob = "~mods/**.pak"
 workshop = { files = [
   "Stalker2/Mods/*/Content/Paks/Windows/*.pak",
   "*/Windows/*/Windows/Stalker2/Mods/*/Content/Paks/Windows/*.pak",
   "Windows/*/Windows/Stalker2/Mods/*/Content/Paks/Windows/*.pak",
 ], all = true }
+order = { semantics = "pak_mount_ascending", glob = "~mods/**.pak" }
 
 [[plane]]
 id = "movies"
-substance = "content"
 root = "game:Stalker2/Content/Movies"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "binaries"
-substance = "script"
 root = "game:Stalker2/Binaries/Win64"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 elsewhere = [{ folder = "Mods", at = "game:Stalker2/Binaries/Win64/ue4ss/Mods" }]
 
 # UE4SS, the project's own build with what it needs to know this game by. That changes
@@ -257,8 +238,6 @@ elsewhere = [{ folder = "Mods", at = "game:Stalker2/Binaries/Win64/ue4ss/Mods" }
 [[hook]]
 id = "ue4ss"
 name = "UE4SS"
-kind = "ue4ss"
-class = "managed"
 runs_on = { stores = ["steam", "gog", "epic"] }
 page = "https://www.nexusmods.com/stalker2heartofchornobyl/mods/2810"
 files = [
@@ -317,7 +296,6 @@ writes = [
 [[hook]]
 id = "asi_loader"
 name = "Ultimate ASI Loader"
-kind = "asi"
 files = ["Stalker2/Binaries/Win64/dsound.dll"]
 needed_by = [
   "Stalker2/Binaries/Win64/*.asi",
@@ -344,9 +322,3 @@ when = "Stalker2/Binaries/WinGDK/*.exe"
 [[log]]
 format = "ue4ss"
 file = "Stalker2/Binaries/Win64/ue4ss/UE4SS.log"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

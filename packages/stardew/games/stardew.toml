@@ -11,6 +11,7 @@ title = "Stardew Valley"
 picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/413150/library_600x900_2x.jpg"
 family = "unity_loader"
 exe = "Stardew Valley.exe"
+verify = "runtime_log"
 
 # https://github.com/Nexus-Mods/Vortex/blob/master/extensions/games/game-stardewvalley/src/game/StardewValleyGame.ts
 [stores]
@@ -22,9 +23,6 @@ xbox = "ConcernedApe.StardewValleyPC"
 [sources]
 wabbajack = "StardewValley"
 nexus = "stardewvalley"
-
-[roots]
-game = "%GAME%"
 
 # The game's own builds for Linux and macOS, where Steam installs them: on a
 # Mac, the game's files lie inside the application.
@@ -40,17 +38,10 @@ roots = { game = "%GAME%/Contents/MacOS" }
 # they do, the manager's order picks the winner.
 [[plane]]
 id = "mods"
-substance = "content"
 root = "game:Mods"
-collision = "override"
 install = ["stardew/manifest"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 route = [
   { glob = "*/config.json", as = "copy_once" },
-  { glob = "**", as = "link" },
 ]
 
 # A mod is a folder that holds its manifest.json: the format reads what each
@@ -64,13 +55,7 @@ place = [{ glob = "**", at = "plane" }]
 # says so only in a modlist, which knows where each file goes.
 [[plane]]
 id = "game_folder"
-substance = "binary"
 root = "game:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 # SMAPI is an artifact the manager installs beside the game, not a dependency
 # it only checks. Its release is an installer: what it copies beside the game
 # is the archive internal/<system>/install.dat holds, which umodm unpacks; the
@@ -84,7 +69,6 @@ semantics = "priority_asc"
 [[hook]]
 id = "smapi"
 name = "SMAPI"
-kind = "smapi"
 system = "windows"
 files = ["StardewModdingAPI.exe", "StardewModdingAPI.dll", "smapi-internal/**", "**"]
 launch = { exe = "StardewModdingAPI.exe" }
@@ -104,7 +88,6 @@ provides = ["nexus/2400", "pathoschild.smapi", "smapi.consolecommands", "smapi.s
 [[hook]]
 id = "smapi-linux"
 name = "SMAPI"
-kind = "smapi"
 system = "linux"
 files = ["StardewModdingAPI", "StardewModdingAPI.dll", "smapi-internal/**", "**"]
 launch = { exe = "StardewModdingAPI" }
@@ -119,7 +102,6 @@ provides = ["nexus/2400", "pathoschild.smapi", "smapi.consolecommands", "smapi.s
 [[hook]]
 id = "smapi-macos"
 name = "SMAPI"
-kind = "smapi"
 system = "macos"
 files = ["StardewModdingAPI", "StardewModdingAPI.dll", "smapi-internal/**", "**"]
 launch = { exe = "StardewModdingAPI" }
@@ -147,9 +129,3 @@ file = "%APPDATA%/StardewValley/ErrorLogs/SMAPI-latest.txt"
 [log.native]
 linux = "%CONFIG%/StardewValley/ErrorLogs/SMAPI-latest.txt"
 macos = "%CONFIG%/StardewValley/ErrorLogs/SMAPI-latest.txt"
-
-[verify]
-mode = "runtime_log"
-
-[undo]
-model = "reversible"

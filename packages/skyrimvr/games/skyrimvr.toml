@@ -13,6 +13,8 @@ title = "Skyrim VR"
 picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/611670/library_600x900_2x.jpg"
 family = "gamebryo"
 exe = "SkyrimVR.exe"
+# What umodm sets in these waits for the game to make them.
+makes = ["settings:SkyrimPrefs.ini"]
 
 # No other store has it: https://www.pcgamingwiki.com/wiki/The_Elder_Scrolls_V:_Skyrim_VR
 [stores]
@@ -29,7 +31,6 @@ provides = ["nexus/6194", "github/ModOrganizer2/modorganizer"]
 pages = ["https://www.modorganizer.org/"]
 
 [roots]
-game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Skyrim VR"
 settings = "%DOCUMENTS%/My Games/Skyrim VR"
 
@@ -37,7 +38,6 @@ settings = "%DOCUMENTS%/My Games/Skyrim VR"
 # https://github.com/ModOrganizer2/modorganizer/releases
 [[layout]]
 find = ["ModOrganizer.exe"]
-take = ["**"]
 refused = "it is the mod manager Mod Organizer 2, not a mod. umodm replaces it"
 
 # What loads beside the game's program and is a mod on its own: the libraries
@@ -119,7 +119,7 @@ at = "game:Data"
 id = "flat_plugin"
 files = ["Data/SKSE/Plugins/*.dll"]
 holds = ["SKSEPlugin_Load"]
-unless = ["SKSEPlugin_Query"]
+lacks = ["SKSEPlugin_Query"]
 why = "an SKSE plugin was made for Skyrim Special Edition only"
 
 # And one that looks the game's functions up in the flat game's files alone closes
@@ -130,19 +130,13 @@ why = "an SKSE plugin was made for Skyrim Special Edition only"
 id = "flat_addresses"
 files = ["Data/SKSE/Plugins/*.dll"]
 holds = ["Plugins/version-{}.bin", "Plugins/versionlib-{}.bin", "{}-{}.bin"]
-unless = ["Plugins/version-{}.csv"]
+lacks = ["Plugins/version-{}.csv"]
 why = "an SKSE plugin made for Skyrim Special Edition only may stop the game from starting"
 
 [[plane]]
 id = "content"
-substance = "content"
 root = "game:Data"
-collision = "override"
 install = ["fomod"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # A master loads before its dependants. The game loads its own six masters without
 # listing them, and reads a plugin as active when its line starts with `*`.
@@ -152,16 +146,14 @@ semantics = "priority_asc"
 # https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/creation/creationgameplugins.cpp
 [[plane]]
 id = "plugins"
-substance = "data"
 root = "userdata:"
-collision = "override"
-order = "file"
+
+[plane.order]
 carrier = "userdata:Plugins.txt"
-write = true
 semantics = "masters_first"
 # It loads 255 plugins at most, one less with light ones, which it counts apart.
 # https://github.com/Ortham/libloadorder/blob/master/src/load_order/writable.rs
-semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"], first = [
+params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"], first = [
   "Skyrim.esm",
   "Update.esm",
   "Dawnguard.esm",
@@ -184,19 +176,12 @@ writer_params = { prefix = "*", line_ending = "crlf", encoding = "ansi", skip = 
 # with it. A mod says so only in a modlist, which knows where each file goes.
 [[plane]]
 id = "game_folder"
-substance = "binary"
 root = "game:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The game's settings, which a modlist brings its own of: each profile keeps its
 # own copy of them, and the player's come back with the profile's leaving.
 [[plane]]
 id = "settings"
-substance = "data"
 root = "settings:"
 collision = "copy_once"
 route = [{ glob = "**", as = "copy_once" }]
@@ -208,8 +193,6 @@ route = [{ glob = "**", as = "copy_once" }]
 # https://github.com/Nexus-Mods/Vortex/blob/master/extensions/gamebryo-archive-invalidation/src/util/gameSupport.ts
 [[hook]]
 id = "archive_invalidation"
-kind = "setting"
-class = "managed"
 settings = [
   { root = "settings", file = "SkyrimVR.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
 ]
@@ -219,10 +202,8 @@ settings = [
 # https://www.uploadvr.com/use-mods-skyrim-vr-pc
 [[hook]]
 id = "plugin_list"
-kind = "setting"
-class = "managed"
 settings = [
-  { root = "settings", file = "SkyrimPrefs.ini", op = "ini", expr = "[Launcher] bEnableFileSelection=1", waits = true },
+  { root = "settings", file = "SkyrimPrefs.ini", op = "ini", expr = "[Launcher] bEnableFileSelection=1" },
 ]
 
 # SKSEVR, for the game's last version alone. Its authors publish it on their site
@@ -235,8 +216,7 @@ settings = [
 [[hook]]
 id = "sksevr"
 name = "SKSEVR"
-kind = "script_extender"
-class = "managed"
+script_extender = true
 runs_on = { versions = ["1.4.15"] }
 page = "https://skse.silverlock.org/"
 needed_by = ["Data/SKSE/**", "Data/MCM/**"]
@@ -254,8 +234,6 @@ provides = ["nexus/30457", "nexus/30379"]
 [[hook]]
 id = "address_library"
 name = "VR Address Library"
-kind = "address_library"
-class = "managed"
 page = "https://www.nexusmods.com/skyrimspecialedition/mods/58101"
 needed_by = ["Data/SKSE/Plugins/*.dll"]
 files = ["Data/SKSE/Plugins/version-1-4-15-0.csv"]
@@ -271,8 +249,6 @@ provides = ["nexus/58101", "nexus/32444"]
 [[hook]]
 id = "esl_support"
 name = "Skyrim VR ESL Support"
-kind = "light_plugins"
-class = "managed"
 page = "https://www.nexusmods.com/skyrimspecialedition/mods/106712"
 needed_by = ["Data/*.esl"]
 needed_when = [{ files = ["Data/*.esp", "Data/*.esm"], says = { field = "Format", above = 170 } }]
@@ -306,9 +282,3 @@ how = "the modlist needs Creations of Skyrim Special Edition. Copy them from its
 [[log]]
 format = "skse"
 file = "settings:SKSE/sksevr.log"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

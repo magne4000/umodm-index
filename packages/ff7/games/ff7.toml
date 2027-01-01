@@ -27,6 +27,7 @@ exe = "ff7_en.exe"
 # One per language, which the launcher picks from.
 # https://github.com/julianxhokaxhiu/FF78Launcher/blob/master/src/winmain.cpp
 runs = ["ff7_??.exe"]
+undo = "journaled_backup"
 
 # GOG and Microsoft sell the 2026 edition alone.
 # https://github.com/julianxhokaxhiu/FFNx/blob/master/src/common.cpp
@@ -64,44 +65,23 @@ pages = ["https://7thheaven.rocks/"]
 name = "FFVIISE Mod Loader"
 provides = ["nexus/157"]
 
-[roots]
-game = "%GAME%"
-
 # Every plane but FFNx.toml's is ordered the same way: the profile's mod
 # order, the last mod winning, as the top of 7th Heaven's list wins.
 
 # LGP archive members: FFNx opens direct/<archive>/<file> before the archive.
 [[plane]]
 id = "direct"
-substance = "content"
 root = "game:direct"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Textures: FFNx's mod_path.
 [[plane]]
 id = "textures"
-substance = "content"
 root = "game:mods/Textures"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Loose data files the game opens from data/: FFNx's override_path.
 [[plane]]
 id = "override"
-substance = "data"
 root = "game:override"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # What FFNx reads from data/ alone, in both editions. It looks in override/ for no
 # file the copy has nowhere in data/, and the 2026 edition lacks sqlogo.avi; it
@@ -112,116 +92,50 @@ semantics = "priority_asc"
 # https://github.com/julianxhokaxhiu/FFNx/blob/master/src/movies.cpp
 [[plane]]
 id = "movies"
-substance = "content"
 root = "game:data/movies"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "window"
-substance = "data"
 root = "game:data/kernel"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "music"
-substance = "content"
 root = "game:music"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The Steam release's music, which FFNx plays from data/music_ogg/: a mod's
 # track replaces the shipped one of its name.
 [[plane]]
 id = "music_ogg"
-substance = "content"
 root = "game:data/music_ogg"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "sfx"
-substance = "content"
 root = "game:sfx"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "voice"
-substance = "content"
 root = "game:voice"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "ambient"
-substance = "content"
 root = "game:ambient"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # FFNx's settings for its time cycle, lighting, meshes and widescreen.
 [[plane]]
 id = "time"
-substance = "data"
 root = "game:time"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "lighting"
-substance = "data"
 root = "game:lighting"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "mesh"
-substance = "content"
 root = "game:mesh"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "widescreen"
-substance = "data"
 root = "game:widescreen"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Hext patches: FFNx applies every file of the folder, in name order, each
 # name once. Each patch a mod ships takes the next number, in the profile's
@@ -230,20 +144,13 @@ semantics = "priority_asc"
 # FFNx.*, sort before umodm's.
 [[plane]]
 id = "hext"
-substance = "binary"
 root = "game:hext/ff7/en"
-collision = "override"
 install = ["ff7/seventh_heaven"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # FFNx's settings file. A mod's FFNxConfig sets its keys, by patches whose
 # file is the mod's mod.xml, which lands nowhere.
 [[plane]]
 id = "ffnx_toml"
-substance = "data"
 root = "game:FFNx.toml"
 collision = "accumulate"
 route = [{ glob = "mod.xml", as = "skip" }]
@@ -458,8 +365,6 @@ at = "game:mods/Textures/battle"
 [[hook]]
 id = "ffnx"
 name = "FFNx"
-kind = "ffnx"
-class = "managed"
 files = ["AF3DN.P", "FFNx.toml", "**"]
 fetch = { source = "github", project = "julianxhokaxhiu/FFNx", file = "FFNx-Steam-*.zip" }
 # https://github.com/julianxhokaxhiu/FFNx/blob/master/src/common.cpp
@@ -490,8 +395,6 @@ settings = [
 [[hook]]
 id = "ff7_102"
 name = "Final Fantasy VII 1.02"
-kind = "program"
-class = "managed"
 edition = "2026"
 launch = { exe = "ff7_en.exe" }
 settings = [
@@ -500,9 +403,3 @@ settings = [
   { file = "data/kernel/window.bin", op = "copy", expr = "ff7/workingdir/data/lang-ja/kernel/window.bin", unless = ["data/kernel/window.bin"] },
 ]
 note = "the game will start in English, without its launcher. Saves made with mods are kept separately, in ff7/workingdir/save. To change the language, edit game_language in FFNx.toml"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "journaled_backup"

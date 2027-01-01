@@ -12,6 +12,7 @@ picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/2881650/l
 family = "unity_loader"
 # https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/content-warning.yml
 exe = "Content Warning.exe"
+verify = "runtime_log"
 
 [stores]
 steam = "2881650"
@@ -20,9 +21,6 @@ steam = "2881650"
 [sources]
 thunderstore = "content-warning"
 nexus = "contentwarning"
-
-[roots]
-game = "%GAME%"
 
 # A mod ships either a plugin folder or the game root's layout: its paths
 # under BepInEx/ land from the game root, the rest in BepInEx/plugins.
@@ -92,8 +90,8 @@ at = "game:BepInEx/config"
 # makers closed the Workshop in October 2026.
 # https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846651706692572
 [[thunderstore]]
-holds = "ContentWarningPlugin"
-unless = "BepInEx"
+holds = ["ContentWarningPlugin"]
+lacks = ["BepInEx"]
 at = "game:Plugins/{folder}"
 
 # Mods made for MelonLoader are published among the others: a program made with it
@@ -103,71 +101,40 @@ at = "game:Plugins/{folder}"
 name = "MelonLoader"
 provides = ["thunderstore/LavaGang-MelonLoader", "github/LavaGang/MelonLoader"]
 files = ["MelonLoader/**"]
-holds = "MelonLoader"
-unless = "BepInEx"
+holds = ["MelonLoader"]
+lacks = ["BepInEx"]
 
 # Each plugin has a folder of its own, so two mods rarely ship one path; when
 # they do, the manager's order picks the winner.
 [[plane]]
 id = "plugins"
-substance = "content"
 root = "game:BepInEx/plugins"
-collision = "override"
 install = ["bepinex"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Preloader patchers, which BepInEx runs before the game's code loads.
 [[plane]]
 id = "patchers"
-substance = "content"
 root = "game:BepInEx/patchers"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Libraries plugins share, each in a folder beside the loader's own.
 [[plane]]
 id = "core"
-substance = "content"
 root = "game:BepInEx/core"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Patches of the game's code that the MonoMod loader applies.
 [[plane]]
 id = "monomod"
-substance = "content"
 root = "game:BepInEx/monomod"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "config"
-substance = "data"
 root = "game:BepInEx/config"
 collision = "copy_once"
 
 # The mods the game loads itself, each in a folder.
 [[plane]]
 id = "own-plugins"
-substance = "content"
 root = "game:Plugins"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # BepInEx goes into the game root whole, from its own releases: its Windows
 # entry point serves Proton too. Mods ask for it by the name of the pack their
@@ -181,7 +148,6 @@ semantics = "priority_asc"
 [[hook]]
 id = "bepinex"
 name = "BepInEx"
-kind = "preloader"
 files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
 writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "BepInEx/plugins/MMHOOK/**", "preloader_*.log"]
 fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_win_x64_5.*.zip" }
@@ -192,9 +158,3 @@ note = "with most mods, matchmaking only finds players who have the same mods"
 [[log]]
 format = "bepinex"
 file = "BepInEx/LogOutput.log"
-
-[verify]
-mode = "runtime_log"
-
-[undo]
-model = "reversible"

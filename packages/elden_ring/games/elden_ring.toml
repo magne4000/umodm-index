@@ -35,9 +35,6 @@ steam = "1245620"
 [sources]
 nexus = "eldenring"
 
-[roots]
-game = "%GAME%"
-
 # The mod folder's regulation.bin: the param_merge transform writes it from
 # the mods' merges, over the installation's regulation. A mod's own
 # regulation.bin is never placed there; its rows are merged, in the plane's
@@ -45,53 +42,35 @@ game = "%GAME%"
 # order is the mods' merge order (SPEC §7).
 [[plane]]
 id = "regulation"
-substance = "binary"
 root = "game:Game/mod/regulation.bin"
 collision = "merge"
 route = [{ glob = "**", as = "skip" }]
 transform = "elden_ring/param_merge"
 transform_inputs = ["game:Game/regulation.bin"]
 record_collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
+order = {}
 
 [[plane]]
 id = "mod"
-substance = "content"
 root = "game:Game/mod"
-collision = "override"
 # The settings of a DLL mod, such as Seamless Co-op's password, are the player's
 # once written.
 route = [
   { glob = "**.ini", as = "copy_once" },
   { glob = "**.toml", as = "copy_once" },
-  { glob = "**", as = "link" },
 ]
 install = ["raw_layout", "elden_ring/mod"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # DLL mods made for Elden Mod Loader, which has them in Game/mods/: many read
 # their settings by that path, whatever loads them.
 # https://github.com/techiew/EldenRingMods
 [[plane]]
 id = "dll_mods"
-substance = "binary"
 root = "game:Game/mods"
-collision = "override"
 route = [
   { glob = "**.ini", as = "copy_once" },
   { glob = "**.toml", as = "copy_once" },
-  { glob = "**", as = "link" },
 ]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # A mod folder lays out in Game/mod/, less its wrapper folder. A mod with a profile
 # has each file's place from the format.
@@ -173,8 +152,6 @@ at = "game:Game/mod/{folder}"
 [[hook]]
 id = "me3"
 name = "Mod Engine 3"
-kind = "modengine3"
-class = "managed"
 files = [
   "Game/me3/bin/me3.exe",
   "Game/me3/bin/me3-launcher.exe",
@@ -219,8 +196,6 @@ settings = [
 [[hook]]
 id = "modengine2"
 name = "Mod Engine 2"
-kind = "modengine2"
-class = "managed"
 replaced_by = "me3"
 why = "Mod Engine 2 is no longer updated"
 files = [
@@ -244,9 +219,3 @@ writes = [
   "Game/modengine2/crashpad/crash_metrics/**",
   "Game/crashdumps/**",
 ]
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

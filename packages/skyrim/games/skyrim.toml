@@ -15,7 +15,9 @@ family = "gamebryo"
 exe = "TESV.exe"
 # Enderal runs on this very program, in a folder of its own.
 # https://github.com/Ortham/libloadorder/blob/master/src/lib.rs
-exe_not_beside = ["Enderal Launcher.exe"]
+exe_beside = ["!Enderal Launcher.exe"]
+# What umodm sets in these waits for the game to make them.
+makes = ["settings:Skyrim.ini", "settings:SkyrimPrefs.ini"]
 
 # No other store has it: https://www.pcgamingwiki.com/wiki/The_Elder_Scrolls_V:_Skyrim
 [stores]
@@ -40,7 +42,6 @@ name = "Skyrim Mod Manager"
 provides = ["nexus/57044"]
 
 [roots]
-game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Skyrim"
 settings = "%DOCUMENTS%/My Games/Skyrim"
 
@@ -48,7 +49,6 @@ settings = "%DOCUMENTS%/My Games/Skyrim"
 # https://github.com/ModOrganizer2/modorganizer/releases
 [[layout]]
 find = ["ModOrganizer.exe"]
-take = ["**"]
 refused = "it is the mod manager Mod Organizer 2, not a mod. umodm replaces it"
 
 # What loads beside the game's program and is a mod on its own: the libraries of
@@ -116,14 +116,8 @@ at = "game:Data"
 
 [[plane]]
 id = "content"
-substance = "content"
 root = "game:Data"
-collision = "override"
 install = ["fomod"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The game follows the order of this list since 1.4.26. Its first two masters load
 # without being there, but Update.esm then loads after the others; the add-ons
@@ -135,16 +129,14 @@ semantics = "priority_asc"
 # https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/gamebryo/gamebryogameplugins.cpp
 [[plane]]
 id = "plugins"
-substance = "data"
 root = "userdata:"
-collision = "override"
-order = "file"
+
+[plane.order]
 carrier = "userdata:Plugins.txt"
-write = true
 semantics = "masters_first"
 # It loads 255 plugins at most.
 # https://github.com/Ortham/libloadorder/blob/master/doc/src/active_plugins.md
-semantics_params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"], first = [
+params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"], first = [
   "Skyrim.esm",
   "Update.esm",
   "Dawnguard.esm",
@@ -157,19 +149,12 @@ writer_params = { line_ending = "crlf", encoding = "ansi" }
 # mod says so only in a modlist, which knows where each file goes.
 [[plane]]
 id = "game_folder"
-substance = "binary"
 root = "game:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The game's settings, which a modlist brings its own of: each profile keeps its
 # own copy of them, and the player's come back with the profile's leaving.
 [[plane]]
 id = "settings"
-substance = "data"
 root = "settings:"
 collision = "copy_once"
 route = [{ glob = "**", as = "copy_once" }]
@@ -183,10 +168,8 @@ route = [{ glob = "**", as = "copy_once" }]
 # https://forums.nexusmods.com/topic/965662-skyrimcustomini-file-does-it-work
 [[hook]]
 id = "archive_invalidation"
-kind = "setting"
-class = "managed"
 settings = [
-  { root = "settings", file = "Skyrim.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1", waits = true },
+  { root = "settings", file = "Skyrim.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
 ]
 
 # A plugin named by a test file key is loaded outside the list, without its
@@ -196,11 +179,9 @@ settings = [
 # https://stepmodifications.org/wiki/Guide:Skyrim_Configuration_Settings
 [[hook]]
 id = "plugin_list"
-kind = "setting"
-class = "managed"
 settings = [
   { root = "settings", file = "Skyrim.ini", op = "ini_clear", expr = "[General] sTestFile*" },
-  { root = "settings", file = "SkyrimPrefs.ini", op = "ini", expr = "[Launcher] bEnableFileSelection=1", waits = true },
+  { root = "settings", file = "SkyrimPrefs.ini", op = "ini", expr = "[Launcher] bEnableFileSelection=1" },
 ]
 
 # SKSE, for the game's last version alone. Its authors publish it on their site and
@@ -213,8 +194,7 @@ settings = [
 [[hook]]
 id = "skse"
 name = "SKSE"
-kind = "script_extender"
-class = "managed"
+script_extender = true
 runs_on = { versions = ["1.9.32"] }
 page = "https://skse.silverlock.org/"
 needed_by = ["Data/SKSE/**", "Data/MCM/**"]
@@ -259,9 +239,3 @@ how = "the modlist needs the Creation Kit, a free tool. Install Skyrim Creation 
 [[log]]
 format = "skse"
 file = "settings:SKSE/skse.log"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

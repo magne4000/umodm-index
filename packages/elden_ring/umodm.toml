@@ -1,6 +1,6 @@
 id = "elden_ring"
-version = "0.12.1"
-api = "1.39"
+version = "0.12.2"
+api = "2.0"
 games = ["elden_ring"]
 
 # A mod as Mod Engine 3 loads it: its files, laid out in Game/mod/, how its DLLs

@@ -34,14 +34,12 @@ nexus = "oblivionremastered"
 # reads from the user's AppData/Local.
 # https://github.com/LTSharpe/OblivionRemasteredPerformanceFix/blob/main/tools/GamePaths.ps1
 [roots]
-game = "%GAME%"
 settings = "%USERPROFILE%/Documents/My Games/Oblivion Remastered"
 
 # Mod Organizer 2's own archive, whose plugins/ and tutorials/ would pass for a mod's.
 # https://github.com/ModOrganizer2/modorganizer/releases
 [[layout]]
 find = ["ModOrganizer.exe"]
-take = ["**"]
 refused = "it is the mod manager Mod Organizer 2, not a mod. umodm replaces it"
 
 # A profile for UEVR holds scripts as UE4SS's mods do.
@@ -87,7 +85,7 @@ refused = "umodm writes the plugin list itself"
 id = "old_plugin"
 files = ["OblivionRemastered/Binaries/Win64/OBSE/Plugins/*.dll"]
 holds = ["OBSEPlugin_Query"]
-unless = ["OBSEPlugin_Version"]
+lacks = ["OBSEPlugin_Version"]
 why = "an OBSE plugin was made for the 2006 version of Oblivion"
 
 # The game's own settings, which mods ship as whole files to put over the
@@ -116,7 +114,7 @@ settings = true
 [[layout]]
 find = ["*.utoc"]
 take = ["*.pak", "*.ucas", "*.utoc"]
-holds = "\u0000ModActor.uasset"
+holds = ["\u0000ModActor.uasset"]
 at = "game:OblivionRemastered/Content/Paks/LogicMods"
 beside = true
 
@@ -277,26 +275,14 @@ unless = ["**.exe", "**.asi"]
 # https://dev.epicgames.com/documentation/unreal-engine/patching-content-delivery-and-dlc-in-unreal-engine
 [[plane]]
 id = "paks"
-substance = "archive"
 root = "game:OblivionRemastered/Content/Paks"
-collision = "override"
 install = ["raw_layout"]
-order = "name"
-carrier = "derived:filename"
-write = false
-semantics = "pak_mount_ascending"
-order_glob = "~mods/**.pak"
+order = { semantics = "pak_mount_ascending", glob = "~mods/**.pak" }
 
 # What lies in Data.
 [[plane]]
 id = "content"
-substance = "content"
 root = "game:OblivionRemastered/Content/Dev/ObvData/Data"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The game loads the plugins of this list, in the order of its lines, and stops at
 # one that is not there. It has its own plugins in it, which must come first, in this
@@ -308,17 +294,15 @@ semantics = "priority_asc"
 # https://github.com/ModOrganizer2/modorganizer-basic_games/blob/master/games/game_oblivion_remaster.py
 [[plane]]
 id = "plugins"
-substance = "data"
 root = "game:OblivionRemastered/Content/Dev/ObvData/Data/Plugins.txt"
-collision = "override"
-order = "file"
-carrier = "game:OblivionRemastered/Content/Dev/ObvData/Data/Plugins.txt"
-write = true
-semantics = "masters_first"
 route = [{ glob = "**", as = "skip" }]
+
+[plane.order]
+carrier = "game:OblivionRemastered/Content/Dev/ObvData/Data/Plugins.txt"
+semantics = "masters_first"
 writer_params = { line_ending = "crlf", encoding = "ansi" }
 
-[plane.semantics_params]
+[plane.order.params]
 dir = "OblivionRemastered/Content/Dev/ObvData/Data"
 plugins = ["esm", "esp"]
 masters = ["esm"]
@@ -351,13 +335,7 @@ never = ["AltarGymNavigation.esp", "TamrielLeveledRegion.esp"]
 # https://github.com/TheNamlessGuy/oblivion-remaster-mod-manager/blob/main/project/src/helper_scripts/components/mod_selector/magic_loader_mod_selector.gd
 [[plane]]
 id = "magic_loader"
-substance = "data"
 root = "game:OblivionRemastered/Content/Dev/ObvData/Data/MagicLoader"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [plane.tool]
 name = "MagicLoader 2"
@@ -372,13 +350,7 @@ page = "https://www.nexusmods.com/oblivionremastered/mods/1966"
 
 [[plane]]
 id = "movies"
-substance = "content"
 root = "game:OblivionRemastered/Content/Movies"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # A plugin of OBSE's that looks the game's functions up in the Address Library stops
 # the game without it, or does not load. It is a mod of its own, which such a plugin
@@ -398,13 +370,7 @@ needs = { name = "Address Library for OBSE Plugins", page = "https://www.nexusmo
 # https://www.nexusmods.com/oblivionremastered/mods/4475
 [[plane]]
 id = "binaries"
-substance = "script"
 root = "game:OblivionRemastered/Binaries/Win64"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 elsewhere = [{ folder = "Mods", at = "game:OblivionRemastered/Binaries/Win64/ue4ss/Mods" }]
 per_version = ["OBSE/Plugins/versionlib-{game}.bin"]
 
@@ -414,8 +380,7 @@ per_version = ["OBSE/Plugins/versionlib-{game}.bin"]
 [[hook]]
 id = "obse64"
 name = "OBSE64"
-kind = "script_extender"
-class = "managed"
+script_extender = true
 runs_on = { stores = ["steam"] }
 page = "https://www.nexusmods.com/oblivionremastered/mods/282"
 needed_by = ["OblivionRemastered/Binaries/Win64/OBSE/**"]
@@ -433,7 +398,6 @@ provides = ["nexus/282", "github/ianpatt/obse64"]
 [[hook]]
 id = "ue4ss"
 name = "UE4SS"
-kind = "ue4ss"
 files = [
   "OblivionRemastered/Binaries/Win64/dwmapi.dll",
   "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS.dll",
@@ -496,8 +460,6 @@ writes = [
 [[hook]]
 id = "tessyncmapinjector"
 name = "UE4SS TesSyncMapInjector"
-kind = "ue4ss_mod"
-class = "managed"
 files = ["OblivionRemastered/Binaries/Win64/ue4ss/Mods/TesSyncMapInjector/**"]
 needed_by = ["OblivionRemastered/Content/Dev/ObvData/Data/SyncMap/**"]
 fetch = { source = "nexus", project = "1272", file = "Steam*" }
@@ -508,8 +470,6 @@ provides = ["nexus/1272"]
 [[hook]]
 id = "gamesettingsloader"
 name = "UE4SS Game Settings Loader"
-kind = "ue4ss_mod"
-class = "managed"
 files = ["OblivionRemastered/Binaries/Win64/ue4ss/Mods/GameSettingsLoader/**"]
 needed_by = ["OblivionRemastered/Binaries/Win64/GameSettings/**"]
 fetch = { source = "nexus", project = "833", file = "UE4SS Game Settings Loader*Steam*" }
@@ -519,8 +479,6 @@ provides = ["nexus/833"]
 [[hook]]
 id = "magicloader"
 name = "MagicLoader 2"
-kind = "patcher"
-class = "managed"
 files = ["MagicLoader/mlcli.exe", "MagicLoader/libraries/retoc.exe", "MagicLoader/**"]
 needed_by = ["OblivionRemastered/Content/Dev/ObvData/Data/MagicLoader/**"]
 fetch = { source = "nexus", project = "1966", file = "MagicLoader*" }
@@ -548,9 +506,3 @@ file = "OblivionRemastered/Binaries/Win64/ue4ss/UE4SS.log"
 [[log]]
 format = "skse"
 file = "%DOCUMENTS%/My Games/Oblivion Remastered/OBSE/Logs/obse64.txt"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

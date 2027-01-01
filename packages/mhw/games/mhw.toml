@@ -39,9 +39,6 @@ provides = ["nexus/2088"]
 name = "Mod Manager"
 provides = ["nexus/2210"]
 
-[roots]
-game = "%GAME%"
-
 # The folders of nativePC, shipped without it: the game's own data folders,
 # and the plugins Stracker's Loader loads. Vortex's installers write from
 # nativePC/ too. A loose .ini is a ReShade preset, for the game folder.
@@ -71,24 +68,12 @@ at = "game:"
 # A mod's files are laid out from the game folder.
 [[plane]]
 id = "nativepc"
-substance = "content"
 root = "game:nativePC"
-collision = "override"
 install = ["fomod"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "game"
-substance = "content"
 root = "game:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Stracker's Loader: two DLLs beside the game's executable, which load each DLL
 # of nativePC/plugins, and two plugins of its own. QuestLoader adds the quests
@@ -109,8 +94,6 @@ semantics = "priority_asc"
 [[hook]]
 id = "stracker_loader"
 name = "Stracker's Loader"
-kind = "stracker_loader"
-class = "managed"
 files = [
   "dinput8.dll",
   "loader.dll",
@@ -131,8 +114,6 @@ writes = ["loader.log"]
 [[hook]]
 id = "sharp_plugin_loader"
 name = "SharpPluginLoader"
-kind = "sharp_plugin_loader"
-class = "managed"
 files = ["winmm.dll", "nativePC/plugins/CSharp/Loader/**"]
 needed_by = ["nativePC/plugins/CSharp/**"]
 fetch = { source = "github", project = "Fexty12573/SharpPluginLoader", file = "SharpPluginLoader-*-win32.zip" }
@@ -141,9 +122,3 @@ writes = [
   "SharpPluginLoader.log",
   "nativePC/plugins/CSharp/Loader/NativeAddressCache.json",
 ]
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

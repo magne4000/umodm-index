@@ -1,4 +1,4 @@
 id = "stellar_blade"
-version = "0.2.0"
-api = "1.59"
+version = "0.2.1"
+api = "2.0"
 games = ["stellar_blade"]

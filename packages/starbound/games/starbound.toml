@@ -17,6 +17,9 @@ exe_also = ["win32/starbound.exe"]
 exe_server = ["win64/starbound_server.exe", "win32/starbound_server.exe"]
 # The characters, the universe and the game's own settings.
 saves = "game:storage"
+# The order must satisfy what the mods declare; whether their patches get
+# along, only the game says.
+verify = "constraint"
 
 # https://store.steampowered.com/app/211820/ and
 # https://www.gogdb.org/product/1452598881
@@ -34,10 +37,6 @@ also = ["533830"]
 [sources]
 nexus = "starbound"
 steam_workshop = "211820"
-
-# All of the game is in its folder, its saves too.
-[roots]
-game = "%GAME%"
 
 [native.linux]
 exe = ["linux/starbound"]
@@ -69,33 +68,26 @@ saves = "game:openstarbound/storage"
 # https://github.com/OpenStarbound/OpenStarbound/blob/v0.1.16/source/game/StarRoot.cpp
 [[plane]]
 id = "mods"
-substance = "archive"
 root = "game:mods"
-collision = "override"
 install = ["starbound/mod"]
-order = "constraints"
-carrier = "metadata:mods/**#Priority"
-write = false
-semantics = "by_priority"
 workshop = { files = ["*.pak"], all = true, late = true }
 game_engine = "game"
+order = { carrier = "metadata:mods/**#Priority", semantics = "by_priority" }
 
 # OpenStarbound reads the Workshop's mods with the others, and goes by the names
 # the mods give themselves where the priorities are equal:
 # https://github.com/OpenStarbound/OpenStarbound/blob/v0.1.16/source/game/StarRoot.cpp
 [[plane]]
 id = "openstarbound-mods"
-substance = "archive"
 root = "game:openstarbound/mods"
-collision = "override"
 install = ["starbound/mod"]
-order = "constraints"
-carrier = "metadata:openstarbound/mods/**#Priority"
-write = false
-semantics = "by_priority"
-semantics_params = { tie = "Name" }
 workshop = { files = ["*.pak"], all = true }
 game_engine = "openstarbound"
+
+[plane.order]
+carrier = "metadata:openstarbound/mods/**#Priority"
+semantics = "by_priority"
+params = { tie = "Name" }
 
 [[install]]
 id = "starbound/mod"
@@ -108,8 +100,6 @@ place = [{ glob = "**", at = "plane" }]
 [[hook]]
 id = "openstarbound-leftovers"
 name = "Starbound"
-kind = "setting"
-class = "managed"
 game_engine = "game"
 instead = ["linux/.icon/openstarbound.png"]
 settings = [{ file = "assets/opensb.pak", op = "absent", expr = "" }]
@@ -122,8 +112,6 @@ settings = [{ file = "assets/opensb.pak", op = "absent", expr = "" }]
 [[hook]]
 id = "openstarbound-windows"
 name = "OpenStarbound"
-kind = "engine"
-class = "managed"
 system = "windows"
 game_engine = "openstarbound"
 page = "https://github.com/OpenStarbound/OpenStarbound/releases"
@@ -157,8 +145,6 @@ expr = '{"op":"add","path":"/assetDirectories","value":["../assets/","../../mods
 [[hook]]
 id = "openstarbound-linux"
 name = "OpenStarbound"
-kind = "engine"
-class = "managed"
 system = "linux"
 game_engine = "openstarbound"
 page = "https://github.com/OpenStarbound/OpenStarbound/releases"
@@ -194,8 +180,6 @@ expr = '{"op":"add","path":"/assetDirectories","value":["../assets/","../../mods
 [[hook]]
 id = "openstarbound-macos"
 name = "OpenStarbound"
-kind = "engine"
-class = "managed"
 system = "macos"
 game_engine = "openstarbound"
 page = "https://github.com/OpenStarbound/OpenStarbound/releases"
@@ -224,11 +208,3 @@ expr = '{"op":"add","path":"/assetSources","value":["../../assets/packed.pak",".
 file = "openstarbound/osx/sbinit.config"
 op = "json_patch"
 expr = '{"op":"add","path":"/assetDirectories","value":["../assets/","../../mods/","../mods/"]}'
-
-# The order must satisfy what the mods declare; whether their patches get
-# along, only the game says.
-[verify]
-mode = "constraint"
-
-[undo]
-model = "reversible"

@@ -41,9 +41,6 @@ also = ["1690800"]
 [sources]
 ficsit = "satisfactory"
 
-[roots]
-game = "%GAME%"
-
 # The game itself is for Windows alone: Steam runs it with Proton.
 [native.linux]
 exe_server = ["FactoryServer.sh"]
@@ -52,7 +49,6 @@ exe_server = ["FactoryServer.sh"]
 # Satisfactory Mod Manager puts its mods there too, and the game loads them all.
 [[plane]]
 id = "mods"
-substance = "archive"
 root = "game:FactoryGame/Mods"
 collision = "error"
 install = ["satisfactory/mod"]
@@ -62,7 +58,6 @@ also_from = { program = "Satisfactory Mod Manager", folders = ["*", "GameFeature
 # https://docs.ficsit.app/satisfactory-modding/latest/faq.html#Files_ModConfig
 [[plane]]
 id = "configs"
-substance = "data"
 root = "game:FactoryGame/Configs"
 collision = "copy_once"
 
@@ -76,8 +71,6 @@ place = [{ glob = "**", at = "plane" }]
 [[hook]]
 id = "sml"
 name = "Satisfactory Mod Loader"
-kind = "sml"
-class = "managed"
 side = "client"
 page = "https://ficsit.app/mod/SML"
 files = [
@@ -99,8 +92,6 @@ tree = "Mods/SML"
 [[hook]]
 id = "sml-windows-server"
 name = "Satisfactory Mod Loader"
-kind = "sml"
-class = "managed"
 side = "server"
 system = "windows"
 page = "https://ficsit.app/mod/SML"
@@ -123,8 +114,6 @@ tree = "Mods/SML"
 [[hook]]
 id = "sml-linux-server"
 name = "Satisfactory Mod Loader"
-kind = "sml"
-class = "managed"
 side = "server"
 system = "linux"
 page = "https://ficsit.app/mod/SML"
@@ -153,9 +142,3 @@ file = "%LOCALAPPDATA%/FactoryGame/Saved/Logs/FactoryGame.log"
 [[log]]
 format = "sml"
 file = "FactoryGame/Saved/Logs/FactoryGame.log"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

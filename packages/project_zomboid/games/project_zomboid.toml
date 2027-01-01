@@ -32,6 +32,9 @@ runs = [
 # One folder runs several servers, each by its name: `zombie.network.ServerOptions.init`
 # and `GameServer.serverName`.
 servers = { at = "userdata:Server/{server}.ini", name = "servertest" }
+# The order must satisfy what the mods declare; whether their files get along, only the
+# game says.
+verify = "constraint"
 
 # https://store.steampowered.com/app/108600/ and
 # https://www.gogdb.org/product/1453298883
@@ -54,7 +57,6 @@ steam_workshop = "108600"
 # the user's Zomboid folder on every system: `zombie.ZomboidFileSystem.getCacheDir` and
 # https://pzwiki.net/wiki/Game_files
 [roots]
-game = "%GAME%"
 userdata = "%USERPROFILE%/Zomboid"
 
 # The game's version is in projectzomboid.jar, and in zombie/core/Core.class in build 41,
@@ -89,15 +91,11 @@ at = "userdata:mods/{folder}"
 # mod.info may be one folder deeper than umodm looks by itself.
 [[plane]]
 id = "mods"
-substance = "content"
 root = "userdata:mods"
 collision = "error"
 install = ["project_zomboid/mod_info"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 workshop = { first = true, downloads = true, files = ["mods/*/*/mod.info"] }
+order = {}
 
 [[install]]
 id = "project_zomboid/mod_info"
@@ -116,8 +114,6 @@ place = [{ glob = "**", at = "plane" }]
 [[hook]]
 id = "mods_on"
 name = "Project Zomboid"
-kind = "setting"
-class = "managed"
 side = "client"
 note = "saves you already have keep their own mods. To change them, open Load in the game, select the save, then More and Choose Mods"
 
@@ -150,8 +146,6 @@ expr = "SWYgdGhpcyBmaWxlIGRvZXMgbm90IGV4aXN0LCBkZWZhdWx0LnR4dCB3aWxsIGJlIHJlc2V0
 [[hook]]
 id = "mods_on_server"
 name = "Project Zomboid"
-kind = "setting"
-class = "managed"
 side = "server"
 
 [[hook.settings]]
@@ -180,7 +174,7 @@ targets = { at = "userdata:mods", glob = "mod.info", field = "Map", each = '"{fi
 # says so.
 [[unfit]]
 id = "other_version"
-field = "MadeFor"
+says = { field = "MadeFor" }
 why = "it is made for version {field} of the game"
 
 # The game says which mods it loads, and which it cannot, in its log; a dedicated server
@@ -192,11 +186,3 @@ file = "userdata:console.txt"
 [[log]]
 format = "zomboid"
 file = "userdata:server-console.txt"
-
-# The order must satisfy what the mods declare; whether their files get along, only the
-# game says.
-[verify]
-mode = "constraint"
-
-[undo]
-model = "reversible"

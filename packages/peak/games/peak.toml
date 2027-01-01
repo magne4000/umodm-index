@@ -12,6 +12,7 @@ picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/3527290/4
 family = "unity_loader"
 # https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/peak.yml
 exe = "PEAK.exe"
+verify = "runtime_log"
 
 # https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NMKF7LPVX44&market=US&languages=en-us
 # https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-peak/index.js
@@ -23,9 +24,6 @@ xbox = "LandfallPublishing.PEAK"
 [sources]
 thunderstore = "peak"
 nexus = "peak"
-
-[roots]
-game = "%GAME%"
 
 # A mod ships either a plugin folder or the game root's layout: its paths
 # under BepInEx/ land from the game root, the rest in BepInEx/plugins.
@@ -93,51 +91,26 @@ at = "game:BepInEx/config"
 # they do, the manager's order picks the winner.
 [[plane]]
 id = "plugins"
-substance = "content"
 root = "game:BepInEx/plugins"
-collision = "override"
 install = ["bepinex"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Preloader patchers, which BepInEx runs before the game's code loads.
 [[plane]]
 id = "patchers"
-substance = "content"
 root = "game:BepInEx/patchers"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Libraries plugins share, each in a folder beside the loader's own.
 [[plane]]
 id = "core"
-substance = "content"
 root = "game:BepInEx/core"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Patches of the game's code that the MonoMod loader applies.
 [[plane]]
 id = "monomod"
-substance = "content"
 root = "game:BepInEx/monomod"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "config"
-substance = "data"
 root = "game:BepInEx/config"
 collision = "copy_once"
 
@@ -158,7 +131,6 @@ collision = "copy_once"
 [[hook]]
 id = "bepinex"
 name = "BepInEx"
-kind = "preloader"
 files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
 writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "BepInEx/plugins/MMHOOK/**", "preloader_*.log"]
 fetch = { source = "github", project = "BepInEx/BepInEx", file = "BepInEx_win_x64_5.*.zip" }
@@ -176,9 +148,3 @@ note = "to play online, your friends may need the same mods: each mod's page say
 [[log]]
 format = "bepinex"
 file = "BepInEx/LogOutput.log"
-
-[verify]
-mode = "runtime_log"
-
-[undo]
-model = "reversible"

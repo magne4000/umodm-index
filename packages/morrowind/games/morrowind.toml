@@ -40,9 +40,6 @@ nexus = "morrowind"
 name = "Morrowind Mod Manager"
 provides = ["nexus/26260"]
 
-[roots]
-game = "%GAME%"
-
 # OpenMW is another program that plays Morrowind, with the game's own files. The
 # game's does not know it: umodm gives it a folder of its own in the game's,
 # `openmw/`, with its program, its mods in `openmw/mods` and its settings. The game
@@ -89,7 +86,6 @@ macos = ["%HOME%/Library/Preferences/openmw"]
 # https://github.com/ModOrganizer2/modorganizer/releases
 [[layout]]
 find = ["ModOrganizer.exe"]
-take = ["**"]
 refused = "it is the mod manager Mod Organizer 2, not a mod. umodm replaces it"
 
 # What a mod's files look like: a plugin, an archive, or a folder of Data Files/,
@@ -135,19 +131,12 @@ at = "game:Data Files"
 
 [[plane]]
 id = "content"
-substance = "content"
 root = "game:Data Files"
-collision = "override"
 install = ["fomod"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 # MWSE keeps the options of its mods here, which the player changes in game.
 # https://mwse.github.io/MWSE/apis/mwse/#mwsesaveconfig
 route = [
   { glob = "MWSE/config/**", as = "copy_once" },
-  { glob = "**", as = "link" },
 ]
 
 # Every active plugin is in the list, the game's own too.
@@ -157,13 +146,11 @@ route = [
 # https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/morrowind/morrowindgameplugins.cpp
 [[plane]]
 id = "plugins"
-substance = "data"
 root = "game:Morrowind.ini"
 game_engine = "game"
-collision = "override"
-order = "file"
+
+[plane.order]
 carrier = "game:Morrowind.ini"
-write = true
 semantics = "masters_first"
 file_times = true
 writer = "ini_list"
@@ -173,7 +160,7 @@ writer_params = { section = "Game Files", key = "GameFile{n}", encoding = "ansi"
 # XE's distant land wizard alone. The game loads 255 plugins at most.
 # https://www.nexusmods.com/morrowind/mods/46733
 # https://github.com/Ortham/libloadorder/blob/master/doc/src/active_plugins.md
-[plane.semantics_params]
+[plane.order.params]
 dir = "Data Files"
 plugins = ["esm", "esp"]
 masters = ["esm"]
@@ -186,15 +173,13 @@ without_todo = "To see its grass, select {files} in the distant land wizard of M
 # https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/morrowind/morrowinddataarchives.cpp
 [[plane]]
 id = "archives"
-substance = "content"
 root = "game:Morrowind.ini"
 game_engine = "game"
-collision = "override"
-order = "file"
+
+[plane.order]
 carrier = "game:Morrowind.ini"
-write = true
 semantics = "masters_first"
-semantics_params = { dir = "Data Files", plugins = ["bsa"], masters = [] }
+params = { dir = "Data Files", plugins = ["bsa"], masters = [] }
 file_times = true
 writer = "ini_list"
 writer_params = { section = "Archives", key = "Archive {n}", skip = ["Morrowind.bsa"], encoding = "ansi" }
@@ -203,7 +188,6 @@ writer_params = { section = "Archives", key = "Archive {n}", skip = ["Morrowind.
 # mod's settings do.
 [[plane]]
 id = "mge_config"
-substance = "data"
 root = "game:mge3/MGE.ini"
 game_engine = "game"
 collision = "copy_once"
@@ -212,14 +196,8 @@ collision = "copy_once"
 # with it. A mod says so only in a modlist, which knows where each file goes.
 [[plane]]
 id = "game_folder"
-substance = "binary"
 root = "game:"
 game_engine = "game"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # OpenMW's lists, in a file umodm makes for it. It loads what is in the game's own
 # `Data Files` too. The order the player gave the plugins for the game's own program
@@ -228,18 +206,16 @@ semantics = "priority_asc"
 # https://openmw.readthedocs.io/en/openmw-0.52.0/reference/modding/paths.html
 [[plane]]
 id = "openmw-plugins"
-substance = "data"
 root = "game:openmw/config/openmw.cfg"
 game_engine = "openmw"
-collision = "override"
-order = "file"
+
+[plane.order]
 carrier = "game:openmw/config/openmw.cfg"
-write = true
 semantics = "masters_first"
 writer = "ini_list"
 writer_params = { key = "content" }
 
-[plane.semantics_params]
+[plane.order.params]
 dir = "openmw/mods"
 also = ["Data Files"]
 plugins = ["omwgame", "esm", "esp", "omwaddon", "omwscripts"]
@@ -250,18 +226,16 @@ like = "plugins"
 
 [[plane]]
 id = "openmw-groundcover"
-substance = "data"
 root = "game:openmw/config/openmw.cfg"
 game_engine = "openmw"
-collision = "override"
-order = "file"
+
+[plane.order]
 carrier = "game:openmw/config/openmw.cfg"
-write = true
 semantics = "masters_first"
 writer = "ini_list"
 writer_params = { key = "groundcover" }
 
-[plane.semantics_params]
+[plane.order.params]
 dir = "openmw/mods"
 also = ["Data Files"]
 plugins = ["omwgame", "esm", "esp", "omwaddon"]
@@ -272,18 +246,16 @@ like = "plugins"
 
 [[plane]]
 id = "openmw-archives"
-substance = "content"
 root = "game:openmw/config/openmw.cfg"
 game_engine = "openmw"
-collision = "override"
-order = "file"
+
+[plane.order]
 carrier = "game:openmw/config/openmw.cfg"
-write = true
 semantics = "masters_first"
 writer = "ini_list"
 writer_params = { key = "fallback-archive" }
 
-[plane.semantics_params]
+[plane.order.params]
 dir = "openmw/mods"
 also = ["Data Files"]
 plugins = ["bsa"]
@@ -294,7 +266,6 @@ like = "archives"
 # What the player sets in OpenMW, and its mods keep, follows the profile.
 [[plane]]
 id = "openmw-settings"
-substance = "data"
 root = "game:openmw/settings"
 game_engine = "openmw"
 collision = "copy_once"
@@ -308,8 +279,7 @@ collision = "copy_once"
 [[hook]]
 id = "mwse"
 name = "MWSE"
-kind = "script_extender"
-class = "managed"
+script_extender = true
 game_engine = "game"
 needed_by = ["Data Files/MWSE/**", "!Data Files/MWSE/config/**"]
 files = [
@@ -336,8 +306,6 @@ provides = ["nexus/45468"]
 [[hook]]
 id = "mge_xe"
 name = "MGE XE"
-kind = "graphics_extender"
-class = "managed"
 game_engine = "game"
 needed_by = [
   "Data Files/MWSE/**",
@@ -376,10 +344,8 @@ provides = ["nexus/41102", "nexus/45468"]
 [[hook]]
 id = "code_patch"
 name = "Morrowind Code Patch"
-kind = "patch"
-class = "verified"
 game_engine = "game"
-requires = "mcpatch/installed"
+requires = ["mcpatch/installed"]
 page = "https://www.nexusmods.com/morrowind/mods/19510"
 needed_by = ["Data Files/MWSE/**", "!Data Files/MWSE/config/**"]
 provides = ["nexus/19510"]
@@ -397,8 +363,6 @@ provides = ["nexus/19510"]
 [[hook]]
 id = "openmw"
 name = "OpenMW"
-kind = "setting"
-class = "managed"
 game_engine = "openmw"
 note = "Saves of the normal game are not available in OpenMW."
 
@@ -451,8 +415,6 @@ expr = '''
 [[hook]]
 id = "openmw-windows"
 name = "OpenMW"
-kind = "engine"
-class = "managed"
 system = "windows"
 game_engine = "openmw"
 page = "https://openmw.org/downloads/"
@@ -475,8 +437,6 @@ fetch = { source = "github", project = "OpenMW/openmw", file = "OpenMW-*-Windows
 [[hook]]
 id = "openmw-linux"
 name = "OpenMW"
-kind = "engine"
-class = "managed"
 system = "linux"
 game_engine = "openmw"
 page = "https://openmw.org/downloads/"
@@ -495,8 +455,6 @@ fetch = { source = "github", project = "OpenMW/openmw", file = "OpenMW-*-Linux-x
 [[hook]]
 id = "openmw-macos"
 name = "OpenMW"
-kind = "engine"
-class = "managed"
 system = "macos"
 game_engine = "openmw"
 page = "https://openmw.org/downloads/"
@@ -541,9 +499,3 @@ drop = [
   "[Saves] character",
   "[GUI] scaling factor",
 ]
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

@@ -44,7 +44,6 @@ name = "Mod Organizer"
 provides = ["nexus/38277"]
 
 [roots]
-game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Oblivion"
 settings = "%DOCUMENTS%/My Games/Oblivion"
 
@@ -52,7 +51,6 @@ settings = "%DOCUMENTS%/My Games/Oblivion"
 # https://github.com/ModOrganizer2/modorganizer/releases
 [[layout]]
 find = ["ModOrganizer.exe"]
-take = ["**"]
 refused = "it is the mod manager Mod Organizer 2, not a mod. umodm replaces it"
 
 # What loads beside the game's program and is a mod on its own: the libraries
@@ -105,14 +103,8 @@ at = "game:Data"
 
 [[plane]]
 id = "content"
-substance = "content"
 root = "game:Data"
-collision = "override"
 install = ["fomod"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Every active plugin is in the list, the game's own too. The game reads
 # Plugins.txt, by that very name.
@@ -124,16 +116,14 @@ semantics = "priority_asc"
 # https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/gamebryo/gamebryogameplugins.cpp
 [[plane]]
 id = "plugins"
-substance = "data"
 root = "userdata:"
-collision = "override"
-order = "file"
+
+[plane.order]
 carrier = "userdata:Plugins.txt"
-write = true
 semantics = "masters_first"
 # It loads 255 plugins at most.
 # https://github.com/Ortham/libloadorder/blob/master/doc/src/active_plugins.md
-semantics_params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"], most = 255 }
+params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"], most = 255 }
 file_times = true
 writer_params = { line_ending = "crlf", encoding = "ansi" }
 
@@ -141,19 +131,12 @@ writer_params = { line_ending = "crlf", encoding = "ansi" }
 # with it. A mod says so only in a modlist, which knows where each file goes.
 [[plane]]
 id = "game_folder"
-substance = "binary"
 root = "game:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The game's settings, which a modlist brings its own of: each profile keeps its
 # own copy of them, and the player's come back with the profile's leaving.
 [[plane]]
 id = "settings"
-substance = "data"
 root = "settings:"
 collision = "copy_once"
 route = [{ glob = "**", as = "copy_once" }]
@@ -165,8 +148,6 @@ route = [{ glob = "**", as = "copy_once" }]
 # https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/gamebryo/gamebryobsainvalidation.cpp
 [[hook]]
 id = "archive_invalidation"
-kind = "setting"
-class = "managed"
 settings = [
   { root = "settings", file = "Oblivion.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
   { root = "settings", file = "Oblivion.ini", op = "ini", expr = "[Archive] SInvalidationFile=" },
@@ -183,8 +164,7 @@ settings = [
 [[hook]]
 id = "obse"
 name = "xOBSE"
-kind = "script_extender"
-class = "managed"
+script_extender = true
 runs_on = { stores = ["steam", "gog"], versions = ["1.2.0.416"] }
 page = "https://github.com/llde/xOBSE#readme"
 needed_by = ["Data/OBSE/**"]
@@ -206,9 +186,3 @@ provides = ["nexus/37952"]
 mods = "game:Data"
 settings = ["settings:Oblivion.ini", "settings:OblivionPrefs.ini"]
 plugins = "plugins"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

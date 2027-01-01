@@ -45,9 +45,6 @@ exe_server = ["7DaysToDieServer.x86_64"]
 [native.macos]
 exe = ["7DaysToDie.app/Contents/MacOS/7DaysToDie"]
 
-[roots]
-game = "%GAME%"
-
 # The game loads a folder of Mods only when it holds a ModInfo.xml.
 # https://7daystodie.fandom.com/wiki/Mod_Structure
 [[layout]]
@@ -56,22 +53,19 @@ at = "game:Mods/{folder}"
 
 [[plane]]
 id = "mods"
-substance = "content"
 root = "game:Mods"
 collision = "accumulate"
 install = ["raw_layout"]
-order = "name"
+
+[plane.order]
 # A file that lies in Mods itself, such as an icon, is no mod.
-order_glob = "*/**"
-carrier = "derived:folder_name"
-write = false
+glob = "*/**"
 semantics = "folder_prefix_ascending"
 
 # The game applies every mod's XPath to its own config at load and never
 # edits Data/Config, so a plan states the patches and nothing writes them.
 [[plane]]
 id = "config"
-substance = "data"
 root = "game:Data/Config"
 collision = "accumulate"
 patched_by = "game"
@@ -80,21 +74,9 @@ patched_by = "game"
 # says so only in a modlist, which knows where each file goes.
 [[plane]]
 id = "game_folder"
-substance = "binary"
 root = "game:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
 # with it: their own files show it.
 [mod_organizer]
 mods = "game:Mods"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

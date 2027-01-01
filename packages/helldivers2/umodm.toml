@@ -1,6 +1,6 @@
 id = "helldivers2"
-version = "0.6.1"
-api = "1.33"
+version = "0.6.2"
+api = "2.0"
 games = ["helldivers2"]
 
 # A mod by its manifest.json: the options its author made of its folders, and

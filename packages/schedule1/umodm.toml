@@ -1,4 +1,4 @@
 id = "schedule1"
-version = "0.8.0"
-api = "1.36"
+version = "0.8.1"
+api = "2.0"
 games = ["schedule1"]

@@ -22,9 +22,6 @@ risk = "ban"
 [stores]
 steam = "3240220"
 
-[roots]
-game = "%GAME%"
-
 # What is no mod here. An .oiv holds steps by which OpenIV edits the game's own
 # archives, and a folder named as an archive what to put in it by hand.
 # https://openiv.com/
@@ -93,14 +90,8 @@ at = "game:scripts"
 # the copy the game reads, and the other mod's edits are lost.
 [[plane]]
 id = "mods"
-substance = "archive"
 root = "game:mods"
-collision = "override"
 install = ["raw_layout"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 # BattlEye refuses the ASI loader, and GTA Online refuses a game without
 # BattlEye.
 # https://github.com/Nexus-Mods/game-gta5/blob/master/src/shared/games.ts
@@ -111,9 +102,7 @@ launch_args = ["-nobattleye"]
 # settings there: they are the player's once written.
 [[plane]]
 id = "plugins"
-substance = "binary"
 root = "game:"
-collision = "override"
 route = [
   { glob = "*.ini", as = "copy_once" },
   { glob = "*.toml", as = "copy_once" },
@@ -121,12 +110,7 @@ route = [
   { glob = "scripts/**.ini", as = "copy_once" },
   { glob = "scripts/**.toml", as = "copy_once" },
   { glob = "scripts/**.cfg", as = "copy_once" },
-  { glob = "**", as = "link" },
 ]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 launch_args = ["-nobattleye"]
 
 # What loads RageOpenV, by the name of a library the game loads as it starts:
@@ -138,7 +122,6 @@ launch_args = ["-nobattleye"]
 [[hook]]
 id = "asi_loader"
 name = "Ultimate ASI Loader"
-kind = "asi"
 files = ["xinput1_4.dll"]
 # Many plugins bring one as Legacy takes it, with which this edition crashes.
 bundled = ["dinput8.dll"]
@@ -153,7 +136,6 @@ fetch = { source = "github", project = "ThirteenAG/Ultimate-ASI-Loader", file = 
 [[hook]]
 id = "rageopenv"
 name = "RageOpenV"
-kind = "asi"
 files = ["RageOpenV.asi"]
 needed_by = ["mods/**"]
 instead = ["OpenRPF.asi"]
@@ -168,7 +150,6 @@ fetch = { source = "github", project = "Chiheb-Bacha/RageOpenV", file = "RageOpe
 [[hook]]
 id = "scripthookv"
 name = "Script Hook V"
-kind = "asi"
 files = ["ScriptHookV.dll"]
 needed_by = ["*.asi", "scripts/**", "!RageOpenV.asi"]
 bundled = ["NativeTrainer.asi"]
@@ -181,7 +162,6 @@ fetch = { source = "page", project = "https://www.dev-c.com/gtav/scripthookv/", 
 [[hook]]
 id = "scripthookvdotnet"
 name = "Script Hook V .NET Enhanced"
-kind = "asi"
 files = [
   "ScriptHookVDotNet.asi",
   "ScriptHookVDotNet.ini",
@@ -194,9 +174,3 @@ needed_by = ["scripts/**"]
 bundled = ["ScriptHookVDotNet.dll", "ScriptHookVDotNet-Loader.asi"]
 writes = ["ScriptHookVDotNet.log"]
 fetch = { source = "github", project = "Chiheb-Bacha/ScriptHookVDotNetEnhanced", file = "ScriptHookVDotNetEnhanced-v*.zip" }
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

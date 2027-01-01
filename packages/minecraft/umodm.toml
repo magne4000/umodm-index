@@ -1,6 +1,6 @@
 id = "minecraft"
-version = "0.8.1"
-api = "1.36"
+version = "0.8.2"
+api = "2.0"
 games = ["minecraft"]
 
 # What a mod's jar declares to Fabric, Quilt, Forge or NeoForge: its ids, the

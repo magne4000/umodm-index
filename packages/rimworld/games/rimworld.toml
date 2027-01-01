@@ -15,6 +15,9 @@ exe = "RimWorld.exe"
 # The name in the older versions Steam still offers as betas, where many mods
 # stay: https://github.com/RimSort/RimSort/blob/main/app/services/game_layout_service.py
 exe_also = ["RimWorldWin64.exe", "RimWorldWin.exe"]
+# The order must satisfy what the mods declare; whether their patches get
+# along, only the game says.
+verify = "constraint"
 
 # https://store.steampowered.com/app/294100/ and
 # https://www.gogdb.org/product/1094900565
@@ -31,7 +34,6 @@ steam_workshop = "294100"
 # The user's folder holds Config/, Saves/ and the log:
 # https://github.com/RimSort/RimSort/blob/main/app/services/path_autodetect_service.py
 [roots]
-game = "%GAME%"
 userdata = "%LOCALLOW%/Ludeon Studios/RimWorld by Ludeon Studios"
 
 # The game's own build for Linux, which Steam installs there unless the user
@@ -64,25 +66,12 @@ at = "game:Mods/{folder}"
 # names it by the mod's packageId, which the game reads once.
 [[plane]]
 id = "mods"
-substance = "runtime"
 root = "game:Mods"
 collision = "error"
 install = ["rimworld/about"]
-order = "file"
-carrier = "userdata:Config/ModsConfig.xml"
-write = true
-semantics = "priority_asc"
-writer = "rimworld/mods_config"
-workshop = true
+workshop = {}
+order = { carrier = "userdata:Config/ModsConfig.xml", writer = "rimworld/mods_config" }
 
 [[install]]
 id = "rimworld/about"
 place = [{ glob = "**", at = "plane" }]
-
-# The order must satisfy what the mods declare; whether their patches get
-# along, only the game says.
-[verify]
-mode = "constraint"
-
-[undo]
-model = "reversible"

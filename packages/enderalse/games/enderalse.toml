@@ -31,7 +31,6 @@ wabbajack = "EnderalSpecialEdition"
 nexus = "enderalspecialedition"
 
 [roots]
-game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Enderal Special Edition"
 settings = "%DOCUMENTS%/My Games/Enderal Special Edition"
 
@@ -39,7 +38,6 @@ settings = "%DOCUMENTS%/My Games/Enderal Special Edition"
 # https://github.com/ModOrganizer2/modorganizer/releases
 [[layout]]
 find = ["ModOrganizer.exe"]
-take = ["**"]
 refused = "it is the mod manager Mod Organizer 2, not a mod. umodm replaces it"
 
 # What loads beside the game's program and is a mod on its own: the libraries
@@ -117,14 +115,8 @@ needs = { name = "Address Library for SKSE Plugins", page = "https://www.nexusmo
 # https://www.nexusmods.com/skyrimspecialedition/mods/32444
 [[plane]]
 id = "content"
-substance = "content"
 root = "game:Data"
-collision = "override"
 install = ["fomod"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 per_version = ["SKSE/Plugins/version-{game}.bin", "SKSE/Plugins/versionlib-{game}.bin"]
 
 # A master loads before its dependants. The game loads Skyrim's masters, empty here
@@ -135,16 +127,14 @@ per_version = ["SKSE/Plugins/version-{game}.bin", "SKSE/Plugins/versionlib-{game
 # https://git.eddoursul.win/enderal/enderalse/src/branch/development/source/Launcher/Enderal%20Launcher.au3
 [[plane]]
 id = "plugins"
-substance = "data"
 root = "userdata:"
-collision = "override"
-order = "file"
+
+[plane.order]
 carrier = "userdata:Plugins.txt"
-write = true
 semantics = "masters_first"
 # It loads 255 plugins at most, one less with light ones, which it counts apart.
 # https://github.com/Ortham/libloadorder/blob/master/src/load_order/writable.rs
-semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"], first = [
+params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"], first = [
   "Skyrim.esm",
   "Update.esm",
   "Dawnguard.esm",
@@ -169,19 +159,12 @@ writer_params = { prefix = "*", line_ending = "crlf", encoding = "ansi", skip = 
 # with it. A mod says so only in a modlist, which knows where each file goes.
 [[plane]]
 id = "game_folder"
-substance = "binary"
 root = "game:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The game's settings, which a modlist brings its own of: each profile keeps its
 # own copy of them, and the player's come back with the profile's leaving.
 [[plane]]
 id = "settings"
-substance = "data"
 root = "settings:"
 collision = "copy_once"
 route = [{ glob = "**", as = "copy_once" }]
@@ -192,8 +175,6 @@ route = [{ glob = "**", as = "copy_once" }]
 # https://git.eddoursul.win/enderal/enderalse/raw/tag/2.1.4.4/Enderal%20-%20Forgotten%20Stories.ini
 [[hook]]
 id = "plugin_list"
-kind = "setting"
-class = "managed"
 settings = [
   { root = "settings", file = "Enderal.ini", op = "ini_clear", expr = "[General] sTestFile*" },
   { root = "settings", file = "EnderalCustom.ini", op = "ini_clear", expr = "[General] sTestFile*" },
@@ -205,9 +186,8 @@ settings = [
 [[hook]]
 id = "skse64"
 name = "SKSE64"
-kind = "script_extender"
-class = "verified"
-requires = "skse64_loader.exe"
+script_extender = true
+requires = ["skse64_loader.exe"]
 page = "https://skse.silverlock.org/"
 why = "SKSE64 comes with the game, and is missing from this copy. Have your store verify the game's files"
 launch = { exe = "skse64_loader.exe" }
@@ -228,9 +208,3 @@ file = "%DOCUMENTS%/My Games/Skyrim Special Edition/SKSE/skse64.log"
 [[log]]
 format = "skse"
 file = "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/SKSE/skse64.log"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

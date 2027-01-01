@@ -24,6 +24,7 @@ family = "archive_stack"
 # Nexus Mods App's notes above).
 exe = "bin/bg3.exe"
 runs = ["bin/bg3_dx11.exe"]
+undo = "journaled_backup"
 
 # https://store.steampowered.com/app/1086940/ and
 # https://www.gogdb.org/product/1456460669
@@ -46,7 +47,6 @@ provides = ["github/LaughingLeader/BG3ModManager"]
 # The user data folder holds Mods/ and PlayerProfiles/ (the Nexus Mods App's
 # notes; bg3.wiki, https://bg3.wiki/wiki/Modding:Installing_mods).
 [roots]
-game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Larian Studios/Baldur's Gate 3"
 
 # The game's own build for the Steam Deck, which Steam installs on other Linux
@@ -86,14 +86,12 @@ when = "Contents/MacOS/Baldur's Gate 3"
 # older file. Sources: wasm/NOTES.md.
 [[plane]]
 id = "mods"
-substance = "archive"
 root = "userdata:Mods"
 collision = "error"
 install = ["bg3/pak"]
-order = "file"
+
+[plane.order]
 carrier = "userdata:PlayerProfiles/Public/modsettings.lsx"
-write = true
-semantics = "priority_asc"
 writer = "bg3/modsettings"
 
 # Loose files, "mostly texture replacers", which "have the potential to have
@@ -102,13 +100,7 @@ writer = "bg3/modsettings"
 # last winning.
 [[plane]]
 id = "data"
-substance = "content"
 root = "game:Data"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Native Mod Loader plugins: "used to load any native dll plugins within
 # bin\NativeMods\ folder" (https://www.nexusmods.com/baldursgate3/mods/944).
@@ -117,14 +109,12 @@ semantics = "priority_asc"
 # seeded once, and a mod update never overwrites it.
 [[plane]]
 id = "native_mods"
-substance = "binary"
 root = "game:bin/NativeMods"
 collision = "error"
 route = [
   { glob = "*.toml", as = "copy_once" },
   { glob = "*.ini", as = "copy_once" },
   { glob = "*.json", as = "copy_once" },
-  { glob = "**", as = "link" },
 ]
 
 # The files scripts read by the Script Extender's `Ext.IO`, and the settings they
@@ -132,18 +122,11 @@ route = [
 # https://github.com/Norbyte/bg3se/blob/main/Docs/API.md
 [[plane]]
 id = "script_files"
-substance = "content"
 root = "userdata:Script Extender"
-collision = "override"
 route = [
   { glob = "**.json", as = "copy_once" },
   { glob = "**.ini", as = "copy_once" },
-  { glob = "**", as = "link" },
 ]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Where the `pak` format's members land, once the folders wrapping them are
 # stripped: a pak in Mods; loose data under Data/, as shipped (`Data/...`)
@@ -182,8 +165,7 @@ place = [
 [[hook]]
 id = "bg3se"
 name = "BG3 Script Extender"
-kind = "script_extender"
-class = "managed"
+script_extender = true
 system = "windows"
 files = ["bin/DWrite.dll"]
 needed_by = ["Data/Mods/*/ScriptExtender/Config.json"]
@@ -197,10 +179,9 @@ provides = ["bg3se", "nexus/2172"]
 [[hook]]
 id = "bg3se-linux"
 name = "BG3 Script Extender"
-kind = "script_extender"
-class = "verified"
+script_extender = true
 system = "linux"
-elsewhere = ["%DATA%/bg3le/lib/libbg3le.so"]
+requires = ["%DATA%/bg3le/lib/libbg3le.so"]
 needed_by = ["Data/Mods/*/ScriptExtender/Config.json"]
 provides = ["bg3se", "nexus/2172", "nexus/25431"]
 why = "BG3 Script Extender is for the Windows version of the game. On Linux, install bg3le yourself or choose Proton for the game in Steam"
@@ -211,10 +192,9 @@ page = "https://www.nexusmods.com/baldursgate3/mods/25431"
 [[hook]]
 id = "bg3se-macos"
 name = "BG3 Script Extender"
-kind = "script_extender"
-class = "verified"
+script_extender = true
 system = "macos"
-requires = "Contents/MacOS/libbg3se.dylib"
+requires = ["Contents/MacOS/libbg3se.dylib"]
 needed_by = ["Data/Mods/*/ScriptExtender/Config.json"]
 provides = ["bg3se", "nexus/2172"]
 why = "BG3 Script Extender is for the Windows version of the game. On macOS, install BG3SE-macOS yourself"
@@ -231,8 +211,6 @@ page = "https://github.com/tdimino/bg3se-macos/releases"
 [[hook]]
 id = "native_mod_loader"
 name = "Native Mod Loader"
-kind = "native_mod_loader"
-class = "managed"
 system = "windows"
 files = ["bin/bink2w64.dll", "bin/bink2w64_original.dll"]
 needed_by = ["bin/NativeMods/**.dll"]
@@ -246,10 +224,8 @@ writes = ["bin/NativeMods/NativeModLoader.log"]
 [[hook]]
 id = "native_mod_loader-linux"
 name = "Native Mod Loader"
-kind = "native_mod_loader"
-class = "verified"
 system = "linux"
-requires = "bin/bink2w64_original.dll"
+requires = ["bin/bink2w64_original.dll"]
 needed_by = ["bin/NativeMods/**.dll"]
 provides = ["nexus/944"]
 why = "Native Mod Loader is for the Windows version of the game. Choose Proton for the game in Steam to use it"
@@ -257,16 +233,8 @@ why = "Native Mod Loader is for the Windows version of the game. Choose Proton f
 [[hook]]
 id = "native_mod_loader-macos"
 name = "Native Mod Loader"
-kind = "native_mod_loader"
-class = "verified"
 system = "macos"
-requires = "bin/bink2w64_original.dll"
+requires = ["bin/bink2w64_original.dll"]
 needed_by = ["bin/NativeMods/**.dll"]
 provides = ["nexus/944"]
 why = "Native Mod Loader is for the Windows version of the game"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "journaled_backup"

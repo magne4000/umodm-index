@@ -35,7 +35,6 @@ wabbajack = "Fallout4"
 nexus = "fallout4"
 
 [roots]
-game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Fallout4"
 settings = "%DOCUMENTS%/My Games/Fallout4"
 
@@ -43,7 +42,6 @@ settings = "%DOCUMENTS%/My Games/Fallout4"
 # https://github.com/ModOrganizer2/modorganizer/releases
 [[layout]]
 find = ["ModOrganizer.exe"]
-take = ["**"]
 refused = "it is the mod manager Mod Organizer 2, not a mod. umodm replaces it"
 
 # What loads beside the game's program and is a mod on its own: the libraries
@@ -116,14 +114,8 @@ needs = { name = "Address Library for F4SE Plugins", page = "https://www.nexusmo
 # https://www.nexusmods.com/fallout4/mods/47327
 [[plane]]
 id = "content"
-substance = "content"
 root = "game:Data"
-collision = "override"
 install = ["fomod"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 per_version = ["F4SE/Plugins/version-{game}.bin"]
 
 # A master loads before its dependants. The game loads its own masters
@@ -136,16 +128,14 @@ per_version = ["F4SE/Plugins/version-{game}.bin"]
 # https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/creation/creationgameplugins.cpp
 [[plane]]
 id = "plugins"
-substance = "data"
 root = "userdata:"
-collision = "override"
-order = "file"
+
+[plane.order]
 carrier = "userdata:Plugins.txt"
-write = true
 semantics = "masters_first"
 # It loads 255 plugins at most, one less with light ones, which it counts apart.
 # https://github.com/Ortham/libloadorder/blob/master/src/load_order/writable.rs
-semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"], most = 255, apart = [
+params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"], most = 255, apart = [
   { name = "light plugins", most = 4096, flag = 0x200, endings = ["esl"] },
 ] }
 # Like Skyrim, it loads the Creations its Fallout4.ccc names by itself.
@@ -165,19 +155,12 @@ writer_params = { prefix = "*", encoding = "ansi", skip = [
 # with it. A mod says so only in a modlist, which knows where each file goes.
 [[plane]]
 id = "game_folder"
-substance = "binary"
 root = "game:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The game's settings, which a modlist brings its own of: each profile keeps its
 # own copy of them, and the player's come back with the profile's leaving.
 [[plane]]
 id = "settings"
-substance = "data"
 root = "settings:"
 collision = "copy_once"
 route = [{ glob = "**", as = "copy_once" }]
@@ -189,8 +172,6 @@ route = [{ glob = "**", as = "copy_once" }]
 # https://github.com/Nexus-Mods/Vortex/blob/master/extensions/gamebryo-archive-invalidation/src/index.ts
 [[hook]]
 id = "archive_invalidation"
-kind = "setting"
-class = "managed"
 settings = [
   { root = "settings", file = "Fallout4Custom.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
   { root = "settings", file = "Fallout4Custom.ini", op = "ini", expr = "[Archive] sResourceDataDirsFinal=" },
@@ -201,8 +182,6 @@ settings = [
 # https://github.com/Ortham/libloadorder/blob/master/src/ini.rs
 [[hook]]
 id = "plugin_list"
-kind = "setting"
-class = "managed"
 settings = [
   { root = "settings", file = "Fallout4.ini", op = "ini_clear", expr = "[General] sTestFile*" },
   { root = "settings", file = "Fallout4Custom.ini", op = "ini_clear", expr = "[General] sTestFile*" },
@@ -218,8 +197,7 @@ settings = [
 [[hook]]
 id = "f4se"
 name = "F4SE"
-kind = "script_extender"
-class = "managed"
+script_extender = true
 runs_on = { stores = ["steam", "gog", "epic"] }
 page = "https://f4se.silverlock.org/"
 needed_by = ["Data/F4SE/**", "Data/MCM/**"]
@@ -258,9 +236,3 @@ how = "the modlist needs Creations from the game. Start the game, open Creations
 [[log]]
 format = "skse"
 file = "settings:F4SE/f4se.log"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

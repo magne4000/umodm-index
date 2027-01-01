@@ -43,7 +43,6 @@ name = "REPAK X"
 provides = ["nexus/10322"]
 
 [roots]
-game = "%GAME%"
 appdata = "%LOCALAPPDATA%"
 
 # The game's own settings, which mods ship as whole files to put over the
@@ -74,15 +73,9 @@ at = "game:MarvelGame/Marvel/Content/Paks/~mods"
 # https://modding.wiki/en/marvelrivals/modding-info
 [[plane]]
 id = "paks"
-substance = "archive"
 root = "game:MarvelGame/Marvel/Content/Paks"
-collision = "override"
 install = ["raw_layout"]
-order = "name"
-carrier = "derived:filename"
-write = false
-semantics = "pak_mount_ascending"
-order_glob = "~mods/**.pak"
+order = { semantics = "pak_mount_ascending", glob = "~mods/**.pak" }
 
 # The game loads no .utoc without a signature beside it, which only its makers can
 # write. Mods load past that check with a patch in the game's memory, as UE4SS is,
@@ -91,9 +84,7 @@ order_glob = "~mods/**.pak"
 [[hook]]
 id = "utoc_bypass"
 name = "UTOC Signature Bypass"
-kind = "asi"
-class = "verified"
-requires = "MarvelGame/Marvel/Binaries/Win64/dsound.dll"
+requires = ["MarvelGame/Marvel/Binaries/Win64/dsound.dll"]
 needed_by = ["MarvelGame/Marvel/Content/Paks/~mods/**.utoc"]
 provides = ["nexus/2940", "nexus/14652"]
 why = "umodm does not install UTOC Signature Bypass. It disables a check of the game, and accounts are banned for using it"
@@ -106,15 +97,7 @@ page = "https://www.nexusmods.com/marvelrivals/mods/2940"
 [[hook]]
 id = "ue4ss"
 name = "UE4SS"
-kind = "ue4ss"
-class = "verified"
-requires = "MarvelGame/Marvel/Binaries/Win64/ue4ss/UE4SS.dll"
+requires = ["MarvelGame/Marvel/Binaries/Win64/ue4ss/UE4SS.dll"]
 needed_by = ["MarvelGame/Marvel/Content/Paks/LogicMods/**"]
 why = "umodm does not install UE4SS. The game's anti-cheat detects it, and accounts are banned for using it"
 page = "https://www.marvelrivals.com/announcements/20261015/40955_1316797.html"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

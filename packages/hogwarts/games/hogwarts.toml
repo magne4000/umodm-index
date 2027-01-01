@@ -31,7 +31,6 @@ name = "Hogwarts Legacy Mod Manager"
 provides = ["nexus/1747"]
 
 [roots]
-game = "%GAME%"
 appdata = "%LOCALAPPDATA%"
 
 # A profile for UEVR holds scripts as UE4SS's mods do.
@@ -135,35 +134,17 @@ at = "game:Phoenix/Content/Paks/~mods"
 
 [[plane]]
 id = "paks"
-substance = "archive"
 root = "game:Phoenix/Content/Paks"
-collision = "override"
 install = ["raw_layout"]
-order = "name"
-carrier = "derived:filename"
-write = false
-semantics = "pak_mount_ascending"
-order_glob = "~mods/**.pak"
+order = { semantics = "pak_mount_ascending", glob = "~mods/**.pak" }
 
 [[plane]]
 id = "mods"
-substance = "archive"
 root = "game:Phoenix/Mods"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "movies"
-substance = "content"
 root = "game:Phoenix/Content/Movies"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # What lies beside the game's program: UE4SS's folder, with its mods in
 # ue4ss/Mods, and the libraries the game loads itself. Until 3.0.1 UE4SS read
@@ -171,13 +152,7 @@ semantics = "priority_asc"
 # https://pwmodding.wiki/docs/users/ue4ss/troubleshooting
 [[plane]]
 id = "binaries"
-substance = "script"
 root = "game:Phoenix/Binaries/Win64"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 elsewhere = [{ folder = "Mods", at = "game:Phoenix/Binaries/Win64/ue4ss/Mods" }]
 
 # UE4SS, from its project: 4.0.0 works with the game's last version as it is,
@@ -186,7 +161,6 @@ elsewhere = [{ folder = "Mods", at = "game:Phoenix/Binaries/Win64/ue4ss/Mods" }]
 [[hook]]
 id = "ue4ss"
 name = "UE4SS"
-kind = "ue4ss"
 files = [
   "Phoenix/Binaries/Win64/dwmapi.dll",
   "Phoenix/Binaries/Win64/ue4ss/UE4SS.dll",
@@ -248,9 +222,3 @@ writes = [
 [[log]]
 format = "ue4ss"
 file = "Phoenix/Binaries/Win64/ue4ss/UE4SS.log"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

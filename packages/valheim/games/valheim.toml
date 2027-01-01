@@ -15,6 +15,7 @@ exe = "valheim.exe"
 # those for Linux below:
 # https://github.com/thunderstore-io/ecosystem-schema/blob/master/games/data/generated/valheim.yml
 exe_server = ["valheim_server.exe"]
+verify = "runtime_log"
 
 [stores]
 steam = "892970"
@@ -40,9 +41,6 @@ exe_server = ["valheim_server.x86_64"]
 # https://github.com/Zard-Studios/r2modmac/blob/HEAD/src-tauri/src/commands/game_commands/macos/discovery.rs
 [native.macos]
 exe = ["valheim.app/Contents/MacOS/Valheim"]
-
-[roots]
-game = "%GAME%"
 
 # A mod ships either a plugin folder or the game root's layout: its paths
 # under BepInEx/ land from the game root, the rest in BepInEx/plugins.
@@ -110,51 +108,26 @@ at = "game:BepInEx/config"
 # they do, the manager's order picks the winner.
 [[plane]]
 id = "plugins"
-substance = "content"
 root = "game:BepInEx/plugins"
-collision = "override"
 install = ["bepinex"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Preloader patchers, which BepInEx runs before the game's code loads.
 [[plane]]
 id = "patchers"
-substance = "content"
 root = "game:BepInEx/patchers"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Libraries plugins share, each in a folder beside the loader's own.
 [[plane]]
 id = "core"
-substance = "content"
 root = "game:BepInEx/core"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Patches of the game's code that the MonoMod loader applies.
 [[plane]]
 id = "monomod"
-substance = "content"
 root = "game:BepInEx/monomod"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "config"
-substance = "data"
 root = "game:BepInEx/config"
 collision = "copy_once"
 
@@ -168,7 +141,6 @@ collision = "copy_once"
 [[hook]]
 id = "bepinex"
 name = "BepInEx"
-kind = "preloader"
 system = "windows"
 files = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/*"]
 writes = ["BepInEx/LogOutput.log*", "BepInEx/cache/**", "BepInEx/plugins/MMHOOK/**", "preloader_*.log"]
@@ -194,7 +166,6 @@ settings = [
 [[hook]]
 id = "bepinex-linux"
 name = "BepInEx"
-kind = "preloader"
 system = "linux"
 files = ["run_bepinex.sh", "libdoorstop.so", "BepInEx/core/*"]
 launch = { exe = "run_bepinex.sh", wraps = true }
@@ -222,7 +193,6 @@ settings = [
 [[hook]]
 id = "bepinex-macos"
 name = "BepInEx"
-kind = "preloader"
 system = "macos"
 files = ["run_bepinex.sh", "libdoorstop.dylib", "BepInEx/core/*"]
 launch = { exe = "run_bepinex.sh", args = ["valheim.app/Contents/MacOS/Valheim"] }
@@ -252,9 +222,3 @@ settings = [
 [[log]]
 format = "bepinex"
 file = "BepInEx/LogOutput.log"
-
-[verify]
-mode = "runtime_log"
-
-[undo]
-model = "reversible"

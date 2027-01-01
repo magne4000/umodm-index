@@ -1,6 +1,6 @@
 id = "terraria"
-version = "1.5.1"
-api = "1.42"
+version = "1.5.2"
+api = "2.0"
 games = ["terraria"]
 
 # What Terraria a mod is made for, from the start of its .tmod files: tModLoader

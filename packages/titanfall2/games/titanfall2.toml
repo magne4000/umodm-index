@@ -36,11 +36,6 @@ provides = ["github/0neGal/viper"]
 name = "VTOL"
 provides = ["github/BigSpice/VTOL"]
 
-# Its settings and the campaign's saves are among the player's documents, and both
-# programs use them.
-[roots]
-game = "%GAME%"
-
 # Northstar keeps what it loads and writes in one folder of the game's, which
 # `-profile` names. It is `R2Northstar` in its releases, and for the players who
 # installed it themselves, or with another program: umodm gives it one of its own,
@@ -68,7 +63,6 @@ place = [{ glob = "**", at = "plane" }]
 # https://github.com/R2Northstar/NorthstarLauncher/blob/v1.31.16/primedev/mods/modmanager.cpp
 [[plane]]
 id = "mods"
-substance = "content"
 root = "game:R2Northstar/mods"
 game_engine = "northstar"
 collision = "error"
@@ -78,49 +72,38 @@ install = ["titanfall2/mod"]
 # https://docs.northstar.tf/Modding/plugins/
 [[plane]]
 id = "plugins"
-substance = "binary"
 root = "game:R2Northstar/plugins"
 game_engine = "northstar"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Which mods the player turned off in Northstar's own menu, what mods save, whom the
 # player banned from the server they host, and the arguments they start Northstar
 # with: each follows the profile.
 [[plane]]
 id = "enabled"
-substance = "data"
 root = "game:R2Northstar/enabledmods.json"
 game_engine = "northstar"
 collision = "copy_once"
 
 [[plane]]
 id = "saves"
-substance = "data"
 root = "game:R2Northstar/save_data"
 game_engine = "northstar"
 collision = "copy_once"
 
 [[plane]]
 id = "bans"
-substance = "data"
 root = "game:R2Northstar/banlist.txt"
 game_engine = "northstar"
 collision = "copy_once"
 
 [[plane]]
 id = "arguments"
-substance = "data"
 root = "game:ns_startup_args.txt"
 game_engine = "northstar"
 collision = "copy_once"
 
 [[plane]]
 id = "server_arguments"
-substance = "data"
 root = "game:ns_startup_args_dedi.txt"
 game_engine = "northstar"
 collision = "copy_once"
@@ -130,8 +113,6 @@ collision = "copy_once"
 [[hook]]
 id = "northstar"
 name = "Northstar"
-kind = "engine"
-class = "managed"
 game_engine = "northstar"
 page = "https://northstar.tf/"
 note = "If you have never played Titanfall 2 on this computer, start the normal game once and sign in to EA."
@@ -171,8 +152,6 @@ settings = [
 [[hook]]
 id = "northstar-steam"
 name = "Northstar"
-kind = "engine"
-class = "managed"
 game_engine = "northstar"
 stores = ["steam"]
 launch = { exe = "Titanfall2.exe", args = ["-northstar", "-profile=northstar"] }
@@ -182,8 +161,6 @@ launch = { exe = "Titanfall2.exe", args = ["-northstar", "-profile=northstar"] }
 [[hook]]
 id = "northstar-launcher"
 name = "Northstar"
-kind = "engine"
-class = "managed"
 game_engine = "northstar"
 stores = ["!steam"]
 launch = { exe = "NorthstarLauncher.exe", args = ["-profile=northstar"] }
@@ -192,10 +169,3 @@ launch = { exe = "NorthstarLauncher.exe", args = ["-profile=northstar"] }
 [[log]]
 format = "northstar"
 file = "northstar/logs/nslog*.txt"
-
-# Nothing but the disk tells: which mod wins is theirs to say.
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

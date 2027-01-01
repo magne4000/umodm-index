@@ -33,7 +33,6 @@ name = "Fallout 4 Mod Manager"
 provides = ["nexus/495"]
 
 [roots]
-game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Fallout4VR"
 settings = "%DOCUMENTS%/My Games/Fallout4VR"
 
@@ -41,7 +40,6 @@ settings = "%DOCUMENTS%/My Games/Fallout4VR"
 # https://github.com/ModOrganizer2/modorganizer/releases
 [[layout]]
 find = ["ModOrganizer.exe"]
-take = ["**"]
 refused = "it is the mod manager Mod Organizer 2, not a mod. umodm replaces it"
 
 # What loads beside the game's program and is a mod on its own: the libraries
@@ -118,7 +116,7 @@ at = "game:Data"
 id = "flat_plugin"
 files = ["Data/F4SE/Plugins/*.dll"]
 holds = ["F4SEPlugin_Load"]
-unless = ["F4SEPlugin_Query"]
+lacks = ["F4SEPlugin_Query"]
 why = "an F4SE plugin was made for Fallout 4 only"
 
 # And one that looks the game's functions up in the flat game's files alone may
@@ -130,7 +128,7 @@ why = "an F4SE plugin was made for Fallout 4 only"
 id = "flat_addresses"
 files = ["Data/F4SE/Plugins/*.dll"]
 holds = ["Plugins/version-{}.bin", "{}-{}.bin"]
-unless = ["VR Address Library", "Plugins/version-{}.csv"]
+lacks = ["VR Address Library", "Plugins/version-{}.csv"]
 why = "an F4SE plugin made for Fallout 4 only may stop the game from starting"
 
 # The game reads the archives of the flat game's first version alone.
@@ -145,14 +143,8 @@ how = "Add Buffout 4 NG and VR from Nexus Mods (https://www.nexusmods.com/fallou
 
 [[plane]]
 id = "content"
-substance = "content"
 root = "game:Data"
-collision = "override"
 install = ["fomod"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # A master loads before its dependants. The game loads its own two masters without
 # listing them, Fallout4_VR.esm after every other plugin, and twice when the list has
@@ -165,16 +157,14 @@ semantics = "priority_asc"
 # https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/creation/creationgameplugins.cpp
 [[plane]]
 id = "plugins"
-substance = "data"
 root = "userdata:"
-collision = "override"
-order = "file"
+
+[plane.order]
 carrier = "userdata:Plugins.txt"
-write = true
 semantics = "masters_first"
 # It loads 255 plugins at most, one less with light ones, which it counts apart.
 # https://github.com/Ortham/libloadorder/blob/master/src/load_order/writable.rs
-semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"], first = [
+params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"], first = [
   "Fallout4.esm",
   "DLCRobot.esm",
   "DLCworkshop01.esm",
@@ -194,19 +184,12 @@ writer_params = { prefix = "*", line_ending = "crlf", encoding = "ansi", skip = 
 # with it. A mod says so only in a modlist, which knows where each file goes.
 [[plane]]
 id = "game_folder"
-substance = "binary"
 root = "game:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The game's settings, which a modlist brings its own of: each profile keeps its
 # own copy of them, and the player's come back with the profile's leaving.
 [[plane]]
 id = "settings"
-substance = "data"
 root = "settings:"
 collision = "copy_once"
 route = [{ glob = "**", as = "copy_once" }]
@@ -218,8 +201,6 @@ route = [{ glob = "**", as = "copy_once" }]
 # https://github.com/Nexus-Mods/Vortex/blob/master/extensions/gamebryo-archive-invalidation/src/index.ts
 [[hook]]
 id = "archive_invalidation"
-kind = "setting"
-class = "managed"
 settings = [
   { root = "settings", file = "Fallout4Custom.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
   { root = "settings", file = "Fallout4Custom.ini", op = "ini", expr = "[Archive] sResourceDataDirsFinal=" },
@@ -230,8 +211,6 @@ settings = [
 # https://github.com/Ortham/libloadorder/blob/master/src/ini.rs
 [[hook]]
 id = "plugin_list"
-kind = "setting"
-class = "managed"
 settings = [
   { root = "settings", file = "Fallout4.ini", op = "ini_clear", expr = "[General] sTestFile*" },
   { root = "settings", file = "Fallout4Custom.ini", op = "ini_clear", expr = "[General] sTestFile*" },
@@ -247,8 +226,7 @@ settings = [
 [[hook]]
 id = "f4sevr"
 name = "F4SEVR"
-kind = "script_extender"
-class = "managed"
+script_extender = true
 runs_on = { versions = ["1.2.72"] }
 page = "https://f4se.silverlock.org/"
 needed_by = ["Data/F4SE/**", "Data/MCM/**"]
@@ -266,8 +244,6 @@ provides = ["nexus/42159", "nexus/42147"]
 [[hook]]
 id = "address_library"
 name = "VR Address Library"
-kind = "address_library"
-class = "managed"
 page = "https://www.nexusmods.com/fallout4/mods/64879"
 needed_by = ["Data/F4SE/Plugins/*.dll"]
 files = ["Data/F4SE/Plugins/version-1-2-72-0.csv"]
@@ -282,8 +258,6 @@ provides = ["nexus/64879", "nexus/47327"]
 [[hook]]
 id = "daytripper4"
 name = "Daytripper 4"
-kind = "light_plugins"
-class = "managed"
 page = "https://www.nexusmods.com/fallout4/mods/91141"
 needed_by = ["Data/*.esl"]
 needed_when = [{ files = ["Data/*.esp", "Data/*.esm"], says = { field = "Format", above = 95 } }]
@@ -317,9 +291,3 @@ how = "the modlist needs the game in English. In Steam, open the game's Properti
 [[log]]
 format = "skse"
 file = "settings:F4SE/f4sevr.log"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

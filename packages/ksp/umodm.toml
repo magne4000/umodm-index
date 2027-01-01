@@ -1,4 +1,4 @@
 id = "ksp"
-version = "0.7.0"
-api = "1.28"
+version = "0.7.1"
+api = "2.0"
 games = ["ksp"]

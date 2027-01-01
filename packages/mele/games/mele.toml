@@ -23,6 +23,7 @@ family = "package_merge"
 exe = "Game/Launcher/MassEffectLauncher.exe"
 # https://github.com/ME3Tweaks/LegendaryExplorer/blob/Beta/LegendaryExplorer/LegendaryExplorerCore/GameFilesystem/ME1Directory.cs
 runs = ["Game/ME?/Binaries/Win64/MassEffect?.exe"]
+undo = "journaled_backup"
 
 [stores]
 steam = "1328670"
@@ -36,9 +37,6 @@ name = "ME3Tweaks Mod Manager"
 provides = ["nexus/2", "github/ME3Tweaks/ME3TweaksModManager"]
 pages = ["https://me3tweaks.com/modmanager"]
 
-[roots]
-game = "%GAME%"
-
 # Textures for Mass Effect Modder, which writes them into the game's own
 # packages, after every other mod. A mod of loose textures comes as a DLC folder.
 # https://github.com/MassEffectModder/MassEffectModderLegendary
@@ -51,32 +49,25 @@ refused = "it is a texture package for Mass Effect Modder, which umodm cannot in
 # https://www.me3tweaks.com/blog/modding/dlc-modding-for-mass-effect-1-legendary-edition
 [[plane]]
 id = "le1_dlc"
-substance = "content"
 root = "game:Game/ME1/BioGame/DLC"
 collision = "error"
 install = ["mele/moddesc"]
-order = "metadata"
-carrier = "metadata:Game/ME1/BioGame/DLC/DLC_*/AutoLoad.ini#MountPriority"
-write = false
-semantics = "mount_priority_ascending"
 # A folder's settings, and its textures that take the place of the game's, are
 # changed right in it. Its textures' file is made from all of its lists.
 transform = "mele/merge"
 transform_inputs = ["game:Game/ME1/BioGame/DLC/*/CookedPCConsole/*.m3to"]
+
+[plane.order]
+carrier = "metadata:Game/ME1/BioGame/DLC/DLC_*/AutoLoad.ini#MountPriority"
+semantics = "mount_priority_ascending"
 
 # What a merge points at lies in the packages the game always has loaded, in
 # this order. The merge files themselves lie where no game looks, and stay in
 # the library.
 [[plane]]
 id = "le1_game"
-substance = "binary"
 root = "game:Game/ME1"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
-route = [{ glob = "MergeMods/**", as = "skip" }, { glob = "**", as = "link" }]
+route = [{ glob = "MergeMods/**", as = "skip" }]
 record_collision = "override"
 transform = "mele/merge"
 transform_inputs = [
@@ -92,22 +83,20 @@ transform_inputs = [
 
 [[plane]]
 id = "le2_dlc"
-substance = "content"
 root = "game:Game/ME2/BioGame/DLC"
 collision = "error"
-order = "metadata"
-carrier = "metadata:Game/ME2/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority"
-write = false
-semantics = "mount_priority_ascending"
 transform = "mele/merge"
 transform_inputs = ["game:Game/ME2/BioGame/DLC/*/CookedPCConsole/*.m3to"]
+
+[plane.order]
+carrier = "metadata:Game/ME2/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority"
+semantics = "mount_priority_ascending"
 
 # The folder Mod Manager makes for the squad's outfits and the messages of the
 # private terminal: its files come from every mod's (.sqm, .emm) together, and
 # from the one the game would load otherwise. Its Mount.dlc says which that is.
 [[plane]]
 id = "le2_merge"
-substance = "content"
 root = "game:Game/ME2/BioGame/DLC/DLC_MOD_M3_MERGE"
 collision = "accumulate"
 transform = "mele/merge"
@@ -133,14 +122,8 @@ transform_inputs = [
 
 [[plane]]
 id = "le2_game"
-substance = "binary"
 root = "game:Game/ME2"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
-route = [{ glob = "MergeMods/**", as = "skip" }, { glob = "**", as = "link" }]
+route = [{ glob = "MergeMods/**", as = "skip" }]
 record_collision = "override"
 transform = "mele/merge"
 transform_inputs = [
@@ -156,19 +139,17 @@ transform_inputs = [
 
 [[plane]]
 id = "le3_dlc"
-substance = "content"
 root = "game:Game/ME3/BioGame/DLC"
 collision = "error"
-order = "metadata"
-carrier = "metadata:Game/ME3/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority"
-write = false
-semantics = "mount_priority_ascending"
 transform = "mele/merge"
 transform_inputs = ["game:Game/ME3/BioGame/DLC/*/CookedPCConsole/*.m3to"]
 
+[plane.order]
+carrier = "metadata:Game/ME3/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority"
+semantics = "mount_priority_ascending"
+
 [[plane]]
 id = "le3_merge"
-substance = "content"
 root = "game:Game/ME3/BioGame/DLC/DLC_MOD_M3_MERGE"
 collision = "accumulate"
 transform = "mele/merge"
@@ -181,14 +162,8 @@ transform_inputs = [
 
 [[plane]]
 id = "le3_game"
-substance = "binary"
 root = "game:Game/ME3"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
-route = [{ glob = "MergeMods/**", as = "skip" }, { glob = "**", as = "link" }]
+route = [{ glob = "MergeMods/**", as = "skip" }]
 record_collision = "override"
 transform = "mele/merge"
 transform_inputs = [
@@ -210,8 +185,6 @@ transform_inputs = [
 [[hook]]
 id = "le1_bink_proxy"
 name = "LE Bink Proxy (ME1)"
-kind = "asi_loader"
-class = "managed"
 files = ["Game/ME1/Binaries/Win64/bink2w64.dll", "Game/ME1/Binaries/Win64/bink2w64_original.dll"]
 writes = ["Game/ME1/Binaries/Win64/Logs/bink2w64_proxy.log"]
 needed_by = ["Game/ME1/BioGame/**"]
@@ -226,8 +199,6 @@ names = { "bink2w64_enhanced.dll" = "bink2w64_original.dll" }
 [[hook]]
 id = "le2_bink_proxy"
 name = "LE Bink Proxy (ME2)"
-kind = "asi_loader"
-class = "managed"
 files = ["Game/ME2/Binaries/Win64/bink2w64.dll", "Game/ME2/Binaries/Win64/bink2w64_original.dll"]
 writes = ["Game/ME2/Binaries/Win64/Logs/bink2w64_proxy.log"]
 needed_by = ["Game/ME2/BioGame/**"]
@@ -242,8 +213,6 @@ names = { "bink2w64_enhanced.dll" = "bink2w64_original.dll" }
 [[hook]]
 id = "le3_bink_proxy"
 name = "LE Bink Proxy (ME3)"
-kind = "asi_loader"
-class = "managed"
 files = ["Game/ME3/Binaries/Win64/bink2w64.dll", "Game/ME3/Binaries/Win64/bink2w64_original.dll"]
 writes = ["Game/ME3/Binaries/Win64/Logs/bink2w64_proxy.log"]
 needed_by = ["Game/ME3/BioGame/**"]
@@ -260,8 +229,6 @@ names = { "bink2w64_enhanced.dll" = "bink2w64_original.dll" }
 [[hook]]
 id = "le1_autotoc"
 name = "AutoTOC (ME1)"
-kind = "asi_plugin"
-class = "managed"
 files = ["Game/ME1/Binaries/Win64/ASI/AutoTOC_LE-v*.asi"]
 needed_by = ["Game/ME1/BioGame/**"]
 fetch = { source = "github", project = "ME3Tweaks/AutoTOC-asi", file = "AutoTOC_LE-v*.asi", at = "Game/ME1/Binaries/Win64/ASI" }
@@ -272,8 +239,6 @@ settings = [
 [[hook]]
 id = "le2_autotoc"
 name = "AutoTOC (ME2)"
-kind = "asi_plugin"
-class = "managed"
 files = ["Game/ME2/Binaries/Win64/ASI/AutoTOC_LE-v*.asi"]
 needed_by = ["Game/ME2/BioGame/**"]
 fetch = { source = "github", project = "ME3Tweaks/AutoTOC-asi", file = "AutoTOC_LE-v*.asi", at = "Game/ME2/Binaries/Win64/ASI" }
@@ -315,8 +280,6 @@ settings = [
 [[hook]]
 id = "le3_autotoc"
 name = "AutoTOC (ME3)"
-kind = "asi_plugin"
-class = "managed"
 files = ["Game/ME3/Binaries/Win64/ASI/AutoTOC_LE-v*.asi"]
 needed_by = ["Game/ME3/BioGame/**"]
 fetch = { source = "github", project = "ME3Tweaks/AutoTOC-asi", file = "AutoTOC_LE-v*.asi", at = "Game/ME3/Binaries/Win64/ASI" }
@@ -350,8 +313,6 @@ settings = [
 [[hook]]
 id = "le1_autoload_enabler"
 name = "LE1 Autoload Enabler"
-kind = "asi_plugin"
-class = "managed"
 files = ["Game/ME1/Binaries/Win64/ASI/LE1AutoloadEnabler-v*.asi"]
 needed_by = ["Game/ME1/BioGame/DLC/**"]
 fetch = { source = "github", project = "ME3Tweaks/LExASIs", file = "LE1AutoloadEnabler-v*.asi", at = "Game/ME1/Binaries/Win64/ASI" }
@@ -363,8 +324,6 @@ settings = [{ file = "Game/ME1/BioGame/DLC/LoadOrder.Txt", op = "rewritten", exp
 [[hook]]
 id = "le1_texture_override"
 name = "LE1 Texture Override"
-kind = "asi_plugin"
-class = "managed"
 files = ["Game/ME1/Binaries/Win64/ASI/LE1TextureOverride-v*.asi"]
 needed_by = ["Game/ME1/BioGame/DLC/*/*.btp"]
 fetch = { source = "github", project = "ME3Tweaks/LExASIs", file = "LE1TextureOverride-v*.asi", at = "Game/ME1/Binaries/Win64/ASI" }
@@ -373,8 +332,6 @@ writes = ["Game/ME1/Binaries/Win64/Logs/TextureOverride.log"]
 [[hook]]
 id = "le2_texture_override"
 name = "LE2 Texture Override"
-kind = "asi_plugin"
-class = "managed"
 files = ["Game/ME2/Binaries/Win64/ASI/LE2TextureOverride-v*.asi"]
 needed_by = ["Game/ME2/BioGame/DLC/*/*.btp"]
 fetch = { source = "github", project = "ME3Tweaks/LExASIs", file = "LE2TextureOverride-v*.asi", at = "Game/ME2/Binaries/Win64/ASI" }
@@ -383,8 +340,6 @@ writes = ["Game/ME2/Binaries/Win64/Logs/TextureOverride.log"]
 [[hook]]
 id = "le3_texture_override"
 name = "LE3 Texture Override"
-kind = "asi_plugin"
-class = "managed"
 files = ["Game/ME3/Binaries/Win64/ASI/LE3TextureOverride-v*.asi"]
 needed_by = ["Game/ME3/BioGame/DLC/*/*.btp"]
 fetch = { source = "github", project = "ME3Tweaks/LExASIs", file = "LE3TextureOverride-v*.asi", at = "Game/ME3/Binaries/Win64/ASI" }
@@ -396,8 +351,6 @@ writes = ["Game/ME3/Binaries/Win64/Logs/TextureOverride.log"]
 [[hook]]
 id = "le2_merge_files"
 name = "ME3Tweaks' templates for squad outfits and messages"
-kind = "merge_templates"
-class = "managed"
 files = [
   "Game/ME2/ME3TweaksCore/103Message_Templates_LE2.pcc",
   "Game/ME2/ME3TweaksCore/Startup_DLC_MOD_M3_MERGE.pcc",
@@ -419,9 +372,3 @@ at = "Game/ME2/ME3TweaksCore"
 [[install]]
 id = "mele/moddesc"
 place = [{ glob = "**", at = "primary" }]
-
-[verify]
-mode = "static"
-
-[undo]
-model = "journaled_backup"

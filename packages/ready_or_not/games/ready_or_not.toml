@@ -38,7 +38,6 @@ name = "Quantum Mod Manager"
 provides = ["nexus/1116"]
 
 [roots]
-game = "%GAME%"
 appdata = "%LOCALAPPDATA%"
 
 # A profile for UEVR holds scripts as UE4SS's mods do.
@@ -116,15 +115,9 @@ at = "game:ReadyOrNot/Content/Paks/~mods"
 
 [[plane]]
 id = "paks"
-substance = "archive"
 root = "game:ReadyOrNot/Content/Paks"
-collision = "override"
 install = ["raw_layout"]
-order = "name"
-carrier = "derived:filename"
-write = false
-semantics = "pak_mount_ascending"
-order_glob = "~mods/**.pak"
+order = { semantics = "pak_mount_ascending", glob = "~mods/**.pak" }
 
 # What lies beside the game's program: UE4SS's folder, with its mods in
 # ue4ss/Mods, and the libraries the game loads itself. Until 3.0.1 UE4SS read
@@ -132,13 +125,7 @@ order_glob = "~mods/**.pak"
 # https://pwmodding.wiki/docs/users/ue4ss/troubleshooting
 [[plane]]
 id = "binaries"
-substance = "script"
 root = "game:ReadyOrNot/Binaries/Win64"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 elsewhere = [{ folder = "Mods", at = "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods" }]
 
 # UE4SS, from its project.
@@ -146,7 +133,6 @@ elsewhere = [{ folder = "Mods", at = "game:ReadyOrNot/Binaries/Win64/ue4ss/Mods"
 [[hook]]
 id = "ue4ss"
 name = "UE4SS"
-kind = "ue4ss"
 files = [
   "ReadyOrNot/Binaries/Win64/dwmapi.dll",
   "ReadyOrNot/Binaries/Win64/ue4ss/UE4SS.dll",
@@ -208,9 +194,3 @@ writes = [
 [[log]]
 format = "ue4ss"
 file = "ReadyOrNot/Binaries/Win64/ue4ss/UE4SS.log"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

@@ -1,6 +1,6 @@
 id = "starbound"
-version = "0.2.0"
-api = "1.44"
+version = "0.2.1"
+api = "2.0"
 games = ["starbound"]
 
 # A Starbound mod: its packs and its folders, each with what its `_metadata` says

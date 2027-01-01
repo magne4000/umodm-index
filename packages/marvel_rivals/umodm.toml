@@ -1,4 +1,4 @@
 id = "marvel_rivals"
-version = "0.8.0"
-api = "1.59"
+version = "0.8.1"
+api = "2.0"
 games = ["marvel_rivals"]

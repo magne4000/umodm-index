@@ -33,9 +33,6 @@ nexus = "monsterhunterwilds"
 name = "Fluffy Mod Manager"
 pages = ["https://www.fluffyquack.com/"]
 
-[roots]
-game = "%GAME%"
-
 # A pak at the mod's top level goes in pak_mods/; natives/ and reframework/
 # are laid out from the game folder.
 [[install]]
@@ -90,59 +87,33 @@ refused = "it is a Cheat Engine table, not a mod. Open it in Cheat Engine while 
 
 [[layout]]
 find = ["data*.bin"]
-take = ["**"]
 refused = "it is a saved game, not a mod. The game reads saves from userdata/YOUR_STEAM_ID/2246340/remote/win64_save in the folder of Steam"
 
 [[plane]]
 id = "pak_mods"
-substance = "archive"
 root = "game:pak_mods"
-collision = "override"
 install = ["pak_or_natives"]
 ranked = { files = ["**.pak"], digits = 4 }
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # What mods put beside the game's program.
 [[plane]]
 id = "game"
-substance = "content"
 root = "game:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # No game file records which mod owns a loose file, so the manager's order
 # picks the winner.
 [[plane]]
 id = "natives"
-substance = "content"
 root = "game:natives"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "reframework"
-substance = "script"
 root = "game:reframework"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # What the player sets in REFramework's menu, which writes it beside the game's
 # program: it follows the profile, as a mod's settings do.
 [[plane]]
 id = "reframework_config"
-substance = "data"
 root = "game:re2_fw_config.txt"
 collision = "copy_once"
 
@@ -154,8 +125,6 @@ collision = "copy_once"
 [[hook]]
 id = "reframework"
 name = "REFramework"
-kind = "reframework"
-class = "managed"
 files = ["dinput8.dll"]
 # Some mods ship one they changed, which the player may choose in its place.
 own_builds = true
@@ -188,9 +157,3 @@ settings = [
 [[log]]
 format = "reframework"
 file = "re2_framework_log.txt"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

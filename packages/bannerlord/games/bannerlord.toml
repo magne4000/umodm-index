@@ -27,6 +27,8 @@ runs = [
   "bin/*_Shipping_Client/Bannerlord*.exe",
   "bin/Linux64_Shipping_Server/dotnet",
 ]
+# The launcher's order must satisfy the dependencies the modules declare.
+verify = "constraint"
 
 # https://github.com/BUTR/game-mount-and-blade2/blob/dev/packages/core/src/common.ts
 [stores]
@@ -47,7 +49,6 @@ nexus = "mountandblade2bannerlord"
 steam_workshop = "261550"
 
 [roots]
-game = "%GAME%"
 userdata = "%DOCUMENTS%/Mount and Blade II Bannerlord"
 
 # The server's own build for Linux, beside the one for Windows. It is told its
@@ -69,27 +70,15 @@ at = "game:Modules/{folder}"
 # before its dependants (SPEC §4).
 [[plane]]
 id = "modules"
-substance = "content"
 root = "game:Modules"
-collision = "override"
 install = ["raw_layout"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # What BLSE has beside the game's programs, where its own .config has the game's
 # launcher load it.
 # https://github.com/BUTR/Bannerlord.BLSE
 [[plane]]
 id = "programs"
-substance = "binary"
 root = "game:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The modules that are on, in the game's launcher and in BLSE's: each once by its
 # id, which is its folder's name, with those of the game itself. The launcher
@@ -99,17 +88,8 @@ semantics = "priority_asc"
 # https://github.com/BannerlordCode/bannerlord-1.3.15/tree/HEAD/TaleWorlds.MountAndBlade.Launcher.Library
 [[hook]]
 id = "modules_on"
-kind = "setting"
-class = "managed"
 system = "windows"
 settings = [
   { root = "userdata", file = "Configs/LauncherData.xml", op = "xml_list", expr = '{"at": "/UserData/SingleplayerData/ModDatas/UserModData", "id": "Id", "on": "IsSelected", "items": [{targets}]}', targets = { at = "game:Modules", glob = "*/SubModule.xml", each = '"{name}"' } },
   { root = "userdata", file = "Configs/LauncherData.xml", op = "xml_list", expr = '{"at": "/UserData/MultiplayerData/ModDatas/UserModData", "id": "Id", "on": "IsSelected", "items": [{targets}]}', targets = { at = "game:Modules", glob = "*/SubModule.xml", each = '"{name}"' } },
 ]
-
-# The launcher's order must satisfy the dependencies the modules declare.
-[verify]
-mode = "constraint"
-
-[undo]
-model = "reversible"

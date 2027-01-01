@@ -46,9 +46,6 @@ nexus = "cyberpunk2077"
 name = "Cyberpunk 2077 Mod Manager"
 provides = ["nexus/96"]
 
-[roots]
-game = "%GAME%"
-
 # Most mods ship the game's own folders. archive/ is not listed: mods for
 # old game versions ship archive/pc/patch, which the *.archive rule below
 # moves to archive/pc/mod.
@@ -95,15 +92,13 @@ at = "game:red4ext/plugins/{folder}"
 # that ship one archive name, the later in the profile is installed.
 [[plane]]
 id = "archives"
-substance = "archive"
 root = "game:archive/pc/mod"
-collision = "override"
 install = ["fomod"]
-order = "file"
+
+[plane.order]
 carrier = "game:archive/pc/mod/modlist.txt"
-write = true
 semantics = "filename_ascending"
-semantics_params = { dir = "archive/pc/mod", extensions = ["archive"] }
+params = { dir = "archive/pc/mod", extensions = ["archive"] }
 
 # deploy reads the list from -modlist, one folder name per line with Windows
 # line endings, the first winning what two folders change. The root is its
@@ -111,35 +106,22 @@ semantics_params = { dir = "archive/pc/mod", extensions = ["archive"] }
 # it the same way (src/redmod.deploy.ts in E1337Kat/cyberpunk2077_ext_redux).
 [[plane]]
 id = "redmod"
-substance = "content"
 root = "game:mods"
 collision = "error"
-order = "file"
-carrier = "game:tools/redmod/modlist.txt"
-write = true
-writer_params = { line_ending = "crlf" }
-semantics = "folder_priority_desc"
 launch_args = ["-modded"]
 tool = { name = "REDmod", how = "Install REDmod, a free DLC of Cyberpunk 2077.", page = "https://www.cyberpunk.net/en/modding-support", exe = "tools/redmod/bin/redMod.exe", args = ["deploy", "-reportProgress", "-root", "{game}", "-rttiSchemaPath={game}/tools/redmod/metadata.json", "-modlist={game}/tools/redmod/modlist.txt"], outputs = ["r6/cache/modded"] }
+
+[plane.order]
+carrier = "game:tools/redmod/modlist.txt"
+writer_params = { line_ending = "crlf" }
+semantics = "folder_priority_desc"
 
 # Which loose file wins is in no game file: the manager holds that priority.
 [[plane]]
 id = "game"
-substance = "content"
 root = "game:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
 # with it: their own files show it.
 [mod_organizer]
 mods = "game:"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

@@ -78,7 +78,6 @@ name = "Menu Filelist Updater"
 provides = ["nexus/7171"]
 
 [roots]
-game = "%GAME%"
 userdata = "%DOCUMENTS%/The Witcher 3"
 
 # The Remastered has its program, and what loads with it, in bin/x64_dx12 alone.
@@ -119,7 +118,7 @@ beside = true
 [[layout]]
 find = ["*.xml"]
 take = ["*.xml"]
-holds = "<UserConfig"
+holds = ["<UserConfig"]
 at = "game:bin/config/r4game/user_config_matrix/pc"
 beside = true
 
@@ -156,20 +155,13 @@ refused = "it is a saved game, not a mod. The game reads saves from Documents/Th
 
 [[plane]]
 id = "mods"
-substance = "content"
 root = "game:mods"
-collision = "override"
 install = ["raw_layout"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The merged scripts: only those several mods change, or one whose copy is of an older
 # game's. The player's own mods in mods/ are merged with them, by the order he has.
 [[plane]]
 id = "scripts"
-substance = "script"
 root = "game:mods/mod00000_umodm/content/scripts"
 collision = "merge"
 transform = "witcher3/merge"
@@ -179,7 +171,6 @@ shared = { others = ["game:mods/*/content/scripts/{path}"], reads = ["userdata:m
 
 [[plane]]
 id = "xml"
-substance = "archive"
 root = "game:mods/mod00000_umodm/content/blob0.bundle"
 collision = "merge"
 transform = "witcher3/merge"
@@ -190,7 +181,6 @@ shared = {}
 # The game finds the files of an archive in the metadata.store beside it.
 [[plane]]
 id = "xml_list"
-substance = "data"
 root = "game:mods/mod00000_umodm/content/metadata.store"
 collision = "merge"
 transform = "witcher3/merge"
@@ -200,28 +190,19 @@ shared = {}
 
 [[plane]]
 id = "settings"
-substance = "data"
 root = "game:mods/settings"
 collision = "accumulate"
 route = [{ glob = "**", as = "skip" }]
 
 [[plane]]
 id = "dlc"
-substance = "content"
 root = "game:dlc"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # A copy of one of the game's own menus with a mod's options in it: they go into the
 # game's. A mod's own menu is a file of its own.
 [[plane]]
 id = "menus"
-substance = "data"
 root = "game:bin/config/r4game/user_config_matrix/pc"
-collision = "override"
 route = [
   { glob = "audio.xml", as = "skip" },
   { glob = "display.xml", as = "skip" },
@@ -237,44 +218,25 @@ route = [
   { glob = "postprocess.xml", as = "skip" },
   { glob = "rendering.xml", as = "skip" },
   { glob = "dx1?filelist.txt", as = "skip" },
-  { glob = "**", as = "link" },
 ]
 transform = "witcher3/merge"
 record_collision = "merge"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "bin"
-substance = "binary"
 root = "game:bin"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # What a mod puts over the game's own content. Scripts are merged instead, and none is
 # ever put there.
 [[plane]]
 id = "content"
-substance = "content"
 root = "game:content/content0"
-collision = "override"
-route = [{ glob = "scripts/**", as = "skip" }, { glob = "**", as = "link" }]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
+route = [{ glob = "scripts/**", as = "skip" }]
 
 # The list the game has of its mods. The Remastered writes a mod there by itself, off.
 # https://www.nexusmods.com/witcher3/mods/2678
 [[hook]]
 id = "mods_on"
-kind = "setting"
-class = "managed"
 needed_by = ["mods/**"]
 settings = [
   { root = "userdata", file = "mods.settings", op = "ini_sections", expr = '{"on": "Enabled=1", "rank": "Priority", "items": [{targets}]}', targets = { at = "game:mods", glob = "*/content/**", each = '"{name}"' } },
@@ -283,28 +245,18 @@ settings = [
 # The Remastered's own switch for all mods.
 [[hook]]
 id = "all_mods_on"
-kind = "setting"
-class = "managed"
 edition = "remastered"
 needed_by = ["mods/**"]
 settings = [
-  { root = "userdata", file = "dx12user.settings", op = "ini", expr = "[ContentManager/Mods] Enabled=true", waits = true },
+  { root = "userdata", file = "dx12user.settings", op = "ini", expr = "[ContentManager/Mods] Enabled=true" },
 ]
 
 # The Next-Gen update shows only the menus these two files list, one for each renderer.
 [[hook]]
 id = "menus_on"
-kind = "setting"
-class = "managed"
 edition = "nextgen"
 needed_by = ["bin/config/r4game/user_config_matrix/pc/*.xml"]
 settings = [
   { file = "bin/config/r4game/user_config_matrix/pc/dx11filelist.txt", op = "line_list", expr = '{"items": [{targets}]}', targets = { glob = "*.xml", each = '"{name};"' } },
   { file = "bin/config/r4game/user_config_matrix/pc/dx12filelist.txt", op = "line_list", expr = '{"items": [{targets}]}', targets = { glob = "*.xml", each = '"{name};"' } },
 ]
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

@@ -24,7 +24,6 @@ wabbajack = "Starfield"
 nexus = "starfield"
 
 [roots]
-game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Starfield"
 settings = "%DOCUMENTS%/My Games/Starfield"
 
@@ -32,7 +31,6 @@ settings = "%DOCUMENTS%/My Games/Starfield"
 # https://github.com/ModOrganizer2/modorganizer/releases
 [[layout]]
 find = ["ModOrganizer.exe"]
-take = ["**"]
 refused = "it is the mod manager Mod Organizer 2, not a mod. umodm replaces it"
 
 # What loads beside the game's program and is a mod on its own: the libraries
@@ -123,14 +121,8 @@ needs = { name = "Address Library for SFSE Plugins", page = "https://www.nexusmo
 # https://www.nexusmods.com/starfield/mods/3256
 [[plane]]
 id = "content"
-substance = "content"
 root = "game:Data"
-collision = "override"
 install = ["fomod"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 elsewhere = [
   { folder = "Textures", at = "settings:Data/Textures" },
   { folder = "*", at = "settings:Data" },
@@ -151,17 +143,15 @@ per_version = ["SFSE/Plugins/versionlib-{game}.bin"]
 # https://blog.ortham.net/posts/2026-05-04-starfield-blueprintships-plugins
 [[plane]]
 id = "plugins"
-substance = "data"
 root = "userdata:"
-collision = "override"
-order = "file"
+
+[plane.order]
 carrier = "userdata:Plugins.txt"
-write = true
 semantics = "masters_first"
 # It loads 255 plugins at most, one less with small ones and one less with medium
 # ones, which it counts apart.
 # https://github.com/Ortham/libloadorder/blob/master/src/load_order/writable.rs
-semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"], most = 255, apart = [
+params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"], most = 255, apart = [
   { name = "small plugins", most = 4096, flag = 0x100, endings = ["esl"] },
   { name = "medium plugins", most = 256, flag = 0x400 },
 ] }
@@ -185,19 +175,12 @@ writer_params = { prefix = "*", encoding = "ansi", skip = [
 # with it. A mod says so only in a modlist, which knows where each file goes.
 [[plane]]
 id = "game_folder"
-substance = "binary"
 root = "game:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The game's settings, which a modlist brings its own of: each profile keeps its
 # own copy of them, and the player's come back with the profile's leaving.
 [[plane]]
 id = "settings"
-substance = "data"
 root = "settings:"
 collision = "copy_once"
 route = [{ glob = "**", as = "copy_once" }]
@@ -209,8 +192,6 @@ route = [{ glob = "**", as = "copy_once" }]
 # https://github.com/Nexus-Mods/Vortex/blob/master/extensions/gamebryo-archive-invalidation/src/index.ts
 [[hook]]
 id = "archive_invalidation"
-kind = "setting"
-class = "managed"
 settings = [
   { root = "settings", file = "StarfieldCustom.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
   { root = "settings", file = "StarfieldCustom.ini", op = "ini", expr = "[Archive] sResourceDataDirsFinal=" },
@@ -222,8 +203,6 @@ settings = [
 # https://github.com/Ortham/libloadorder/blob/master/src/ini.rs
 [[hook]]
 id = "plugin_list"
-kind = "setting"
-class = "managed"
 settings = [
   { file = "Starfield.ini", op = "ini_clear", expr = "[General] sTestFile*" },
   { root = "settings", file = "Starfield_de.INI", op = "ini_clear", expr = "[General] sTestFile*" },
@@ -246,8 +225,7 @@ settings = [
 [[hook]]
 id = "sfse"
 name = "SFSE"
-kind = "script_extender"
-class = "managed"
+script_extender = true
 runs_on = { stores = ["steam"] }
 page = "https://sfse.silverlock.org/"
 needed_by = ["Data/SFSE/**"]
@@ -268,9 +246,3 @@ plugins = "plugins"
 [[log]]
 format = "skse"
 file = "settings:SFSE/Logs/sfse.txt"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

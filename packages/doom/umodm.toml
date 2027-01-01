@@ -1,6 +1,6 @@
 id = "doom"
-version = "0.2.2"
-api = "1.28"
+version = "0.2.3"
+api = "2.0"
 games = ["doom"]
 
 # A Doom mod: its WADs and DeHackEd patches. It reads each WAD's list of lumps

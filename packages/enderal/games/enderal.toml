@@ -16,6 +16,8 @@ exe = "TESV.exe"
 # https://github.com/Ortham/libloadorder/blob/master/src/lib.rs
 exe_beside = ["Enderal Launcher.exe"]
 runs = ["Enderal Launcher.exe"]
+# What umodm sets in these waits for the game to make them.
+makes = ["settings:Enderal.ini"]
 
 [stores]
 steam = "933480"
@@ -25,7 +27,6 @@ wabbajack = "Enderal"
 nexus = "enderal"
 
 [roots]
-game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Enderal"
 settings = "%DOCUMENTS%/My Games/Enderal"
 
@@ -33,7 +34,6 @@ settings = "%DOCUMENTS%/My Games/Enderal"
 # https://github.com/ModOrganizer2/modorganizer/releases
 [[layout]]
 find = ["ModOrganizer.exe"]
-take = ["**"]
 refused = "it is the mod manager Mod Organizer 2, not a mod. umodm replaces it"
 
 # What loads beside the game's program and is a mod on its own: the libraries of
@@ -101,14 +101,8 @@ at = "game:Data"
 
 [[plane]]
 id = "content"
-substance = "content"
 root = "game:Data"
-collision = "override"
 install = ["fomod"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The game loads its plugins in the order of this list, its own master among them,
 # between Skyrim.esm and Update.esm, as its authors say.
@@ -118,16 +112,14 @@ semantics = "priority_asc"
 # https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/gamebryo/gamebryogameplugins.cpp
 [[plane]]
 id = "plugins"
-substance = "data"
 root = "userdata:"
-collision = "override"
-order = "file"
+
+[plane.order]
 carrier = "userdata:plugins.txt"
-write = true
 semantics = "masters_first"
 # It loads 255 plugins at most.
 # https://github.com/Ortham/libloadorder/blob/master/doc/src/active_plugins.md
-semantics_params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"], first = [
+params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"], first = [
   "Skyrim.esm",
   "Enderal - Forgotten Stories.esm",
   "Update.esm",
@@ -138,19 +130,12 @@ writer_params = { line_ending = "crlf", encoding = "ansi" }
 # with it. A mod says so only in a modlist, which knows where each file goes.
 [[plane]]
 id = "game_folder"
-substance = "binary"
 root = "game:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # The game's settings, which a modlist brings its own of: each profile keeps its
 # own copy of them, and the player's come back with the profile's leaving.
 [[plane]]
 id = "settings"
-substance = "data"
 root = "settings:"
 collision = "copy_once"
 route = [{ glob = "**", as = "copy_once" }]
@@ -161,18 +146,14 @@ route = [{ glob = "**", as = "copy_once" }]
 # https://stepmodifications.org/wiki/Guide:Skyrim_INI/Archive
 [[hook]]
 id = "archive_invalidation"
-kind = "setting"
-class = "managed"
 settings = [
-  { root = "settings", file = "Enderal.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1", waits = true },
+  { root = "settings", file = "Enderal.ini", op = "ini", expr = "[Archive] bInvalidateOlderFiles=1" },
 ]
 
 # A plugin named by a test file key is loaded outside the list.
 # https://github.com/Ortham/libloadorder/blob/master/src/ini.rs
 [[hook]]
 id = "plugin_list"
-kind = "setting"
-class = "managed"
 settings = [
   { root = "settings", file = "Enderal.ini", op = "ini_clear", expr = "[General] sTestFile*" },
 ]
@@ -182,9 +163,8 @@ settings = [
 [[hook]]
 id = "skse"
 name = "SKSE"
-kind = "script_extender"
-class = "verified"
-requires = "skse_loader.exe"
+script_extender = true
+requires = ["skse_loader.exe"]
 page = "https://skse.silverlock.org/"
 why = "SKSE comes with the game, and is missing from this copy. Have Steam verify the game's files"
 launch = { exe = "skse_loader.exe" }
@@ -200,9 +180,3 @@ plugins = "plugins"
 [[log]]
 format = "skse"
 file = "%DOCUMENTS%/My Games/Skyrim/SKSE/skse.log"
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

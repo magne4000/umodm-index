@@ -1,4 +1,4 @@
 id = "wow"
-version = "0.5.1"
-api = "1.33"
+version = "0.5.2"
+api = "2.0"
 games = ["wow"]

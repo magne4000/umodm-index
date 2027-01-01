@@ -11,6 +11,7 @@ schema = 1
 id = "minecraft"
 title = "Minecraft Java Edition"
 family = "instance"
+verify = "runtime_log"
 
 [sources]
 modrinth = "minecraft"
@@ -108,20 +109,13 @@ accepts = []
 # own order, with a dependency before its dependents (SPEC §4).
 [[plane]]
 id = "mods"
-substance = "content"
 root = "instance:mods"
-collision = "override"
 install = ["jar", "minecraft/jar"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # Mods write their configs on first start: a config is the user's once
 # written, so mod content never overwrites it.
 [[plane]]
 id = "config"
-substance = "data"
 root = "instance:config"
 collision = "copy_once"
 
@@ -129,30 +123,17 @@ collision = "copy_once"
 # their order, in options.txt, which its menu writes.
 [[plane]]
 id = "resourcepacks"
-substance = "content"
 root = "instance:resourcepacks"
-collision = "override"
 install = ["resourcepack"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # A shader pack, which Iris or OptiFine draws. The .txt beside one holds the
 # player's settings for it.
 [[plane]]
 id = "shaderpacks"
-substance = "content"
 root = "instance:shaderpacks"
-collision = "override"
 install = ["shader"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 route = [
   { glob = "*.txt", as = "copy_once" },
-  { glob = "**", as = "link" },
 ]
 
 # What else a modpack ships. Scripts and data that mods only read follow the
@@ -161,13 +142,7 @@ route = [
 # writes one.
 [[plane]]
 id = "files"
-substance = "data"
 root = "instance:"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 route = [
   { glob = "saves/**", as = "skip" },
   # What a server's loader runs from: nobody edits it, so it is not copied.
@@ -203,8 +178,6 @@ place = [{ glob = "**", at = "plane" }]
 # https://github.com/shedaniel/your-options-shall-be-respected
 [[hook]]
 id = "packs_on"
-kind = "setting"
-class = "managed"
 settings = [
   { file = "options.txt", op = "json_list", expr = '{"line": "resourcePacks:", "items": [{targets}]}', targets = { at = "instance:resourcepacks", glob = "**", each = '"{name}", "file/{name}"' }, unless = ["**options.txt"] },
 ]
@@ -228,9 +201,3 @@ loaders = ["fabric"]
 format = "forge"
 file = "logs/latest.log"
 loaders = ["neoforge", "forge"]
-
-[verify]
-mode = "runtime_log"
-
-[undo]
-model = "reversible"

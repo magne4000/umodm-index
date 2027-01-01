@@ -29,9 +29,6 @@ nexus = "reddeadredemption2"
 name = "Red Dead Redemption 2 Mod Manager"
 provides = ["nexus/86"]
 
-[roots]
-game = "%GAME%"
-
 # A saved game is no mod. They lie in Profiles, beside the player's settings.
 # https://www.pcgamingwiki.com/wiki/Red_Dead_Redemption_2#Save_game_data_location
 [[layout]]
@@ -90,22 +87,14 @@ at = "game:scripts"
 # picks the file LML serves.
 [[plane]]
 id = "lml"
-substance = "content"
 root = "game:lml"
-collision = "override"
 install = ["raw_layout"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # What lies beside the game's program and in scripts/. A plugin reads its
 # settings there: they are the player's once written.
 [[plane]]
 id = "plugins"
-substance = "binary"
 root = "game:"
-collision = "override"
 route = [
   { glob = "*.ini", as = "copy_once" },
   { glob = "*.toml", as = "copy_once" },
@@ -113,12 +102,7 @@ route = [
   { glob = "scripts/**.ini", as = "copy_once" },
   { glob = "scripts/**.toml", as = "copy_once" },
   { glob = "scripts/**.cfg", as = "copy_once" },
-  { glob = "**", as = "link" },
 ]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # What loads LML: the ASI loader LML's own instructions and those of its rewrite
 # name. ScriptHookRDR2 brings one as dinput8.dll too, and LML's author has
@@ -128,7 +112,6 @@ semantics = "priority_asc"
 [[hook]]
 id = "asi_loader"
 name = "Ultimate ASI Loader"
-kind = "asi"
 files = ["dinput8.dll"]
 instead = ["version.dll"]
 # Another one that mods' pages link.
@@ -145,7 +128,6 @@ fetch = { source = "github", project = "ThirteenAG/Ultimate-ASI-Loader", file = 
 [[hook]]
 id = "lml"
 name = "Lenny's Mod Loader"
-kind = "asi"
 files = [
   "vfs.asi",
   "lml.ini",
@@ -165,7 +147,6 @@ fetch = { source = "page", project = "https://www.rdr2mods.com/downloads/rdr2/to
 [[hook]]
 id = "scripthookrdr2"
 name = "Script Hook RDR2"
-kind = "asi"
 files = ["ScriptHookRDR2.dll"]
 # Its author's own page there, and that of another build of it, with the same API.
 # https://www.nexusmods.com/reddeadredemption2/mods/1472
@@ -180,15 +161,8 @@ fetch = { source = "page", project = "https://www.dev-c.com/rdr2/scripthookrdr2/
 [[hook]]
 id = "scripthookrdr2dotnet"
 name = "Script Hook RDR2 .NET"
-kind = "asi"
 files = ["ScriptHookRDRDotNet.asi", "ScriptHookRDRDotNet.ini", "ScriptHookRDRNetAPI.dll"]
 provides = ["nexus/70"]
 needed_by = ["scripts/**"]
 writes = ["ScriptHookRDRDotNet.log"]
 fetch = { source = "github", project = "Halen84/ScriptHookRDR2DotNet-V2", file = "ScriptHookRDR2DotNet-V2.rar" }
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

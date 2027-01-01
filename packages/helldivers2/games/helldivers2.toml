@@ -32,9 +32,6 @@ provides = ["nexus/109", "github/teutinsa/Helldivers2ModManager"]
 name = "HD2 Arsenal"
 provides = ["nexus/4664"]
 
-[roots]
-game = "%GAME%"
-
 # A mod's patches and their .gpu_resources and .stream files, named after the
 # sixteen hex digits of the archive they patch. Folders of patches side by
 # side are variants: the user picks. A .dl_bin replaces a file of data/game.
@@ -58,18 +55,6 @@ at = "game:data/game"
 # https://github.com/ChemGuy1611/ChemBoy1-Vortex-Games/blob/main/game-helldivers2/index.js
 [[plane]]
 id = "data"
-substance = "archive"
 root = "game:data"
-collision = "override"
 install = ["raw_layout"]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 renumber = { files = ["*.patch_{n}", "*.patch_{n}.gpu_resources", "*.patch_{n}.stream"], first = 0 }
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"

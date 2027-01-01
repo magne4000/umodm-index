@@ -18,6 +18,8 @@ exe = "Game/Bin/TS4_x64.exe"
 # On a graphics card too old for the first.
 # https://github.com/ToastyToast25/sims4-updater/blob/HEAD/src/sims4_updater/core/process.py
 runs = ["Game/Bin/TS4_DX9_x64.exe"]
+# What umodm sets in these waits for the game to make them.
+makes = ["userdata:Options.ini"]
 
 # The EA app's id: the first contentID of the game's
 # __Installer/installerdata.xml.
@@ -38,7 +40,6 @@ curseforge = "sims4"
 nexus = "thesims4"
 
 [roots]
-game = "%GAME%"
 userdata = "%DOCUMENTS%/Electronic Arts/The Sims 4"
 
 # The game loads the .package files of Mods, in folders too, and a .ts4script
@@ -79,30 +80,17 @@ beside = true
 # Resource.cfg, in Mods itself, is the game's own.
 [[plane]]
 id = "mods"
-substance = "content"
 root = "userdata:Mods"
-collision = "override"
 install = ["raw_layout"]
 route = [
   { glob = "Resource.cfg", as = "link" },
   { glob = "**.cfg", as = "copy_once" },
   { glob = "**.ini", as = "copy_once" },
-  { glob = "**", as = "link" },
 ]
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 [[plane]]
 id = "tray"
-substance = "content"
 root = "userdata:Tray"
-collision = "override"
-order = "manager"
-carrier = "profile"
-write = false
-semantics = "priority_asc"
 
 # What the two options are in the file the game keeps them all in, as Vortex and
 # PlumbBuddy set them. The game makes it the first time it starts.
@@ -110,24 +98,14 @@ semantics = "priority_asc"
 # https://github.com/Llama-Logic/PlumbBuddy/blob/main/PlumbBuddy/Services/Scans/Setting/ScriptModSettingScan.cs
 [[hook]]
 id = "mods_on"
-kind = "setting"
-class = "managed"
 needed_by = ["userdata:Mods/**"]
 settings = [
-  { root = "userdata", file = "Options.ini", op = "ini", expr = "[options] modsdisabled=0", waits = true },
+  { root = "userdata", file = "Options.ini", op = "ini", expr = "[options] modsdisabled=0" },
 ]
 
 [[hook]]
 id = "scripts_on"
-kind = "setting"
-class = "managed"
 needed_by = ["userdata:Mods/**.ts4script"]
 settings = [
-  { root = "userdata", file = "Options.ini", op = "ini", expr = "[options] scriptmodsenabled=1", waits = true },
+  { root = "userdata", file = "Options.ini", op = "ini", expr = "[options] scriptmodsenabled=1" },
 ]
-
-[verify]
-mode = "static"
-
-[undo]
-model = "reversible"
