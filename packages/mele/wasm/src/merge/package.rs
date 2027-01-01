@@ -213,12 +213,15 @@ struct Source {
     cache: RefCell<Cache>,
 }
 
+/// A chunk, and a block of it.
+type Place = (usize, usize);
+
 struct Cache {
     decoder: Decoder,
     /// The last one asked for: most exports lie beside the one before.
-    last: Option<((usize, usize), Rc<Vec<u8>>)>,
-    blocks: HashMap<(usize, usize), Rc<Vec<u8>>>,
-    order: VecDeque<(usize, usize)>,
+    last: Option<(Place, Rc<Vec<u8>>)>,
+    blocks: HashMap<Place, Rc<Vec<u8>>>,
+    order: VecDeque<Place>,
 }
 
 impl Source {
