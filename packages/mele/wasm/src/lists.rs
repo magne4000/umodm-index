@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
 
 use crate::asi::{Plugin, plugin};
-use crate::compile::{By, Bytes, Choice, NO, compile, file_name, option_keys};
+use crate::compile::{By, Bytes, Choice, compile, file_name, option_keys};
 use crate::ini::Ini;
 use crate::merges::Starts;
 use crate::mount::Game;
@@ -276,7 +276,7 @@ fn part<'a>(own: &Own, inis: &[(&'a str, &[u8])]) -> Option<(&'a str, Ini)> {
 }
 
 /// The value of `choice` a list with the mods `listed` picks; none when it says nothing of
-/// it, or what umodm picks by itself.
+/// it, or when no value of it is picked.
 fn answer<'c>(choice: &'c Choice, listed: &BTreeMap<&str, Option<Vec<String>>>) -> Option<&'c str> {
     let has = |by: &By| match by {
         By::Nothing | By::Player => false,
@@ -293,19 +293,10 @@ fn answer<'c>(choice: &'c Choice, listed: &BTreeMap<&str, Option<Vec<String>>>) 
     if !of_mods && listed.get(&*choice.root).is_none_or(Option::is_none) {
         return None;
     }
-    let value = match choice.values.iter().find(|value| has(&value.by)) {
-        Some(value) => &*value.id,
-        None => choice
-            .values
-            .iter()
-            .find(|value| value.by == By::Nothing)
-            .map(|_| NO)?,
-    };
-    let follows = choice
-        .values
-        .iter()
-        .any(|value| value.default_when.is_some());
-    (follows || choice.default.as_deref() != Some(value)).then_some(value)
+    // One at its default is answered too: umodm asks nothing about it then.
+    let picked = choice.values.iter().find(|value| has(&value.by));
+    let none = || choice.values.iter().find(|value| value.by == By::Nothing);
+    Some(&picked.or_else(none)?.id)
 }
 
 #[cfg(test)]
@@ -405,7 +396,7 @@ mod tests {
         ModOperation=OP_INSTALL,ModFile=DLC_MOD_A/g.pcc,AltFile=gloves.pcc)\n";
 
     #[test]
-    fn what_was_picked_answers_the_choices_and_no_default_is_told() {
+    fn what_was_picked_answers_the_choices_the_defaults_too() {
         let files = [
             ("moddesc.ini", OPTIONS),
             ("DLC_MOD_A/a.pcc", ""),
@@ -424,7 +415,8 @@ mod tests {
         assert_eq!(own.unknown, ["gone"]);
         // An author's new version of the mod is known by its name.
         let older = entry("Coat", "another", &["hood", "gloves"]);
-        assert_eq!(told(&answered(&files, &[older])), [("hood", "yes")]);
+        let own = answered(&files, &[older]);
+        assert_eq!(told(&own), [("gloves", "yes"), ("hood", "yes")]);
         // Nobody was asked.
         let asked_nobody = r#"{"name": "Coat", "own": {"game": "LE3", "name": "Coat",
             "moddesc": "", "picked": null}}"#;
@@ -448,8 +440,12 @@ mod tests {
             ("LE3/a.pcc", ""),
         ];
         let own = answered(&files, &[entry("Calm", &three, &[])]);
-        assert_eq!(told(&own), [("mass-effect-2", "no")]);
+        assert_eq!(
+            told(&own),
+            [("mass-effect-2", "no"), ("mass-effect-3", "yes")]
+        );
         let both = [entry("Calm", &two, &[]), entry("Calm", &three, &[])];
-        assert!(answered(&files, &both).choices.is_empty());
+        let own = answered(&files, &both);
+        assert!(own.choices.values().all(|value| value == "yes"));
     }
 }
