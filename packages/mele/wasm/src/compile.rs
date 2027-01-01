@@ -6,7 +6,8 @@
 //! which add, replace or leave out files when the player picks them or while
 //! another DLC is there. A pick becomes a choice, and a DLC a fact, so the
 //! plan decides again whenever the profile changes. An archive with no
-//! `moddesc.ini` is its DLC folders, each for the game its mount file is for.
+//! `moddesc.ini` is its DLC folders, each for the game its mount file is for. One
+//! with several is one mod, whose parts the player keeps or not (`several`).
 //!
 //! What it merges into files other mods change too becomes the mod's merges
 //! (`merges`), which the `merge` transform applies.
@@ -18,9 +19,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Serialize;
 
+use crate::asi::{self, Plugin};
 use crate::ini::{Ini, Struct, list, structs};
 use crate::merges::{Installed, Merge, Merges, Starts};
 use crate::mount::{self, Game, is_mount};
+use crate::several;
 use crate::terms::{self, Terms, always, and, is, never, not, or};
 
 /// The Mod JSON this format returns.
@@ -67,6 +70,8 @@ pub struct Choice {
     pub image: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub default: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub when: Option<Terms>,
     pub values: Vec<Value>,
 }
 
@@ -109,8 +114,8 @@ pub struct ModOption {
 pub type Bytes<'a> = dyn Fn(&str) -> Option<&'a [u8]> + 'a;
 
 /// A yes-or-no choice's values, and a fact's (SPEC §5).
-const YES: &str = "yes";
-const NO: &str = "no";
+pub const YES: &str = "yes";
+pub const NO: &str = "no";
 const PRESENT: &str = "present";
 const MISSING: &str = "missing";
 
@@ -122,29 +127,76 @@ pub fn compile(
     read: &Bytes<'_>,
     starts: &Starts<'_>,
 ) -> Result<Option<Mod>, String> {
-    let mut found: Vec<&String> = paths
-        .iter()
-        .filter(|path| file_name(path).eq_ignore_ascii_case("moddesc.ini"))
-        .collect();
-    found.sort_by_key(|path| path.matches('/').count());
-    let depth = |path: &str| path.matches('/').count();
-    match found[..] {
-        [] if has_installer(paths) => Ok(None),
-        [] => bare(paths, read),
-        [first, second, ..] if depth(first) == depth(second) => Err(format!(
-            "the archive contains several mods ({}). Extract it, then add the one you want",
-            found
-                .iter()
-                .map(|p| p.as_str())
-                .collect::<Vec<_>>()
-                .join(", ")
-        )),
-        [moddesc, ..] => {
-            let bytes = read(moddesc).ok_or("moddesc.ini is in too many nested folders")?;
-            let root = &moddesc[..moddesc.len() - "moddesc.ini".len()];
-            described(paths, root, &Ini::parse(bytes), read, starts).map(Some)
-        }
+    let roots = several::roots(paths);
+    if roots.is_empty() {
+        return if has_installer(paths) {
+            Ok(None)
+        } else {
+            bare(paths, read)
+        };
     }
+    let mut mods = Vec::with_capacity(roots.len());
+    for root in &roots {
+        let moddesc = paths.iter().find(|path| {
+            path.strip_prefix(root)
+                .is_some_and(|rest| rest.eq_ignore_ascii_case("moddesc.ini"))
+        });
+        let bytes = moddesc.and_then(|path| read(path));
+        let bytes = bytes.ok_or("moddesc.ini is in too many nested folders")?;
+        mods.push((*root, Ini::parse(bytes)));
+    }
+    let compiled = |(root, ini): &(&str, Ini)| {
+        if Some(LAUNCHER) == ini.get("ModInfo", "game") {
+            return launcher(paths, root, ini);
+        }
+        described(paths, root, ini, read, starts)
+    };
+    if let [only] = &mods[..] {
+        return compiled(only).map(Some);
+    }
+    let parts = mods.iter().map(|own| {
+        let (root, ini) = own;
+        let part = several::Part {
+            root,
+            game: ini.get("ModInfo", "game").unwrap_or("ME3"),
+            name: ini.get("ModInfo", "modname").unwrap_or_default(),
+        };
+        (part, compiled(own))
+    });
+    several::together(parts.collect()).map(Some)
+}
+
+/// How `moddesc.ini` calls the program that starts the three games.
+const LAUNCHER: &str = "LELAUNCHER";
+
+/// A mod of the games' launcher: the files of one folder, which take the place of its
+/// own.
+fn launcher(paths: &[String], root: &str, ini: &Ini) -> Result<Mod, String> {
+    let moddir = clean(ini.get(LAUNCHER, "moddir").unwrap_or_default());
+    let folder = match &*moddir {
+        "" => return Err("nothing to install: moddesc.ini lists no files".into()),
+        moddir => format!("{root}{moddir}/"),
+    };
+    let files = paths.iter().filter_map(|path| {
+        let start = path.get(..folder.len())?;
+        start.eq_ignore_ascii_case(&folder).then(|| Placed {
+            file: path.clone(),
+            to: format!("game:Game/Launcher/{}", &path[folder.len()..]),
+        })
+    });
+    let files: Vec<Placed> = files.collect();
+    if files.is_empty() {
+        return Err(format!(
+            "the folder {moddir}, listed in moddesc.ini, is missing from the archive"
+        ));
+    }
+    let name = ini.get("ModInfo", "modname").unwrap_or_default();
+    Ok(Mod {
+        id: slug(name),
+        name: name.to_owned(),
+        files,
+        ..Mod::default()
+    })
 }
 
 fn has_installer(paths: &[String]) -> bool {
@@ -569,7 +621,7 @@ impl<'a> Reader<'a> {
             for descriptor in structs(value).map_err(|e| format!("moddesc.ini's {key}: {e}"))? {
                 let id = descriptor.get("OptionKey").unwrap_or(name_of(&descriptor));
                 let id = unique(&mut taken, &slug(id));
-                let manual = descriptor.get("Condition") == Some("COND_MANUAL");
+                let manual = is_picked(&descriptor);
                 let group = descriptor.get("OptionGroup");
                 let pick = if let Some(group) = group {
                     let at = *groups.entry(group.to_ascii_lowercase()).or_insert_with(|| {
@@ -584,7 +636,7 @@ impl<'a> Reader<'a> {
                     choice.values.push(Value {
                         id: id.clone(),
                         name: name_of(&descriptor).to_owned(),
-                        about: descriptor.get("Description").unwrap_or_default().to_owned(),
+                        about: about(&descriptor),
                         ..Value::default()
                     });
                     Some((at, choice.values.len() - 1))
@@ -592,7 +644,7 @@ impl<'a> Reader<'a> {
                     self.out.choices.push(Choice {
                         id: id.clone(),
                         name: name_of(&descriptor).to_owned(),
-                        about: descriptor.get("Description").unwrap_or_default().to_owned(),
+                        about: about(&descriptor),
                         default: Some(NO.into()),
                         values: [YES, NO]
                             .map(|id| Value {
@@ -724,7 +776,13 @@ impl<'a> Reader<'a> {
             .map(str::to_owned);
         let grouped = descriptor.get("OptionGroup").is_some();
         let Some((choice, value)) = alternates[at].pick else {
-            alternates[at].picked = when;
+            // One the player does not see is as its author checks it.
+            alternates[at].picked = match (manual, depends) {
+                (false, _) => when,
+                (true, true) => and(&when, &checked),
+                (true, false) if by_default => when,
+                (true, false) => never(),
+            };
             return Ok(());
         };
         let choice = &mut self.out.choices[choice];
@@ -900,6 +958,21 @@ impl<'a> Reader<'a> {
     /// Names what only Mod Manager does.
     fn unsupported(&mut self) {
         let ini = self.ini;
+        let plugins = ini.get("ASIMODS", "asimodstoinstall").map(structs);
+        for plugin in plugins.into_iter().flatten().flatten() {
+            let group = plugin.get("GroupID").unwrap_or_default();
+            let known = group.parse().ok().and_then(asi::plugin);
+            let name = match known {
+                // It comes with the mods.
+                Some(Plugin::Loader) => continue,
+                Some(Plugin::File { name, .. }) => name,
+                None => group,
+            };
+            self.out.notes.push(format!(
+                "the mod also needs the plugin {name} from ME3Tweaks Mod Manager. umodm does not \
+                 install it"
+            ));
+        }
         for header in ini.headers() {
             let known = [
                 "ModManager",
@@ -908,6 +981,7 @@ impl<'a> Reader<'a> {
                 "CUSTOMDLC",
                 "BASEGAME",
                 "LOCALIZATION",
+                "ASIMODS",
             ];
             if !known.iter().any(|known| known.eq_ignore_ascii_case(header)) {
                 self.out.notes.push(format!(
@@ -1150,6 +1224,21 @@ fn option_key(alternate: &Struct) -> String {
         .collect()
 }
 
+/// Whether the player picks `alternate` or not. One its author hides follows the others.
+fn is_picked(alternate: &Struct) -> bool {
+    alternate.get("Condition") == Some("COND_MANUAL") && !alternate.is("Hidden")
+}
+
+fn about(alternate: &Struct) -> String {
+    let about = alternate.get("Description").unwrap_or_default();
+    // Mod Manager's editor writes that where there is none.
+    if about == "null" {
+        String::new()
+    } else {
+        about.to_owned()
+    }
+}
+
 fn name_of(alternate: &Struct) -> &str {
     alternate.get("FriendlyName").unwrap_or("an alternate")
 }
@@ -1168,7 +1257,7 @@ fn clean(path: &str) -> String {
 }
 
 /// `id`, or with a number after it when `taken` has it.
-fn unique(taken: &mut BTreeSet<String>, id: &str) -> String {
+pub fn unique(taken: &mut BTreeSet<String>, id: &str) -> String {
     let id = if id.is_empty() { "option" } else { id };
     let mut name = id.to_owned();
     let mut n = 2;
@@ -1193,7 +1282,7 @@ fn game_slug(name: &str, game: Game) -> String {
     format!("{id}-{game}").trim_start_matches('-').to_owned()
 }
 
-fn slug(text: &str) -> String {
+pub fn slug(text: &str) -> String {
     let words = text
         .split(|c: char| !c.is_ascii_alphanumeric())
         .filter(|word| !word.is_empty());
@@ -1440,6 +1529,29 @@ mod tests {
         assert_eq!(extra.values[0].when, Some(is("core", YES)));
         assert_eq!(extra.values[0].default_when, Some(is("core", YES)));
         assert_eq!(extra.values[1].when, None);
+    }
+
+    #[test]
+    fn an_option_its_author_hides_follows_the_others_and_is_no_choice() {
+        let m = read(
+            "[CUSTOMDLC]\nsourcedirs=DLC_MOD_A\n[BASEGAME]\n\
+             altfiles=((Condition=COND_MANUAL,FriendlyName=Core,OptionKey=core,\
+             Description=null,ModOperation=OP_NOTHING),\
+             (Condition=COND_MANUAL,FriendlyName=Extra,Hidden=true,ModOperation=OP_INSTALL,\
+             ModFile=a.pcc,AltFile=a.pcc,\
+             DependsOnKeys=+core,DependsOnMetAction=ACTION_DISALLOW_SELECT_CHECKED,\
+             DependsOnNotMetAction=ACTION_DISALLOW_SELECT))\n\
+             [ASIMODS]\nasimodstoinstall=((GroupID=87),(GroupID=46),(GroupID=999))",
+            &["DLC_MOD_A/a.pcc", "a.pcc"],
+        )
+        .unwrap();
+        assert_eq!(m.choices.len(), 1);
+        assert_eq!(m.choices[0].about, "");
+        let extra = m.options.iter().find(|option| option.id == "extra");
+        assert_eq!(extra.unwrap().when, is("core", YES));
+        // The loader comes with the mods, and the others are named.
+        assert_eq!(m.notes.len(), 2);
+        assert!(m.notes[0].contains("PNGScreenshots") && m.notes[1].contains("999"));
     }
 
     #[test]

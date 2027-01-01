@@ -42,7 +42,7 @@ pages = ["https://me3tweaks.com/modmanager"]
 # https://github.com/MassEffectModder/MassEffectModderLegendary
 [[layout]]
 find = ["*.mem"]
-refused = "it is a texture package for Mass Effect Modder, which umodm cannot install"
+refused = "it is a texture package (.mem) for Mass Effect Modder, which umodm cannot install. If its page also has an M3TO file, add that one instead"
 
 # The first game lost its DLC system: ME3Tweaks' plugins mount these folders by
 # the ModMount of their AutoLoad.ini.
@@ -175,6 +175,11 @@ transform_inputs = [
   "game:Game/ME3/BioGame/CookedPCConsole/SFXOnlineFoundation.pcc",
   "game:Game/ME3/BioGame/CookedPCConsole/SFXGame.pcc",
 ]
+
+# The program that starts the three: its films and its fonts.
+[[plane]]
+id = "launcher"
+root = "game:Game/Launcher"
 
 # The games read no loose or changed file on their own: LE Bink Proxy, in the
 # place of the video library, turns off the check and loads the plugins of ASI/;

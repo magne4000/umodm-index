@@ -1,0 +1,106 @@
+schema = 1
+
+# One mod made for two of the games and for their launcher, as authors pack it: a mod of
+# its own in each folder. It is one mod, and each part may be left out.
+
+[[mod]]
+contract = "mele/moddesc"
+id = "artifact"
+name = "artifact"
+provides = ["DLC_MOD_QuietMenus@1.0"]
+version = "1.0"
+
+[[mod.choice]]
+about = "Quiet Menus (LE1)"
+default = "yes"
+id = "mass-effect"
+name = "Mass Effect"
+
+[[mod.choice.values]]
+id = "yes"
+
+[[mod.choice.values]]
+id = "no"
+
+[[mod.choice]]
+about = "Quiet Menus (LE2)"
+default = "yes"
+id = "mass-effect-2"
+name = "Mass Effect 2"
+
+[[mod.choice.values]]
+id = "yes"
+
+[[mod.choice.values]]
+id = "no"
+
+[[mod.choice]]
+about = "No sound on the map"
+default = "no"
+id = "mass-effect-2-silent-map"
+name = "Silent map"
+
+[[mod.choice.values]]
+id = "yes"
+
+[[mod.choice.values]]
+id = "no"
+
+[[mod.choice.when]]
+mass-effect-2 = ["yes"]
+
+[[mod.choice]]
+about = "Quiet Menus (Launcher)"
+default = "yes"
+id = "launcher"
+name = "Launcher"
+
+[[mod.choice.values]]
+id = "yes"
+
+[[mod.choice.values]]
+id = "no"
+
+[mod.metadata."LE2/Quiet Menus (LE2)/DLC_MOD_QuietMenus/CookedPCConsole/Mount.dlc"]
+MountPriority = 3100
+
+[[mod.option]]
+id = "mass-effect"
+
+[[mod.option.files]]
+file = "LE1/Quiet Menus (LE1)/Files/GUI.pcc"
+to = "game:Game/ME1/BioGame/CookedPCConsole/GUI.pcc"
+
+[[mod.option.when]]
+mass-effect = ["yes"]
+
+[[mod.option]]
+id = "mass-effect-2-silent-map"
+
+[[mod.option.files]]
+file = "LE2/Quiet Menus (LE2)/Map/Map.pcc"
+to = "game:Game/ME2/BioGame/DLC/DLC_MOD_QuietMenus/CookedPCConsole/Map.pcc"
+
+[[mod.option.when]]
+mass-effect-2 = ["yes"]
+mass-effect-2-silent-map = ["yes"]
+
+[[mod.option]]
+id = "mass-effect-2-dlc"
+
+[[mod.option.files]]
+file = "LE2/Quiet Menus (LE2)/DLC_MOD_QuietMenus/CookedPCConsole/Mount.dlc"
+to = "game:Game/ME2/BioGame/DLC/DLC_MOD_QuietMenus/CookedPCConsole/Mount.dlc"
+
+[[mod.option.when]]
+mass-effect-2 = ["yes"]
+
+[[mod.option]]
+id = "launcher"
+
+[[mod.option.files]]
+file = "LELauncher/Quiet Menus (Launcher)/LELAUNCHER/Content/Intro.bik"
+to = "game:Game/Launcher/Content/Intro.bik"
+
+[[mod.option.when]]
+launcher = ["yes"]

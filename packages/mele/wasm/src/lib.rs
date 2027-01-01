@@ -30,11 +30,13 @@ mod bindings {
     export!(Package with_types_in self);
 }
 
+mod asi;
 mod compile;
 mod ini;
 pub mod merge;
 mod merges;
 mod mount;
+mod several;
 mod terms;
 
 use bindings::exports::umodm::plugin::{format, transform, transform_parts};
