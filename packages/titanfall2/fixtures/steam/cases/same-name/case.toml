@@ -1,0 +1,26 @@
+schema = 1
+
+# Northstar loads none of two mods with one name.
+[profile]
+name = "main"
+game_engine = "northstar"
+mods = ["lamps", "other-lamps"]
+
+[expect]
+status = "refused"
+reason = "does not work with"
+
+[[expect.finding]]
+status = "incompatible"
+severity = "error"
+mod = "lamps"
+
+[[expect.finding]]
+status = "incompatible"
+severity = "error"
+mod = "other-lamps"
+
+[[expect.finding]]
+status = "hook_note"
+severity = "info"
+hook = "northstar"

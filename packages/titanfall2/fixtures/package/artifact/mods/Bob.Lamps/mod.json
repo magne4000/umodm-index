@@ -1,0 +1,10 @@
+{
+  // Northstar takes comments here, and a comma after the last.
+  "Name": "Bob's Lamps",
+  "Description": "An example mod.",
+  "Version": "1.2.0",
+  "LoadPriority": 1,
+  "Scripts": [
+    { "Path": "lamps.nut", "RunOn": "CLIENT" },
+  ],
+}

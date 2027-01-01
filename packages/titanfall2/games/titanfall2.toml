@@ -1,0 +1,201 @@
+schema = 1
+
+# The game's own program reads no mods. Northstar is another that plays it, made by
+# its players: it adds servers of their own, and loads mods, each a folder with a
+# `mod.json`, or a library Northstar calls a plugin.
+# https://docs.northstar.tf/
+
+[game]
+id = "titanfall2"
+title = "Titanfall 2"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/1237970/library_600x900_2x.jpg"
+family = "shadow"
+exe = "Titanfall2.exe"
+# What starts the game without Northstar's library beside its own.
+runs = ["NorthstarLauncher.exe"]
+
+# https://store.steampowered.com/app/1237970/
+[stores]
+steam = "1237970"
+
+# https://thunderstore.io/c/northstar/ and https://www.nexusmods.com/titanfall2
+[sources]
+thunderstore = "northstar"
+nexus = "titanfall2"
+
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "FlightCore"
+provides = ["github/R2NorthstarTools/FlightCore"]
+
+[[manager]]
+name = "Viper"
+provides = ["github/0neGal/viper"]
+
+[[manager]]
+name = "VTOL"
+provides = ["github/BigSpice/VTOL"]
+
+# Its settings and the campaign's saves are among the player's documents, and both
+# programs use them.
+[roots]
+game = "%GAME%"
+
+# Northstar keeps what it loads and writes in one folder of the game's, which
+# `-profile` names. It is `R2Northstar` in its releases, and for the players who
+# installed it themselves, or with another program: umodm gives it one of its own,
+# `northstar/`, so what they have there stays as it is.
+# https://docs.northstar.tf/Wiki/using-northstar/launch-arguments/
+[[game_engine]]
+id = "northstar"
+name = "Northstar"
+page = "https://northstar.tf/"
+provides = ["github/R2Northstar/Northstar"]
+needed_by = ["R2Northstar/**"]
+moved = [{ folder = "R2Northstar", at = "northstar" }]
+
+# A package with nothing but its page, which asks for others. The `mod` format reads
+# the rest.
+[[thunderstore]]
+at = "game:R2Northstar/mods/{folder}"
+
+[[install]]
+id = "titanfall2/mod"
+place = [{ glob = "**", at = "plane" }]
+
+# Northstar takes what a mod has of the game's files in the place of the game's own.
+# The mods set the order themselves, by the `LoadPriority` of their `mod.json`.
+# https://github.com/R2Northstar/NorthstarLauncher/blob/v1.31.16/primedev/mods/modmanager.cpp
+[[plane]]
+id = "mods"
+substance = "content"
+root = "game:R2Northstar/mods"
+game_engine = "northstar"
+collision = "error"
+install = ["titanfall2/mod"]
+
+# Two mods may bring one library.
+# https://docs.northstar.tf/Modding/plugins/
+[[plane]]
+id = "plugins"
+substance = "binary"
+root = "game:R2Northstar/plugins"
+game_engine = "northstar"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# Which mods the player turned off in Northstar's own menu, what mods save, whom the
+# player banned from the server they host, and the arguments they start Northstar
+# with: each follows the profile.
+[[plane]]
+id = "enabled"
+substance = "data"
+root = "game:R2Northstar/enabledmods.json"
+game_engine = "northstar"
+collision = "copy_once"
+
+[[plane]]
+id = "saves"
+substance = "data"
+root = "game:R2Northstar/save_data"
+game_engine = "northstar"
+collision = "copy_once"
+
+[[plane]]
+id = "bans"
+substance = "data"
+root = "game:R2Northstar/banlist.txt"
+game_engine = "northstar"
+collision = "copy_once"
+
+[[plane]]
+id = "arguments"
+substance = "data"
+root = "game:ns_startup_args.txt"
+game_engine = "northstar"
+collision = "copy_once"
+
+[[plane]]
+id = "server_arguments"
+substance = "data"
+root = "game:ns_startup_args_dedi.txt"
+game_engine = "northstar"
+collision = "copy_once"
+
+# What its release has for a dedicated server is left out.
+# https://github.com/R2Northstar/Northstar/releases
+[[hook]]
+id = "northstar"
+name = "Northstar"
+kind = "engine"
+class = "managed"
+game_engine = "northstar"
+page = "https://northstar.tf/"
+note = "If you have never played Titanfall 2 on this computer, start the normal game once and sign in to EA."
+files = [
+  "NorthstarLauncher.exe",
+  "bin/x64_retail/wsock32.dll",
+  "R2Northstar/Northstar.dll",
+  "R2Northstar/LEGAL.txt",
+  "R2Northstar/plugins/*.dll",
+  "R2Northstar/mods/Northstar.Client/**",
+  "R2Northstar/mods/Northstar.Custom/**",
+  "R2Northstar/mods/Northstar.CustomServers/**",
+]
+writes = [
+  "R2Northstar/logs/**",
+  "R2Northstar/runtime/**",
+  "R2Northstar/packages",
+  "R2Northstar/enabledmods.old.json",
+]
+fetch = { source = "github", project = "R2Northstar/Northstar", file = "Northstar.release.v*.zip" }
+provides = [
+  "thunderstore/northstar-Northstar",
+  "thunderstore/northstar-NorthstarReleaseCandidate",
+  # Northstar has it built in, and leaves the mod out.
+  "thunderstore/EladNLG-ModSettings",
+]
+
+# Northstar keeps a mod off once the player turned it off, or once it found two of
+# one name.
+settings = [
+  { file = "R2Northstar/enabledmods.json", op = "json_true", expr = '{"items": [{targets}]}', targets = { glob = "mods/*/mod.json", field = "On", each = '"{field}"' } },
+]
+
+# A copy from Steam starts as Steam starts the game, which has the EA app run first:
+# Northstar's library, beside the game's own, then loads the rest.
+# https://docs.northstar.tf/Wiki/installing-northstar/troubleshooting/#launch-opts
+[[hook]]
+id = "northstar-steam"
+name = "Northstar"
+kind = "engine"
+class = "managed"
+game_engine = "northstar"
+stores = ["steam"]
+launch = { exe = "Titanfall2.exe", args = ["-northstar", "-profile=northstar"] }
+
+# Any other starts by Northstar's own program, which opens the EA app itself.
+# https://github.com/R2Northstar/NorthstarLauncher/blob/v1.31.16/primedev/primelauncher/main.cpp
+[[hook]]
+id = "northstar-launcher"
+name = "Northstar"
+kind = "engine"
+class = "managed"
+game_engine = "northstar"
+stores = ["!steam"]
+launch = { exe = "NorthstarLauncher.exe", args = ["-profile=northstar"] }
+
+# A new one each time it starts.
+[[log]]
+format = "northstar"
+file = "northstar/logs/nslog*.txt"
+
+# Nothing but the disk tells: which mod wins is theirs to say.
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

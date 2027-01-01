@@ -1,0 +1,109 @@
+schema = 1
+game = "titanfall2"
+store = "steam"
+
+# The game, with the player's own Northstar in it, which mods Northstar had on and off
+# when umodm last had it there, and made-up mods as the `mod`
+# format reads them.
+[tree]
+files = [
+  "Titanfall2.exe",
+  "NorthstarLauncher.exe",
+  "bin/x64_retail/wsock32.dll",
+  "R2Northstar/Northstar.dll",
+  "R2Northstar/mods/Mine/mod.json",
+  "northstar/enabledmods.json",
+]
+
+[[hook]]
+id = "northstar"
+present = false
+artifact = [
+  "NorthstarLauncher.exe",
+  "NorthstarLauncher.pdb",
+  "R2Northstar/LEGAL.txt",
+  "R2Northstar/Northstar.dll",
+  "R2Northstar/mods/Northstar.Client/mod.json",
+  "R2Northstar/mods/Northstar.Custom/mod.json",
+  "R2Northstar/mods/Northstar.CustomServers/mod.json",
+  "R2Northstar/plugins/DiscordRPC.dll",
+  "bin/x64_dedi/d3d11.dll",
+  "bin/x64_retail/wsock32.dll",
+  "r2ds.bat",
+]
+
+[[mod]]
+id = "lamps"
+name = "Lamps"
+contract = "titanfall2/mod"
+files = [
+  { file = "mods/Bob.Lamps/mod.json", to = "game:R2Northstar/mods/Bob-Lamps/mod.json" },
+  { file = "mods/Bob.Lamps/mod/scripts/vscripts/lamps.nut", to = "game:R2Northstar/mods/Bob-Lamps/mod/scripts/vscripts/lamps.nut" },
+]
+provides = ["titanfall2/Lamps@1.2.0"]
+depends = ["thunderstore/northstar-Northstar@>=1.31.0"]
+conflicts = ["titanfall2/Lamps"]
+metadata = { "mods/Bob.Lamps/mod.json" = { On = "/Lamps/1.2.0" } }
+
+# Two colours of one thing: each has a name of its own, and a library comes with them.
+[[mod]]
+id = "lasso"
+name = "Lasso"
+contract = "titanfall2/mod"
+files = [{ file = "plugins/lasso.dll", to = "game:R2Northstar/plugins/lasso.dll" }]
+provides = ["titanfall2/Lasso%20(Blue)@1.0.0", "titanfall2/Lasso%20(Red)@1.0.0"]
+
+[mod.metadata]
+"mod/Blue/mod.json" = { On = "/Lasso (Blue)/1.0.0" }
+"mod/Red/mod.json" = { On = "/Lasso (Red)/1.0.0" }
+
+[[mod.choice]]
+id = "Blue"
+name = "Lasso (Blue)"
+default = "yes"
+values = [{ id = "yes", name = "Yes" }, { id = "no", name = "No" }]
+
+[[mod.choice]]
+id = "Red"
+name = "Lasso (Red)"
+default = "yes"
+values = [{ id = "yes", name = "Yes" }, { id = "no", name = "No" }]
+
+[[mod.option]]
+id = "Blue"
+files = [{ file = "mod/Blue/mod.json", to = "game:R2Northstar/mods/Bob-Lasso.Blue/mod.json" }]
+when = [{ Blue = ["yes"] }]
+
+[[mod.option]]
+id = "Red"
+files = [{ file = "mod/Red/mod.json", to = "game:R2Northstar/mods/Bob-Lasso.Red/mod.json" }]
+when = [{ Red = ["yes"] }]
+
+[[mod.patch]]
+member = "mod/Blue/mod.json"
+target = "game:R2Northstar/mods/Bob-Lasso.Blue/mod.json"
+op = "json_patch"
+expr = '{"op":"replace","path":"/Name","value":"Lasso (Blue)"}'
+when = [{ Blue = ["yes"] }]
+
+[[mod.patch]]
+member = "mod/Red/mod.json"
+target = "game:R2Northstar/mods/Bob-Lasso.Red/mod.json"
+op = "json_patch"
+expr = '{"op":"replace","path":"/Name","value":"Lasso (Red)"}'
+when = [{ Red = ["yes"] }]
+
+# Another author's, by the same name.
+[[mod]]
+id = "other-lamps"
+name = "Other Lamps"
+contract = "titanfall2/mod"
+files = [{ file = "mod.json", to = "game:R2Northstar/mods/Eve-Lamps/mod.json" }]
+provides = ["titanfall2/Lamps@0.9.0"]
+conflicts = ["titanfall2/Lamps"]
+metadata = { "mod.json" = { On = "/Lamps/0.9.0" } }
+
+[bytes]
+"tree:northstar/enabledmods.json" = "enabledmods.json"
+"lasso:mod/Blue/mod.json" = "lasso.json"
+"lasso:mod/Red/mod.json" = "lasso.json"

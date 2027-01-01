@@ -1,0 +1,56 @@
+schema = 1
+
+# Two parts of one name, packed side by side, and a library. Northstar loads none of
+# two with one name, so each gets its own.
+[[mod]]
+id = "artifact"
+name = "artifact"
+contract = "titanfall2/mod"
+files = [{ file = "plugins/lasso.dll", to = "game:R2Northstar/plugins/lasso.dll" }]
+provides = ["titanfall2/Lasso%20(Blue)@1.0.0", "titanfall2/Lasso%20(Red)@1.0.0"]
+
+[mod.metadata]
+"mod/Blue/mod.json" = { On = "/Lasso (Blue)/1.0.0" }
+"mod/Red/mod.json" = { On = "/Lasso (Red)/1.0.0" }
+
+[[mod.choice]]
+id = "Blue"
+name = "Lasso (Blue)"
+default = "yes"
+values = [{ id = "yes", name = "Yes" }, { id = "no", name = "No" }]
+
+[[mod.choice]]
+id = "Red"
+name = "Lasso (Red)"
+default = "yes"
+values = [{ id = "yes", name = "Yes" }, { id = "no", name = "No" }]
+
+[[mod.option]]
+id = "Blue"
+files = [
+  { file = "mod/Blue/mod.json", to = "game:R2Northstar/mods/artifact.Blue/mod.json" },
+  { file = "mod/Blue/paks/lasso.rpak", to = "game:R2Northstar/mods/artifact.Blue/paks/lasso.rpak" },
+]
+when = [{ Blue = ["yes"] }]
+
+[[mod.option]]
+id = "Red"
+files = [
+  { file = "mod/Red/mod.json", to = "game:R2Northstar/mods/artifact.Red/mod.json" },
+  { file = "mod/Red/paks/lasso.rpak", to = "game:R2Northstar/mods/artifact.Red/paks/lasso.rpak" },
+]
+when = [{ Red = ["yes"] }]
+
+[[mod.patch]]
+member = "mod/Blue/mod.json"
+target = "game:R2Northstar/mods/artifact.Blue/mod.json"
+op = "json_patch"
+expr = '{"op":"replace","path":"/Name","value":"Lasso (Blue)"}'
+when = [{ Blue = ["yes"] }]
+
+[[mod.patch]]
+member = "mod/Red/mod.json"
+target = "game:R2Northstar/mods/artifact.Red/mod.json"
+op = "json_patch"
+expr = '{"op":"replace","path":"/Name","value":"Lasso (Red)"}'
+when = [{ Red = ["yes"] }]

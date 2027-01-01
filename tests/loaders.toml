@@ -990,6 +990,47 @@ wrote = ["openstarbound/logs/starbound.log", "openstarbound/logs/starbound.log.1
 holds = { "openstarbound/osx/sbinit.config" = "{}" }
 keeps = ["openstarbound/storage/player/a.player", "openstarbound/storage/starbound.config"]
 
+# The player has a Northstar of his own, which runs beside umodm's.
+[[loader]]
+game = "titanfall2"
+engine = "northstar"
+has = [
+  "Titanfall2.exe",
+  "NorthstarLauncher.exe",
+  "bin/x64_retail/wsock32.dll",
+  "R2Northstar/Northstar.dll",
+  "R2Northstar/enabledmods.json",
+  "R2Northstar/mods/Mine/mod.json",
+  "R2Northstar/logs/nslog2026-12-30 10-11-12.txt",
+  "ns_startup_args.txt",
+]
+mod = "game:R2Northstar/mods/Bob-Lamps/mod.json"
+wrote = [
+  "northstar/enabledmods.json",
+  "northstar/enabledmods.old.json",
+  "northstar/logs/nslog2026-12-31 10-11-12.txt",
+  "northstar/logs/nsdump2026-12-31 10-11-12.dmp",
+  "northstar/packages/",
+  "northstar/runtime/compiled/scripts/vscripts/scripts.rson",
+  "northstar/runtime/remote/mods/",
+  "northstar/save_data/Lamps/on.json",
+  "northstar/banlist.txt",
+  "ns_startup_args_dedi.txt",
+]
+keeps = ["northstar/mods/Mine/mod.json"]
+
+[loader.hooks]
+northstar = [
+  "NorthstarLauncher.exe",
+  "bin/x64_retail/wsock32.dll",
+  "R2Northstar/Northstar.dll",
+  "R2Northstar/LEGAL.txt",
+  "R2Northstar/plugins/DiscordRPC.dll",
+  "R2Northstar/mods/Northstar.Client/mod.json",
+  "R2Northstar/mods/Northstar.Custom/mod.json",
+  "R2Northstar/mods/Northstar.CustomServers/mod.json",
+]
+
 [[loader]]
 game = "oblivion_remastered"
 has = ["OblivionRemastered.exe", "OblivionRemastered/Binaries/Win64/OblivionRemastered-Win64-Shipping.exe", "OblivionRemastered/Content/Paks/"]

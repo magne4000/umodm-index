@@ -1,0 +1,23 @@
+schema = 1
+
+# The game's own program reads no mods.
+[profile]
+name = "main"
+mods = ["lamps", "lasso"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.finding]]
+status = "other_engine"
+severity = "warning"
+mod = "lamps"
+game_engine = "northstar"
+
+[[expect.finding]]
+status = "other_engine"
+severity = "warning"
+mod = "lasso"
+game_engine = "northstar"

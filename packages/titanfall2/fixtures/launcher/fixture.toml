@@ -1,0 +1,54 @@
+schema = 1
+game = "titanfall2"
+
+# The game, with the player's own Northstar in it, and made-up mods as the `mod`
+# format reads them.
+[tree]
+files = [
+  "Titanfall2.exe",
+  "NorthstarLauncher.exe",
+  "bin/x64_retail/wsock32.dll",
+  "R2Northstar/Northstar.dll",
+  "R2Northstar/mods/Mine/mod.json",
+]
+
+[[hook]]
+id = "northstar"
+present = false
+artifact = [
+  "NorthstarLauncher.exe",
+  "NorthstarLauncher.pdb",
+  "R2Northstar/LEGAL.txt",
+  "R2Northstar/Northstar.dll",
+  "R2Northstar/mods/Northstar.Client/mod.json",
+  "R2Northstar/mods/Northstar.Custom/mod.json",
+  "R2Northstar/mods/Northstar.CustomServers/mod.json",
+  "R2Northstar/plugins/DiscordRPC.dll",
+  "bin/x64_dedi/d3d11.dll",
+  "bin/x64_retail/wsock32.dll",
+  "r2ds.bat",
+]
+
+[[mod]]
+id = "lamps"
+name = "Lamps"
+contract = "titanfall2/mod"
+files = [
+  { file = "mods/Bob.Lamps/mod.json", to = "game:R2Northstar/mods/Bob-Lamps/mod.json" },
+  { file = "mods/Bob.Lamps/mod/scripts/vscripts/lamps.nut", to = "game:R2Northstar/mods/Bob-Lamps/mod/scripts/vscripts/lamps.nut" },
+]
+provides = ["titanfall2/Lamps@1.2.0"]
+depends = ["thunderstore/northstar-Northstar@>=1.31.0"]
+conflicts = ["titanfall2/Lamps"]
+metadata = { "mods/Bob.Lamps/mod.json" = { On = "/Lamps/1.2.0" } }
+
+# Another author's, by the same name.
+[[mod]]
+id = "other-lamps"
+name = "Other Lamps"
+contract = "titanfall2/mod"
+files = [{ file = "mod.json", to = "game:R2Northstar/mods/Eve-Lamps/mod.json" }]
+provides = ["titanfall2/Lamps@0.9.0"]
+conflicts = ["titanfall2/Lamps"]
+metadata = { "mod.json" = { On = "/Lamps/0.9.0" } }
+

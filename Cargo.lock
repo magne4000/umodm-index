@@ -940,6 +940,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "umodm-package-titanfall2"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "wit-bindgen",
+]
+
+[[package]]
 name = "umodm-package-witcher3"
 version = "0.0.0"
 dependencies = [

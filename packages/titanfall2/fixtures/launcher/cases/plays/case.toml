@@ -1,0 +1,58 @@
+schema = 1
+
+# A copy from the EA app starts by Northstar's own program, which opens the app.
+[profile]
+name = "main"
+game_engine = "northstar"
+mods = ["lamps"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "northstar"
+files = [
+  "game:NorthstarLauncher.exe",
+  "game:bin/x64_retail/wsock32.dll",
+  "game:northstar/Northstar.dll",
+  "game:northstar/LEGAL.txt",
+  "game:northstar/plugins/DiscordRPC.dll",
+  "game:northstar/mods/Northstar.Client/mod.json",
+  "game:northstar/mods/Northstar.Custom/mod.json",
+  "game:northstar/mods/Northstar.CustomServers/mod.json",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "lamps:mods/Bob.Lamps/mod.json"
+target = "game:northstar/mods/Bob-Lamps/mod.json"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "lamps:mods/Bob.Lamps/mod/scripts/vscripts/lamps.nut"
+target = "game:northstar/mods/Bob-Lamps/mod/scripts/vscripts/lamps.nut"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "northstar"
+target = "game:northstar/enabledmods.json"
+op = "json_true"
+expr = '{"items": ["/Lamps/1.2.0"]}'
+
+[[expect.effect]]
+seq = 4
+kind = "set_launch"
+exe = "game:NorthstarLauncher.exe"
+args = ["-profile=northstar"]
+
+[[expect.finding]]
+status = "hook_note"
+severity = "info"
+hook = "northstar"

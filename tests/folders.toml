@@ -513,6 +513,23 @@ on = "darwin"
 files = ["osx/Starbound.app/Contents/MacOS/starbound", "assets/packed.pak"]
 
 [[copy]]
+game = "titanfall2"
+what = "Steam"
+files = ["Titanfall2.exe", "Titanfall2_trial.exe", "bin/x64_retail/client.dll", "vpk/client_frontend.bsp.pak000_dir.vpk"]
+
+[[copy]]
+game = "titanfall2"
+what = "EA app, with Northstar"
+files = [
+  "Titanfall2.exe",
+  "NorthstarLauncher.exe",
+  "bin/x64_retail/client.dll",
+  "bin/x64_retail/wsock32.dll",
+  "R2Northstar/Northstar.dll",
+  "__Installer/installerdata.xml",
+]
+
+[[copy]]
 game = "risk_of_rain_2"
 what = "Steam and Epic Games"
 files = ["Risk of Rain 2.exe", "UnityPlayer.dll"]

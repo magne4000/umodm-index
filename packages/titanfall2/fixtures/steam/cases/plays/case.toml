@@ -1,0 +1,97 @@
+schema = 1
+
+# Northstar, the mods and what it writes are in a folder of umodm's, and the player's
+# own Northstar stays. A part the player turned off stays out, and a mod turned off in
+# Northstar's menu since the last apply is on again.
+[profile]
+name = "main"
+game_engine = "northstar"
+mods = ["lamps", "lasso"]
+choices = { lasso = { Red = "no" } }
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "northstar"
+files = [
+  "game:NorthstarLauncher.exe",
+  "game:bin/x64_retail/wsock32.dll",
+  "game:northstar/Northstar.dll",
+  "game:northstar/LEGAL.txt",
+  "game:northstar/plugins/DiscordRPC.dll",
+  "game:northstar/mods/Northstar.Client/mod.json",
+  "game:northstar/mods/Northstar.Custom/mod.json",
+  "game:northstar/mods/Northstar.CustomServers/mod.json",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "lasso:plugins/lasso.dll"
+target = "game:northstar/plugins/lasso.dll"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "lasso:mod/Blue/mod.json"
+target = "game:northstar/mods/Bob-Lasso.Blue/mod.json"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "lamps:mods/Bob.Lamps/mod.json"
+target = "game:northstar/mods/Bob-Lamps/mod.json"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "lamps:mods/Bob.Lamps/mod/scripts/vscripts/lamps.nut"
+target = "game:northstar/mods/Bob-Lamps/mod/scripts/vscripts/lamps.nut"
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "northstar"
+target = "game:northstar/enabledmods.json"
+op = "json_true"
+expr = '{"items": ["/Lasso (Blue)/1.0.0", "/Lamps/1.2.0"]}'
+
+[[expect.effect]]
+seq = 6
+kind = "patch_data"
+src = "lasso:mod/Blue/mod.json"
+target = "game:northstar/mods/Bob-Lasso.Blue/mod.json"
+op = "json_patch"
+expr = '{"op":"replace","path":"/Name","value":"Lasso (Blue)"}'
+
+[[expect.effect]]
+seq = 7
+kind = "write_order"
+plane = "plugins"
+carrier = "profile"
+write = false
+entries = ["lasso"]
+
+[[expect.effect]]
+seq = 8
+kind = "set_launch"
+exe = "game:Titanfall2.exe"
+args = ["-northstar", "-profile=northstar"]
+
+[[expect.file]]
+path = "game:northstar/enabledmods.json"
+text = "{\n    \"Lamps\": {\n        \"1.1.0\": false,\n        \"1.2.0\": true\n    },\n    \"Version\": 1\n}"
+
+[[expect.file]]
+path = "game:northstar/mods/Bob-Lasso.Blue/mod.json"
+text = "{\n  \"Name\": \"Lasso (Blue)\",\n  \"Version\": \"1.0.0\",\n}\n"
+
+[[expect.finding]]
+status = "hook_note"
+severity = "info"
+hook = "northstar"

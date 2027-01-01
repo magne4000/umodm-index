@@ -1,0 +1,11 @@
+id = "titanfall2"
+version = "0.1.0"
+api = "1.55"
+games = ["titanfall2"]
+
+# A Northstar mod: each folder with a `mod.json`, and the plugins beside them, with
+# the names Northstar knows them by. `manifest.json` is Thunderstore's.
+[[provides]]
+kind = "format"
+name = "mod"
+reads = ["mod.json", "**/mod.json", "manifest.json"]

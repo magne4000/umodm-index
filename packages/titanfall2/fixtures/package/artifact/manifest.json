@@ -1,0 +1,7 @@
+{
+  "name": "Bright_Lamps",
+  "version_number": "1.2.0",
+  "website_url": "",
+  "description": "An example mod.",
+  "dependencies": ["northstar-Northstar-1.31.0", "Bob-Light_Kit-2.0.1"]
+}

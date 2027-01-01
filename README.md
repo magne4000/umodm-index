@@ -83,6 +83,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `project_zomboid` | Project Zomboid | `mod_info`, a format that reads the `mod.info` of each mod in an archive or a Workshop item, for the game's own version: its id, what it requires, its maps, and which versions of the game it is for |
 | `ff7` | Final Fantasy VII, the 2013 edition and the 2026 one | `iro`, a container that unpacks 7th Heaven archives; `seventh_heaven`, a format that reads their `mod.xml` |
 | `starbound` | Starbound, and OpenStarbound, another program that plays it | `mod`, a format that reads the `_metadata` of a mod's packs and folders: its name, priority and version, what it needs and what it loads after |
+| `titanfall2` | Titanfall 2, and Northstar, another program that plays it and takes mods | `mod`, a format that finds the folders of a mod that Northstar loads, its plugins, and the names its `mod.json` files give |
 | `bg3` | Baldur's Gate 3 | `pak`, a format that reads mod paks' `meta.lsx`, and whether they hold scripts, loose data and Native Mod Loader plugins; `modsettings`, a writer of the game's `modsettings.lsx` load order |
 
 ## Adding a game
