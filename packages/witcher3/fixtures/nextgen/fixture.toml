@@ -1,0 +1,103 @@
+schema = 1
+game = "witcher3"
+
+# The Next-Gen update, whose two lists name its menus. The player moved a key, and has
+# played with DirectX 12 alone: the game has made no user.settings yet. Hats and Capes
+# each ship the game's input.xml with an option of theirs; Capes' is an older one, which
+# lacks an option the game has.
+[tree]
+files = [
+  "bin/x64/witcher3.exe",
+  "bin/x64_dx12/witcher3.exe",
+  "bin/config/r4game/user_config_matrix/pc/input.xml",
+  "bin/config/r4game/user_config_matrix/pc/dx11filelist.txt",
+  "bin/config/r4game/user_config_matrix/pc/dx12filelist.txt",
+]
+
+[bytes]
+"tree:bin/config/r4game/user_config_matrix/pc/input.xml" = "files/input.xml"
+"tree:bin/config/r4game/user_config_matrix/pc/dx11filelist.txt" = "files/filelist.txt"
+"tree:bin/config/r4game/user_config_matrix/pc/dx12filelist.txt" = "files/filelist.txt"
+"userdata:input.settings" = "files/input.settings"
+"userdata:dx12user.settings" = "files/dx12user.settings"
+"hats:modHats/content/scripts/local/hats.ws" = "files/hats-hats.ws"
+"hats:bin/config/r4game/user_config_matrix/pc/hats.xml" = "files/hats-hats.xml"
+"hats:bin/config/r4game/user_config_matrix/pc/input.xml" = "files/hats-input.xml"
+"hats:bin/config/r4game/user_config_matrix/pc/dx11filelist.txt" = "files/hats-dx11filelist.txt"
+"hats:input.settings.part.txt" = "files/hats-input.settings.part.txt"
+"hats:user.settings.part.txt" = "files/hats-user.settings.part.txt"
+"capes:modCapes/content/scripts/local/capes.ws" = "files/capes-capes.ws"
+"capes:bin/config/r4game/user_config_matrix/pc/input.xml" = "files/capes-input.xml"
+
+[[mod]]
+id = "hats"
+name = "Hats"
+files = [
+  { file = "bin/config/r4game/user_config_matrix/pc/dx11filelist.txt", to = "game:bin/config/r4game/user_config_matrix/pc/dx11filelist.txt" },
+  { file = "bin/config/r4game/user_config_matrix/pc/hats.xml", to = "game:bin/config/r4game/user_config_matrix/pc/hats.xml" },
+  { file = "bin/config/r4game/user_config_matrix/pc/input.xml", to = "game:bin/config/r4game/user_config_matrix/pc/input.xml" },
+  { file = "input.settings.part.txt", to = "game:mods/settings/input.settings.part.txt" },
+  { file = "modHats/content/scripts/local/hats.ws", to = "game:mods/modHats/content/scripts/local/hats.ws" },
+  { file = "user.settings.part.txt", to = "game:mods/settings/user.settings.part.txt" },
+]
+
+[[mod.merge]]
+target = "game:bin/config/r4game/user_config_matrix/pc/input.xml"
+records = []
+members = ["bin/config/r4game/user_config_matrix/pc/input.xml"]
+changes = [
+  { name = "PCInput/Hat", from = 70, to = 70, as = "d4af6307842ac775", adds = ["PCInput/Hat=d4af6307842ac775"] },
+]
+optional = true
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/scripts/local/hats.ws"
+records = []
+members = ["modHats/content/scripts/local/hats.ws"]
+changes = [
+  { name = "local/hats.ws", from = 0, to = 1, as = "c9b1cd62e821926c" },
+]
+
+[[mod.setting]]
+member = "input.settings.part.txt"
+target = "userdata:input.settings"
+op = "ini_add"
+expr = "[Exploration] IK_F7=(Action=Hat)\n[Exploration] IK_Space=(Action=Jump)\n[Horse] IK_F7=(Action=Hat)"
+
+[[mod.setting]]
+member = "user.settings.part.txt"
+target = "userdata:user.settings"
+op = "ini_missing"
+expr = "[Hats] HatSize=3"
+
+[[mod.setting]]
+member = "user.settings.part.txt"
+target = "userdata:dx12user.settings"
+op = "ini_missing"
+expr = "[Hats] HatSize=3"
+
+[[mod]]
+id = "capes"
+name = "Capes"
+files = [
+  { file = "bin/config/r4game/user_config_matrix/pc/input.xml", to = "game:bin/config/r4game/user_config_matrix/pc/input.xml" },
+  { file = "modCapes/content/scripts/local/capes.ws", to = "game:mods/modCapes/content/scripts/local/capes.ws" },
+]
+
+[[mod.merge]]
+target = "game:bin/config/r4game/user_config_matrix/pc/input.xml"
+records = []
+members = ["bin/config/r4game/user_config_matrix/pc/input.xml"]
+changes = [
+  { name = "PCInput/Cape", from = 70, to = 70, as = "5712d07a2850ed3b", adds = ["PCInput/Cape=5712d07a2850ed3b"] },
+  { name = "PCInput/Swirl", from = 70, to = 70, as = "ce2d6a274d96edfb", adds = ["PCInput/Swirl=ce2d6a274d96edfb"] },
+]
+optional = true
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/scripts/local/capes.ws"
+records = []
+members = ["modCapes/content/scripts/local/capes.ws"]
+changes = [
+  { name = "local/capes.ws", from = 0, to = 1, as = "8062db9909b3ef60" },
+]

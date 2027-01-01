@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-16"?>
+<UserConfig>
+	<Group id="PCInput" displayName="controls_pc">
+		<VisibleVars>
+			<Var builder="Input" id="Jump" displayName="jump" displayType="INPUTPC" actions="Jump" />
+			<Var builder="Input" id="Cape" displayName="cape" displayType="INPUTPC" actions="Cape" />
+			<Var builder="Input" id="Swirl" displayName="swirl" displayType="INPUTPC" actions="Swirl" />
+		</VisibleVars>
+	</Group>
+</UserConfig>

@@ -1,0 +1,308 @@
+schema = 1
+
+# The Witcher 3 in its three editions, told apart by their programs: the classic game
+# (1.32), the Next-Gen update (4.x) and the Remastered (5.x). Stores have branches of
+# the older ones.
+#
+# The game reads a mod from a folder of mods/ whose name starts with `mod`, and an
+# expansion, a modder's too, from one of dlc/. It reads each file from one mod alone:
+# the one with the lowest Priority in the player's mods.settings, else the first by
+# name. umodm turns its mods on there, by the player's order, the last one first.
+# https://cdprojektred.atlassian.net/wiki/spaces/W3REDkit/pages/36339714/Managing+mods
+#
+# Scripts merge. A mod that changes one line of r4Player.ws ships the whole file, so of
+# two such mods the game would have one. The package's `mod` format tells what each
+# mod's copy changes of the game's own script, and where several mods change one, its
+# `merge` transform writes the script with all their changes in a mod folder of
+# umodm's, which comes before every other: what players do with Script Merger. Where
+# two change one place, the later in the profile's order has it, and the plan names the
+# function. The XML in the mods' archives merges the same way, against the game's
+# xml.bundle, into an archive in that folder, and so do the game's own menus.
+# A mod's own files stay as they are, and so does all in content/.
+
+[game]
+id = "witcher3"
+title = "The Witcher 3: Wild Hunt"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/292030/dd1c19c4e41b120ddfa35734cc31f79254c25082/library_capsule_2x.jpg"
+family = "package_merge"
+exe = "bin/x64/witcher3.exe"
+exe_also = ["bin/x64_dx12/witcher3.exe"]
+runs = ["bin/x64*/witcher3.exe"]
+# With nothing but a mod's lines in one of these, no key would do anything else.
+makes = ["userdata:input.settings", "userdata:user.settings", "userdata:dx12user.settings"]
+
+# The Game of the Year edition is another app on Steam, and the same files.
+[stores]
+steam = "292030"
+gog = "1495134320"
+epic = "725a22e15ed74735bb0d6a19f3cc82d0"
+
+[store.steam]
+also = ["499450"]
+
+[store.gog]
+also = ["1207664643", "1207664663", "1640424747", "1427206176", "1430927855"]
+
+[[edition]]
+id = "nextgen"
+title = "The Witcher 3 (4.x, Next-Gen)"
+exe = "bin/x64_dx12/witcher3.exe"
+exe_beside = ["bin/x64/witcher3.exe"]
+
+[[edition]]
+id = "remastered"
+title = "The Witcher 3 (5.x, Remastered)"
+exe = "bin/x64_dx12/witcher3.exe"
+
+[[edition]]
+id = "classic"
+title = "The Witcher 3 (1.32, classic)"
+exe = "bin/x64/witcher3.exe"
+
+[sources]
+nexus = "witcher3"
+
+# What umodm does itself: a mod whose page asks for one needs nothing.
+[[manager]]
+name = "Script Merger"
+provides = ["nexus/484", "nexus/8405", "nexus/13076"]
+
+[[manager]]
+name = "The Witcher 3 Mod Manager"
+provides = ["nexus/2678"]
+
+[[manager]]
+name = "Menu Filelist Updater"
+provides = ["nexus/7171"]
+
+[roots]
+game = "%GAME%"
+userdata = "%DOCUMENTS%/The Witcher 3"
+
+# The Remastered has its program, and what loads with it, in bin/x64_dx12 alone.
+[[moved]]
+folder = "bin/x64"
+at = "bin/x64_dx12"
+when = "content/content0/bundles/dlc0.bundle"
+
+# Mod folders, by themselves or with others.
+[[layout]]
+find = ["mod*/content/**"]
+take = ["mod*/content/**"]
+at = "game:mods"
+
+# What a mod folder holds, without it.
+[[layout]]
+find = ["content/*.bundle", "content/*.w3strings", "content/*.cache", "content/scripts/**"]
+take = ["content/**"]
+at = "game:mods/mod{folder}"
+
+[[layout]]
+find = ["*.bundle", "*.w3strings", "*.cache", "scripts/**.ws"]
+take = ["*.bundle", "*.store", "*.w3strings", "*.cache", "scripts/**"]
+at = "game:mods/mod{folder}/content"
+
+[[layout]]
+find = ["game/**.ws", "local/**.ws", "engine/**.ws", "core/**.ws"]
+take = ["**.ws"]
+at = "game:mods/mod{folder}/content/scripts"
+
+[[layout]]
+find = ["dlc*/content/**"]
+take = ["dlc*/content/**"]
+at = "game:dlc"
+beside = true
+
+# A mod's page of the game's options, wherever its author put it.
+[[layout]]
+find = ["*.xml"]
+take = ["*.xml"]
+holds = "<UserConfig"
+at = "game:bin/config/r4game/user_config_matrix/pc"
+beside = true
+
+# Lines to paste in the player's own settings: the format reads them.
+[[layout]]
+find = ["*.settings", "*settings*.txt", "*key*.txt", "*input*.txt"]
+take = ["*.settings", "*settings*.txt", "*key*.txt", "*input*.txt"]
+at = "game:mods/settings"
+beside = true
+
+# The game's own settings, in the folder of a mod.
+[[layout]]
+find = ["bin/config/**"]
+take = ["bin/config/**"]
+at = "game:"
+beside = true
+
+# Loaders and what they load, and ReShade, which go beside the game's program.
+[[layout]]
+find = [
+  "*.asi", "dsound.dll", "dinput8.dll", "version.dll", "winmm.dll", "dxgi.dll", "d3d11.dll",
+  "d3d12.dll",
+]
+at = "game:bin/x64"
+
+[[layout]]
+find = ["WitcherScriptMerger.exe", "TheWitcher3ModManager.exe"]
+refused = "it is a program, not a mod, and umodm does its work: it merges scripts and orders mods by itself"
+
+[[layout]]
+find = ["*.sav"]
+take = ["*.sav"]
+refused = "it is a saved game, not a mod. The game reads saves from Documents/The Witcher 3/gamesaves"
+
+[[plane]]
+id = "mods"
+substance = "content"
+root = "game:mods"
+collision = "override"
+install = ["raw_layout"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The merged scripts: only those several mods change, or one whose copy is of an older
+# game's. The player's own mods in mods/ are merged with them, by the order he has.
+[[plane]]
+id = "scripts"
+substance = "script"
+root = "game:mods/mod00000_umodm/content/scripts"
+collision = "merge"
+transform = "witcher3/merge"
+transform_inputs = ["game:content/content0/scripts/{path}"]
+record_collision = "merge"
+shared = { others = ["game:mods/*/content/scripts/{path}"], reads = ["userdata:mods.settings"] }
+
+[[plane]]
+id = "xml"
+substance = "archive"
+root = "game:mods/mod00000_umodm/content/blob0.bundle"
+collision = "merge"
+transform = "witcher3/merge"
+transform_inputs = ["game:content/content0/bundles/xml.bundle"]
+record_collision = "merge"
+shared = {}
+
+# The game finds the files of an archive in the metadata.store beside it.
+[[plane]]
+id = "xml_list"
+substance = "data"
+root = "game:mods/mod00000_umodm/content/metadata.store"
+collision = "merge"
+transform = "witcher3/merge"
+transform_inputs = ["game:mods/mod00000_umodm/content/blob0.bundle"]
+record_collision = "merge"
+shared = {}
+
+[[plane]]
+id = "settings"
+substance = "data"
+root = "game:mods/settings"
+collision = "accumulate"
+route = [{ glob = "**", as = "skip" }]
+
+[[plane]]
+id = "dlc"
+substance = "content"
+root = "game:dlc"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# A copy of one of the game's own menus with a mod's options in it: they go into the
+# game's. A mod's own menu is a file of its own.
+[[plane]]
+id = "menus"
+substance = "data"
+root = "game:bin/config/r4game/user_config_matrix/pc"
+collision = "override"
+route = [
+  { glob = "audio.xml", as = "skip" },
+  { glob = "display.xml", as = "skip" },
+  { glob = "gameplay.xml", as = "skip" },
+  { glob = "gamma.xml", as = "skip" },
+  { glob = "graphics.xml", as = "skip" },
+  { glob = "graphicsdx11.xml", as = "skip" },
+  { glob = "hdr.xml", as = "skip" },
+  { glob = "hidden.xml", as = "skip" },
+  { glob = "hud.xml", as = "skip" },
+  { glob = "input.xml", as = "skip" },
+  { glob = "localization.xml", as = "skip" },
+  { glob = "postprocess.xml", as = "skip" },
+  { glob = "rendering.xml", as = "skip" },
+  { glob = "dx1?filelist.txt", as = "skip" },
+  { glob = "**", as = "link" },
+]
+transform = "witcher3/merge"
+record_collision = "merge"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+[[plane]]
+id = "bin"
+substance = "binary"
+root = "game:bin"
+collision = "override"
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# What a mod puts over the game's own content. Scripts are merged instead, and none is
+# ever put there.
+[[plane]]
+id = "content"
+substance = "content"
+root = "game:content/content0"
+collision = "override"
+route = [{ glob = "scripts/**", as = "skip" }, { glob = "**", as = "link" }]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+
+# The list the game has of its mods. The Remastered writes a mod there by itself, off.
+# https://www.nexusmods.com/witcher3/mods/2678
+[[hook]]
+id = "mods_on"
+kind = "setting"
+class = "managed"
+needed_by = ["mods/**"]
+settings = [
+  { root = "userdata", file = "mods.settings", op = "ini_sections", expr = '{"on": "Enabled=1", "rank": "Priority", "items": [{targets}]}', targets = { at = "game:mods", glob = "*/content/**", each = '"{name}"' } },
+]
+
+# The Remastered's own switch for all mods.
+[[hook]]
+id = "all_mods_on"
+kind = "setting"
+class = "managed"
+edition = "remastered"
+needed_by = ["mods/**"]
+settings = [
+  { root = "userdata", file = "dx12user.settings", op = "ini", expr = "[ContentManager/Mods] Enabled=true", waits = true },
+]
+
+# The Next-Gen update shows only the menus these two files list, one for each renderer.
+[[hook]]
+id = "menus_on"
+kind = "setting"
+class = "managed"
+edition = "nextgen"
+needed_by = ["bin/config/r4game/user_config_matrix/pc/*.xml"]
+settings = [
+  { file = "bin/config/r4game/user_config_matrix/pc/dx11filelist.txt", op = "line_list", expr = '{"items": [{targets}]}', targets = { glob = "*.xml", each = '"{name};"' } },
+  { file = "bin/config/r4game/user_config_matrix/pc/dx12filelist.txt", op = "line_list", expr = '{"items": [{targets}]}', targets = { glob = "*.xml", each = '"{name};"' } },
+]
+
+[verify]
+mode = "static"
+
+[undo]
+model = "reversible"

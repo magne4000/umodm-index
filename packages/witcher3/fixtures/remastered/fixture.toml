@@ -1,0 +1,130 @@
+schema = 1
+game = "witcher3"
+
+# The Remastered, with two mods the player put there himself: one on, one off. Hats and
+# Capes change one script and one file of the game's archives, each in its own places.
+# Boots changes what Capes does.
+[tree]
+files = [
+  "bin/x64_dx12/witcher3.exe",
+  "content/content0/bundles/dlc0.bundle",
+  "content/content0/bundles/xml.bundle",
+  "content/content0/scripts/game/hero.ws",
+  "mods/modOld/content/scripts/game/hero.ws",
+  "mods/modOff/content/scripts/game/hero.ws",
+]
+
+[bytes]
+"tree:content/content0/scripts/game/hero.ws" = "files/hero.ws"
+"tree:content/content0/bundles/xml.bundle" = "files/xml.bundle"
+"tree:mods/modOld/content/scripts/game/hero.ws" = "files/old.ws"
+"tree:mods/modOff/content/scripts/game/hero.ws" = "files/off.ws"
+"userdata:mods.settings" = "files/mods.settings"
+"userdata:dx12user.settings" = "files/dx12user.settings"
+"hats:modHats/content/scripts/game/hero.ws" = "files/hats-hero.ws"
+"hats:modHats/content/blob0.bundle" = "files/hats-blob0.bundle"
+"hats:modHats/content/metadata.store" = "files/hats-metadata.store"
+"capes:modCapes/content/scripts/game/hero.ws" = "files/capes-hero.ws"
+"capes:modCapes/content/blob0.bundle" = "files/capes-blob0.bundle"
+"capes:modCapes/content/metadata.store" = "files/capes-metadata.store"
+"boots:modBoots/content/scripts/game/hero.ws" = "files/boots-hero.ws"
+
+[[mod]]
+id = "hats"
+name = "Hats"
+files = [
+  { file = "modHats/content/blob0.bundle", to = "game:mods/modHats/content/blob0.bundle" },
+  { file = "modHats/content/metadata.store", to = "game:mods/modHats/content/metadata.store" },
+  { file = "modHats/content/scripts/game/hero.ws", to = "game:mods/modHats/content/scripts/game/hero.ws" },
+]
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/scripts/game/hero.ws"
+records = []
+members = ["modHats/content/scripts/game/hero.ws"]
+changes = [
+  { name = "CHero.OnSpawned", from = 38, to = 38, as = "5d0531fd0f7c9ad2", adds = ["CHero.OnSpawned:hats=int"] },
+  { name = "CHero.OnSpawned", from = 49, to = 51, as = "22c2dc18047cb5b3" },
+  { name = "CHero.WearHat", from = 55, to = 55, as = "1f9581e40ce217ea", adds = ["CHero.WearHat=1f9581e40ce217ea"] },
+]
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/blob0.bundle"
+records = ["gameplay/items/def_item_swords.xml"]
+members = ["modHats/content/blob0.bundle"]
+parts = [
+  { member = "modHats/content/blob0.bundle", offset = 0, length = 336 },
+  { member = "modHats/content/blob0.bundle", offset = 336, length = 722 },
+]
+changes = [
+  { name = "Long sword", from = 34, to = 36, as = "fa1e2f852fc37481" },
+]
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/metadata.store"
+records = ["gameplay/items/def_item_swords.xml"]
+members = ["modHats/content/blob0.bundle"]
+parts = [
+  { member = "modHats/content/blob0.bundle", offset = 0, length = 32 },
+]
+changes = [
+  { name = "", from = 0, to = 0, as = "a2b3039f0b4242b6" },
+]
+
+[[mod]]
+id = "capes"
+name = "Capes"
+files = [
+  { file = "modCapes/content/blob0.bundle", to = "game:mods/modCapes/content/blob0.bundle" },
+  { file = "modCapes/content/metadata.store", to = "game:mods/modCapes/content/metadata.store" },
+  { file = "modCapes/content/scripts/game/hero.ws", to = "game:mods/modCapes/content/scripts/game/hero.ws" },
+]
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/scripts/game/hero.ws"
+records = []
+members = ["modCapes/content/scripts/game/hero.ws"]
+changes = [
+  { name = "CHero.OnSpawned", from = 38, to = 38, as = "31bdb12152c3a8a1", adds = ["CHero.OnSpawned:cape=name"] },
+  { name = "CHero.OnSpawned", from = 52, to = 52, as = "f07e97f6f734cca9" },
+  { name = "CHero.Hit", from = 79, to = 81, as = "7ff8f07b4c02239" },
+]
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/blob0.bundle"
+records = ["gameplay/items/def_item_swords.xml"]
+members = ["modCapes/content/blob0.bundle"]
+parts = [
+  { member = "modCapes/content/blob0.bundle", offset = 0, length = 336 },
+  { member = "modCapes/content/blob0.bundle", offset = 336, length = 828 },
+]
+changes = [
+  { name = "Long sword", from = 37, to = 39, as = "2ba1085349fe322" },
+  { name = "Cape sword", from = 84, to = 84, as = "decd65a06f537cc7", adds = ["Cape sword=decd65a06f537cc7"] },
+]
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/metadata.store"
+records = ["gameplay/items/def_item_swords.xml"]
+members = ["modCapes/content/blob0.bundle"]
+parts = [
+  { member = "modCapes/content/blob0.bundle", offset = 0, length = 32 },
+]
+changes = [
+  { name = "", from = 0, to = 0, as = "94aa7ddcdb17203c" },
+]
+
+[[mod]]
+id = "boots"
+name = "Boots"
+files = [
+  { file = "modBoots/content/scripts/game/hero.ws", to = "game:mods/modBoots/content/scripts/game/hero.ws" },
+]
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/scripts/game/hero.ws"
+records = []
+members = ["modBoots/content/scripts/game/hero.ws"]
+changes = [
+  { name = "CHero.Hit", from = 79, to = 81, as = "813f307b4d1752f" },
+]

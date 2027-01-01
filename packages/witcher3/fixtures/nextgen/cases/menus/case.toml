@@ -1,0 +1,128 @@
+schema = 1
+
+# Both options are in the game's menu, which keeps its own, and what the player set stays.
+
+[profile]
+name = "menus"
+mods = ["hats", "capes"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "hats:bin/config/r4game/user_config_matrix/pc/hats.xml"
+target = "game:bin/config/r4game/user_config_matrix/pc/hats.xml"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "hats:modHats/content/scripts/local/hats.ws"
+target = "game:mods/modHats/content/scripts/local/hats.ws"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "capes:modCapes/content/scripts/local/capes.ws"
+target = "game:mods/modCapes/content/scripts/local/capes.ws"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:mods.settings"
+op = "ini_sections"
+expr = '{"on": "Enabled=1", "rank": "Priority", "items": ["modHats", "modCapes"]}'
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "menus_on"
+target = "game:bin/config/r4game/user_config_matrix/pc/dx11filelist.txt"
+op = "line_list"
+expr = '{"items": ["hats.xml;", "input.xml;"]}'
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "menus_on"
+target = "game:bin/config/r4game/user_config_matrix/pc/dx12filelist.txt"
+op = "line_list"
+expr = '{"items": ["hats.xml;", "input.xml;"]}'
+
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+src = "hats:input.settings.part.txt"
+target = "userdata:input.settings"
+op = "ini_add"
+expr = "[Exploration] IK_F7=(Action=Hat)\n[Exploration] IK_Space=(Action=Jump)\n[Horse] IK_F7=(Action=Hat)"
+
+[[expect.effect]]
+seq = 7
+kind = "set_setting"
+src = "hats:user.settings.part.txt"
+target = "userdata:dx12user.settings"
+op = "ini_missing"
+expr = '[Hats] HatSize=3'
+
+[[expect.effect]]
+seq = 8
+kind = "merge_package"
+src = "hats"
+target = "game:bin/config/r4game/user_config_matrix/pc/input.xml"
+records = []
+members = ["bin/config/r4game/user_config_matrix/pc/input.xml"]
+
+[[expect.effect]]
+seq = 9
+kind = "merge_package"
+src = "capes"
+target = "game:bin/config/r4game/user_config_matrix/pc/input.xml"
+records = []
+members = ["bin/config/r4game/user_config_matrix/pc/input.xml"]
+
+[[expect.effect]]
+seq = 10
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["hats", "capes"]
+
+[[expect.effect]]
+seq = 11
+kind = "write_order"
+plane = "menus"
+carrier = "profile"
+write = false
+entries = ["hats", "capes"]
+
+[[expect.conflict]]
+target = "game:bin/config/r4game/user_config_matrix/pc/input.xml"
+plane = "menus"
+resolution = "merge"
+contenders = ["hats", "capes"]
+
+[[expect.file]]
+path = "game:bin/config/r4game/user_config_matrix/pc/input.xml"
+sha256 = "450ba7a98564dd97bd28089c68849e599075170364bfdef51f05ae9fade1a9b1"
+
+[[expect.file]]
+path = "game:bin/config/r4game/user_config_matrix/pc/dx12filelist.txt"
+text = "audio.xml;\r\ninput.xml;\r\nhats.xml;"
+
+[[expect.file]]
+path = "userdata:input.settings"
+text = "[Exploration]\r\nVersion=1\r\nIK_W=(Action=MoveForward)\r\nIK_Enter=(Action=Jump)\r\nIK_F7=(Action=Hat)\r\n\r\n[Horse]\r\nIK_W=(Action=Gallop)\r\nIK_F7=(Action=Hat)\r\n"
+
+[[expect.file]]
+path = "userdata:dx12user.settings"
+text = "[Hats]\r\nHatSize=9\r\n[General]\r\nx=1\r\n"
+
+[[expect.file]]
+path = "userdata:mods.settings"
+text = "[modHats]\r\nEnabled=1\r\nPriority=2\r\n[modCapes]\r\nEnabled=1\r\nPriority=1\r\n"

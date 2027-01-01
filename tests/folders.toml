@@ -556,3 +556,18 @@ files = ["Inscryption.x86_64", "UnityPlayer.so", "Inscryption.exe", "UnityPlayer
 game = "inscryption"
 what = "Steam and GOG, for macOS"
 files = ["Inscryption.app/Contents/MacOS/Inscryption"]
+
+[[copy]]
+game = "witcher3"
+what = "Steam, the Remastered"
+files = ["REDprelauncher.exe", "bin/x64_dx12/witcher3.exe", "content/content0/bundles/dlc0.bundle", "mods/"]
+
+[[copy]]
+game = "witcher3"
+what = "Steam, the Next-Gen update"
+files = ["REDprelauncher.exe", "bin/x64/witcher3.exe", "bin/x64_dx12/witcher3.exe", "content/content0/bundles/xml.bundle"]
+
+[[copy]]
+game = "witcher3"
+what = "GOG, the classic game"
+files = ["goggame-1207664643.info", "bin/x64/witcher3.exe", "content/content0/bundles/xml.bundle"]

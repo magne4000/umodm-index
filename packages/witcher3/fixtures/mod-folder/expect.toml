@@ -1,0 +1,63 @@
+schema = 1
+
+# A made-up mod in a folder of its own, with an expansion, a menu inside the mod folder
+# and lines for the player's settings beside it. Its copy of hero.ws has other line ends
+# than the game's: it changes one line and adds a function. Its copy of input.xml adds
+# one option. Its input.settings is a whole one, of which one key is the mod's.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "Hats 1.2/add_into_user.settings.txt", to = "game:mods/settings/add_into_user.settings.txt" },
+  { file = "Hats 1.2/dlcHats/content/metadata.store", to = "game:dlc/dlcHats/content/metadata.store" },
+  { file = "Hats 1.2/input.settings", to = "game:mods/settings/input.settings" },
+  { file = "Hats 1.2/modHats/content/scripts/game/hero.ws", to = "game:mods/modHats/content/scripts/game/hero.ws" },
+  { file = "Hats 1.2/modHats/content/scripts/local/hats.ws", to = "game:mods/modHats/content/scripts/local/hats.ws" },
+  { file = "Hats 1.2/modHats/bin/config/r4game/user_config_matrix/pc/hats.xml", to = "game:bin/config/r4game/user_config_matrix/pc/hats.xml" },
+  { file = "Hats 1.2/modHats/bin/config/r4game/user_config_matrix/pc/input.xml", to = "game:bin/config/r4game/user_config_matrix/pc/input.xml" },
+]
+notes = ["not installed: Hats 1.2/readme.txt"]
+
+[[mod.merge]]
+target = "game:bin/config/r4game/user_config_matrix/pc/input.xml"
+records = []
+members = ["Hats 1.2/modHats/bin/config/r4game/user_config_matrix/pc/input.xml"]
+changes = [
+  { name = "PCInput/Hat", from = 70, to = 70, as = "d4af6307842ac775", adds = ["PCInput/Hat=d4af6307842ac775"] },
+]
+optional = true
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/scripts/game/hero.ws"
+records = []
+members = ["Hats 1.2/modHats/content/scripts/game/hero.ws"]
+changes = [
+  { name = "CHero.OnSpawned", from = 49, to = 51, as = "22c2dc18047cb5b3" },
+  { name = "CHero.WearHat", from = 55, to = 55, as = "1f9581e40ce217ea", adds = ["CHero.WearHat=1f9581e40ce217ea"] },
+]
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/scripts/local/hats.ws"
+records = []
+members = ["Hats 1.2/modHats/content/scripts/local/hats.ws"]
+changes = [
+  { name = "local/hats.ws", from = 0, to = 1, as = "c9b1cd62e821926c" },
+]
+
+[[mod.setting]]
+member = "Hats 1.2/add_into_user.settings.txt"
+target = "userdata:user.settings"
+op = "ini_missing"
+expr = "[Hats] HatSize=3"
+
+[[mod.setting]]
+member = "Hats 1.2/add_into_user.settings.txt"
+target = "userdata:dx12user.settings"
+op = "ini_missing"
+expr = "[Hats] HatSize=3"
+
+[[mod.setting]]
+member = "Hats 1.2/input.settings"
+target = "userdata:input.settings"
+op = "ini_add"
+expr = "[Exploration] IK_F7=(Action=Hat)"

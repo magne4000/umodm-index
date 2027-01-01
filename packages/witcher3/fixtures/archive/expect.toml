@@ -1,0 +1,45 @@
+schema = 1
+
+# The content of a mod folder without it. Its hero.ws lacks a function the game has: it
+# is of an older game, so it is always merged. Of its archive, the game has one file
+# too, in which the mod changes one price.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "content/blob0.bundle", to = "game:mods/modartifact/content/blob0.bundle" },
+  { file = "content/metadata.store", to = "game:mods/modartifact/content/metadata.store" },
+  { file = "content/scripts/game/hero.ws", to = "game:mods/modartifact/content/scripts/game/hero.ws" },
+]
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/scripts/game/hero.ws"
+records = []
+members = ["content/scripts/game/hero.ws"]
+changes = [
+  { name = "CHero.OnSpawned", from = 49, to = 51, as = "7f55b07b4b77558" },
+]
+always = true
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/blob0.bundle"
+records = ["gameplay/items/def_item_swords.xml"]
+members = ["content/blob0.bundle"]
+parts = [
+  { member = "content/blob0.bundle", offset = 0, length = 640 },
+  { member = "content/blob0.bundle", offset = 656, length = 360 },
+]
+changes = [
+  { name = "Long sword", from = 34, to = 36, as = "fa1e2f852fc37481" },
+]
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/metadata.store"
+records = ["gameplay/items/def_item_swords.xml"]
+members = ["content/blob0.bundle"]
+parts = [
+  { member = "content/blob0.bundle", offset = 0, length = 32 },
+]
+changes = [
+  { name = "", from = 0, to = 0, as = "a2b3039f0b4242b6" },
+]

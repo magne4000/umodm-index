@@ -1,0 +1,118 @@
+schema = 1
+
+# Boots comes last, so its damage is the one of the two.
+
+[profile]
+name = "one-place"
+mods = ["capes", "boots"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "capes:modCapes/content/blob0.bundle"
+target = "game:mods/modCapes/content/blob0.bundle"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "capes:modCapes/content/metadata.store"
+target = "game:mods/modCapes/content/metadata.store"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "capes:modCapes/content/scripts/game/hero.ws"
+target = "game:mods/modCapes/content/scripts/game/hero.ws"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "boots:modBoots/content/scripts/game/hero.ws"
+target = "game:mods/modBoots/content/scripts/game/hero.ws"
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:mods.settings"
+op = "ini_sections"
+expr = '{"on": "Enabled=1", "rank": "Priority", "items": ["modCapes", "modBoots", "mod00000_umodm"]}'
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "all_mods_on"
+target = "userdata:dx12user.settings"
+op = "ini"
+expr = '[ContentManager/Mods] Enabled=true'
+
+[[expect.effect]]
+seq = 6
+kind = "merge_package"
+src = "capes"
+target = "game:mods/mod00000_umodm/content/scripts/game/hero.ws"
+records = []
+members = ["modCapes/content/scripts/game/hero.ws"]
+with = ["game:mods/modOld/content/scripts/game/hero.ws", "game:mods/modOff/content/scripts/game/hero.ws", "userdata:mods.settings"]
+
+[[expect.effect]]
+seq = 7
+kind = "merge_package"
+src = "boots"
+target = "game:mods/mod00000_umodm/content/scripts/game/hero.ws"
+records = []
+members = ["modBoots/content/scripts/game/hero.ws"]
+with = ["game:mods/modOld/content/scripts/game/hero.ws", "game:mods/modOff/content/scripts/game/hero.ws", "userdata:mods.settings"]
+
+[[expect.effect]]
+seq = 8
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["capes", "boots"]
+
+[[expect.conflict]]
+target = "game:mods/mod00000_umodm/content/scripts/game/hero.ws"
+plane = "scripts"
+resolution = "merge"
+contenders = ["capes", "boots"]
+
+[[expect.finding]]
+status = "patch_overlap"
+severity = "warning"
+note = "capes and boots change CHero.Hit of hero.ws"
+
+[[expect.file]]
+path = "game:mods/mod00000_umodm/content/scripts/game/hero.ws"
+text = '''
+class CHero extends CActor
+{
+	private var strength : float;	default strength = 1.0;
+
+	event OnSpawned( data : SData )
+	{
+		var i : int;
+		var cape : name;
+
+		super.OnSpawned( data );
+		strength = 5;
+		WearCape();
+	}
+
+	public function Hit( target : CActor ) : float
+	{
+		var damage : float;
+
+		damage = strength * 9.0;
+		target.Drain( damage, 'Hit' );
+
+		return damage + 1;
+	}
+}
+'''

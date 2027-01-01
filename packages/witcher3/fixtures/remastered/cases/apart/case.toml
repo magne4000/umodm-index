@@ -1,0 +1,223 @@
+schema = 1
+
+# All that each changes is there, with what the player's own mod does.
+
+[profile]
+name = "apart"
+mods = ["hats", "capes"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "hats:modHats/content/blob0.bundle"
+target = "game:mods/modHats/content/blob0.bundle"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "hats:modHats/content/metadata.store"
+target = "game:mods/modHats/content/metadata.store"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "hats:modHats/content/scripts/game/hero.ws"
+target = "game:mods/modHats/content/scripts/game/hero.ws"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "capes:modCapes/content/blob0.bundle"
+target = "game:mods/modCapes/content/blob0.bundle"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "capes:modCapes/content/metadata.store"
+target = "game:mods/modCapes/content/metadata.store"
+
+[[expect.effect]]
+seq = 5
+kind = "place_file"
+src = "capes:modCapes/content/scripts/game/hero.ws"
+target = "game:mods/modCapes/content/scripts/game/hero.ws"
+
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:mods.settings"
+op = "ini_sections"
+expr = '{"on": "Enabled=1", "rank": "Priority", "items": ["modHats", "modCapes", "mod00000_umodm"]}'
+
+[[expect.effect]]
+seq = 7
+kind = "set_setting"
+hook = "all_mods_on"
+target = "userdata:dx12user.settings"
+op = "ini"
+expr = '[ContentManager/Mods] Enabled=true'
+
+[[expect.effect]]
+seq = 8
+kind = "merge_package"
+src = "hats"
+target = "game:mods/mod00000_umodm/content/scripts/game/hero.ws"
+records = []
+members = ["modHats/content/scripts/game/hero.ws"]
+with = ["game:mods/modOld/content/scripts/game/hero.ws", "game:mods/modOff/content/scripts/game/hero.ws", "userdata:mods.settings"]
+
+[[expect.effect]]
+seq = 9
+kind = "merge_package"
+src = "capes"
+target = "game:mods/mod00000_umodm/content/scripts/game/hero.ws"
+records = []
+members = ["modCapes/content/scripts/game/hero.ws"]
+with = ["game:mods/modOld/content/scripts/game/hero.ws", "game:mods/modOff/content/scripts/game/hero.ws", "userdata:mods.settings"]
+
+[[expect.effect]]
+seq = 10
+kind = "merge_package"
+src = "hats"
+target = "game:mods/mod00000_umodm/content/blob0.bundle"
+records = ["gameplay/items/def_item_swords.xml"]
+members = ["modHats/content/blob0.bundle"]
+parts = [{ member = "modHats/content/blob0.bundle", offset = 0, length = 336 }, { member = "modHats/content/blob0.bundle", offset = 336, length = 722 }]
+
+[[expect.effect]]
+seq = 11
+kind = "merge_package"
+src = "capes"
+target = "game:mods/mod00000_umodm/content/blob0.bundle"
+records = ["gameplay/items/def_item_swords.xml"]
+members = ["modCapes/content/blob0.bundle"]
+parts = [{ member = "modCapes/content/blob0.bundle", offset = 0, length = 336 }, { member = "modCapes/content/blob0.bundle", offset = 336, length = 828 }]
+
+[[expect.effect]]
+seq = 12
+kind = "merge_package"
+src = "hats"
+target = "game:mods/mod00000_umodm/content/metadata.store"
+records = ["gameplay/items/def_item_swords.xml"]
+members = ["modHats/content/blob0.bundle"]
+parts = [{ member = "modHats/content/blob0.bundle", offset = 0, length = 32 }]
+
+[[expect.effect]]
+seq = 13
+kind = "merge_package"
+src = "capes"
+target = "game:mods/mod00000_umodm/content/metadata.store"
+records = ["gameplay/items/def_item_swords.xml"]
+members = ["modCapes/content/blob0.bundle"]
+parts = [{ member = "modCapes/content/blob0.bundle", offset = 0, length = 32 }]
+
+[[expect.effect]]
+seq = 14
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["hats", "capes"]
+
+[[expect.conflict]]
+target = "game:mods/mod00000_umodm/content/scripts/game/hero.ws"
+plane = "scripts"
+resolution = "merge"
+contenders = ["hats", "capes"]
+
+[[expect.conflict]]
+target = "game:mods/mod00000_umodm/content/blob0.bundle/gameplay/items/def_item_swords.xml"
+plane = "xml"
+resolution = "merge"
+contenders = ["hats", "capes"]
+
+[[expect.file]]
+path = "game:mods/mod00000_umodm/content/scripts/game/hero.ws"
+text = '''
+class CHero extends CActor
+{
+	private var strength : float;	default strength = 1.0;
+
+	event OnSpawned( data : SData )
+	{
+		var i : int;
+		var hats : int;
+		var cape : name;
+
+		super.OnSpawned( data );
+		strength = 50;
+		WearCape();
+	}
+
+	// Hats go on heads.
+	public function WearHat() : bool
+	{
+		return true;
+	}
+
+	public function Hit( target : CActor ) : float
+	{
+		var damage : float;
+
+		damage = strength * 3.0;
+		target.Drain( damage, 'Hit' );
+
+		return damage + 1;
+	}
+}
+'''
+
+[[expect.file]]
+path = "game:mods/mod00000_umodm/content/blob0.bundle"
+sha256 = "8a023ebcc5fa89a7f075451f95381439811c4037c082a9c1a642e0bec7a4728b"
+
+[[expect.file]]
+path = "game:mods/mod00000_umodm/content/metadata.store"
+sha256 = "c07b5048b92093143debdad0ccddca4ac017e1bcd87685c9f8935f217d9b6108"
+
+[[expect.file]]
+path = "game:mods/modHats/content/scripts/game/hero.ws"
+text = '''
+class CHero extends CActor
+{
+	private var strength : float;	default strength = 1.0;
+
+	event OnSpawned( data : SData )
+	{
+		var i, hats : int;
+
+		super.OnSpawned( data );
+		strength = 50;
+	}
+
+	// Hats go on heads.
+	public function WearHat() : bool
+	{
+		return true;
+	}
+
+	public function Hit( target : CActor ) : float
+	{
+		var damage : float;
+
+		damage = strength * 2.0;
+		target.Drain( damage, 'Hit' );
+
+		return damage;
+	}
+}
+'''
+
+[[expect.file]]
+path = "userdata:mods.settings"
+text = "[modOld]\r\nEnabled=1\r\nPriority=3\r\n\r\n[modOff]\r\nEnabled=0\r\nPriority=1\r\n[modHats]\r\nEnabled=1\r\nPriority=4\r\n[modCapes]\r\nEnabled=1\r\nPriority=2\r\n[mod00000_umodm]\r\nEnabled=1\r\nPriority=0\r\n"
+
+[[expect.file]]
+path = "userdata:dx12user.settings"
+text = "[General]\r\nx=1\r\n[ContentManager/Mods]\r\nEnabled=true\r\n"

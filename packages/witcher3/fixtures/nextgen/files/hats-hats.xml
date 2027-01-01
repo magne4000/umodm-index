@@ -1,0 +1,7 @@
+<UserConfig>
+	<Group id="Hats" displayName="Mods.Hats">
+		<VisibleVars>
+			<Var id="HatSize" displayName="hat_size" displayType="SLIDER:1:9:8" />
+		</VisibleVars>
+	</Group>
+</UserConfig>

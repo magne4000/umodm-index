@@ -1,0 +1,5 @@
+[Exploration]
+Version=1
+IK_W=(Action=MoveForward)
+IK_Space=(Action=Jump)
+IK_F7=(Action=Hat)

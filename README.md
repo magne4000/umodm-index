@@ -56,6 +56,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `sf6` | Street Fighter 6 | none |
 | `dmc5` | Devil May Cry 5 | none |
 | `cp2077` | Cyberpunk 2077 | none |
+| `witcher3` | The Witcher 3: Wild Hunt, as the Remastered, the Next-Gen update or the classic game | `mod`, a format that tells what a mod changes of the game's own scripts, of the XML in its `xml.bundle` and of its menus, and the lines it adds to the player's settings; `merge`, a transform that makes one file of what several mods change of one |
 | `elden_ring` | Elden Ring | `mod`, a format that reads the profile a mod ships for Mod Engine 3 or 2, and the param rows its `regulation.bin` changes; `param_merge`, a transform that merges them into the `regulation.bin` Mod Engine 3 serves |
 | `valheim` | Valheim | none |
 | `lethal_company` | Lethal Company | none |

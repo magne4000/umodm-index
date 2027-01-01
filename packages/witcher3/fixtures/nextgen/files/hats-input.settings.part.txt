@@ -1,0 +1,6 @@
+[Exploration]
+IK_F7=(Action=Hat)
+IK_Space=(Action=Jump)
+
+[Horse]
+IK_F7=(Action=Hat)

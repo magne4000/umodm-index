@@ -1,0 +1,7 @@
+[modOld]
+Enabled=1
+Priority=3
+
+[modOff]
+Enabled=0
+Priority=1

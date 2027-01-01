@@ -1,0 +1,26 @@
+id = "witcher3"
+version = "0.1.0"
+api = "1.52"
+games = ["witcher3"]
+
+# What a mod changes of the game's own: of each script, and of each XML file in its
+# archives, against the game's xml.bundle, of which it reads what it needs; of the
+# game's menus; and the lines it asks to paste in the player's settings. Where its
+# files go, the game file says.
+[[provides]]
+kind = "format"
+name = "mod"
+reads = ["**.ws", "**.xml", "**.txt", "**.settings"]
+inputs = [
+  "game:content/content0/scripts/**",
+  "game:content/content0/bundles/*.bundle",
+  "game:content/patch1/bundles/*.bundle",
+  "game:bin/config/r4game/user_config_matrix/pc/*.xml",
+  "game:bin/config/r4game/legacy/base/*.ini",
+]
+
+# Makes one file of what several mods change of one: a script, the archive of merged
+# XML with the list the game finds its files with, or one of the game's menus.
+[[provides]]
+kind = "transform"
+name = "merge"
