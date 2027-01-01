@@ -80,11 +80,7 @@ impl format::Guest for Package {
 }
 
 impl loaded::Guest for Package {
-    fn read(
-        name: String,
-        log: String,
-        files: Vec<loaded::File>,
-    ) -> Result<loaded::Told, String> {
+    fn read(name: String, log: String, files: Vec<loaded::File>) -> Result<loaded::Told, String> {
         log_panics();
         if name != "console" {
             return Err(format!("no log named {name}"));

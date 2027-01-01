@@ -1,0 +1,17 @@
+schema = 1
+game = "mele"
+list = "LE3.biq2"
+
+[expect]
+name = "LE3 Mod Collection"
+mods = [
+  { name = "Coat", from = "https://nexusmods.com/masseffectlegendaryedition/mods/1?tab=files&file_id=2" },
+  { name = "PNGScreenshots (LE3)", from = "https://github.com/ME3Tweaks/LExASIs/releases/download/PNGScreenshots-v2/LE3PNGScreenshots-v2.0.asi", at = "Game/ME3/Binaries/Win64/ASI/LE3PNGScreenshots-v2.0.asi" },
+]
+left = []
+
+[[answers]]
+mods = ["Coat"]
+files = { "moddesc.ini" = "coat.ini" }
+also = ["DLC_MOD_Coat/CookedPCConsole/a.pcc", "hood.pcc"]
+choices = { hood = "yes" }

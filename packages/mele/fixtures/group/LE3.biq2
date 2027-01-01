@@ -1,0 +1,22 @@
+{
+  "game": "LE3",
+  "queuename": "LE3 Mod Collection",
+  "ImporterDescription": "Mods that will be installed by install group:\r\n - Coat",
+  "mods": [
+    {
+      "moddescpath": "LE3\\Coat\\moddesc.ini",
+      "moddeschash": "0",
+      "moddescsize": 1,
+      "downloadlink": "https://nexusmods.com/masseffectlegendaryedition/mods/1?tab=files&file_id=2",
+      "nexusmodid": 1,
+      "nexusfileid": 2,
+      "userchosenoptions": [{ "IsPlus": true, "Key": "hood", "OriginalValue": "hood" }],
+      "allchosenoptions": ["hood"],
+      "haschosenoptions": true,
+      "IsStandalone": false,
+      "modname": "Coat"
+    }
+  ],
+  "asimods": [{ "updategroup": 31, "version": 2 }, { "updategroup": 46, "version": 2 }],
+  "texturemodfiles": []
+}

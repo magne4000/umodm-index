@@ -1,6 +1,6 @@
 id = "mele"
-version = "1.6.0"
-api = "2.0"
+version = "1.7.0"
+api = "2.4"
 games = ["mele"]
 
 # A mod made for ME3Tweaks Mod Manager, by its moddesc.ini: DLC folders, files
@@ -20,3 +20,14 @@ reads = [
 [[provides]]
 kind = "transform"
 name = "merge"
+
+# An install group of Mod Manager's: the mods of one game in their order, and what was
+# picked in each. Its options are those of the mods' `moddesc.ini`, which is read again.
+[[provides]]
+kind = "modlist"
+name = "biq2"
+opens = ["*.biq2"]
+reads = [
+  "moddesc.ini", "*/moddesc.ini", "**/moddesc.ini", "**/Mount.dlc", "**/AutoLoad.ini",
+  "**/*.pmu", "**/*.sqm", "**/*.emm", "**/*.m3cd", "**/*.m3da",
+]

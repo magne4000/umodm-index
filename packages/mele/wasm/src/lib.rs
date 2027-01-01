@@ -19,6 +19,7 @@ mod bindings {
                 export umodm:plugin/format@1.0.0;
                 export umodm:plugin/transform@1.0.0;
                 export umodm:plugin/transform-parts@1.0.0;
+                export umodm:plugin/modlist@1.0.0;
             }
         ",
         world: "umodm-index:mele/mele",
@@ -33,13 +34,14 @@ mod bindings {
 mod asi;
 mod compile;
 mod ini;
+mod lists;
 pub mod merge;
 mod merges;
 mod mount;
 mod several;
 mod terms;
 
-use bindings::exports::umodm::plugin::{format, transform, transform_parts};
+use bindings::exports::umodm::plugin::{format, modlist, transform, transform_parts};
 use bindings::umodm::plugin::log::log;
 use merge::oodle;
 use merge::package::{self, Heads};
@@ -112,6 +114,37 @@ impl format::Guest for Package {
             .map(|json| Some(format::Compiled::Done(json)))
             .map_err(|error| error.to_string())
     }
+}
+
+impl modlist::Guest for Package {
+    fn read(name: String, file: String, bytes: Vec<u8>) -> Result<String, String> {
+        known(&name)?;
+        let list = lists::read(&file, &bytes)?;
+        serde_json::to_string(&list).map_err(|error| error.to_string())
+    }
+
+    fn answers(
+        name: String,
+        mods: Vec<String>,
+        paths: Vec<String>,
+        files: Vec<modlist::File>,
+    ) -> Result<String, String> {
+        known(&name)?;
+        let read = |wanted: &str| {
+            let file = files.iter().find(|file| file.path == wanted);
+            file.map(|file| file.bytes.as_slice())
+        };
+        let answers = lists::answers(&mods, &paths, &read)?;
+        serde_json::to_string(&answers).map_err(|error| error.to_string())
+    }
+}
+
+fn known(name: &str) -> Result<(), String> {
+    log_panics();
+    if name == "biq2" {
+        return Ok(());
+    }
+    Err(format!("no list named {name}"))
 }
 
 impl transform::Guest for Package {

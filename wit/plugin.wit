@@ -202,6 +202,20 @@ interface loaded {
   read: func(name: string, log: string, files: list<file>) -> result<told, string>;
 }
 
+/// A list of mods in a file of another program's (CONCEPTS `term:list-format`).
+interface modlist {
+  use format.{file};
+  /// The list `bytes`, a file called `file`, as JSON (PLUGINS.md §7.1 *Lists of mods*).
+  read: func(name: string, file: string, bytes: list<u8>) -> result<string, string>;
+  /// What the list answers to the choices of one mod that umodm read. `mods`: the list's
+  /// entries this artifact is, each as JSON as `read` gave it. `paths`: every file of
+  /// the artifact; `files`: those the manifest's `reads` matches. Returns JSON: `choices`, a value for each
+  /// choice the list answers, by the choice's id; and `unknown`, for people, each option
+  /// of the list the mod does not have.
+  answers: func(name: string, mods: list<string>, paths: list<string>, files: list<file>)
+    -> result<string, string>;
+}
+
 /// Every interface. A package's crate declares its own world: it imports
 /// `log` at most, and exports the interfaces its `provides` entries need.
 world plugin {
@@ -215,4 +229,5 @@ world plugin {
   export transform-parts;
   export patch;
   export loaded;
+  export modlist;
 }

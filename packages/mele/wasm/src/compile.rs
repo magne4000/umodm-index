@@ -73,6 +73,9 @@ pub struct Choice {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub when: Option<Terms>,
     pub values: Vec<Value>,
+    /// The folder of the mod it is of, for an archive of several.
+    #[serde(skip)]
+    pub root: String,
 }
 
 #[derive(Debug, Default, Serialize)]
@@ -88,6 +91,21 @@ pub struct Value {
     pub when: Option<Terms>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub default_when: Option<Terms>,
+    /// What picks it in Mod Manager.
+    #[serde(skip)]
+    pub by: By,
+}
+
+/// What picks a value of a choice in Mod Manager.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub enum By {
+    /// None of its options: no other value.
+    #[default]
+    Nothing,
+    /// The option with this key.
+    Option(String),
+    /// The mod in this folder of the archive.
+    Mod(String),
 }
 
 /// Whether a DLC's mount file is there.
@@ -320,6 +338,8 @@ struct Reader<'a> {
     files: BTreeMap<String, &'a str>,
     /// That folder's length in a path.
     root: usize,
+    /// That folder: empty, or with a `/` at the end.
+    folder: &'a str,
     /// What each choice and fact can be.
     values: BTreeMap<String, Vec<String>>,
     /// The DLC folders the mod itself brings.
@@ -361,6 +381,7 @@ fn described(
             .filter_map(|path| Some((path.strip_prefix(root)?.to_ascii_lowercase(), path.as_str())))
             .collect(),
         root: root.len(),
+        folder: root,
         values: BTreeMap::new(),
         own: Vec::new(),
         base: Vec::new(),
@@ -635,11 +656,8 @@ impl<'a> Reader<'a> {
         let mut alternates: Vec<Alternate> = Vec::new();
         let mut taken = BTreeSet::new();
         let mut groups: BTreeMap<String, usize> = BTreeMap::new();
-        for (header, key, dlc) in [
-            ("CUSTOMDLC", "altdlc", true),
-            ("CUSTOMDLC", "altfiles", true),
-            ("BASEGAME", "altfiles", false),
-        ] {
+        let root = self.folder;
+        for (header, key, dlc) in ALTERNATES {
             let Some(value) = ini.get(header, key) else {
                 continue;
             };
@@ -653,6 +671,7 @@ impl<'a> Reader<'a> {
                         self.out.choices.push(Choice {
                             id: unique(&mut taken, &slug(group)),
                             name: group.to_owned(),
+                            root: root.to_owned(),
                             ..Choice::default()
                         });
                         self.out.choices.len() - 1
@@ -662,6 +681,7 @@ impl<'a> Reader<'a> {
                         id: id.clone(),
                         name: name_of(&descriptor).to_owned(),
                         about: about(&descriptor),
+                        by: By::Option(option_key(&descriptor)),
                         ..Value::default()
                     });
                     Some((at, choice.values.len() - 1))
@@ -671,12 +691,18 @@ impl<'a> Reader<'a> {
                         name: name_of(&descriptor).to_owned(),
                         about: about(&descriptor),
                         default: Some(NO.into()),
-                        values: [YES, NO]
-                            .map(|id| Value {
-                                id: id.into(),
+                        values: vec![
+                            Value {
+                                id: YES.into(),
+                                by: By::Option(option_key(&descriptor)),
                                 ..Value::default()
-                            })
-                            .into(),
+                            },
+                            Value {
+                                id: NO.into(),
+                                ..Value::default()
+                            },
+                        ],
+                        root: root.to_owned(),
                         ..Choice::default()
                     });
                     Some((self.out.choices.len() - 1, 0))
@@ -1234,6 +1260,22 @@ fn follows(alternates: &[Alternate], from: usize, to: usize) -> bool {
         open.extend(keys.filter_map(|key| known_as(alternates, wanted(key).1)));
     }
     false
+}
+
+/// Where `moddesc.ini` lists its alternates, and whether those change a DLC folder.
+const ALTERNATES: [(&str, &str, bool); 3] = [
+    ("CUSTOMDLC", "altdlc", true),
+    ("CUSTOMDLC", "altfiles", true),
+    ("BASEGAME", "altfiles", false),
+];
+
+/// The key of every option `ini` has.
+pub fn option_keys(ini: &Ini) -> Vec<String> {
+    let listed = ALTERNATES
+        .iter()
+        .filter_map(|(header, key, _)| ini.get(header, key));
+    let alternates = listed.flat_map(|value| structs(value).unwrap_or_default());
+    alternates.map(|alternate| option_key(&alternate)).collect()
 }
 
 /// What other alternates know an alternate by: its key, else the CRC-32 of its

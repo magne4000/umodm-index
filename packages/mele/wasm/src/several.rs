@@ -6,7 +6,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::compile::{Choice, Mod, ModOption, NO, Value, YES, file_name, slug, unique};
+use crate::compile::{By, Choice, Mod, ModOption, NO, Value, YES, file_name, slug, unique};
 use crate::terms::{Terms, always, and, is, or};
 
 /// A mod of the archive.
@@ -139,16 +139,19 @@ pub fn together(parts: Vec<(Part<'_>, Result<Mod, String>)>) -> Result<Mod, Stri
                 } else {
                     title
                 };
-                let value = |id: &str| Value {
+                let value = |id: &str, by: By| Value {
                     id: id.into(),
+                    by,
                     ..Value::default()
                 };
+                let root = part.root.to_owned();
                 out.choices.push(Choice {
                     id: id.clone(),
                     about: about.to_owned(),
                     name,
                     default: Some(YES.into()),
-                    values: vec![value(YES), value(NO)],
+                    values: vec![value(YES, By::Mod(root.clone())), value(NO, By::Nothing)],
+                    root,
                     ..Choice::default()
                 });
                 add(&mut out, own, &id, &is(&id, YES), &is(&id, NO));
@@ -173,6 +176,7 @@ fn one_of(out: &mut Mod, id: &str, name: String, versions: Vec<(Part<'_>, Mod)>)
             Value {
                 id: unique(&mut taken, &slug(name)),
                 name: name.to_owned(),
+                by: By::Mod(part.root.to_owned()),
                 ..Value::default()
             }
         })
