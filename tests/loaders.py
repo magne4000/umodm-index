@@ -44,12 +44,12 @@ def left(app: App, base: Path, loader: dict) -> tuple[set[str], set[str]]:
     for file, text in loader.get("settings", {}).items():
         (app.home / file).write_text(text, encoding="utf-8")
     build = loader.get("build", "1")
-    app.do("installation", "add", "main", "-g", game, *app.roots(game, folder), "--build", build)
+    app.do("game", "add", game, "--id", "main", *app.roots(game, folder), "--build", build)
     for hook, files in loader["hooks"].items():
         artifact = lay(base / hook, files)
         for file, text in loader.get("holds", {}).items():
             (artifact / file).write_text(text, encoding="utf-8")
-        app.do("library", "add", "-g", game, "--hook", hook, str(artifact))
+        app.do("library", "add", "-g", game, "--loader", hook, str(artifact))
     contract = base / "mod.toml"
     contract.write_text(
         'schema = 1\nid = "m"\nname = "M"\n'
@@ -60,22 +60,22 @@ def left(app: App, base: Path, loader: dict) -> tuple[set[str], set[str]]:
     app.do("library", "add", "-g", game, "--contract", str(contract), str(mod))
     app.do("profile", "create", "-g", game, "p")
     if engine := loader.get("engine"):
-        app.do("profile", "play-with", "-g", game, "p", engine)
+        app.do("profile", "play-with", "-g", game, "-p", "p", engine)
     app.do("mod", "enable", "-g", game, "-p", "p", "m")
-    app.do("installation", "use", "main", "p")
+    app.do("profile", "use", "-g", "main", "p")
 
     def apply(*plan: str) -> None:
         review = app.do(*plan)["review"]
         risks = [risk.replace("_", "-") for risk in review.get("confirm", [])]
         confirm = [arg for risk in risks for arg in ("--confirm", risk)]
-        app.do("apply", "main", review["plan_id"], *confirm)
+        app.do("apply", "main", "--plan", review["plan_id"], *confirm)
 
     apply("plan", "main")
     lay(folder, loader["wrote"] + loader.get("keeps", []))
     for file in loader.get("rewrote", []):
         with (folder / file).open("a", encoding="utf-8") as settings:
             settings.write("\nmore = 1\n")
-    apply("undo", "main", "1")
+    apply("undo", "main", "1", "--dry-run")
     after = tree(folder)
     kept = {part for file in loader.get("keeps", []) for part in above(file)}
     return after - before - kept, (before | kept) - after

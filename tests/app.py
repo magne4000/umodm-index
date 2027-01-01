@@ -52,7 +52,7 @@ class App:
 
     def call(self, *args: str) -> dict:
         run = subprocess.run(
-            [UMODM, "--json", *args], env=self.env, capture_output=True, text=True, encoding="utf-8"
+            [UMODM, "--json", "--full", *args], env=self.env, capture_output=True, text=True, encoding="utf-8"
         )
         lines = run.stdout.splitlines()
         if not lines:

@@ -27,7 +27,7 @@ def main() -> int:
 
         def add(name: str, game: str, folder: Path) -> dict:
             roots = app.roots(game, folder)
-            reply = app.call("installation", "add", name, "-g", game, *roots, "--build", "1")
+            reply = app.call("game", "add", game, "--id", name, *roots, "--build", "1")
             if "installation" in reply:
                 added = reply["installation"]
                 primary = "instance" if "instance" in added["roots"] else "game"
