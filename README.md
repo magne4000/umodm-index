@@ -98,12 +98,12 @@ Most games need data only.
    ```toml
    id = "<game id>"
    version = "0.1.0"
-   api = "1.0"
+   api = "2.0"
    games = ["<game id>"]
    ```
 
-3. Write `packages/<game id>/games/<game id>.toml`: roots, planes, hooks,
-   verification and undo (SPEC §2 to §12). Name the game's program, `exe`, by
+3. Write `packages/<game id>/games/<game id>.toml`, as umodm's PLUGINS §2 shows step
+   by step: the game, its planes, its hooks (SPEC §2 to §12). Name the game's program, `exe`, by
    which umodm knows the game's folder, with those of its builds for other
    systems, of the stores whose copy has another, and, as `exe_server`, of its
    dedicated server. Where such a program only starts the game, name what the

@@ -69,7 +69,10 @@ class App:
     def roots(self, game: str, folder: Path) -> list[str]:
         """The arguments for a copy of `game` in `folder`, its other folders
         elsewhere."""
-        roots = list(game_file(game)["roots"])
+        roots = game_file(game).get("roots", {})
+        # umodm knows the game's own folder when the game file does not say it.
+        if "instance" not in roots:
+            roots = {"game": "%GAME%"} | roots
         primary = next(root for root in ("game", "instance") if root in roots)
         places = [f"{root}={folder if root == primary else self.home}" for root in roots]
         return [arg for place in places for arg in ("--root", place)]
