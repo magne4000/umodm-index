@@ -2,7 +2,7 @@
 
 The package index of [umodm](https://github.com/magne4000/umodm): one plugin
 package per game. CI checks every pull request; on merge it builds the next
-snapshot of the index, signs it, and publishes it as this repo's latest
+snapshot of the index, signs its list of games, and publishes it as this repo's latest
 release, where umodm downloads it (`PLUGINS.md` §8 to §10 in the umodm repo).
 
 ```text
@@ -16,7 +16,7 @@ Cargo.toml                the workspace of every wasm/ crate; Cargo.lock pins it
 rust-toolchain.toml       the one toolchain package code builds with
 tests/                    made-up folders of games, by which umodm must know them,
                           and made-up loaders, of which an undo must leave nothing
-minisign.pub              the public key snapshots are signed with
+minisign.pub              the public key lists are signed with
 umodm.rev                 the umodm commit CI builds and checks with
 ```
 
@@ -151,7 +151,7 @@ picture whose owner forbids it, as Microsoft does without a licence.
 
 **Changing a package.** A published version never changes: a change to what
 it ships (`umodm.toml`, its game file, its code) needs a higher version. CI
-compares a published version's manifest and game file with the snapshot, and
+compares a published version's manifest and game file with the last list, and
 its code with its tag, `<id>@<version>`. Fixtures may change without one. Bump MAJOR when a change can
 break a user's profiles or journal, MINOR for additions, PATCH for fixes
 (PLUGINS §5).
@@ -183,19 +183,27 @@ python3 tests/folders.py                # each folder, for its own game and no o
 python3 tests/loaders.py                # an undo leaves nothing of a loader
 ```
 
-`<last>` holds the latest release's `snapshot.tar` and `snapshot.tar.minisig`,
-which umodm verifies as the app does. On main, CI then runs `umodm index
-build`, which checks each new version and adds it to the last snapshot, signs
-the result with minisign, checks it as the app does, tags each new version
-`<id>@<version>`, and publishes the release `snapshot-<serial>`. A fresh
-umodm then refreshes from it and must list every package's game.
+`<last>` holds the latest release's `games.list` and `packages-<serial>.bin`, which
+umodm verifies as the app does. On main, CI then runs `umodm index build`, which checks
+each new version, adds it to the last snapshot, and leaves out the versions no umodm
+loads any more. CI signs the list with minisign, checks the result as the app does,
+tags each new version `<id>@<version>`, and publishes the release `snapshot-<serial>`:
+
+```text
+games.list                the signed list: every version, with the hash of its files
+packages-<serial>.bin     those files, of which umodm downloads what it lacks
+snapshot.tar, .minisig    the last archive of every version, as it was signed, for the
+                          umodms from before there was a list
+```
+
+A fresh umodm then refreshes from it and must list every package's game.
 
 umodm is private for now: CI checks it out with a read-only deploy key, the
 `UMODM_DEPLOY_KEY` secret, so pull requests from forks cannot run CI yet.
 
 ## Signing
 
-Snapshots are signed with one minisign key, key id `AB42E4DE58FD6410`.
+Lists are signed with one minisign key, key id `AB42E4DE58FD6410`.
 `minisign.pub` holds its public half, which umodm embeds through
 `UMODM_INDEX_KEY`. Its secret half lives only in the `MINISIGN_SECRET_KEY`
 Actions secret. To rotate it, a umodm release embeds the new key next to the
