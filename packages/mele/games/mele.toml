@@ -33,6 +33,49 @@ steam = "1328670"
 [sources]
 nexus = "masseffectlegendaryedition"
 
+# The launcher starts one of the three by itself when LE Bink Proxy is beside it and reads
+# these arguments, as Mod Manager has it do. None of the three starts alone: EA's
+# protection goes back to the launcher. The proxy knows the language only once the player
+# chose one in the launcher: it is then in this file, with the size of the subtitles, and
+# no argument may say another.
+# https://github.com/ME3Tweaks/LEBinkProxy/blob/master/src/modules/launcher_args.h
+[[program]]
+id = "me1"
+name = "Mass Effect"
+args = ["-game", "1", "-autoterminate"]
+runs = ["Game/ME1/Binaries/Win64/MassEffect1.exe"]
+needs = "launcher_bink_proxy"
+[program.language]
+args = ["-Subtitles", "20", "-OVERRIDELANGUAGE={language}"]
+codes = { en = "INT", fr = "FR", de = "DE", it = "IT", ja = "JA", es = "ES", ru = "RA", pl = "PLPC" }
+unless = "%DOCUMENTS%/BioWare/Mass Effect Legendary Edition/LauncherConfig.cfg"
+
+[[program]]
+id = "me2"
+name = "Mass Effect 2"
+args = ["-game", "2", "-autoterminate"]
+runs = ["Game/ME2/Binaries/Win64/MassEffect2.exe"]
+needs = "launcher_bink_proxy"
+[program.language]
+args = ["-Subtitles", "20", "-OVERRIDELANGUAGE={language}"]
+codes = { en = "INT", fr = "FRA", de = "DEU", it = "ITA", ja = "JPN", es = "ESN", ru = "RUS", pl = "POL" }
+unless = "%DOCUMENTS%/BioWare/Mass Effect Legendary Edition/LauncherConfig.cfg"
+
+[[program]]
+id = "me3"
+name = "Mass Effect 3"
+args = ["-game", "3", "-autoterminate"]
+runs = ["Game/ME3/Binaries/Win64/MassEffect3.exe"]
+needs = "launcher_bink_proxy"
+[program.language]
+args = ["-Subtitles", "20", "-language={language}"]
+codes = { en = "INT", fr = "FRA", de = "DEU", it = "ITA", ja = "JPN", es = "ESN", ru = "RUS", pl = "POL" }
+unless = "%DOCUMENTS%/BioWare/Mass Effect Legendary Edition/LauncherConfig.cfg"
+
+[[program]]
+id = "launcher"
+name = "Launcher"
+
 # What umodm does itself: a mod whose page asks for one needs nothing.
 [[manager]]
 name = "ME3Tweaks Mod Manager"
@@ -255,6 +298,20 @@ project = "ME3Tweaks/ME3TweaksCore"
 commit = { id = "785da007c3526e616c21f7ba3519b742ed8a9064", version = "2.0.0.14" }
 folder = "ME3TweaksCore/GameFilesystem/Bink/64"
 at = "Game/ME3/Binaries/Win64"
+names = { "bink2w64_enhanced.dll" = "bink2w64_original.dll" }
+
+[[hook]]
+id = "launcher_bink_proxy"
+name = "LE Bink Proxy (launcher)"
+files = ["Game/Launcher/bink2w64.dll", "Game/Launcher/bink2w64_original.dll"]
+writes = ["Game/Launcher/Logs/bink2w64_proxy.log"]
+needed_by = ["Game/ME?/BioGame/**"]
+[hook.fetch]
+source = "github"
+project = "ME3Tweaks/ME3TweaksCore"
+commit = { id = "785da007c3526e616c21f7ba3519b742ed8a9064", version = "2.0.0.14" }
+folder = "ME3TweaksCore/GameFilesystem/Bink/64"
+at = "Game/Launcher"
 names = { "bink2w64_enhanced.dll" = "bink2w64_original.dll" }
 
 # AutoTOC writes these lists again at each start, the game's own and one in each

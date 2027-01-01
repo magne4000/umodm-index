@@ -29,6 +29,10 @@ id = "le3_bink_proxy"
 present = true
 
 [[hook]]
+id = "launcher_bink_proxy"
+present = true
+
+[[hook]]
 id = "le3_autotoc"
 present = true
 
