@@ -1,7 +1,7 @@
 schema = 1
 
 # Which plugins of F4SE's look the game's functions up in the Address Library, by the
-# names of its files they hold.
+# names of its files they hold: the mod depends on it.
 [[mod]]
 id = "artifact"
 name = "artifact"
@@ -11,12 +11,5 @@ files = [
   { file = "F4SE/Plugins/older.dll", to = "game:Data/F4SE/Plugins/older.dll" },
   { file = "F4SE/Plugins/wide.dll", to = "game:Data/F4SE/Plugins/wide.dll" },
 ]
-
-[mod.metadata."F4SE/Plugins/narrow.dll"]
-Unfit = "address_library"
-
-[mod.metadata."F4SE/Plugins/older.dll"]
-Unfit = "address_library"
-
-[mod.metadata."F4SE/Plugins/wide.dll"]
-Unfit = "address_library"
+depends = ["nexus/47327"]
+titles = { "nexus/47327" = "Address Library for F4SE Plugins" }

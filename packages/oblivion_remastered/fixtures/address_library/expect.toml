@@ -1,7 +1,7 @@
 schema = 1
 
 # Which plugins of OBSE's look the game's functions up in the Address Library, by the
-# names of its files they hold.
+# names of its files they hold: the mod depends on it.
 [[mod]]
 id = "artifact"
 name = "artifact"
@@ -11,12 +11,5 @@ files = [
   { file = "OBSE/Plugins/older.dll", to = "game:OblivionRemastered/Binaries/Win64/OBSE/Plugins/older.dll" },
   { file = "OBSE/Plugins/wide.dll", to = "game:OblivionRemastered/Binaries/Win64/OBSE/Plugins/wide.dll" },
 ]
-
-[mod.metadata."OBSE/Plugins/narrow.dll"]
-Unfit = "address_library"
-
-[mod.metadata."OBSE/Plugins/older.dll"]
-Unfit = "address_library"
-
-[mod.metadata."OBSE/Plugins/wide.dll"]
-Unfit = "address_library"
+depends = ["nexus/4475"]
+titles = { "nexus/4475" = "Address Library for OBSE Plugins" }

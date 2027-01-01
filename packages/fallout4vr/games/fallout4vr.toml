@@ -131,15 +131,16 @@ holds = ["Plugins/version-{}.bin", "{}-{}.bin"]
 lacks = ["VR Address Library", "Plugins/version-{}.csv"]
 why = "an F4SE plugin made for Fallout 4 only may stop the game from starting"
 
-# The game reads the archives of the flat game's first version alone.
+# The game reads the archives of the flat game's first version alone. This mod has it
+# read the others, and comes with those that have one.
 # https://github.com/alandtse/Buffout4/blob/0a9e036fae9cb42f469a4b8af5bdbf2d0cba8f40/src/Fixes/BackportedBA2Support.h
+# https://www.nexusmods.com/fallout4/mods/64880
 [[unfit]]
 id = "newer_archives"
 files = ["Data/*.ba2"]
 says = { field = "Format", above = 1 }
 works_with = ["Data/F4SE/Plugins/Buffout4.dll"]
-why = "its archives were made for a newer version of Fallout 4"
-how = "Add Buffout 4 NG and VR from Nexus Mods (https://www.nexusmods.com/fallout4/mods/64880), which reads them."
+needs = { name = "Buffout 4 NG and VR", provides = ["nexus/64880"] }
 
 [[plane]]
 id = "content"

@@ -79,7 +79,8 @@ Format = 100
 id = "archives"
 name = "Made Up Archives"
 files = ["Data/Newer - Main.ba2"]
+depends = ["nexus/64880"]
+titles = { "nexus/64880" = "Buffout 4 NG and VR" }
 
 [mod.metadata."Data/Newer - Main.ba2"]
 Format = 8
-Unfit = "newer_archives"

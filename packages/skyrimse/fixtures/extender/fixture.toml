@@ -39,6 +39,5 @@ files = ["Data/SKSE/Plugins/versionlib-1-6-640-0.bin"]
 id = "reader"
 name = "Made Up Reader"
 files = ["Data/SKSE/Plugins/Reader.dll"]
-
-[mod.metadata."Data/SKSE/Plugins/Reader.dll"]
-Unfit = "address_library"
+depends = ["nexus/32444"]
+titles = { "nexus/32444" = "Address Library for SKSE Plugins" }

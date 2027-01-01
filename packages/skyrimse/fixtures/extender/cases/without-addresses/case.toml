@@ -1,52 +1,18 @@
 schema = 1
 
-# The plugin looks the game up in the Address Library, which the player does not have:
-# the plan says so, and where to get it.
+# The plugin looks the game up in the Address Library, which neither the player nor the
+# library has: the plan is refused, as for any mod one lacks.
 
 [profile]
 name = "without-addresses"
 mods = ["reader"]
 
 [expect]
-status = "ready"
-verification = "static"
-undo = "reversible"
-
-[[expect.effect]]
-seq = 0
-kind = "install_hook"
-hook = "skse64"
-files = ["game:skse64_loader.exe", "game:skse64_1_6_1170.dll", "game:Data/Scripts/actor.pex"]
-
-[[expect.effect]]
-seq = 1
-kind = "place_file"
-src = "reader:Data/SKSE/Plugins/Reader.dll"
-target = "game:Data/SKSE/Plugins/Reader.dll"
-
-[[expect.effect]]
-seq = 2
-kind = "set_setting"
-hook = "archive_invalidation"
-target = "settings:SkyrimCustom.ini"
-op = "ini"
-expr = "[Archive] bInvalidateOlderFiles=1"
-
-[[expect.effect]]
-seq = 3
-kind = "write_order"
-plane = "content"
-carrier = "profile"
-write = false
-entries = ["reader"]
-
-[[expect.effect]]
-seq = 4
-kind = "set_launch"
-exe = "game:skse64_loader.exe"
+status = "refused"
+reason = "Made Up Reader needs Address Library for SKSE Plugins, which is not installed"
 
 [[expect.finding]]
 status = "missing_dependency"
-severity = "warning"
+severity = "error"
 mod = "reader"
-note = "Made Up Reader needs Address Library for SKSE Plugins"
+note = "Made Up Reader needs Address Library for SKSE Plugins, which is not installed"

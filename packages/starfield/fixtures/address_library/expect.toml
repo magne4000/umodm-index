@@ -1,7 +1,7 @@
 schema = 1
 
 # Which plugins of SFSE's look the game's functions up in the Address Library, by the
-# names of its files they hold.
+# names of its files they hold: the mod depends on it.
 [[mod]]
 id = "artifact"
 name = "artifact"
@@ -11,12 +11,5 @@ files = [
   { file = "SFSE/Plugins/older.dll", to = "game:Data/SFSE/Plugins/older.dll" },
   { file = "SFSE/Plugins/wide.dll", to = "game:Data/SFSE/Plugins/wide.dll" },
 ]
-
-[mod.metadata."SFSE/Plugins/narrow.dll"]
-Unfit = "address_library"
-
-[mod.metadata."SFSE/Plugins/older.dll"]
-Unfit = "address_library"
-
-[mod.metadata."SFSE/Plugins/wide.dll"]
-Unfit = "address_library"
+depends = ["nexus/3256"]
+titles = { "nexus/3256" = "Address Library for SFSE Plugins" }

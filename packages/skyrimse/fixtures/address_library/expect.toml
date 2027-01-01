@@ -1,7 +1,7 @@
 schema = 1
 
 # Which plugins of SKSE's look the game's functions up in the Address Library, by the
-# names of its files they hold.
+# names of its files they hold: the mod depends on it.
 [[mod]]
 id = "artifact"
 name = "artifact"
@@ -11,12 +11,5 @@ files = [
   { file = "SKSE/Plugins/older.dll", to = "game:Data/SKSE/Plugins/older.dll" },
   { file = "SKSE/Plugins/wide.dll", to = "game:Data/SKSE/Plugins/wide.dll" },
 ]
-
-[mod.metadata."SKSE/Plugins/narrow.dll"]
-Unfit = "address_library"
-
-[mod.metadata."SKSE/Plugins/older.dll"]
-Unfit = "address_library"
-
-[mod.metadata."SKSE/Plugins/wide.dll"]
-Unfit = "address_library"
+depends = ["nexus/32444"]
+titles = { "nexus/32444" = "Address Library for SKSE Plugins" }
