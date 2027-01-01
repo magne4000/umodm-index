@@ -1,4 +1,4 @@
 id = "re3"
-version = "0.1.0"
-api = "1.51"
+version = "0.2.0"
+api = "1.56"
 games = ["re3"]

@@ -176,6 +176,8 @@ kind = "reframework"
 class = "managed"
 edition = "today"
 files = ["dinput8.dll"]
+# Some mods ship one they changed, which the player may choose in its place.
+own_builds = true
 needed_by = ["natives/**", "reframework/**"]
 # The build for every game, made at each change: a game update needs the newest.
 fetch = { source = "github", project = "praydog/REFramework-nightly", file = "REFramework.zip" }
@@ -210,6 +212,8 @@ kind = "reframework"
 class = "managed"
 edition = "without_ray_tracing"
 files = ["dinput8.dll"]
+# Some mods ship one they changed, which the player may choose in its place.
+own_builds = true
 needed_by = ["natives/**", "reframework/**"]
 fetch = { source = "file", project = "https://github.com/praydog/REFramework-nightly/releases/download/nightly-01366-6216ec39697c5b3469e08baf0b98db0baff49c49/RE2_TDB66.zip", release = "nightly-01366", sha256 = "31cb8ec31da957031c5e24a0c19f3205e3e9c7f019fdc75359d9e14e309eebaf" }
 # The name mods on Nexus Mods ask for it by.

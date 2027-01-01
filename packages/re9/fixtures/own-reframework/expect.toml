@@ -1,0 +1,32 @@
+schema = 1
+
+# A made-up mod that ships a REFramework its author changed: umodm's is on, until the
+# player chooses the mod's.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "First Person/natives/stm/eyes.tex.250813143", to = "game:natives/stm/eyes.tex.250813143" },
+]
+notes = ["the included REFramework is not used, unless you choose it in the mod's options"]
+
+[[mod.choice]]
+id = "loader-reframework"
+name = "REFramework"
+about = "This mod includes its own REFramework."
+default = "umodm"
+
+[[mod.choice.values]]
+id = "umodm"
+name = "umodm's version"
+about = "umodm keeps it up to date."
+
+[[mod.choice.values]]
+id = "mod"
+name = "The mod's version"
+about = "Choose it if the mod's page asks for it. All your mods then use it, and umodm does not update it."
+
+[[mod.option]]
+id = "loader-reframework"
+files = [{ file = "First Person/dinput8.dll", to = "game:dinput8.dll" }]
+when = [{ loader-reframework = ["mod"] }]

@@ -158,6 +158,8 @@ name = "REFramework"
 kind = "reframework"
 class = "managed"
 files = ["dinput8.dll"]
+# Some mods ship one they changed, which the player may choose in its place.
+own_builds = true
 # The build for every game, made at each change: a game update needs the newest.
 fetch = { source = "github", project = "praydog/REFramework-nightly", file = "REFramework.zip" }
 # The name mods on Nexus Mods ask for it by.
