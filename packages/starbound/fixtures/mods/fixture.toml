@@ -11,7 +11,6 @@ name = "overhaul"
 contract = "starbound/mod"
 files = [{ file = "contents.pak", to = "overhaul.pak" }]
 provides = ["overhaul"]
-conflicts = ["overhaul"]
 metadata = { "contents.pak" = { Name = "overhaul", Priority = 0 } }
 
 # Loads after the overhaul when it is there, whatever its priority.
@@ -21,7 +20,6 @@ name = "a_patch"
 contract = "starbound/mod"
 files = [{ file = "patch.pak", to = "a_patch.pak" }]
 provides = ["a_patch"]
-conflicts = ["a_patch"]
 load_after = ["overhaul", "gone"]
 metadata = { "patch.pak" = { Name = "a_patch", Priority = -5 } }
 
@@ -31,7 +29,6 @@ name = "last"
 contract = "starbound/mod"
 files = [{ file = "last.pak", to = "last.pak" }]
 provides = ["last"]
-conflicts = ["last"]
 metadata = { "last.pak" = { Name = "last", Priority = 20 } }
 
 [[mod]]
@@ -40,7 +37,6 @@ name = "addon"
 contract = "starbound/mod"
 files = [{ file = "addon.pak", to = "addon.pak" }]
 provides = ["addon"]
-conflicts = ["addon"]
 depends = ["library"]
 metadata = { "addon.pak" = { Name = "addon", Priority = 0 } }
 
@@ -50,7 +46,6 @@ name = "one"
 contract = "starbound/mod"
 files = [{ file = "one.pak", to = "one.pak" }]
 provides = ["one"]
-conflicts = ["one"]
 load_after = ["two"]
 metadata = { "one.pak" = { Name = "one", Priority = 0 } }
 
@@ -60,9 +55,24 @@ name = "two"
 contract = "starbound/mod"
 files = [{ file = "two.pak", to = "two.pak" }]
 provides = ["two"]
-conflicts = ["two"]
 load_after = ["one"]
 metadata = { "two.pak" = { Name = "two", Priority = 0 } }
+
+[[mod]]
+id = "sword"
+name = "sword"
+contract = "starbound/mod"
+files = [{ file = "sword.pak", to = "sword.pak" }, { file = "bar.pak", to = "bar.pak" }]
+provides = ["sword", "bar"]
+metadata = { "sword.pak" = { Name = "sword", Priority = 0 }, "bar.pak" = { Name = "bar", Priority = 0 } }
+
+[[mod]]
+id = "shield"
+name = "shield"
+contract = "starbound/mod"
+files = [{ file = "shield.pak", to = "shield.pak" }, { file = "bar.pak", to = "bar.pak" }]
+provides = ["shield", "bar"]
+metadata = { "shield.pak" = { Name = "shield", Priority = 0 }, "bar.pak" = { Name = "bar", Priority = 0 } }
 
 # Through the Steam Workshop.
 [[workshop]]
@@ -71,7 +81,6 @@ name = "Library"
 contract = "starbound/mod"
 files = [{ file = "contents.pak", to = "library.pak" }]
 provides = ["library"]
-conflicts = ["library"]
 metadata = { "contents.pak" = { Name = "library", Priority = -100 } }
 
 [[workshop]]
@@ -80,6 +89,5 @@ name = "Broken"
 contract = "starbound/mod"
 files = [{ file = "contents.pak", to = "broken.pak" }]
 provides = ["broken"]
-conflicts = ["broken"]
 depends = ["nowhere"]
 metadata = { "contents.pak" = { Name = "broken", Priority = 0 } }

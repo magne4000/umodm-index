@@ -64,11 +64,14 @@ saves = "game:openstarbound/storage"
 # player's Workshop. It goes by each mod's priority, then by the names of the
 # files, and puts a mod after those it names. Patches of one file all apply, in
 # that order; of two mods that bring one file, the later's is used.
+# Many mods ship a small one they need, such as Quickbar Mini: the folder has one of
+# them, and of two packs with one name inside the game loads one.
+# https://github.com/OpenStarbound/OpenStarbound/blob/v0.1.16/source/game/StarRoot.cpp
 [[plane]]
 id = "mods"
 substance = "archive"
 root = "game:mods"
-collision = "error"
+collision = "override"
 install = ["starbound/mod"]
 order = "constraints"
 carrier = "metadata:mods/**#Priority"
@@ -84,7 +87,7 @@ game_engine = "game"
 id = "openstarbound-mods"
 substance = "archive"
 root = "game:openstarbound/mods"
-collision = "error"
+collision = "override"
 install = ["starbound/mod"]
 order = "constraints"
 carrier = "metadata:openstarbound/mods/**#Priority"

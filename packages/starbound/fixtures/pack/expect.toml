@@ -10,7 +10,6 @@ contract = "starbound/mod"
 files = [{ file = "Lamps/contents.pak", to = "made_up_lamps.pak" }]
 provides = ["made_up_lamps@1.2.0"]
 depends = ["Light%20Kit"]
-conflicts = ["made_up_lamps"]
 load_after = ["FrackinUniverse"]
 titles = { "Light%20Kit" = "Light Kit" }
 

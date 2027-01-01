@@ -264,21 +264,12 @@ pub fn compile(
                 .any(|path| path.starts_with(source.root) && path.ends_with(".patch.lua"))
     };
     let better = sources.iter().any(open) && !depends.iter().any(|name| name == OPEN);
-    // Of two mods with one name, the game loads one.
-    let named = sources
-        .iter()
-        .filter_map(|source| source.says.name.as_ref());
-    let mut conflicts: Vec<String> = Vec::new();
-    for name in named {
-        push(&mut conflicts, known_as(name));
-    }
     out.insert("provides".into(), json!(provides));
     out.insert("depends".into(), json!(depends));
     out.insert(
         "better_with".into(),
         if better { json!([OPEN]) } else { json!([]) },
     );
-    out.insert("conflicts".into(), json!(conflicts));
     out.insert("load_after".into(), json!(after));
     if !titles.is_empty() {
         out.insert("titles".into(), json!(titles));
@@ -580,7 +571,6 @@ mod tests {
                 "files": [{ "file": "Lamps/contents.pak", "to": "Lamps & More_ @home.pak" }],
                 "provides": ["Lamps%20&%20More:%20%40home@1.2"],
                 "depends": ["Light%20Kit", "opensb_base"],
-                "conflicts": ["Lamps%20&%20More:%20%40home"],
                 "load_after": ["%5Bold]%20lamps", "Light%20Kit"],
                 "titles": { "Light%20Kit": "Light Kit", "opensb_base": "OpenStarbound" },
                 "metadata": { "Lamps/contents.pak": { "Priority": "0.5", "Name": "Lamps & More: @home" } },

@@ -1,0 +1,51 @@
+schema = 1
+
+# Two mods ship the small one both need. Both install, and one of the two copies is
+# there: that of the later mod of the order.
+[profile]
+name = "main"
+mods = ["sword", "shield"]
+
+[expect]
+status = "ready"
+verification = "constraint"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "sword:sword.pak"
+target = "game:mods/sword.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "shield:shield.pak"
+target = "game:mods/shield.pak"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "shield:bar.pak"
+target = "game:mods/bar.pak"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "mods"
+carrier = "metadata:mods/**#Priority"
+write = false
+entries = ["workshop-1", "sword", "shield", "workshop-2"]
+
+[[expect.conflict]]
+target = "game:mods/bar.pak"
+plane = "mods"
+resolution = "override"
+contenders = ["sword", "shield"]
+winner = "shield"
+reason = "the later of the order"
+
+[[expect.finding]]
+status = "missing_dependency"
+severity = "warning"
+mod = "workshop-2"

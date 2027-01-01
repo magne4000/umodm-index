@@ -26,7 +26,6 @@ contract = "starbound/mod"
 files = [{ file = "contents.pak", to = "lamps.pak" }]
 provides = ["lamps"]
 better_with = ["opensb_base"]
-conflicts = ["lamps"]
 metadata = { "contents.pak" = { Name = "lamps", Priority = 0 } }
 
 # Its file comes first, and its name last.
@@ -36,7 +35,6 @@ name = "Zoom"
 contract = "starbound/mod"
 files = [{ file = "a.pak", to = "a_zoom.pak" }]
 provides = ["zoom"]
-conflicts = ["zoom"]
 metadata = { "a.pak" = { Name = "zoom", Priority = 0 } }
 
 [[mod]]
@@ -46,7 +44,6 @@ contract = "starbound/mod"
 files = [{ file = "contents.pak", to = "hotbar.pak" }]
 provides = ["hotbar"]
 depends = ["opensb_base"]
-conflicts = ["hotbar"]
 titles = { opensb_base = "OpenStarbound" }
 metadata = { "contents.pak" = { Name = "hotbar", Priority = 5 } }
 
