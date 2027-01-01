@@ -17,7 +17,9 @@ schema = 1
 # umodm's, which comes before every other: what players do with Script Merger. Where
 # two change one place, the later in the profile's order has it, and the plan names the
 # function. The XML in the mods' archives merges the same way, against the game's
-# xml.bundle, into an archive in that folder, and so do the game's own menus.
+# xml.bundle, into an archive in that folder, and so do the game's own menus. XML that
+# file does not have, an expansion's or what the classic game's patch.bundle has newer,
+# is the last mod's whole: the plan names the two mods.
 # A mod's own files stay as they are, and so does all in content/.
 
 [game]

@@ -5,7 +5,7 @@
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::bundle::{self, Entry};
 use crate::merge::{self, Change, Kind};
@@ -52,12 +52,19 @@ pub struct Merge {
     pub optional: bool,
 }
 
-/// A part of a member.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+/// A part of a member. One of no length says that the last mod's file is taken whole:
+/// the game's own is not to merge with ([`Part::is_whole`]).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Part {
     pub member: String,
     pub offset: u64,
     pub length: u64,
+}
+
+impl Part {
+    pub fn is_whole(&self) -> bool {
+        self.length == 0
+    }
 }
 
 /// A `[[mod.setting]]`.
@@ -247,7 +254,7 @@ fn changes(base: &[u8], text: &str, kind: Kind, name: &str) -> (Vec<Change>, boo
     (told.changes, told.is_older)
 }
 
-/// A text of an archive of the mod's that the game has too.
+/// A text of an archive of the mod's.
 struct Text<'a> {
     member: &'a str,
     /// Its path in the archive, with `/` between folders.
@@ -256,7 +263,8 @@ struct Text<'a> {
     table: u64,
     entry: Entry,
     bytes: Vec<u8>,
-    base: Vec<u8>,
+    /// The game's own; none where that is not at hand.
+    base: Option<Vec<u8>>,
 }
 
 impl Text<'_> {
@@ -264,7 +272,11 @@ impl Text<'_> {
     /// its files with: that one is made with the archive, and says nothing.
     fn merges(self) -> [Merge; 2] {
         let name = self.path.rsplit('/').next().unwrap_or(&self.path);
-        let (changes, _) = changes(&self.base, &decode(&self.bytes).0, kind(&self.path), name);
+        let (kind, text) = (kind(&self.path), decode(&self.bytes).0);
+        let changes = match &self.base {
+            Some(base) => merge::told(&decode(base).0, &text, kind, name).changes,
+            None => merge::told_whole(&text, kind, name),
+        };
         let all: Vec<&str> = changes.iter().map(|change| change.makes.as_str()).collect();
         let listed = Change {
             name: String::new(),
@@ -280,6 +292,8 @@ impl Text<'_> {
             length,
         };
         let row = part(self.entry.offset, u64::from(self.entry.packed));
+        let mut rows = vec![part(0, self.table), row];
+        rows.extend(self.base.is_none().then(|| part(0, 0)));
         let merge = |file: &str, parts, changes| Merge {
             target: format!("{MERGED}/{file}"),
             records: vec![self.path.clone()],
@@ -290,7 +304,7 @@ impl Text<'_> {
             optional: false,
         };
         [
-            merge("blob0.bundle", vec![part(0, self.table), row], changes),
+            merge("blob0.bundle", rows, changes),
             merge(
                 "metadata.store",
                 vec![part(0, bundle::HEADER)],
@@ -300,8 +314,7 @@ impl Text<'_> {
     }
 }
 
-/// The texts of the archives among `known` that the game has too, once all it takes
-/// was read.
+/// The texts of the archives among `known`, once all it takes was read.
 fn bundled<'a>(known: &[(&'a str, u64, File<'_>)], pieces: &Pieces<'_>) -> Vec<Text<'a>> {
     let bundles = known.iter().filter(|(.., file)| *file == File::Bundle);
     let mut found: Vec<(&str, u64, u64, Entry)> = Vec::new();
@@ -328,7 +341,9 @@ fn bundled<'a>(known: &[(&'a str, u64, File<'_>)], pieces: &Pieces<'_>) -> Vec<T
     let (Some(Some((own, _))), Some(patch)) = (own, patch) else {
         return Vec::new();
     };
-    // What the game has a newer one of is no base: the mods' order decides there.
+    // One the game has a newer one of in its patch has no base at hand, nor has one of
+    // an expansion's, which are in an archive of 1 GB: of two mods that change it, the
+    // last one's is taken, and the plan says so.
     let patch = patch.into_iter().flat_map(|(entries, _)| entries);
     let patched: HashSet<String> = patch.map(|entry| entry.path.to_ascii_lowercase()).collect();
     let own: HashMap<String, Entry> = { own.into_iter() }
@@ -337,15 +352,16 @@ fn bundled<'a>(known: &[(&'a str, u64, File<'_>)], pieces: &Pieces<'_>) -> Vec<T
         .collect();
     let mut texts = Vec::new();
     for (member, _, table, entry) in found {
-        let Some(game) = own.get(&entry.path.to_ascii_lowercase()) else {
-            continue;
-        };
+        let game = own.get(&entry.path.to_ascii_lowercase());
         let read = |path: &str, entry: &Entry| {
             let packed = pieces.get(path, entry.offset, u64::from(entry.packed))?;
             Some(bundle::unpack(entry, packed))
         };
-        let (bytes, base) = (read(member, &entry), read(XML, game));
-        if let (Some(Ok(bytes)), Some(Ok(base))) = (bytes, base) {
+        let base = match game {
+            Some(game) => read(XML, game).map(|base| base.map(Some)),
+            None => Some(Ok(None)),
+        };
+        if let (Some(Ok(bytes)), Some(Ok(base))) = (read(member, &entry), base) {
             texts.push(Text {
                 member,
                 path: entry.path.replace('\\', "/"),
@@ -407,7 +423,7 @@ mod tests {
     }
 
     #[test]
-    fn a_text_the_game_has_is_told_and_no_other() {
+    fn a_text_of_an_archive_is_told_against_the_game_s() {
         let mine = bundle(&[
             (SWORDS, "<a>\n<b/>\n</a>\n"),
             ("own.xml", "<c/>\n"),
@@ -419,11 +435,21 @@ mod tests {
         let names: Vec<&str> = { merges.iter() }
             .map(|merge| merge.target.rsplit('/').next().unwrap())
             .collect();
-        assert_eq!(names, ["blob0.bundle", "metadata.store"]);
-        assert!(merges.iter().all(|merge| merge.records == [SWORDS]));
-        // The classic game may have a newer one in its patch: it is no base for it.
+        assert_eq!(names, ["blob0.bundle", "metadata.store"].repeat(2));
+        // The first has a base, and the second is the mod's own.
+        let whole = |merges: &[Merge]| -> Vec<(String, bool)> {
+            let archives = merges.iter().step_by(2);
+            let is_whole = |it: &Merge| it.parts.iter().any(Part::is_whole);
+            archives
+                .map(|it| (it.records[0].clone(), is_whole(it)))
+                .collect()
+        };
+        let own = ("own.xml".to_owned(), true);
+        assert_eq!(whole(&merges), [(SWORDS.to_owned(), false), own.clone()]);
+        // The classic game may have a newer one in its patch: the older is no base.
         let patch = bundle(&[(SWORDS, "<a>\n<new/>\n</a>\n")]);
-        assert!(of(&[(XML, &game), (PATCH, &patch)]).is_none());
+        let merges = of(&[(XML, &game), (PATCH, &patch)]).unwrap().merges;
+        assert_eq!(whole(&merges), [(SWORDS.to_owned(), true), own]);
         // Without the game's, or with one that cannot be read, nothing is told.
         assert!(of(&[]).is_none());
         assert!(of(&[(XML, &game[..40])]).is_none());

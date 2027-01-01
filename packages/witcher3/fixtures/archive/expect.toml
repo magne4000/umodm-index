@@ -21,6 +21,31 @@ changes = [
 ]
 always = true
 
+# A file of its archive that xml.bundle does not have is told whole.
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/blob0.bundle"
+records = ["characters/hat.xml"]
+members = ["content/blob0.bundle"]
+parts = [
+  { member = "content/blob0.bundle", offset = 0, length = 640 },
+  { member = "content/blob0.bundle", offset = 640, length = 8 },
+  { member = "content/blob0.bundle", offset = 0, length = 0 },
+]
+changes = [
+  { name = "hat.xml", from = 0, to = 1, as = "e9ad7f4b77a53d9f" },
+]
+
+[[mod.merge]]
+target = "game:mods/mod00000_umodm/content/metadata.store"
+records = ["characters/hat.xml"]
+members = ["content/blob0.bundle"]
+parts = [
+  { member = "content/blob0.bundle", offset = 0, length = 32 },
+]
+changes = [
+  { name = "", from = 0, to = 0, as = "d655e00a05ebc604" },
+]
+
 [[mod.merge]]
 target = "game:mods/mod00000_umodm/content/blob0.bundle"
 records = ["gameplay/items/def_item_swords.xml"]

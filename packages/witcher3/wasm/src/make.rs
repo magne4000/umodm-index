@@ -8,7 +8,7 @@ use serde::Deserialize;
 use crate::bundle::{self, Entry};
 use crate::merge::{Kind, merge};
 use crate::mod_file::kind;
-use crate::tell::{SCRIPTS, XML};
+use crate::tell::{Part, SCRIPTS, XML};
 use crate::text::{decode, encode};
 
 /// The name of the archive of merged files.
@@ -23,6 +23,8 @@ pub struct Effect {
     pub records: Vec<String>,
     #[serde(default)]
     pub members: Vec<String>,
+    #[serde(default)]
+    pub parts: Vec<Part>,
 }
 
 /// The files the merges read, by the name each has.
@@ -150,8 +152,8 @@ fn archive(
     let (_, own) = own.ok_or("the game's own XML is missing")?;
     let version = bundle::header(own)?.version;
     let games = bundle::entries_of(own)?;
-    // By the file, what each mod has of it.
-    let mut files: BTreeMap<String, (String, Vec<Vec<u8>>)> = BTreeMap::new();
+    // By the file, what each mod has of it, and whether the last one's is taken whole.
+    let mut files: BTreeMap<String, (String, Vec<Vec<u8>>, bool)> = BTreeMap::new();
     for effect in effects {
         let member = effect.members.first().ok_or("a merge names no file")?;
         let part = |offset: u64| {
@@ -168,14 +170,18 @@ fn archive(
             let entry = find(&entries, record).ok_or(format!("{member} has no {record}"))?;
             let bytes = bundle::unpack(entry, part(entry.offset)?)?;
             let own = files.entry(record.to_ascii_lowercase());
-            own.or_insert_with(|| (record.clone(), Vec::new()))
+            let is_whole = effect.parts.iter().any(Part::is_whole);
+            own.or_insert_with(|| (record.clone(), Vec::new(), is_whole))
                 .1
                 .push(bytes);
         }
     }
     let made: Result<Vec<_>, String> = files
         .into_values()
-        .map(|(record, mods)| {
+        .map(|(record, mut mods, is_whole)| {
+            if is_whole {
+                return Ok((record, mods.pop().unwrap_or_default()));
+            }
             let entry = find(&games, &record).ok_or(format!("the game has no {record}"))?;
             let packed = entry.offset as usize..entry.offset as usize + entry.packed as usize;
             let base = bundle::unpack(entry, own.get(packed).unwrap_or_default())?;
@@ -202,7 +208,58 @@ fn find<'e>(entries: &'e [Entry], record: &str) -> Option<&'e Entry> {
 
 #[cfg(test)]
 mod tests {
-    use super::theirs;
+    use super::{Effect, make, theirs};
+    use crate::bundle::{self, Version, write};
+    use crate::tell::{Part, XML};
+
+    /// An expansion's XML has no base at hand: of two mods' copies the last is taken.
+    #[test]
+    fn a_text_with_no_base_is_the_last_mod_s() {
+        let path = "dlc/bob/data/swords.xml";
+        let archive = |text: &str| write(Version::V3, &[(path.to_owned(), text.into())]).unwrap();
+        let game = write(
+            Version::V3,
+            &[("items/a.xml".to_owned(), b"<a/>\n".to_vec())],
+        )
+        .unwrap();
+        let mods = [
+            ("A", archive("<a>\n<one/>\n</a>\n")),
+            ("B", archive("<a>\n<two/>\n</a>\n")),
+        ];
+        let mut inputs = vec![(XML.to_owned(), &game[..])];
+        let mut effects = Vec::new();
+        for (name, bytes) in &mods {
+            let entry = bundle::entries_of(bytes).unwrap().remove(0);
+            let table = bundle::HEADER + u64::from(bundle::header(bytes).unwrap().table);
+            let (from, packed) = (entry.offset, u64::from(entry.packed));
+            for (at, length) in [(0, table), (from, packed)] {
+                let part = &bytes[at as usize..(at + length) as usize];
+                inputs.push((format!("{name}:blob0.bundle@{at}"), part));
+            }
+            let part = |offset, length| Part {
+                member: "blob0.bundle".to_owned(),
+                offset,
+                length,
+            };
+            effects.push(Effect {
+                src: (*name).to_owned(),
+                target: "game:mods/mod00000_umodm/content/blob0.bundle".to_owned(),
+                records: vec![path.to_owned()],
+                members: vec!["blob0.bundle".to_owned()],
+                parts: vec![part(0, table), part(from, packed), part(0, 0)],
+            });
+        }
+        let inputs: Vec<(&str, &[u8])> = { inputs.iter() }
+            .map(|(name, bytes)| (name.as_str(), *bytes))
+            .collect();
+        let made = make(&effects, None, &inputs, &mut |left| panic!("{left}")).unwrap();
+        let entry = bundle::entries_of(&made).unwrap().remove(0);
+        let packed = &made[entry.offset as usize..][..entry.packed as usize];
+        assert_eq!(
+            bundle::unpack(&entry, packed).unwrap(),
+            b"<a>\n<two/>\n</a>\n"
+        );
+    }
 
     #[test]
     fn the_player_s_own_mods_come_in_his_order() {
