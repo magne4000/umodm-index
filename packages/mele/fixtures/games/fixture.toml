@@ -113,6 +113,40 @@ members = ["Blue.m3cd"]
 when = [{ blue = ["yes"] }]
 order = { plane = "le2_dlc", entry = "DLC_MOD_Painted" }
 
+# Two settings of Expanded Galaxy Mod, as the format asks them.
+[[mod]]
+id = "galaxy"
+name = "Galaxy"
+contract = "mele/moddesc"
+metadata = { "DLC_MOD_EGM/CookedPCConsole/Mount.dlc" = { MountPriority = 5000 } }
+files = [
+  { file = "DLC_MOD_EGM/CookedPCConsole/Mount.dlc", to = "game:Game/ME3/BioGame/DLC/DLC_MOD_EGM/CookedPCConsole/Mount.dlc" },
+]
+
+[[mod.merge]]
+target = "game:Game/ME3/Binaries/EGMSettings.ini"
+records = ["29333 int 5"]
+members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"]
+order = { plane = "le3_dlc", entry = "DLC_MOD_EGM" }
+
+[[mod.merge]]
+target = "game:Game/ME3/Binaries/EGMSettingsVersion.ini"
+records = ["29333 int 5"]
+members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"]
+order = { plane = "le3_dlc", entry = "DLC_MOD_EGM" }
+
+[[mod.merge]]
+target = "game:Game/ME3/Binaries/EGMSettings.ini"
+records = ["29338 bool 0"]
+members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"]
+order = { plane = "le3_dlc", entry = "DLC_MOD_EGM" }
+
+[[mod.merge]]
+target = "game:Game/ME3/Binaries/EGMSettingsVersion.ini"
+records = ["29338 bool 0"]
+members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"]
+order = { plane = "le3_dlc", entry = "DLC_MOD_EGM" }
+
 [bytes]
 "painted:DLC_MOD_Painted/CookedPCConsole/BIOUI.ini" = "bytes/BIOUI.ini"
 "painted:Blue.m3cd" = "bytes/Blue.m3cd"

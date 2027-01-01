@@ -186,6 +186,24 @@ transform_inputs = [
   "game:Game/ME3/BioGame/CookedPCConsole/SFXGame.pcc",
 ]
 
+# The two files Expanded Galaxy Mod has the game run as commands. Each line of the first
+# sets one of the mod's settings, which are choices of the mod in umodm. The game runs it
+# once the number in the second is higher than its save's: the time umodm makes that one.
+# Neither reads the game's packages, so each is a plane of its own.
+# https://github.com/Kinkojiro/EGM-Settings
+[[plane]]
+id = "le3_egm_settings"
+root = "game:Game/ME3/Binaries/EGMSettings.ini"
+collision = "error"
+transform = "mele/merge"
+
+[[plane]]
+id = "le3_egm_version"
+root = "game:Game/ME3/Binaries/EGMSettingsVersion.ini"
+collision = "error"
+transform = "mele/merge"
+transform_params = { made_at = true }
+
 # The program that starts the three: its films and its fonts.
 [[plane]]
 id = "launcher"

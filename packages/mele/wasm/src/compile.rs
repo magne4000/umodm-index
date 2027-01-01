@@ -20,6 +20,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Serialize;
 
 use crate::asi::{self, Plugin};
+use crate::egm;
 use crate::ini::{Ini, Struct, list, structs};
 use crate::merges::{Installed, Merge, Merges, Starts, TextOption};
 use crate::mount::{self, Game, is_mount};
@@ -66,6 +67,8 @@ pub struct Choice {
     pub name: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub about: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub page: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub image: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -106,6 +109,8 @@ pub enum By {
     Option(String),
     /// The mod in this folder of the archive.
     Mod(String),
+    /// Nothing there: the player alone does.
+    Player,
 }
 
 /// Whether a DLC's mount file is there.
@@ -352,6 +357,10 @@ struct Reader<'a> {
     /// and the options that turn some on.
     texts: Vec<(&'a str, &'a str)>,
     text_options: Vec<TextOption>,
+    /// Its alternates' names, each while what it is applied.
+    named: Vec<(String, Terms)>,
+    /// What writes the settings of Expanded Galaxy Mod.
+    settings: Vec<Merge>,
     out: Mod,
 }
 
@@ -389,6 +398,8 @@ fn described(
         merges: Vec::new(),
         texts: Vec::new(),
         text_options: Vec::new(),
+        named: Vec::new(),
+        settings: Vec::new(),
         out: Mod {
             id: game_slug(name, game),
             name: name.to_owned(),
@@ -403,6 +414,7 @@ fn described(
     reader.texts()?;
     reader.alternates()?;
     reader.relations();
+    reader.egm_settings();
     reader.unsupported();
     reader.finish(read, starts)
 }
@@ -763,7 +775,26 @@ impl<'a> Reader<'a> {
         for alternate in &alternates {
             self.apply(alternate)?;
         }
+        let named = alternates.iter();
+        let named = named.map(|known| (known.name().to_owned(), known.picked.clone()));
+        self.named = named.collect();
         Ok(())
+    }
+
+    /// The choices of Expanded Galaxy Mod that its author's own program asks.
+    fn egm_settings(&mut self) {
+        let mount = format!("{}/{}", self.dlc(egm::DLC), self.game.mount());
+        let mut files = self.base.iter().map(|placement| &placement.placed);
+        let mount = files.find(|file| file.to.eq_ignore_ascii_case(&mount));
+        let Some(mount) = mount.filter(|_| self.game == Game::Le3) else {
+            return;
+        };
+        let (named, mount) = (std::mem::take(&mut self.named), mount.file.clone());
+        let values = self.out.choices.iter_mut().flat_map(|own| &mut own.values);
+        values.for_each(|value| value.about = egm::without_the_program(&value.about));
+        let (choices, merges) = egm::settings(&named, &mount, &mut |dlc| self.present(dlc));
+        self.out.choices.extend(choices);
+        self.settings = merges;
     }
 
     /// Says when alternate `at` is offered and picked by default, which may
@@ -1084,6 +1115,7 @@ impl<'a> Reader<'a> {
         merges.in_folders();
         merges.texts(&self.texts, &self.text_options, starts);
         self.out.merges = merges.out;
+        self.out.merges.append(&mut self.settings);
         self.out.notes.append(&mut merges.notes);
 
         let version = self.ini.get("ModInfo", "modver").filter(|version| {

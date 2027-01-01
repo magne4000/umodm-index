@@ -1,0 +1,49 @@
+schema = 1
+
+# The settings picked in Expanded Galaxy Mod go into the file the game runs, and the
+# number that tells the game so into the one beside it.
+
+[profile]
+name = "egm-settings"
+mods = ["galaxy"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+# AutoTOC writes each list of files again as the game starts.
+effect = [
+  { seq = 0, kind = "place_file", src = "galaxy:DLC_MOD_EGM/CookedPCConsole/Mount.dlc", target = "game:Game/ME3/BioGame/DLC/DLC_MOD_EGM/CookedPCConsole/Mount.dlc" },
+  { seq = 1, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_CON_APP01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 2, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_CON_DH1/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 3, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_CON_END/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 4, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_CON_GUN01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 5, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_CON_GUN02/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 6, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_CON_PRO1/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 7, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_CON_PRO2/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 8, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_CON_PRO3/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 9, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_CON_PRO4/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 10, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_CON_PRO5/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 11, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_CON_PRO6/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 12, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_EXP_Pack001/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 13, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_EXP_Pack002/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 14, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_EXP_Pack003_Base/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 15, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_EXP_Pack003/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 16, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_HEN_PR/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 17, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_METR_Patch01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 18, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_OnlinePassHidCE/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 19, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_UPD_Patch01/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 20, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_UPD_Patch02/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 21, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 22, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_MOD_M3_MERGE/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 23, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_MOD_EGM/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 24, kind = "merge_package", src = "galaxy", target = "game:Game/ME3/Binaries/EGMSettings.ini", records = ["29333 int 5"], members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"] },
+  { seq = 25, kind = "merge_package", src = "galaxy", target = "game:Game/ME3/Binaries/EGMSettings.ini", records = ["29338 bool 0"], members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"] },
+  { seq = 26, kind = "merge_package", src = "galaxy", target = "game:Game/ME3/Binaries/EGMSettingsVersion.ini", records = ["29333 int 5"], members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"] },
+  { seq = 27, kind = "merge_package", src = "galaxy", target = "game:Game/ME3/Binaries/EGMSettingsVersion.ini", records = ["29338 bool 0"], members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"] },
+  { seq = 28, kind = "write_order", plane = "le3_dlc", carrier = "metadata:Game/ME3/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority", write = false, entries = ["DLC_MOD_EGM"] },
+]
+
+[[expect.file]]
+path = "game:Game/ME3/Binaries/EGMSettings.ini"
+text = "InitPlotManagerValueByIndex 29338 bool 0\r\nInitPlotManagerValueByIndex 29333 int 5\r\n"

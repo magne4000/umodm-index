@@ -1,0 +1,235 @@
+{
+ "credit": "The settings of EGM Settings 3.0.5 by Kinkojiro, GPL-3.0: https://github.com/Kinkojiro/EGM-Settings/tree/befaf688d38a82a257bab5c4b3fa9545901d1f8a. Texts shortened for umodm.",
+ "pages": [
+  {"name": "Mission Timings", "settings": ["from-ashes-dlc", "leviathan-dlc", "omega-dlc", "citadel-dlc", "priority-tuchanka", "priority-perseus-veil", "priority-citadel-iii", "n7-cerberus-lab", "n7-cerberus-abductions", "n7-cerberus-attack", "n7-communication-hub", "n7-cerberus-fighter-base", "n7-fuel-reactors"]},
+  {"name": "Normandy", "settings": ["security-scanner", "citadel-docking", "mission-launch", "mail-sorting", "normandy-radio", "cabin-music", "galaxy-map-music", "relay-video", "map-reapers", "search-and-rescue", "fuel-depots", "fleet-icons"]},
+  {"name": "Mod Settings", "settings": ["egm-assignments"]},
+  {"name": "Extra Squadmates", "settings": ["bonus-squadmates", "bonus-squadmates-appear"]},
+  {"name": "Armors/Outfits", "settings": ["casual-garrus", "casual-edi", "casual-liara", "casual-ashley", "casual-tali", "casual-javik", "casual-kaidan", "casual-vega", "casual-miranda"]},
+  {"name": "Miscellaneous", "settings": ["initiative-armors"]}
+ ],
+ "settings": [
+  {"id": "casual-garrus", "name": "Casual Garrus", "about": "What Garrus wears on the Normandy and the Citadel.", "plot": 28988, "type": "int", "default": "blue", "needs": ["squadmates"], "values": [
+   {"id": "armor", "name": "The armor he has on missions"},
+   {"id": "blue", "name": "Blue armor (as in the game)"},
+   {"id": "gold-trim-armor", "name": "Gold trim armor"},
+   {"id": "desert-camouflage", "name": "Desert camouflage"},
+   {"id": "archangel-terminus", "name": "Archangel Terminus"},
+   {"id": "gold-trim-casual", "name": "Gold trim casual"},
+   {"id": "c-sec", "name": "C-Sec (Mass Effect)"},
+   {"id": "formal", "name": "Formal"}
+  ]},
+  {"id": "casual-edi", "name": "Casual EDI", "about": "What EDI wears on the Normandy and the Citadel.", "plot": 28995, "type": "int", "default": "metal", "needs": ["squadmates"], "values": [
+   {"id": "metal", "name": "Metal"},
+   {"id": "black-and-blue-leather", "name": "Black and blue leather"},
+   {"id": "alliance-leather", "name": "Alliance leather"},
+   {"id": "alternative-armor", "name": "Alternative armor"},
+   {"id": "formal", "name": "Formal"},
+   {"id": "synth-skin", "name": "Synth skin (find its formula in the game first)"},
+   {"id": "same", "name": "The same as on missions"}
+  ]},
+  {"id": "casual-liara", "name": "Casual Liara", "about": "What Liara wears on the Normandy and the Citadel.", "plot": 28994, "type": "int", "default": "shadow-broker", "needs": ["squadmates"], "values": [
+   {"id": "shadow-broker", "name": "Shadow Broker"},
+   {"id": "scientist", "name": "Scientist (Mass Effect)"},
+   {"id": "pink-broker", "name": "Pink Broker"},
+   {"id": "alternative-armor", "name": "Alternative armor"}
+  ]},
+  {"id": "casual-ashley", "name": "Casual Ashley", "about": "What Ashley wears on the Normandy and the Citadel, and at the start of the game.", "plot": 28993, "type": "int", "default": "blue", "needs": ["squadmates"], "values": [
+   {"id": "blue", "name": "Blue"},
+   {"id": "naval-uniform", "name": "Naval uniform"},
+   {"id": "pink", "name": "Pink"},
+   {"id": "dress-blues", "name": "Dress blues"}
+  ]},
+  {"id": "casual-tali", "name": "Casual Tali", "about": "What Tali wears on the Normandy and the Citadel.", "plot": 28992, "type": "int", "default": "standard", "needs": ["squadmates"], "values": [
+   {"id": "standard", "name": "Standard"},
+   {"id": "gold-trims", "name": "Gold trims"},
+   {"id": "faceplate", "name": "Faceplate"},
+   {"id": "hood-down", "name": "Hood down"},
+   {"id": "formal", "name": "Formal"},
+   {"id": "same", "name": "The same as on missions"}
+  ]},
+  {"id": "casual-javik", "name": "Casual Javik", "about": "What Javik wears on the Normandy and the Citadel.", "plot": 28991, "type": "int", "default": "red-armor", "needs": ["squadmates"], "values": [
+   {"id": "red-armor", "name": "Red armor"},
+   {"id": "black-armor", "name": "Black armor"},
+   {"id": "red-casual", "name": "Red casual"},
+   {"id": "black-casual", "name": "Black casual"}
+  ]},
+  {"id": "casual-kaidan", "name": "Casual Kaidan", "about": "What Kaidan wears on the Normandy and the Citadel, and at the start of the game.", "plot": 28990, "type": "int", "default": "naval-uniform", "needs": ["squadmates"], "values": [
+   {"id": "naval-uniform", "name": "Naval uniform"},
+   {"id": "other-uniform", "name": "Other uniform"},
+   {"id": "dress-blues", "name": "Dress blues"}
+  ]},
+  {"id": "casual-vega", "name": "Casual Vega", "about": "What Vega wears on the Normandy and the Citadel.", "plot": 28989, "type": "int", "default": "t-shirt", "needs": ["squadmates"], "values": [
+   {"id": "t-shirt", "name": "T-shirt"},
+   {"id": "naval-uniform", "name": "Naval uniform"},
+   {"id": "dress-blues", "name": "Dress blues"}
+  ]},
+  {"id": "bonus-squadmates-appear", "name": "Bonus Squadmates: when they appear", "plot": 28750, "type": "bool", "default": "story", "needs": ["squadmates", "normandy"], "values": [
+   {"id": "story", "name": "When the story allows it"},
+   {"id": "always", "name": "Always, if they are still alive"}
+  ]},
+  {"id": "bonus-squadmates", "name": "Bonus Squadmates", "about": "More squadmates for some missions, such as Wrex, Jack and Samara.", "plot": 28848, "type": "bool", "default": "on", "needs": ["squadmates", "normandy"], "values": [
+   {"id": "on", "name": "On"},
+   {"id": "off", "name": "Off"}
+  ]},
+  {"id": "casual-miranda", "name": "Casual Miranda", "about": "What Miranda wears all through the game. Another mod may change it.", "plot": 28987, "type": "int", "default": "white-catsuit", "needs": ["squadmates", "DLC_MOD_EGM_Miranda"], "values": [
+   {"id": "white-catsuit", "name": "White catsuit"},
+   {"id": "black-catsuit", "name": "Black catsuit"},
+   {"id": "black-armor", "name": "Black armor"},
+   {"id": "red-dress", "name": "Formal red dress"}
+  ]},
+  {"id": "citadel-docking", "name": "Citadel Docking", "about": "Where you are on the Normandy when it docks at the Citadel.", "plot": 29338, "type": "bool", "default": "cockpit-door", "needs": ["normandy"], "values": [
+   {"id": "galaxy-map", "name": "Galaxy map (as in the game)"},
+   {"id": "cockpit-door", "name": "Cockpit door"}
+  ]},
+  {"id": "normandy-radio", "name": "Normandy Radio", "about": "Background music, with controls on every deck.", "plot": 28990, "type": "bool", "default": "on", "needs": ["normandy"], "values": [
+   {"id": "off", "name": "Off"},
+   {"id": "on", "name": "On"}
+  ]},
+  {"id": "galaxy-map-music", "name": "Galaxy Map Music", "about": "The Normandy Radio plays here only while it is on.", "plot": 28857, "type": "bool", "default": "map", "needs": ["normandy"], "values": [
+   {"id": "map", "name": "Galaxy map music (as in the game)"},
+   {"id": "radio", "name": "Normandy Radio"}
+  ]},
+  {"id": "cabin-music", "name": "Cabin Music", "about": "The Normandy Radio plays here only while it is on.", "plot": 28856, "type": "bool", "default": "radio", "needs": ["normandy"], "values": [
+   {"id": "player", "name": "Cabin music player (as in the game)"},
+   {"id": "radio", "name": "Normandy Radio"}
+  ]},
+  {"id": "mail-sorting", "name": "Mail Sorting", "about": "Sorted: new messages first, then by the name of the sender.", "plot": 28989, "type": "bool", "default": "sorted", "needs": ["normandy"], "values": [
+   {"id": "not-sorted", "name": "Not sorted"},
+   {"id": "sorted", "name": "Sorted"}
+  ]},
+  {"id": "priority-tuchanka", "name": "Priority: Tuchanka", "about": "When Mordin has the cure for the genophage.", "plot": 29337, "type": "int", "default": "after-the-first-krogan-mission", "needs": ["normandy"], "values": [
+   {"id": "after-the-first-krogan-mission", "name": "After the first krogan mission"},
+   {"id": "after-both-krogan-missions", "name": "After both krogan missions"},
+   {"id": "after-tuchanka-rescue", "name": "After Tuchanka: Rescue"},
+   {"id": "after-attican-traverse-krogan-team", "name": "After Attican Traverse: Krogan Team"},
+   {"id": "button", "name": "When you press a button in the war room"}
+  ]},
+  {"id": "priority-perseus-veil", "name": "Priority: Perseus Veil", "about": "When Admiral Hackett tells you about the quarians.", "plot": 29335, "type": "int", "default": "right-after-the-citadel-coup", "needs": ["normandy"], "values": [
+   {"id": "right-after-the-citadel-coup", "name": "Right after the Citadel coup"},
+   {"id": "call", "name": "When you call him from the conference room"}
+  ]},
+  {"id": "priority-citadel-iii", "name": "Priority: Citadel III (Thessia)", "about": "When you talk to the asari councilor.", "plot": 29334, "type": "int", "default": "right-after-rannoch", "needs": ["normandy"], "values": [
+   {"id": "right-after-rannoch", "name": "Right after Rannoch"},
+   {"id": "call", "name": "When you call her from the conference room"}
+  ]},
+  {"id": "relay-video", "name": "Relay Video", "about": "The video between two clusters. The first time, the long one always plays.", "plot": 29338, "type": "int", "first": 1, "default": "short", "needs": ["galactic-war"], "values": [
+   {"id": "short", "name": "Short"},
+   {"id": "long", "name": "Long, as in the game but quieter"},
+   {"id": "none", "name": "None (the picture may flicker)"}
+  ]},
+  {"id": "egm-assignments", "name": "EGM Assignments", "about": "New short assignments, for war assets and credits. You can still finish one you already have.", "plot": 29440, "type": "int", "default": "on", "needs": ["galactic-war"], "values": [
+   {"id": "on", "name": "On"},
+   {"id": "off", "name": "Off"}
+  ]},
+  {"id": "map-reapers", "name": "Map Reapers", "about": "Whether Reapers hunt you in the clusters they hold. For some assignments they always do.", "plot": 28993, "type": "bool", "default": "on", "needs": ["galactic-war"], "values": [
+   {"id": "on", "name": "Hunted by Reapers"},
+   {"id": "off", "name": "No Reapers"}
+  ]},
+  {"id": "fleet-icons", "name": "Fleet Icons", "about": "Icons for the large fleets on the galaxy map.", "plot": 28994, "type": "bool", "default": "on", "needs": ["galactic-war"], "values": [
+   {"id": "on", "name": "On"},
+   {"id": "off", "name": "Off"}
+  ]},
+  {"id": "search-and-rescue", "name": "Search + Rescue %", "about": "When the map shows how much of a cluster you searched.", "plot": 28992, "type": "bool", "default": "once-searched", "needs": ["galactic-war"], "values": [
+   {"id": "once-searched", "name": "Once you found something there (as in the game)"},
+   {"id": "always", "name": "Always"}
+  ]},
+  {"id": "fuel-depots", "name": "Fuel Depots GAW %", "about": "Whether destroyed fuel depots count in that percentage.", "plot": 28991, "type": "bool", "default": "counted", "needs": ["galactic-war"], "values": [
+   {"id": "counted", "name": "They count (as in the game)"},
+   {"id": "left-out", "name": "They do not count"}
+  ]},
+  {"id": "initiative-armors", "name": "Initiative Armors", "about": "How you get the Andromeda Initiative armors of EGM Armors.", "plot": 28846, "type": "bool", "default": "mission", "needs": ["DLC_MOD_EGM_Armors", "DLC_MOD_EGM_Shipwreck"], "values": [
+   {"id": "mission", "name": "Find them in N7: A Spectre's Gift"},
+   {"id": "locker", "name": "In the armor locker from the start"}
+  ]},
+  {"id": "from-ashes-dlc", "name": "From Ashes DLC (Javik)", "about": "When Admiral Hackett writes to you about Eden Prime, where Javik is.", "plot": 29330, "type": "int", "default": "after-mars", "values": [
+   {"id": "after-mars", "name": "After Mars"},
+   {"id": "after-palaven", "name": "After Palaven"},
+   {"id": "after-surkesh", "name": "After Sur'Kesh"},
+   {"id": "after-tuchanka", "name": "After Tuchanka"},
+   {"id": "after-the-citadel-coup", "name": "After the Citadel coup"},
+   {"id": "disabled", "name": "Disable DLC"}
+  ]},
+  {"id": "leviathan-dlc", "name": "Leviathan DLC", "about": "When Admiral Hackett writes to you about a scientist on the Citadel.", "plot": 29331, "type": "int", "default": "after-palaven", "values": [
+   {"id": "after-palaven", "name": "After Palaven"},
+   {"id": "after-surkesh", "name": "After Sur'Kesh"},
+   {"id": "after-tuchanka", "name": "After Tuchanka"},
+   {"id": "after-the-geth-dreadnought", "name": "After the Geth Dreadnought"},
+   {"id": "after-thessia", "name": "After Thessia"},
+   {"id": "disabled", "name": "Disable DLC"}
+  ]},
+  {"id": "omega-dlc", "name": "Omega DLC", "about": "When Aria asks you to meet her at Dock 42. Talk to her in Purgatory first.", "plot": 29332, "type": "int", "default": "after-palaven", "values": [
+   {"id": "after-palaven", "name": "After Palaven"},
+   {"id": "after-surkesh", "name": "After Sur'Kesh"},
+   {"id": "after-the-citadel-coup", "name": "After the Citadel coup"},
+   {"id": "after-the-geth-dreadnought", "name": "After the Geth Dreadnought"},
+   {"id": "after-thessia", "name": "After Thessia"},
+   {"id": "disabled", "name": "Disable DLC"}
+  ]},
+  {"id": "citadel-dlc", "name": "Citadel DLC", "about": "When Admiral Hackett writes to you about shore leave. Citadel Epilogue Mod (FULL) plays this DLC after the credits, so with that mod it is disabled here.", "plot": 29333, "type": "int", "default": "after-the-citadel-coup", "values": [
+   {"id": "after-the-citadel-coup", "name": "After the Citadel coup"},
+   {"id": "after-the-citadel-coup-and-2-missions", "name": "After the Citadel coup and 2 missions"},
+   {"id": "after-rannoch", "name": "After Rannoch"},
+   {"id": "after-thessia", "name": "After Thessia"},
+   {"id": "after-horizon", "name": "After Horizon"},
+   {"id": "disabled", "name": "Disable DLC (or CEM Full)", "with": "DLC_MOD_LECEMF"}
+  ]},
+  {"id": "n7-cerberus-lab", "name": "N7: Cerberus Lab", "about": "When Traynor tells you about this mission. If you pick the coup or later, what Citadel: Alien Medi-Gel Formula asks for is in Spectre Requisitions. Turn it in before Priority: Tuchanka.", "plot": 29430, "type": "int", "default": "after-citadel-i", "values": [
+   {"id": "after-citadel-i", "name": "After Citadel I"},
+   {"id": "after-palaven", "name": "After Palaven"},
+   {"id": "after-surkesh", "name": "After Sur'Kesh"},
+   {"id": "after-surkesh-and-2-missions", "name": "After Sur'Kesh and 2 missions"},
+   {"id": "after-the-citadel-coup", "name": "After the Citadel coup"},
+   {"id": "after-thessia", "name": "After Thessia"}
+  ]},
+  {"id": "n7-cerberus-abductions", "name": "N7: Cerberus Abductions", "about": "When Traynor tells you about this mission. If you pick the coup or later, what Benning: Evidence asks for is in Spectre Requisitions. Turn it in before Priority: Tuchanka.", "plot": 29431, "type": "int", "default": "after-the-first-krogan-mission", "values": [
+   {"id": "after-the-first-krogan-mission", "name": "After the first krogan mission"},
+   {"id": "after-palaven", "name": "After Palaven"},
+   {"id": "after-surkesh", "name": "After Sur'Kesh"},
+   {"id": "after-the-citadel-coup", "name": "After the Citadel coup"},
+   {"id": "after-rannoch", "name": "After Rannoch"},
+   {"id": "after-horizon", "name": "After Horizon"}
+  ]},
+  {"id": "n7-cerberus-attack", "name": "N7: Cerberus Attack", "about": "When Traynor tells you about this mission. If you pick the coup or later, what Citadel: Improved Power Grid asks for is in Spectre Requisitions. Turn it in before Priority: Tuchanka.", "plot": 29432, "type": "int", "default": "after-surkesh", "values": [
+   {"id": "after-surkesh", "name": "After Sur'Kesh"},
+   {"id": "after-palaven", "name": "After Palaven"},
+   {"id": "after-tuchanka-bomb", "name": "After Tuchanka: Bomb"},
+   {"id": "after-the-citadel-coup", "name": "After the Citadel coup"},
+   {"id": "after-rannoch", "name": "After Rannoch"},
+   {"id": "after-horizon", "name": "After Horizon"}
+  ]},
+  {"id": "n7-communication-hub", "name": "N7: Communication Hub", "about": "When Traynor tells you about this mission.", "plot": 29433, "type": "int", "default": "after-priority-tuchanka", "values": [
+   {"id": "after-priority-tuchanka", "name": "After Priority: Tuchanka"},
+   {"id": "after-surkesh", "name": "After Sur'Kesh"},
+   {"id": "after-the-citadel-coup", "name": "After the Citadel coup"},
+   {"id": "after-rannoch", "name": "After Rannoch"},
+   {"id": "after-thessia", "name": "After Thessia (as in the game)"},
+   {"id": "after-horizon", "name": "After Horizon"}
+  ]},
+  {"id": "n7-cerberus-fighter-base", "name": "N7: Cerberus Fighter Base", "about": "When Traynor tells you about this mission. To take Miranda there with Miranda Mod, play it after Horizon.", "plot": 29434, "type": "int", "default": "after-horizon", "values": [
+   {"id": "after-horizon", "name": "After Horizon"},
+   {"id": "after-palaven", "name": "After Palaven"},
+   {"id": "after-surkesh", "name": "After Sur'Kesh"},
+   {"id": "after-tuchanka", "name": "After Tuchanka (as in the game)"},
+   {"id": "after-the-citadel-coup", "name": "After the Citadel coup"},
+   {"id": "after-rannoch", "name": "After Rannoch"}
+  ]},
+  {"id": "n7-fuel-reactors", "name": "N7: Fuel Reactors", "about": "When Traynor tells you about this mission.", "plot": 29435, "type": "int", "default": "after-3-geth-missions", "values": [
+   {"id": "after-3-geth-missions", "name": "After 3 geth missions"},
+   {"id": "after-surkesh", "name": "After Sur'Kesh"},
+   {"id": "after-the-citadel-coup", "name": "After the Citadel coup"},
+   {"id": "after-the-geth-dreadnought", "name": "After the Geth Dreadnought (as in the game)"},
+   {"id": "after-rannoch", "name": "After Rannoch"},
+   {"id": "after-horizon", "name": "After Horizon"}
+  ]},
+  {"id": "security-scanner", "name": "Security Scanner", "about": "How long the scanner of the war room stops you.", "plot": 28902, "type": "int", "default": "walk", "values": [
+   {"id": "walk", "name": "Walk through (less than a second)"},
+   {"id": "sprint", "name": "Sprint through (no stop)"},
+   {"id": "full", "name": "Full scan (4 seconds, as in the game)"}
+  ]},
+  {"id": "mission-launch", "name": "Mission Launch", "about": "What you pick before a mission.", "plot": 29339, "type": "bool", "default": "armor-weapons-and-squad", "values": [
+   {"id": "weapons-and-squad", "name": "Weapons and squad"},
+   {"id": "armor-weapons-and-squad", "name": "Armor, weapons and squad"}
+  ]}
+ ]
+}

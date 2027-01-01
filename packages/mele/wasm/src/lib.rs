@@ -33,6 +33,7 @@ mod bindings {
 
 mod asi;
 mod compile;
+mod egm;
 mod ini;
 mod lists;
 pub mod merge;
@@ -153,10 +154,14 @@ impl transform::Guest for Package {
         effect: String,
         prior: Option<Vec<u8>>,
         inputs: Vec<transform::Input>,
-        _params: String,
+        params: String,
     ) -> Result<Vec<u8>, String> {
         check(&name)?;
-        merge::transform::apply(&[effect], prior.as_deref(), given(inputs))
+        let effects = [effect];
+        if let Some(made) = egm::apply(&effects, prior.as_deref(), &params)? {
+            return Ok(made);
+        }
+        merge::transform::apply(&effects, prior.as_deref(), given(inputs))
     }
 }
 
@@ -179,9 +184,16 @@ impl transform_parts::Guest for Package {
         effects: Vec<String>,
         prior: Option<Vec<u8>>,
         inputs: Vec<transform::Input>,
-        _params: String,
+        params: String,
     ) -> Result<transform_parts::Made, String> {
         check(&name)?;
+        if let Some(made) = egm::apply(&effects, prior.as_deref(), &params)? {
+            return Ok(transform_parts::Made {
+                parts: vec![transform_parts::Part::Whole(made)],
+                rest: Vec::new(),
+                partly: None,
+            });
+        }
         let made = merge::transform::make(&effects, prior, given(inputs))?;
         let (rest, parts) = match made.content {
             Content::Whole(bytes) => (Vec::new(), vec![transform_parts::Part::Whole(bytes)]),

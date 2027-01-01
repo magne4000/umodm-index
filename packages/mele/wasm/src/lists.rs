@@ -279,7 +279,7 @@ fn part<'a>(own: &Own, inis: &[(&'a str, &[u8])]) -> Option<(&'a str, Ini)> {
 /// it, or what umodm picks by itself.
 fn answer<'c>(choice: &'c Choice, listed: &BTreeMap<&str, Option<Vec<String>>>) -> Option<&'c str> {
     let has = |by: &By| match by {
-        By::Nothing => false,
+        By::Nothing | By::Player => false,
         By::Mod(root) => listed.contains_key(&**root),
         By::Option(key) => listed.get(&*choice.root).is_some_and(|picked| {
             let mut picked = picked.iter().flatten();
