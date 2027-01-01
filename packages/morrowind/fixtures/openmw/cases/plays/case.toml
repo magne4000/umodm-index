@@ -3,12 +3,11 @@ schema = 1
 # OpenMW, its settings and the mods are in its own folder, and nothing of the game's
 # is touched. A plugin comes after the one it changes, whatever the player's order;
 # one that lacks it would stop OpenMW, so it is left out; and grass is in a list of its
-# own. What is made for MWSE does nothing here, and stops nothing; OpenMW does what
-# the Code Patch and MGE XE do. What `Morrowind.ini` says goes to OpenMW.
+# own. OpenMW does what the Code Patch and MGE XE do. What `Morrowind.ini` says goes to OpenMW.
 [profile]
 name = "main"
 game_engine = "openmw"
-mods = ["houses", "lanterns", "grass", "camera", "menus", "camping", "weather", "asks", "patched", "far"]
+mods = ["houses", "lanterns", "grass", "camera", "camping", "weather", "asks", "patched", "far"]
 
 [expect]
 status = "ready"
@@ -74,65 +73,59 @@ target = "game:openmw/mods/scripts/camera/player.lua"
 [[expect.effect]]
 seq = 8
 kind = "place_file"
-src = "menus:main.lua"
-target = "game:openmw/mods/MWSE/mods/menus/main.lua"
-
-[[expect.effect]]
-seq = 9
-kind = "place_file"
-src = "menus:icon.dds"
-target = "game:openmw/mods/icons/menus/icon.dds"
-
-[[expect.effect]]
-seq = 10
-kind = "place_file"
 src = "camping:Camping.esp"
 target = "game:openmw/mods/Camping.esp"
 
 [[expect.effect]]
-seq = 11
+seq = 9
 kind = "place_file"
 src = "camping:main.lua"
 target = "game:openmw/mods/MWSE/mods/camping/main.lua"
 
 [[expect.effect]]
-seq = 12
+seq = 10
 kind = "place_file"
 src = "weather:main.lua"
 target = "game:openmw/mods/MWSE/mods/weather/main.lua"
 
 [[expect.effect]]
-seq = 13
+seq = 11
 kind = "place_file"
 src = "weather:weather.omwscripts"
 target = "game:openmw/mods/weather.omwscripts"
 
 [[expect.effect]]
-seq = 14
+seq = 12
 kind = "place_file"
 src = "asks:Asks.esp"
 target = "game:openmw/mods/Asks.esp"
 
 [[expect.effect]]
-seq = 15
+seq = 13
 kind = "place_file"
 src = "patched:Patched.esp"
 target = "game:openmw/mods/Patched.esp"
 
 [[expect.effect]]
-seq = 16
+seq = 14
 kind = "place_file"
 src = "far:Far.esm"
 target = "game:openmw/mods/Far.esm"
 
 [[expect.effect]]
-seq = 17
+seq = 15
 kind = "place_file"
 src = "far:Farther.esp"
 target = "game:openmw/mods/Farther.esp"
 
 [[expect.effect]]
-seq = 18
+seq = 16
+kind = "place_file"
+src = "far:far.dds"
+target = "game:openmw/mods/Textures/far.dds"
+
+[[expect.effect]]
+seq = 17
 kind = "set_setting"
 hook = "openmw"
 target = "game:openmw/config/settings.cfg"
@@ -146,7 +139,7 @@ enabled = true
 """
 
 [[expect.effect]]
-seq = 19
+seq = 18
 kind = "set_setting"
 hook = "openmw"
 target = "game:openmw/config/openmw.cfg"
@@ -165,7 +158,7 @@ data-local=../mods
 """
 
 [[expect.effect]]
-seq = 20
+seq = 19
 kind = "set_setting"
 hook = "openmw"
 target = "game:openmw/config/openmw.cfg"
@@ -184,7 +177,7 @@ expr = '''
 '''
 
 [[expect.effect]]
-seq = 21
+seq = 20
 kind = "write_order"
 plane = "content"
 carrier = "profile"
@@ -194,7 +187,6 @@ entries = [
   "lanterns",
   "grass",
   "camera",
-  "menus",
   "camping",
   "weather",
   "asks",
@@ -203,7 +195,7 @@ entries = [
 ]
 
 [[expect.effect]]
-seq = 22
+seq = 21
 kind = "write_order"
 plane = "openmw-plugins"
 carrier = "game:openmw/config/openmw.cfg"
@@ -221,7 +213,7 @@ entries = [
 ]
 
 [[expect.effect]]
-seq = 23
+seq = 22
 kind = "write_order"
 plane = "openmw-groundcover"
 carrier = "game:openmw/config/openmw.cfg"
@@ -229,7 +221,7 @@ write = true
 entries = ["Grass.esp"]
 
 [[expect.effect]]
-seq = 24
+seq = 23
 kind = "write_order"
 plane = "openmw-archives"
 carrier = "game:openmw/config/openmw.cfg"
@@ -237,7 +229,7 @@ write = true
 entries = ["Morrowind.bsa", "Tribunal.bsa", "Lanterns.bsa"]
 
 [[expect.effect]]
-seq = 25
+seq = 24
 kind = "set_launch"
 exe = "game:openmw/openmw"
 args = ["--replace=config", "--config=config"]
@@ -249,13 +241,6 @@ severity = "warning"
 mod = "asks"
 game_engine = "game"
 note = "Made Up Asker needs MWSE, which only works with the normal game"
-
-[[expect.finding]]
-status = "other_engine"
-severity = "warning"
-mod = "menus"
-game_engine = "game"
-note = "Made Up Menus only works with the normal game"
 
 [[expect.finding]]
 status = "other_engine"

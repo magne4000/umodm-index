@@ -1,0 +1,17 @@
+schema = 1
+
+# A mod whose one plugin and its archive do nothing without the mod it is for.
+
+[profile]
+name = "lacks-all"
+mods = ["patch_alone"]
+
+[expect]
+status = "refused"
+reason = "PatchAlone.esp of Patch Alone is not loaded because it needs AlternateStart.esp"
+
+[[expect.finding]]
+status = "missing_dependency"
+severity = "error"
+mod = "patch_alone"
+note = "PatchAlone.esp of Patch Alone is not loaded because it needs AlternateStart.esp"

@@ -1,10 +1,10 @@
 schema = 1
 
-# UE4SS has no build for this copy, and the ASI loader goes where its program is.
+# The ASI loader goes where the program of this copy is.
 
 [profile]
 name = "loaders"
-mods = ["map", "tweak"]
+mods = ["tweak"]
 
 [expect]
 status = "ready"
@@ -20,17 +20,11 @@ files = ["game:Stalker2/Binaries/WinGDK/dsound.dll"]
 [[expect.effect]]
 seq = 1
 kind = "place_file"
-src = "map:MadeUpMap/Scripts/main.lua"
-target = "game:Stalker2/Binaries/WinGDK/ue4ss/Mods/MadeUpMap/Scripts/main.lua"
-
-[[expect.effect]]
-seq = 2
-kind = "place_file"
 src = "tweak:MadeUpTweak.asi"
 target = "game:Stalker2/Binaries/WinGDK/MadeUpTweak.asi"
 
 [[expect.effect]]
-seq = 3
+seq = 2
 kind = "write_order"
 plane = "paks"
 carrier = "derived:filename"
@@ -38,17 +32,11 @@ write = false
 entries = ["MadeUpSirensStalker2-Windows.pak"]
 
 [[expect.effect]]
-seq = 4
+seq = 3
 kind = "write_order"
 plane = "binaries"
 carrier = "profile"
 write = false
 entries = [
-  "map",
   "tweak",
 ]
-
-[[expect.finding]]
-status = "hook_missing"
-severity = "warning"
-hook = "ue4ss"

@@ -5,6 +5,11 @@ game = "marvel_rivals"
 dirs = ["MarvelGame/Marvel/Content/Paks/~mods"]
 files = ["MarvelGame/Marvel/Content/Paks/pakchunk0-Windows.pak"]
 
+# The player put it there himself.
+[[hook]]
+id = "utoc_bypass"
+present = true
+
 [[mod]]
 id = "clean_hud"
 name = "Clean HUD"

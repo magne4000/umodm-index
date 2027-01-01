@@ -1,0 +1,17 @@
+schema = 1
+
+# A library for the game's Windows program does nothing here, and the mod has nothing else.
+
+[profile]
+name = "a-native-plugin"
+mods = ["camera"]
+
+[expect]
+status = "refused"
+reason = "Native Mod Loader is for the Windows version of the game"
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "error"
+hook = "native_mod_loader-macos"
+note = "Native Mod Loader is for the Windows version of the game"

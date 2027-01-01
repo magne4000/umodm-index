@@ -1,0 +1,12 @@
+schema = 1
+game = "marvel_rivals"
+
+# The game as it comes, which checks the signature of each pak set.
+[tree]
+dirs = ["MarvelGame/Marvel/Content/Paks/~mods"]
+files = ["MarvelGame/Marvel/Content/Paks/pakchunk0-Windows.pak"]
+
+[[mod]]
+id = "clean_hud"
+name = "Clean HUD"
+files = ["~mods/CleanHUD_P.pak", "~mods/CleanHUD_P.utoc", "~mods/CleanHUD_P.ucas"]

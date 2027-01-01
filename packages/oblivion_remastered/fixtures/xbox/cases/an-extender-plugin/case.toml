@@ -1,0 +1,17 @@
+schema = 1
+
+# OBSE64 does not work in this copy, and the mod is nothing but a plugin of its.
+
+[profile]
+name = "an-extender-plugin"
+mods = ["fix"]
+
+[expect]
+status = "refused"
+reason = "OBSE64 does not work with the Xbox version of the game"
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "error"
+hook = "obse64"
+note = "OBSE64 does not work with the Xbox version of the game"

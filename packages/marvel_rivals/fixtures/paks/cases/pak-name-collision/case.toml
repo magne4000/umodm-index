@@ -61,8 +61,3 @@ resolution = "override"
 contenders = ["clean_hud", "clean_hud_old"]
 winner = "clean_hud_old"
 reason = "both mods ship it"
-
-[[expect.finding]]
-status = "hook_missing"
-severity = "warning"
-hook = "utoc_bypass"

@@ -31,6 +31,12 @@ target = "game:BepInEx/plugins/Some-Red_Arm/metadata.GCMD"
 
 [[expect.effect]]
 seq = 2
+kind = "place_file"
+src = "red_arm:T_GreenArm.png"
+target = "game:BepInEx/plugins/Some-Red_Arm/T_GreenArm.png"
+
+[[expect.effect]]
+seq = 3
 kind = "set_setting"
 hook = "bepinex"
 target = "game:BepInEx/config/BepInEx.cfg"
@@ -38,7 +44,7 @@ op = "ini"
 expr = "[Chainloader] HideManagerGameObject = true"
 
 [[expect.effect]]
-seq = 3
+seq = 4
 kind = "write_order"
 plane = "plugins"
 carrier = "profile"

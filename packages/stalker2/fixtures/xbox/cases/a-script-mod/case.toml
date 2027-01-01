@@ -1,0 +1,17 @@
+schema = 1
+
+# UE4SS has no build for this copy, and the mod is nothing without it.
+
+[profile]
+name = "a-script-mod"
+mods = ["map"]
+
+[expect]
+status = "refused"
+reason = "UE4SS does not work with the Xbox version of the game"
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "error"
+hook = "ue4ss"
+note = "UE4SS does not work with the Xbox version of the game"

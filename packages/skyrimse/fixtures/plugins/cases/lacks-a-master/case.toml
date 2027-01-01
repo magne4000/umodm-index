@@ -1,6 +1,7 @@
 schema = 1
 
-# The patch needs a plugin of a mod that is off: the game would stop as it starts.
+# The patch needs a plugin of a mod that is off: the game would stop as it starts, so the
+# list leaves it out. Its texture stays.
 [profile]
 name = "lacks-a-master"
 mods = ["lantern_patch", "lantern_fix"]
@@ -19,11 +20,17 @@ target = "game:Data/LanternPatch.esp"
 [[expect.effect]]
 seq = 1
 kind = "place_file"
+src = "lantern_patch:Data/textures/lantern.dds"
+target = "game:Data/textures/lantern.dds"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
 src = "lantern_fix:Data/LanternFix.esl"
 target = "game:Data/LanternFix.esl"
 
 [[expect.effect]]
-seq = 2
+seq = 3
 kind = "set_setting"
 hook = "archive_invalidation"
 target = "settings:SkyrimCustom.ini"
@@ -31,7 +38,7 @@ op = "ini"
 expr = "[Archive] bInvalidateOlderFiles=1"
 
 [[expect.effect]]
-seq = 3
+seq = 4
 kind = "write_order"
 plane = "content"
 carrier = "profile"
@@ -39,7 +46,7 @@ write = false
 entries = ["lantern_patch", "lantern_fix"]
 
 [[expect.effect]]
-seq = 4
+seq = 5
 kind = "write_order"
 plane = "plugins"
 carrier = "userdata:Plugins.txt"

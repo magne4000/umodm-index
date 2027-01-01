@@ -1,23 +1,23 @@
 schema = 1
 
 # The game's own program reads no mods.
+
 [profile]
 name = "main"
 mods = ["lamps", "lasso"]
 
 [expect]
-status = "ready"
-verification = "static"
-undo = "reversible"
+status = "refused"
+reason = "Lamps only works with Northstar; Lasso only works with Northstar"
 
 [[expect.finding]]
 status = "other_engine"
-severity = "warning"
+severity = "error"
 mod = "lamps"
 game_engine = "northstar"
 
 [[expect.finding]]
 status = "other_engine"
-severity = "warning"
+severity = "error"
 mod = "lasso"
 game_engine = "northstar"

@@ -110,7 +110,6 @@ root = "game:Data"
 [[plane]]
 id = "native_mods"
 root = "game:bin/NativeMods"
-collision = "error"
 route = [
   { glob = "*.toml", as = "copy_once" },
   { glob = "*.ini", as = "copy_once" },

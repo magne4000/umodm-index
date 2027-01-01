@@ -60,5 +60,12 @@ files = [
 [[mod]]
 id = "lantern_patch"
 name = "Lantern Patch"
-files = ["Data/LanternPatch.esp"]
+files = ["Data/LanternPatch.esp", "Data/textures/lantern.dds"]
 metadata = { "Data/LanternPatch.esp" = { Masters = "Skyrim.esm\nLanternFix.esl\nAlternateStart.esp", Flags = 512 } }
+
+# Another, which has nothing else.
+[[mod]]
+id = "patch_alone"
+name = "Patch Alone"
+files = ["Data/PatchAlone.esp", "Data/PatchAlone - Textures.bsa"]
+metadata = { "Data/PatchAlone.esp" = { Masters = "Skyrim.esm\nAlternateStart.esp" } }

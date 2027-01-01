@@ -23,3 +23,12 @@ artifact = [
 id = "unbound"
 name = "Unbound"
 files = [{ file = "UnboundLib.dll", to = "game:BepInEx/plugins/Some-Unbound/UnboundLib.dll" }]
+
+[mod.metadata."UnboundLib.dll"]
+Unfit = "current_version"
+
+# What makes it run there.
+[[mod]]
+id = "ducttape"
+name = "DuctTape"
+files = [{ file = "patchers/rounds-port.AutoFix.dll", to = "game:BepInEx/patchers/kieron_exe-DuctTape/rounds-port.AutoFix.dll" }]

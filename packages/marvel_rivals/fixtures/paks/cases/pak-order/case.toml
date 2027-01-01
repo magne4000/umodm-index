@@ -57,11 +57,6 @@ write = false
 entries = ["CleanHUD_P.pak", "zz_HDMaps_P.pak"]
 
 # The game loads no .utoc of a mod's by itself.
-[[expect.finding]]
-status = "hook_missing"
-severity = "warning"
-hook = "utoc_bypass"
-
 [[expect.file]]
 path = "game:MarvelGame/Marvel/Content/Paks/~mods/CleanHUD_P.pak"
 text = "clean_hud:~mods/CleanHUD_P.pak\n"

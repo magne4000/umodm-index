@@ -1,0 +1,26 @@
+schema = 1
+
+# What is made for MWSE alone does nothing in OpenMW: the plan is refused, and says which
+# program it is for.
+
+[profile]
+name = "main"
+game_engine = "openmw"
+mods = ["menus"]
+
+[expect]
+status = "refused"
+reason = "Made Up Menus only works with the normal game"
+
+[[expect.finding]]
+status = "other_engine"
+severity = "error"
+mod = "menus"
+game_engine = "game"
+note = "Made Up Menus only works with the normal game"
+
+[[expect.finding]]
+status = "hook_note"
+severity = "info"
+hook = "openmw"
+note = "Saves of the normal game are not available in OpenMW."

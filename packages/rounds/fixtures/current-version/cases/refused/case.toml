@@ -1,0 +1,24 @@
+schema = 1
+
+# The library most mods need does not run on the game's current version: the plan is
+# refused, and says what to do.
+
+[profile]
+name = "refused"
+mods = ["unbound"]
+
+[expect]
+status = "refused"
+reason = "Unbound will not load in ROUNDS: UnboundLib needs an older version of the game (UnboundLib.dll)"
+
+[[expect.finding]]
+status = "unsupported_build"
+severity = "error"
+mod = "unbound"
+note = "Unbound will not load in ROUNDS: UnboundLib needs an older version of the game (UnboundLib.dll)"
+
+[[expect.finding]]
+status = "hook_note"
+severity = "info"
+hook = "bepinex"
+note = "to play online, everyone needs the same mods"

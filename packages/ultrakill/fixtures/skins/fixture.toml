@@ -20,4 +20,7 @@ artifact = [
 [[mod]]
 id = "red_arm"
 name = "Red Arm"
-files = [{ file = "metadata.GCMD", to = "game:BepInEx/plugins/Some-Red_Arm/metadata.GCMD" }]
+files = [
+  { file = "metadata.GCMD", to = "game:BepInEx/plugins/Some-Red_Arm/metadata.GCMD" },
+  { file = "T_GreenArm.png", to = "game:BepInEx/plugins/Some-Red_Arm/T_GreenArm.png" },
+]

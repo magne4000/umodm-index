@@ -1,0 +1,18 @@
+schema = 1
+
+# The game does not load the set without what umodm leaves out: the plan is refused, and
+# says why.
+
+[profile]
+name = "no-bypass"
+mods = ["clean_hud"]
+
+[expect]
+status = "refused"
+reason = "umodm does not install UTOC Signature Bypass. It disables a check of the game, and accounts are banned for using it"
+
+[[expect.finding]]
+status = "hook_missing"
+severity = "error"
+hook = "utoc_bypass"
+note = "umodm does not install UTOC Signature Bypass. It disables a check of the game, and accounts are banned for using it"

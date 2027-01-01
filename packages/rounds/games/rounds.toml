@@ -78,6 +78,28 @@ at = "game:BepInEx/monomod/{folder}"
 folder = "config"
 at = "game:BepInEx/config"
 
+# Most mods need UnboundLib, which runs on the game as it was in 2021 alone: on any
+# other it shows a message in place of the main menu. Its makers keep that version for
+# mods, under Betas in Steam, which has it for Windows alone. It has libraries the game
+# no longer does, by which it is told. DuctTape is a mod that makes those mods run on the
+# current version: it rewrites their files as the game starts, so that the player is the
+# one to choose it.
+# https://github.com/Rounds-Modding/UnboundLib/blob/main/UnboundLib/Unbound.cs
+# https://api.steamcmd.net/v1/info/1557740
+# https://github.com/KieranK07/rounds-porting-toolkit/blob/main/patches/PATCHLOG-maps.md
+# https://thunderstore.io/c/rounds/p/kieron_exe/DuctTape/
+[[unfit]]
+id = "current_version"
+files = ["BepInEx/plugins/*/UnboundLib.dll"]
+holds = ["UnboundLib"]
+works_with = [
+  "ROUNDS_Data/Managed/Sirenix.Serialization.dll",
+  "ROUNDS.app/Contents/Resources/Data/Managed/Sirenix.Serialization.dll",
+  "BepInEx/patchers/**/rounds-port.AutoFix.dll",
+]
+why = "UnboundLib needs an older version of the game"
+how = "Add the mod DuctTape to stay on the current version. Or, on Windows, open the game's Properties in Steam, then Betas, and choose old-rounds-for-mods."
+
 # Each plugin has a folder of its own, so two mods rarely ship one path; when
 # they do, the manager's order picks the winner.
 [[plane]]
@@ -147,33 +169,6 @@ provides = [
   "thunderstore/bbepis-BepInExPack",
 ]
 note = "to play online, everyone needs the same mods"
-
-# Most mods need UnboundLib, which runs on the game as it was in 2021 alone. Its
-# makers keep that version for mods, under Betas in Steam. It has libraries the
-# game no longer does, by which it is told. DuctTape is a mod that makes those mods
-# run on the current version.
-# https://github.com/Rounds-Modding/UnboundLib/blob/main/UnboundLib/Unbound.cs
-# https://github.com/KieranK07/rounds-porting-toolkit/blob/main/patches/PATCHLOG-maps.md
-# https://thunderstore.io/c/rounds/p/kieron_exe/DuctTape/
-[[hook]]
-id = "old-rounds"
-name = "the version of ROUNDS for mods"
-system = "windows"
-requires = ["ROUNDS_Data/Managed/Sirenix.Serialization.dll"]
-needed_by = ["BepInEx/plugins/*/UnboundLib.dll"]
-why = "UnboundLib needs an older version of the game. In Steam, open the game's Properties, then Betas, and choose old-rounds-for-mods. Or stay on the current version and add the mod DuctTape"
-page = "https://thunderstore.io/c/rounds/p/willis81808/UnboundLib/"
-
-# Steam has that version for Windows alone.
-# https://api.steamcmd.net/v1/info/1557740
-[[hook]]
-id = "old-rounds-macos"
-name = "the version of ROUNDS for mods"
-system = "macos"
-requires = ["ROUNDS.app/Contents/Resources/Data/Managed/Sirenix.Serialization.dll"]
-needed_by = ["BepInEx/plugins/*/UnboundLib.dll"]
-why = "UnboundLib needs an older version of the game, which Steam does not have for macOS. Add the mod DuctTape"
-page = "https://thunderstore.io/c/rounds/p/kieron_exe/DuctTape/"
 
 # BepInEx's log says which plugins loaded.
 [[log]]

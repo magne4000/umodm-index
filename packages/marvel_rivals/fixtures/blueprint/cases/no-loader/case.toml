@@ -1,25 +1,18 @@
 schema = 1
 
-# The pak goes where it belongs, and the plan says why UE4SS does not come with
-# it.
+# The mod is nothing without UE4SS, which umodm leaves out: the plan is refused, and
+# says why.
 
 [profile]
 name = "no-loader"
 mods = ["menu"]
 
 [expect]
-status = "ready"
-verification = "static"
-undo = "reversible"
-
-[[expect.effect]]
-seq = 0
-kind = "place_file"
-src = "menu:LogicMods/MadeUpMenu.pak"
-target = "game:MarvelGame/Marvel/Content/Paks/LogicMods/MadeUpMenu.pak"
+status = "refused"
+reason = "umodm does not install UE4SS. The game's anti-cheat detects it, and accounts are banned for using it"
 
 [[expect.finding]]
 status = "hook_missing"
-severity = "warning"
+severity = "error"
 hook = "ue4ss"
 note = "umodm does not install UE4SS. The game's anti-cheat detects it, and accounts are banned for using it"

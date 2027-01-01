@@ -1,40 +1,18 @@
 schema = 1
 
-# SKSE64 does not work in this copy: the plan says so, and places the mod.
+# SKSE64 does not work in this copy, and the mod is nothing but a plugin of its: the
+# plan is refused.
 
 [profile]
 name = "no-extender"
 mods = ["madeup"]
 
 [expect]
-status = "ready"
-verification = "static"
-undo = "reversible"
-
-[[expect.effect]]
-seq = 0
-kind = "place_file"
-src = "madeup:Data/SKSE/Plugins/MadeUp.dll"
-target = "game:Data/SKSE/Plugins/MadeUp.dll"
-
-[[expect.effect]]
-seq = 1
-kind = "set_setting"
-hook = "archive_invalidation"
-target = "settings:SkyrimCustom.ini"
-op = "ini"
-expr = "[Archive] bInvalidateOlderFiles=1"
-
-[[expect.effect]]
-seq = 2
-kind = "write_order"
-plane = "content"
-carrier = "profile"
-write = false
-entries = ["madeup"]
+status = "refused"
+reason = "SKSE64 does not work with the Xbox version of the game"
 
 [[expect.finding]]
 status = "hook_missing"
-severity = "warning"
+severity = "error"
 hook = "skse64"
-note = "SKSE64 does not work in the Xbox copy of the game"
+note = "SKSE64 does not work with the Xbox version of the game"

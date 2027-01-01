@@ -111,6 +111,7 @@ name = "Made Up Far Lands"
 files = [
   { file = "Far.esm", to = "game:Data Files/Far.esm" },
   { file = "Farther.esp", to = "game:Data Files/Farther.esp" },
+  { file = "far.dds", to = "game:Data Files/Textures/far.dds" },
 ]
 
 [mod.metadata]

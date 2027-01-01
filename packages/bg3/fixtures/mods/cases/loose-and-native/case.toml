@@ -48,6 +48,14 @@ carrier = "profile"
 write = false
 entries = ["torches"]
 
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "native_mods"
+carrier = "profile"
+write = false
+entries = ["camera"]
+
 [[expect.file]]
 path = "game:Data/Generated/Public/Shared/Assets/Torch.dds"
 text = "torches:Data/Generated/Public/Shared/Assets/Torch.dds\n"

@@ -1,10 +1,10 @@
 schema = 1
 
-# OBSE64 does not work in this copy, and the rest goes where its program is.
+# What needs no script extender goes where this copy's program is.
 
 [profile]
 name = "plugin"
-mods = ["rings", "armour", "fix"]
+mods = ["rings", "armour"]
 
 [expect]
 status = "ready"
@@ -82,12 +82,6 @@ target = "game:OblivionRemastered/Binaries/WinGDK/GameSettings/MadeUpArmour.ini"
 
 [[expect.effect]]
 seq = 9
-kind = "place_file"
-src = "fix:MadeUpFix.dll"
-target = "game:OblivionRemastered/Binaries/WinGDK/OBSE/Plugins/MadeUpFix.dll"
-
-[[expect.effect]]
-seq = 10
 kind = "write_order"
 plane = "content"
 carrier = "profile"
@@ -98,7 +92,7 @@ entries = [
 ]
 
 [[expect.effect]]
-seq = 11
+seq = 10
 kind = "write_order"
 plane = "plugins"
 carrier = "game:OblivionRemastered/Content/Dev/ObvData/Data/Plugins.txt"
@@ -122,7 +116,7 @@ entries = [
 ]
 
 [[expect.effect]]
-seq = 12
+seq = 11
 kind = "write_order"
 plane = "magic_loader"
 carrier = "profile"
@@ -130,18 +124,17 @@ write = false
 entries = ["armour"]
 
 [[expect.effect]]
-seq = 13
+seq = 12
 kind = "write_order"
 plane = "binaries"
 carrier = "profile"
 write = false
 entries = [
   "armour",
-  "fix",
 ]
 
 [[expect.effect]]
-seq = 14
+seq = 13
 kind = "run_tool"
 plane = "magic_loader"
 exe = "game:MagicLoader/mlcli.exe"
@@ -150,8 +143,3 @@ outputs = [
   "game:OblivionRemastered/Content/Paks/~mods/!!!!_MagicLoader",
   "game:OblivionRemastered/Content/Paks/~mods/ÿÿÿÿ_MagicLoader",
 ]
-
-[[expect.finding]]
-status = "hook_missing"
-severity = "warning"
-hook = "obse64"
