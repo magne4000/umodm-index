@@ -193,19 +193,17 @@ provides = ["bg3se", "nexus/2172"]
 # Norbyte's is for Windows alone. Others wrote one for each of the game's own
 # builds, which runs the same mods; umodm installs neither. The one for Linux goes
 # in the user's folder, by an installer that changes the launch options in Steam.
-# umodm looks for a loader in the game's folder alone, by the name of its library,
-# so it says this to a player who has it too.
-# https://github.com/lenonk/bg3le
+# https://github.com/lenonk/bg3le/blob/main/install.py
 [[hook]]
 id = "bg3se-linux"
 name = "BG3 Script Extender"
 kind = "script_extender"
 class = "verified"
 system = "linux"
-requires = "bin/libbg3le.so"
+elsewhere = ["%DATA%/bg3le/lib/libbg3le.so"]
 needed_by = ["Data/Mods/*/ScriptExtender/Config.json"]
 provides = ["bg3se", "nexus/2172", "nexus/25431"]
-why = "BG3 Script Extender is for the Windows version of the game. On Linux, install bg3le yourself (umodm cannot detect it) or choose Proton for the game in Steam"
+why = "BG3 Script Extender is for the Windows version of the game. On Linux, install bg3le yourself or choose Proton for the game in Steam"
 page = "https://www.nexusmods.com/baldursgate3/mods/25431"
 
 # The one for macOS changes the game's own program, by its installer.

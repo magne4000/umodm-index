@@ -54,7 +54,7 @@ entries = ["torches"]
 status = "hook_missing"
 severity = "warning"
 hook = "bg3se-linux"
-note = "BG3 Script Extender is for the Windows version of the game. On Linux, install bg3le yourself (umodm cannot detect it) or choose Proton for the game in Steam"
+note = "BG3 Script Extender is for the Windows version of the game. On Linux, install bg3le yourself or choose Proton for the game in Steam"
 
 [[expect.finding]]
 status = "hook_missing"
