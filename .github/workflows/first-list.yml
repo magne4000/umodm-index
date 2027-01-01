@@ -1,0 +1,102 @@
+# Runs once: makes the first list of games (umodm PLUGINS.md §10) from the last
+# snapshot, and publishes it beside that snapshot, which umodms from before the list
+# go on downloading. Every later list is index.yml's.
+name: first list
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/first-list.yml]
+
+concurrency:
+  group: index-${{ github.ref }}
+
+permissions:
+  contents: read
+
+env:
+  UMODM_INDEX_URL: https://github.com/${{ github.repository }}/releases/latest/download
+  # The umodm that reads the list, and the plugin API it has.
+  UMODM: 01c9fcece8cf412389549097ee46be391514f170
+  API: "1.61"
+  CARGO_TERM_COLOR: always
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: magne4000/umodm
+          ref: ${{ env.UMODM }}
+          path: umodm
+          ssh-key: ${{ secrets.UMODM_DEPLOY_KEY }}
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        working-directory: umodm
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: umodm -> target
+      - name: Build umodm
+        working-directory: umodm
+        run: |
+          UMODM_INDEX_KEY="$(tail -n 1 ../minisign.pub)" cargo build --locked -p umodm-cli
+          echo "$PWD/target/debug" >> "$GITHUB_PATH"
+      - name: Install minisign
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends minisign
+
+      - name: Make the list from the last snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          out="$RUNNER_TEMP/out"
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern 'snapshot.tar*' --dir "$out"
+          minisign -V -p minisign.pub -m "$out/snapshot.tar"
+          python3 tools/first_list.py "$out/snapshot.tar" "$API" "$out"
+          echo "OUT=$out" >> "$GITHUB_ENV"
+          echo "SERIAL=$(sed -n 's/^serial = //p' "$out/games.toml")" >> "$GITHUB_ENV"
+
+      - name: Sign the list
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/minisign.key"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$MINISIGN_SECRET_KEY" > "$key"
+          minisign -S -s "$key" -m "$OUT/games.toml" -t "umodm-index list $SERIAL"
+          cat "$OUT/games.toml.minisig" "$OUT/games.toml" > "$OUT/games.list"
+
+      - name: Check the signed list as the app does
+        run: |
+          umodm --json index check . --last "$OUT" | tee "$RUNNER_TEMP/signed.json"
+          jq -e '.report.packages | all(.new | not)' "$RUNNER_TEMP/signed.json"
+
+      - name: Publish it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "snapshot-$SERIAL" "$OUT/games.list" "$OUT/packages-$SERIAL.bin" \
+            "$OUT/snapshot.tar" "$OUT/snapshot.tar.minisig" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Snapshot $SERIAL" --notes "The first list of games: the same packages."
+
+      - name: Refresh from what is published
+        run: |
+          data="$RUNNER_TEMP/app"
+          umodm --data-dir "$data" package refresh
+          umodm --data-dir "$data" --json package list > "$RUNNER_TEMP/list.json"
+          for dir in packages/*/; do
+            id="$(basename "$dir")"
+            jq -e --arg id "$id" '[.. | objects | select(has("game")) | .game] | index($id)' \
+              "$RUNNER_TEMP/list.json" > /dev/null \
+              || { echo "::error::The app does not list $id"; exit 1; }
+          done
