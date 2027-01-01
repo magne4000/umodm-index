@@ -1,4 +1,4 @@
 id = "starfield"
-version = "0.11.1"
-api = "1.36"
+version = "0.12.0"
+api = "1.56"
 games = ["starfield"]

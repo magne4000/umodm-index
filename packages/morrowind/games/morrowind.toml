@@ -85,6 +85,13 @@ windows = ["%DOCUMENTS%/My Games/OpenMW"]
 linux = ["%CONFIG%/openmw", "%HOME%/.var/app/org.openmw.OpenMW/config/openmw"]
 macos = ["%HOME%/Library/Preferences/openmw"]
 
+# Mod Organizer 2's own archive, whose plugins/ and tutorials/ would pass for a mod's.
+# https://github.com/ModOrganizer2/modorganizer/releases
+[[layout]]
+find = ["ModOrganizer.exe"]
+take = ["**"]
+refused = "it is the mod manager Mod Organizer 2, not a mod. umodm replaces it"
+
 # What a mod's files look like: a plugin, an archive, or a folder of Data Files/,
 # as Mod Organizer 2 looks for them, with what OpenMW reads besides.
 # https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/morrowind/morrowindmoddatachecker.h
@@ -158,10 +165,21 @@ order = "file"
 carrier = "game:Morrowind.ini"
 write = true
 semantics = "masters_first"
-semantics_params = { dir = "Data Files", plugins = ["esm", "esp"], masters = ["esm"] }
 file_times = true
 writer = "ini_list"
 writer_params = { section = "Game Files", key = "GameFile{n}", encoding = "ansi" }
+
+# One that only plants grass stays out of the list: its makers say to choose it in MGE
+# XE's distant land wizard alone. The game loads 255 plugins at most.
+# https://www.nexusmods.com/morrowind/mods/46733
+# https://github.com/Ortham/libloadorder/blob/master/doc/src/active_plugins.md
+[plane.semantics_params]
+dir = "Data Files"
+plugins = ["esm", "esp"]
+masters = ["esm"]
+most = 255
+without = "Groundcover"
+without_todo = "To see its grass, select {files} in the distant land wizard of MGE XE."
 
 # The game reads Morrowind.bsa without being told, and the others only when
 # they are listed. A mod's come after the game's, in the order of the mods.

@@ -29,6 +29,13 @@ game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Enderal"
 settings = "%DOCUMENTS%/My Games/Enderal"
 
+# Mod Organizer 2's own archive, whose plugins/ and tutorials/ would pass for a mod's.
+# https://github.com/ModOrganizer2/modorganizer/releases
+[[layout]]
+find = ["ModOrganizer.exe"]
+take = ["**"]
+refused = "it is the mod manager Mod Organizer 2, not a mod. umodm replaces it"
+
 # What loads beside the game's program and is a mod on its own: the libraries of
 # ENB, of ReShade and SweetFX, and of the two mods that load before SKSE, by the
 # names of Windows' own they take, with their settings and shaders. The game draws
@@ -118,11 +125,13 @@ order = "file"
 carrier = "userdata:plugins.txt"
 write = true
 semantics = "masters_first"
+# It loads 255 plugins at most.
+# https://github.com/Ortham/libloadorder/blob/master/doc/src/active_plugins.md
 semantics_params = { dir = "Data", plugins = ["esm", "esp"], masters = ["esm"], first = [
   "Skyrim.esm",
   "Enderal - Forgotten Stories.esm",
   "Update.esm",
-] }
+], most = 255 }
 writer_params = { line_ending = "crlf", encoding = "ansi" }
 
 # What lies beside the game's program: ENB and ReShade, and the libraries that load

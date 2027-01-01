@@ -55,3 +55,10 @@ files = [
   "Data/Textures/architecture/whiterun/wrwoodplank01.dds",
   "Data/Textures/architecture/whiterun/wrstonewall01.dds",
 ]
+
+# A patch for two mods, as its header says.
+[[mod]]
+id = "lantern_patch"
+name = "Lantern Patch"
+files = ["Data/LanternPatch.esp"]
+metadata = { "Data/LanternPatch.esp" = { Masters = "Skyrim.esm\nLanternFix.esl\nAlternateStart.esp", Flags = 512 } }

@@ -1,4 +1,4 @@
 id = "fallout4vr"
-version = "0.1.0"
-api = "1.45"
+version = "0.2.0"
+api = "1.56"
 games = ["fallout4vr"]

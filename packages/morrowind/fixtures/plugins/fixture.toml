@@ -2,8 +2,8 @@ schema = 1
 game = "morrowind"
 
 # The game with one of its expansions, whose times say its order, and made-up
-# mods: one with a master, a plugin and an archive, one with a plugin alone, and
-# a patch for the expansion.
+# mods: one with a master, a plugin and an archive, one with a plugin alone, a
+# patch for the expansion, and grass.
 [tree]
 files = [
   "Data Files/Morrowind.bsa",
@@ -41,3 +41,10 @@ files = [{ file = "Houses.esp", to = "game:Data Files/Houses.esp" }]
 id = "patch"
 name = "Made Up Patch"
 files = [{ file = "Tribunal.esm", to = "game:Data Files/Tribunal.esm" }]
+
+# What umodm reads in a plugin that only plants grass.
+[[mod]]
+id = "grass"
+name = "Made Up Grass"
+files = [{ file = "Grass.esp", to = "game:Data Files/Grass.esp" }]
+metadata = { "Grass.esp" = { Masters = "Morrowind.esm", Groundcover = 1 } }

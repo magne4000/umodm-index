@@ -1,0 +1,74 @@
+schema = 1
+
+# The game does not load grass: MGE XE draws it, once the player chose its plugin there.
+[profile]
+name = "grass"
+mods = ["houses", "grass"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "houses:Houses.esp"
+target = "game:Data Files/Houses.esp"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "grass:Grass.esp"
+target = "game:Data Files/Grass.esp"
+
+[[expect.effect]]
+seq = 2
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["houses", "grass"]
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "plugins"
+carrier = "game:Morrowind.ini"
+write = true
+entries = ["Morrowind.esm", "Tribunal.esm", "Houses.esp"]
+
+[[expect.effect]]
+seq = 4
+kind = "set_time"
+target = "game:Data Files/Houses.esp"
+time = "2003-06-26T10:01:00Z"
+
+[[expect.effect]]
+seq = 5
+kind = "write_order"
+plane = "archives"
+carrier = "game:Morrowind.ini"
+write = true
+entries = ["Morrowind.bsa", "Tribunal.bsa"]
+
+[[expect.finding]]
+status = "left_out"
+severity = "info"
+mod = "grass"
+note = "Grass.esp of Made Up Grass is not in the load order"
+
+[[expect.file]]
+path = "game:Morrowind.ini"
+text = """
+[General]
+Subtitles=1
+
+[Archives]
+Archive 0=Tribunal.bsa
+
+[Game Files]
+GameFile0=Morrowind.esm
+GameFile1=Tribunal.esm
+GameFile2=Houses.esp
+"""

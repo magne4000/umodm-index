@@ -28,6 +28,13 @@ game = "%GAME%"
 userdata = "%LOCALAPPDATA%/Starfield"
 settings = "%DOCUMENTS%/My Games/Starfield"
 
+# Mod Organizer 2's own archive, whose plugins/ and tutorials/ would pass for a mod's.
+# https://github.com/ModOrganizer2/modorganizer/releases
+[[layout]]
+find = ["ModOrganizer.exe"]
+take = ["**"]
+refused = "it is the mod manager Mod Organizer 2, not a mod. umodm replaces it"
+
 # What loads beside the game's program and is a mod on its own: the libraries
 # of ReShade and DXVK, and of plugins, by the names of Windows' own they take,
 # and the settings of ENB and ReShade.
@@ -139,7 +146,13 @@ order = "file"
 carrier = "userdata:Plugins.txt"
 write = true
 semantics = "masters_first"
-semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"] }
+# It loads 255 plugins at most, one less with small ones and one less with medium
+# ones, which it counts apart.
+# https://github.com/Ortham/libloadorder/blob/master/src/load_order/writable.rs
+semantics_params = { dir = "Data", plugins = ["esm", "esp", "esl"], masters = ["esm", "esl"], most = 255, apart = [
+  { name = "small plugins", most = 4096, flag = 0x100, endings = ["esl"] },
+  { name = "medium plugins", most = 256, flag = 0x400 },
+] }
 writer_params = { prefix = "*", encoding = "ansi", skip = [
   "BlueprintShips-*",
   "Starfield.esm",

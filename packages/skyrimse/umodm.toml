@@ -1,4 +1,4 @@
 id = "skyrimse"
-version = "0.12.0"
-api = "1.45"
+version = "0.13.0"
+api = "1.56"
 games = ["skyrimse"]

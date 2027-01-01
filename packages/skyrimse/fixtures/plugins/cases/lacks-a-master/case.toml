@@ -1,0 +1,66 @@
+schema = 1
+
+# The patch needs a plugin of a mod that is off: the game would stop as it starts.
+[profile]
+name = "lacks-a-master"
+mods = ["lantern_patch", "lantern_fix"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "lantern_patch:Data/LanternPatch.esp"
+target = "game:Data/LanternPatch.esp"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "lantern_fix:Data/LanternFix.esl"
+target = "game:Data/LanternFix.esl"
+
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "archive_invalidation"
+target = "settings:SkyrimCustom.ini"
+op = "ini"
+expr = "[Archive] bInvalidateOlderFiles=1"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = ["lantern_patch", "lantern_fix"]
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "plugins"
+carrier = "userdata:Plugins.txt"
+write = true
+entries = [
+  "Skyrim.esm",
+  "Update.esm",
+  "Dawnguard.esm",
+  "HearthFires.esm",
+  "Dragonborn.esm",
+  "_ResourcePack.esl",
+  "ccBGSSSE001-Fish.esm",
+  "LanternFix.esl",
+]
+
+[[expect.finding]]
+status = "missing_dependency"
+severity = "warning"
+mod = "lantern_patch"
+note = "LanternPatch.esp of Lantern Patch is not loaded because it needs AlternateStart.esp"
+
+[[expect.file]]
+path = "userdata:Plugins.txt"
+text = "*LanternFix.esl\n"
