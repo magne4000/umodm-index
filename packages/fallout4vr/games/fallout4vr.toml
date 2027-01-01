@@ -25,6 +25,11 @@ nexus = "fallout4"
 
 # What umodm does itself: a mod whose page asks for one needs nothing.
 [[manager]]
+name = "Mod Organizer 2"
+provides = ["nexus/28715", "github/ModOrganizer2/modorganizer"]
+pages = ["https://www.modorganizer.org/"]
+
+[[manager]]
 name = "Fallout 4 VR Mod Manager"
 provides = ["nexus/31190"]
 

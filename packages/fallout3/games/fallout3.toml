@@ -201,5 +201,5 @@ provides = ["nexus/8606"]
 # with it: their own files show it.
 [mod_organizer]
 mods = "game:Data"
-settings = ["settings:FALLOUT.INI", "settings:FalloutPrefs.ini"]
+settings = ["settings:FALLOUT.INI", "settings:FalloutPrefs.ini", "settings:FalloutCustom.ini"]
 plugins = "plugins"
