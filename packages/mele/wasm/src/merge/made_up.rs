@@ -21,6 +21,8 @@ use super::script::{Compiler, object_class};
 use super::tests::{empty, merge_with};
 
 const MB: usize = 1 << 20;
+/// How many objects each package has at least: mods change these.
+const OBJECTS: usize = 300;
 
 /// The same numbers on every machine.
 struct Dice(u64);
@@ -200,9 +202,10 @@ fn fill(package: &mut Package, plan: &Plan, scale: f64) {
     let class = class_import(package, "SFXGame", "SFXGameThing1");
     let mut left = (plan.size as f64 * scale * 2.0) as usize;
     let mut index = 0;
-    while left > 0 {
+    while left > 0 || index < OBJECTS as i32 {
         // Most objects are small, and a few hold most of the bytes.
         let size = match dice.below(20) {
+            _ if left == 0 => 100,
             0 => 100_000 + dice.below(500_000),
             1..5 => 5_000 + dice.below(40_000),
             _ => 100 + dice.below(2_000),
@@ -272,7 +275,7 @@ fn changes(file: &str, dice: &mut Dice, scripts: bool, between: Option<String>) 
                 r#"{{"entryname":"Object_{}","propertyupdates":[{{"propertyname":"Speed1",
                 "propertytype":"IntProperty","propertyvalue":"{}"}},{{"propertyname":"Label1",
                 "propertytype":"StrProperty","propertyvalue":"changed {}"}}]}}"#,
-                dice.below(300),
+                dice.below(OBJECTS),
                 dice.below(1000),
                 dice.below(1000)
             )
@@ -344,7 +347,7 @@ fn a_mod(root: &Path, number: usize, scale: f64) {
     if dice.below(2) == 0 {
         let scripts = dice.below(2) == 0;
         let between = (scripts && dice.below(2) == 0).then(|| {
-            let (object, size) = (dice.below(300), 2_000 + dice.below(20_000));
+            let (object, size) = (dice.below(OBJECTS), 2_000 + dice.below(20_000));
             assets.push(("Small.pcc", asset(game, object, &dice.data(size))));
             replaced(object, "Small.pcc")
         });
@@ -372,7 +375,7 @@ fn a_mod(root: &Path, number: usize, scale: f64) {
     }
     // One mod in fifteen brings new screens, for every language.
     if number % 15 == 1 {
-        let object = dice.below(300);
+        let object = dice.below(OBJECTS);
         let size = (16 * MB) as f64 * scale;
         assets.push(("Large.pcc", asset(game, object, &dice.data(size as usize))));
         files.push(format!(
