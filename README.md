@@ -36,7 +36,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `oblivion` | The Elder Scrolls IV: Oblivion | none |
 | `fallout3` | Fallout 3 | none |
 | `falloutnv` | Fallout: New Vegas | none |
-| `morrowind` | The Elder Scrolls III: Morrowind | none |
+| `morrowind` | The Elder Scrolls III: Morrowind, and OpenMW, another program that plays it | none |
 | `bannerlord` | Mount & Blade II: Bannerlord | `module`, a format that reads the `SubModule.xml` of a mod's modules: the folder of each, and what they need |
 | `ksp` | Kerbal Space Program | none |
 | `terraria` | Terraria, on tModLoader | `tmod`, a format that reads which Terraria a mod's `.tmod` is made for |

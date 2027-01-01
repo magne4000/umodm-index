@@ -1,4 +1,4 @@
 id = "morrowind"
-version = "0.7.0"
-api = "1.33"
+version = "0.8.0"
+api = "1.50"
 games = ["morrowind"]

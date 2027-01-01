@@ -1,0 +1,118 @@
+schema = 1
+game = "morrowind"
+system = "linux"
+
+# The game with one of its expansions, on Linux, OpenMW as its release has it, and
+# made-up mods as umodm reads them.
+[tree]
+files = [
+  "Data Files/Morrowind.bsa",
+  "Data Files/Morrowind.esm",
+  "Data Files/Tribunal.bsa",
+  "Data Files/Tribunal.esm",
+  "Morrowind.exe",
+  "Morrowind.ini",
+]
+
+[bytes]
+"tree:Morrowind.ini" = "Morrowind.ini"
+
+[[hook]]
+id = "openmw-linux"
+present = false
+artifact = [
+  "openmw/defaults.bin",
+  "openmw/gamecontrollerdb.txt",
+  "openmw/lib/libosg.so.162",
+  "openmw/openmw",
+  "openmw/openmw-launcher",
+  "openmw/openmw.cfg",
+  "openmw/resources/version",
+  "openmw/resources/vfs-mw/builtin.omwscripts",
+]
+
+# A plugin that changes the other mod's, which the player put after it.
+[[mod]]
+id = "houses"
+name = "Made Up Houses"
+files = [{ file = "Houses.esp", to = "game:Data Files/Houses.esp" }]
+metadata = { "Houses.esp" = { Masters = "Morrowind.esm\nLanterns.esm" } }
+
+[[mod]]
+id = "lanterns"
+name = "Made Up Lanterns"
+files = [
+  { file = "Lanterns.bsa", to = "game:Data Files/Lanterns.bsa" },
+  { file = "Lanterns.esm", to = "game:Data Files/Lanterns.esm" },
+  { file = "lantern.dds", to = "game:Data Files/Textures/lantern.dds" },
+]
+metadata = { "Lanterns.esm" = { Masters = "Morrowind.esm" } }
+
+[[mod]]
+id = "grass"
+name = "Made Up Grass"
+files = [
+  { file = "Grass.esp", to = "game:Data Files/Grass.esp" },
+  { file = "Grass.ovr", to = "game:mge3/Grass.ovr" },
+]
+metadata = { "Grass.esp" = { Masters = "Morrowind.esm\nTribunal.esm", Groundcover = 1 } }
+
+# One made for OpenMW alone.
+[[mod]]
+id = "camera"
+name = "Made Up Camera"
+files = [
+  { file = "camera.omwscripts", to = "game:Data Files/camera.omwscripts" },
+  { file = "camera.lua", to = "game:Data Files/scripts/camera/player.lua" },
+]
+
+# One made for MWSE alone, one that has parts for it, and one that has some for both.
+[[mod]]
+id = "menus"
+name = "Made Up Menus"
+files = [
+  { file = "main.lua", to = "game:Data Files/MWSE/mods/menus/main.lua" },
+  { file = "icon.dds", to = "game:Data Files/icons/menus/icon.dds" },
+]
+
+[[mod]]
+id = "camping"
+name = "Made Up Camping"
+files = [
+  { file = "Camping.esp", to = "game:Data Files/Camping.esp" },
+  { file = "main.lua", to = "game:Data Files/MWSE/mods/camping/main.lua" },
+]
+
+[[mod]]
+id = "weather"
+name = "Made Up Weather"
+files = [
+  { file = "main.lua", to = "game:Data Files/MWSE/mods/weather/main.lua" },
+  { file = "weather.omwscripts", to = "game:Data Files/weather.omwscripts" },
+]
+
+# One whose page asks for MWSE, and one for the Code Patch.
+[[mod]]
+id = "asks"
+name = "Made Up Asker"
+files = [{ file = "Asks.esp", to = "game:Data Files/Asks.esp" }]
+depends = ["nexus/45468"]
+
+[[mod]]
+id = "patched"
+name = "Made Up Patched"
+files = [{ file = "Patched.esp", to = "game:Data Files/Patched.esp" }]
+depends = ["nexus/19510"]
+
+# It changes a plugin of a mod nobody has, and another changes its own.
+[[mod]]
+id = "far"
+name = "Made Up Far Lands"
+files = [
+  { file = "Far.esm", to = "game:Data Files/Far.esm" },
+  { file = "Farther.esp", to = "game:Data Files/Farther.esp" },
+]
+
+[mod.metadata]
+"Far.esm" = { Masters = "Morrowind.esm\nTamriel_Data.esm" }
+"Farther.esp" = { Masters = "Morrowind.esm\nfar.esm" }

@@ -1,0 +1,311 @@
+schema = 1
+
+# OpenMW, its settings and the mods are in its own folder, and nothing of the game's
+# is touched. A plugin comes after the one it changes, whatever the player's order;
+# one that lacks it would stop OpenMW, so it is left out; and grass is in a list of its
+# own. What is made for MWSE does nothing here, and stops nothing; OpenMW does what
+# the Code Patch and MGE XE do. What `Morrowind.ini` says goes to OpenMW.
+[profile]
+name = "main"
+game_engine = "openmw"
+mods = ["houses", "lanterns", "grass", "camera", "menus", "camping", "weather", "asks", "patched", "far"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "install_hook"
+hook = "openmw-linux"
+files = [
+  "game:openmw/openmw",
+  "game:openmw/lib/libosg.so.162",
+  "game:openmw/openmw.cfg",
+  "game:openmw/defaults.bin",
+  "game:openmw/gamecontrollerdb.txt",
+  "game:openmw/resources/version",
+  "game:openmw/resources/vfs-mw/builtin.omwscripts",
+]
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "houses:Houses.esp"
+target = "game:openmw/mods/Houses.esp"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "lanterns:Lanterns.bsa"
+target = "game:openmw/mods/Lanterns.bsa"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "lanterns:Lanterns.esm"
+target = "game:openmw/mods/Lanterns.esm"
+
+[[expect.effect]]
+seq = 4
+kind = "place_file"
+src = "lanterns:lantern.dds"
+target = "game:openmw/mods/Textures/lantern.dds"
+
+[[expect.effect]]
+seq = 5
+kind = "place_file"
+src = "grass:Grass.esp"
+target = "game:openmw/mods/Grass.esp"
+
+[[expect.effect]]
+seq = 6
+kind = "place_file"
+src = "camera:camera.omwscripts"
+target = "game:openmw/mods/camera.omwscripts"
+
+[[expect.effect]]
+seq = 7
+kind = "place_file"
+src = "camera:camera.lua"
+target = "game:openmw/mods/scripts/camera/player.lua"
+
+[[expect.effect]]
+seq = 8
+kind = "place_file"
+src = "menus:main.lua"
+target = "game:openmw/mods/MWSE/mods/menus/main.lua"
+
+[[expect.effect]]
+seq = 9
+kind = "place_file"
+src = "menus:icon.dds"
+target = "game:openmw/mods/icons/menus/icon.dds"
+
+[[expect.effect]]
+seq = 10
+kind = "place_file"
+src = "camping:Camping.esp"
+target = "game:openmw/mods/Camping.esp"
+
+[[expect.effect]]
+seq = 11
+kind = "place_file"
+src = "camping:main.lua"
+target = "game:openmw/mods/MWSE/mods/camping/main.lua"
+
+[[expect.effect]]
+seq = 12
+kind = "place_file"
+src = "weather:main.lua"
+target = "game:openmw/mods/MWSE/mods/weather/main.lua"
+
+[[expect.effect]]
+seq = 13
+kind = "place_file"
+src = "weather:weather.omwscripts"
+target = "game:openmw/mods/weather.omwscripts"
+
+[[expect.effect]]
+seq = 14
+kind = "place_file"
+src = "asks:Asks.esp"
+target = "game:openmw/mods/Asks.esp"
+
+[[expect.effect]]
+seq = 15
+kind = "place_file"
+src = "patched:Patched.esp"
+target = "game:openmw/mods/Patched.esp"
+
+[[expect.effect]]
+seq = 16
+kind = "place_file"
+src = "far:Far.esm"
+target = "game:openmw/mods/Far.esm"
+
+[[expect.effect]]
+seq = 17
+kind = "place_file"
+src = "far:Farther.esp"
+target = "game:openmw/mods/Farther.esp"
+
+[[expect.effect]]
+seq = 18
+kind = "set_setting"
+hook = "openmw"
+target = "game:openmw/config/settings.cfg"
+op = "text"
+expr = """
+[Video]
+window mode = 1
+
+[Groundcover]
+enabled = true
+"""
+
+[[expect.effect]]
+seq = 19
+kind = "set_setting"
+hook = "openmw"
+target = "game:openmw/config/openmw.cfg"
+op = "text"
+expr = """
+# Written by umodm. Changes here are lost.
+config=../settings
+replace=data
+replace=content
+replace=groundcover
+replace=fallback-archive
+data=../resources/vfs-mw
+data=../OpenMW.app/Contents/Resources/resources/vfs-mw
+data=../../Data Files
+data-local=../mods
+"""
+
+[[expect.effect]]
+seq = 20
+kind = "set_setting"
+hook = "openmw"
+target = "game:openmw/config/openmw.cfg"
+op = "ini_lines"
+expr = '''
+{
+  "from": "Morrowind.ini",
+  "keys": [
+    "Blood:*", "FontColor:*", "General:Werewolf FOV", "Inventory:*", "Level Up:*",
+    "LightAttenuation:*", "Map:Travel *", "Map:Show Travel Lines", "Moons:*",
+    "Movies:*", "PixelWater:*", "Question *:*", "Water:*", "Weather:*", "Weather *:*"
+  ],
+  "line": "fallback={section}_{key},{value}",
+  "code_page": { "line": "encoding=win{page}", "known": [1252, 1250, 1251] }
+}
+'''
+
+[[expect.effect]]
+seq = 21
+kind = "write_order"
+plane = "content"
+carrier = "profile"
+write = false
+entries = [
+  "houses",
+  "lanterns",
+  "grass",
+  "camera",
+  "menus",
+  "camping",
+  "weather",
+  "asks",
+  "patched",
+  "far",
+]
+
+[[expect.effect]]
+seq = 22
+kind = "write_order"
+plane = "openmw-plugins"
+carrier = "game:openmw/config/openmw.cfg"
+write = true
+entries = [
+  "Morrowind.esm",
+  "Tribunal.esm",
+  "Lanterns.esm",
+  "Houses.esp",
+  "camera.omwscripts",
+  "Camping.esp",
+  "weather.omwscripts",
+  "Asks.esp",
+  "Patched.esp",
+]
+
+[[expect.effect]]
+seq = 23
+kind = "write_order"
+plane = "openmw-groundcover"
+carrier = "game:openmw/config/openmw.cfg"
+write = true
+entries = ["Grass.esp"]
+
+[[expect.effect]]
+seq = 24
+kind = "write_order"
+plane = "openmw-archives"
+carrier = "game:openmw/config/openmw.cfg"
+write = true
+entries = ["Morrowind.bsa", "Tribunal.bsa", "Lanterns.bsa"]
+
+[[expect.effect]]
+seq = 25
+kind = "set_launch"
+exe = "game:openmw/openmw"
+args = ["--replace=config", "--config=config"]
+env = { LD_LIBRARY_PATH = "" }
+
+[[expect.finding]]
+status = "other_engine"
+severity = "warning"
+mod = "asks"
+game_engine = "game"
+note = "Made Up Asker needs MWSE, which only works with the normal game"
+
+[[expect.finding]]
+status = "other_engine"
+severity = "warning"
+mod = "menus"
+game_engine = "game"
+note = "Made Up Menus only works with the normal game"
+
+[[expect.finding]]
+status = "other_engine"
+severity = "info"
+mod = "camping"
+game_engine = "game"
+note = "some features of Made Up Camping only work with the normal game"
+
+[[expect.finding]]
+status = "missing_dependency"
+severity = "warning"
+mod = "far"
+note = "Far.esm of Made Up Far Lands is not loaded because it needs Tamriel_Data.esm"
+
+[[expect.finding]]
+status = "hook_note"
+severity = "info"
+hook = "openmw"
+note = "Saves of the normal game are not available in OpenMW."
+
+[[expect.file]]
+path = "game:openmw/config/openmw.cfg"
+text = """
+# Written by umodm. Changes here are lost.
+config=../settings
+replace=data
+replace=content
+replace=groundcover
+replace=fallback-archive
+data=../resources/vfs-mw
+data=../OpenMW.app/Contents/Resources/resources/vfs-mw
+data=../../Data Files
+data-local=../mods
+encoding=win1252
+fallback=General_Werewolf_FOV,100
+fallback=Weather_Ashstorm_Sky_Day_Color,124,073,058
+fallback=Weather_Ashstorm_Cloud_Speed,7.0
+fallback=Weather_Ashstorm_Ambient_Loop_Sound_ID,ashstorm
+fallback=Question_1_Question,On a clear day, you happen upon a strange animal.
+content=Morrowind.esm
+content=Tribunal.esm
+content=Lanterns.esm
+content=Houses.esp
+content=camera.omwscripts
+content=Camping.esp
+content=weather.omwscripts
+content=Asks.esp
+content=Patched.esp
+groundcover=Grass.esp
+fallback-archive=Morrowind.bsa
+fallback-archive=Tribunal.bsa
+fallback-archive=Lanterns.bsa
+"""

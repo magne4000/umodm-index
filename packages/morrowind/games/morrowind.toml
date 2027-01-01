@@ -43,15 +43,59 @@ provides = ["nexus/26260"]
 [roots]
 game = "%GAME%"
 
+# OpenMW is another program that plays Morrowind, with the game's own files. The
+# game's does not know it: umodm gives it a folder of its own in the game's,
+# `openmw/`, with its program, its mods in `openmw/mods` and its settings. The game
+# stays as it is. OpenMW runs on Windows, Linux and macOS, and needs no Steam.
+#
+# It does by itself what the Morrowind Code Patch does, and has its own distant
+# land in the place of MGE XE's: a mod that asks for one of these has it. MWSE it has
+# not.
+# https://openmw.readthedocs.io/en/openmw-0.52.0/reference/modding/differences.html
+[[game_engine]]
+id = "openmw"
+name = "OpenMW"
+page = "https://openmw.org/"
+native = true
+provides = ["openmw", "github/openmw/openmw", "nexus/19510", "nexus/41102"]
+needed_by = [
+  "Data Files/*.omwaddon",
+  "Data Files/*.omwscripts",
+  "Data Files/*.omwgame",
+  "Data Files/animations/**",
+  "Data Files/l10n/**",
+  "Data Files/mygui/**",
+  "Data Files/playlists/**",
+  "Data Files/scripts/**",
+  "Data Files/shaders/*.omwfx",
+]
+does_without = ["mge3/*.ovr", "Data Files/distantland/**"]
+# A mod for MWSE that brings meshes shows them in OpenMW too, which has sheathed
+# weapons, animated containers, windows that light up and plants to pick by itself.
+uses = ["Data Files/Meshes/**"]
+moved = [{ folder = "Data Files", at = "openmw/mods" }]
+
+# https://openmw.readthedocs.io/en/openmw-0.52.0/reference/modding/paths.html
+[game_engine.player]
+files = ["settings.cfg", "input_v3.xml", "shaders.yaml", "player_storage.bin", "global_storage.bin"]
+to = "game:openmw/settings"
+
+[game_engine.player.from]
+windows = ["%DOCUMENTS%/My Games/OpenMW"]
+linux = ["%CONFIG%/openmw", "%HOME%/.var/app/org.openmw.OpenMW/config/openmw"]
+macos = ["%HOME%/Library/Preferences/openmw"]
+
 # What a mod's files look like: a plugin, an archive, or a folder of Data Files/,
-# as Mod Organizer 2 looks for them.
+# as Mod Organizer 2 looks for them, with what OpenMW reads besides.
 # https://github.com/ModOrganizer2/modorganizer-game_bethesda/blob/master/src/games/morrowind/morrowindmoddatachecker.h
 [[layout]]
 find = [
   "*.esp", "*.esm", "*.bsa",
+  "*.omwaddon", "*.omwscripts", "*.omwgame",
   "fonts/**", "meshes/**", "music/**", "shaders/**", "sound/**",
   "textures/**", "video/**", "mwse/**", "distantland/**", "mits/**",
   "icons/**", "bookart/**", "splash/**", "animations/**",
+  "scripts/**", "l10n/**", "mygui/**", "playlists/**",
 ]
 at = "game:Data Files"
 
@@ -63,6 +107,18 @@ at = "game:Data Files"
 find = ["mge3/*.ovr"]
 take = ["mge3/*.ovr"]
 at = "game:"
+
+# OpenMW reads its own shaders in one folder alone.
+[[layout]]
+find = ["*.omwfx"]
+take = ["*.omwfx"]
+at = "game:Data Files/shaders"
+
+# Its other shaders are its own files, which change with each version.
+[[layout]]
+find = ["resources/shaders/**", "shaders/compatibility/**"]
+take = ["resources/shaders/**", "shaders/compatibility/**"]
+refused = "it replaces files of OpenMW itself, which change with each version"
 
 # A list for a tool, which says nothing of what lies beside it.
 [[layout]]
@@ -96,6 +152,7 @@ route = [
 id = "plugins"
 substance = "data"
 root = "game:Morrowind.ini"
+game_engine = "game"
 collision = "override"
 order = "file"
 carrier = "game:Morrowind.ini"
@@ -113,6 +170,7 @@ writer_params = { section = "Game Files", key = "GameFile{n}", encoding = "ansi"
 id = "archives"
 substance = "content"
 root = "game:Morrowind.ini"
+game_engine = "game"
 collision = "override"
 order = "file"
 carrier = "game:Morrowind.ini"
@@ -129,6 +187,7 @@ writer_params = { section = "Archives", key = "Archive {n}", skip = ["Morrowind.
 id = "mge_config"
 substance = "data"
 root = "game:mge3/MGE.ini"
+game_engine = "game"
 collision = "copy_once"
 
 # What lies beside the game's program: ENB and ReShade, and the libraries that load
@@ -137,11 +196,91 @@ collision = "copy_once"
 id = "game_folder"
 substance = "binary"
 root = "game:"
+game_engine = "game"
 collision = "override"
 order = "manager"
 carrier = "profile"
 write = false
 semantics = "priority_asc"
+
+# OpenMW's lists, in a file umodm makes for it. It loads what is in the game's own
+# `Data Files` too. The order the player gave the plugins for the game's own program
+# holds here, until there is one for OpenMW. A plugin that lacks one it changes
+# stops OpenMW as it starts. One that only plants grass is in a list of its own.
+# https://openmw.readthedocs.io/en/openmw-0.52.0/reference/modding/paths.html
+[[plane]]
+id = "openmw-plugins"
+substance = "data"
+root = "game:openmw/config/openmw.cfg"
+game_engine = "openmw"
+collision = "override"
+order = "file"
+carrier = "game:openmw/config/openmw.cfg"
+write = true
+semantics = "masters_first"
+writer = "ini_list"
+writer_params = { key = "content" }
+
+[plane.semantics_params]
+dir = "openmw/mods"
+also = ["Data Files"]
+plugins = ["omwgame", "esm", "esp", "omwaddon", "omwscripts"]
+masters = ["omwgame", "esm"]
+first = ["Morrowind.esm", "Tribunal.esm", "Bloodmoon.esm"]
+without = "Groundcover"
+like = "plugins"
+
+[[plane]]
+id = "openmw-groundcover"
+substance = "data"
+root = "game:openmw/config/openmw.cfg"
+game_engine = "openmw"
+collision = "override"
+order = "file"
+carrier = "game:openmw/config/openmw.cfg"
+write = true
+semantics = "masters_first"
+writer = "ini_list"
+writer_params = { key = "groundcover" }
+
+[plane.semantics_params]
+dir = "openmw/mods"
+also = ["Data Files"]
+plugins = ["omwgame", "esm", "esp", "omwaddon"]
+masters = ["omwgame", "esm"]
+first = ["Morrowind.esm", "Tribunal.esm", "Bloodmoon.esm"]
+only = "Groundcover"
+like = "plugins"
+
+[[plane]]
+id = "openmw-archives"
+substance = "content"
+root = "game:openmw/config/openmw.cfg"
+game_engine = "openmw"
+collision = "override"
+order = "file"
+carrier = "game:openmw/config/openmw.cfg"
+write = true
+semantics = "masters_first"
+writer = "ini_list"
+writer_params = { key = "fallback-archive" }
+
+[plane.semantics_params]
+dir = "openmw/mods"
+also = ["Data Files"]
+plugins = ["bsa"]
+masters = []
+first = ["Morrowind.bsa", "Tribunal.bsa", "Bloodmoon.bsa"]
+like = "archives"
+
+# What the player sets in OpenMW, and its mods keep, follows the profile.
+[[plane]]
+id = "openmw-settings"
+substance = "data"
+root = "game:openmw/settings"
+game_engine = "openmw"
+collision = "copy_once"
+
 # MWSE runs the Lua mods of Data Files/MWSE. Its authors publish it as one
 # release on GitHub whose file is replaced several times a week, the one its own
 # updater takes.
@@ -153,7 +292,8 @@ id = "mwse"
 name = "MWSE"
 kind = "script_extender"
 class = "managed"
-needed_by = ["Data Files/MWSE/**"]
+game_engine = "game"
+needed_by = ["Data Files/MWSE/**", "!Data Files/MWSE/config/**"]
 files = [
   "MWSE.dll",
   "lua51.dll",
@@ -180,8 +320,10 @@ id = "mge_xe"
 name = "MGE XE"
 kind = "graphics_extender"
 class = "managed"
+game_engine = "game"
 needed_by = [
   "Data Files/MWSE/**",
+  "!Data Files/MWSE/config/**",
   "Data Files/shaders/XEshaders/**",
   "Data Files/distantland/**",
   "mge3/*.ovr",
@@ -218,16 +360,169 @@ id = "code_patch"
 name = "Morrowind Code Patch"
 kind = "patch"
 class = "verified"
+game_engine = "game"
 requires = "mcpatch/installed"
 page = "https://www.nexusmods.com/morrowind/mods/19510"
-needed_by = ["Data Files/MWSE/**"]
+needed_by = ["Data Files/MWSE/**", "!Data Files/MWSE/config/**"]
 provides = ["nexus/19510"]
 
+# How umodm has OpenMW start: with a folder of settings of its own, in the place of
+# the player's, whose mods and data folders are not the profile's. Another goes over
+# it, where OpenMW writes what the player sets in the game: the profile's own. It starts
+# with a copy of what the player has in their OpenMW already. Who never set anything
+# gets a window of the whole screen, and not one of 800 by 600.
+#
+# `Morrowind.ini` has colours and numbers that OpenMW needs, those of ash storms
+# among them, which its own importer copies: these keys, in this form.
+# https://github.com/OpenMW/openmw/blob/openmw-0.52.0/components/files/configurationmanager.cpp
+# https://github.com/OpenMW/openmw/blob/openmw-0.52.0/apps/mwiniimporter/importer.cpp
+[[hook]]
+id = "openmw"
+name = "OpenMW"
+kind = "setting"
+class = "managed"
+game_engine = "openmw"
+note = "Saves of the normal game are not available in OpenMW."
+
+[[hook.settings]]
+file = "openmw/config/settings.cfg"
+op = "text"
+expr = """
+[Video]
+window mode = 1
+
+[Groundcover]
+enabled = true
+"""
+
+# OpenMW's own files are in the second folder on macOS: one that is not there counts
+# for nothing.
+[[hook.settings]]
+file = "openmw/config/openmw.cfg"
+op = "text"
+expr = """
+# Written by umodm. Changes here are lost.
+config=../settings
+replace=data
+replace=content
+replace=groundcover
+replace=fallback-archive
+data=../resources/vfs-mw
+data=../OpenMW.app/Contents/Resources/resources/vfs-mw
+data=../../Data Files
+data-local=../mods
+"""
+
+[[hook.settings]]
+file = "openmw/config/openmw.cfg"
+op = "ini_lines"
+expr = '''
+{
+  "from": "Morrowind.ini",
+  "keys": [
+    "Blood:*", "FontColor:*", "General:Werewolf FOV", "Inventory:*", "Level Up:*",
+    "LightAttenuation:*", "Map:Travel *", "Map:Show Travel Lines", "Moons:*",
+    "Movies:*", "PixelWater:*", "Question *:*", "Water:*", "Weather:*", "Weather *:*"
+  ],
+  "line": "fallback={section}_{key},{value}",
+  "code_page": { "line": "encoding=win{page}", "known": [1252, 1250, 1251] }
+}
+'''
+
+# https://github.com/OpenMW/openmw/releases
+[[hook]]
+id = "openmw-windows"
+name = "OpenMW"
+kind = "engine"
+class = "managed"
+system = "windows"
+game_engine = "openmw"
+page = "https://openmw.org/downloads/"
+files = [
+  "openmw/openmw.exe",
+  "openmw/*.dll",
+  "openmw/osgPlugins-*/**",
+  "openmw/openmw.cfg",
+  "openmw/defaults.bin",
+  "openmw/gamecontrollerdb.txt",
+  "openmw/resources/**",
+  "openmw/redist/vc_redist.x64.exe",
+]
+writes = ["openmw/settings", "openmw/settings/*.log", "openmw/settings/*.dmp"]
+launch = { exe = "openmw/openmw.exe", args = ["--replace=config", "--config=config"], runtime = "openmw/redist/vc_redist.x64.exe" }
+fetch = { source = "github", project = "OpenMW/openmw", file = "OpenMW-*-Windows-x64.exe", at = "openmw" }
+
+# Steam gives what it starts the libraries of an old Linux, which stop it: it brings
+# its own.
+[[hook]]
+id = "openmw-linux"
+name = "OpenMW"
+kind = "engine"
+class = "managed"
+system = "linux"
+game_engine = "openmw"
+page = "https://openmw.org/downloads/"
+files = [
+  "openmw/openmw",
+  "openmw/lib/**",
+  "openmw/openmw.cfg",
+  "openmw/defaults.bin",
+  "openmw/gamecontrollerdb.txt",
+  "openmw/resources/**",
+]
+writes = ["openmw/settings", "openmw/settings/*.log"]
+launch = { exe = "openmw/openmw", args = ["--replace=config", "--config=config"], env = { LD_LIBRARY_PATH = "" } }
+fetch = { source = "github", project = "OpenMW/openmw", file = "OpenMW-*-Linux-x86_64.tar.xz", at = "openmw" }
+
+[[hook]]
+id = "openmw-macos"
+name = "OpenMW"
+kind = "engine"
+class = "managed"
+system = "macos"
+game_engine = "openmw"
+page = "https://openmw.org/downloads/"
+files = [
+  "openmw/OpenMW.app/Contents/MacOS/openmw",
+  "openmw/OpenMW.app/Contents/Frameworks/*.dylib",
+  "openmw/OpenMW.app/Contents/PlugIns/osgPlugins*/**",
+  "openmw/OpenMW.app/Contents/Resources/**",
+  "openmw/OpenMW.app/Contents/Info.plist",
+]
+writes = ["openmw/settings", "openmw/settings/*.log"]
+launch = { exe = "openmw/OpenMW.app/Contents/MacOS/openmw", args = ["--replace=config", "--config=../../../config"] }
+fetch = { source = "github", project = "OpenMW/openmw", file = "OpenMW-*-macOS-{arch}.dmg", at = "openmw" }
+
 # How Mod Organizer 2 shows the game what a mod folder holds, for the modlists made
-# with it: their own files show it.
+# with it: their own files show it. One made for OpenMW names its mods' folders in
+# OpenMW's own settings, beside the values its author chose, which stay. How the
+# author's screen and sound were set is the author's alone.
 [mod_organizer]
 mods = "game:Data Files"
 plugins = "plugins"
+settings = [
+  "game:openmw/settings/openmw.cfg",
+  "game:openmw/settings/settings.cfg",
+  "game:openmw/settings/input_v3.xml",
+  "game:openmw/settings/shaders.yaml",
+  "game:openmw/settings/global_storage.bin",
+  "game:openmw/settings/player_storage.bin",
+]
+folders = "data"
+
+[[mod_organizer.trim]]
+file = "game:openmw/settings/openmw.cfg"
+keep = ["fallback"]
+
+[[mod_organizer.trim]]
+file = "game:openmw/settings/settings.cfg"
+drop = [
+  "[Video] *",
+  "[Windows] *",
+  "[Sound] device",
+  "[Saves] character",
+  "[GUI] scaling factor",
+]
 
 [verify]
 mode = "static"

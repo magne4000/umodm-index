@@ -582,6 +582,88 @@ mge_xe = [
 ]
 
 [[loader]]
+game = "morrowind"
+on = "win32"
+has = ["Morrowind.exe", "Morrowind.ini", "Data Files/Morrowind.esm", "Data Files/Splash/"]
+engine = "openmw"
+mod = "game:Data Files/lamps.omwscripts"
+wrote = [
+  "openmw/settings/openmw.log",
+  "openmw/settings/MyGUI.log",
+  "openmw/settings/settings.cfg",
+  "openmw/settings/input_v3.xml",
+  "openmw/settings/shaders.yaml",
+  "openmw/settings/console_history.txt",
+  "openmw/settings/player_storage.bin",
+  "openmw/settings/global_storage.bin",
+]
+
+[loader.hooks]
+openmw-windows = [
+  "openmw/openmw.exe",
+  "openmw/SDL2.dll",
+  "openmw/osgPlugins-3.6.5/osgdb_png.dll",
+  "openmw/openmw.cfg",
+  "openmw/defaults.bin",
+  "openmw/gamecontrollerdb.txt",
+  "openmw/resources/version",
+  "openmw/redist/vc_redist.x64.exe",
+]
+
+[[loader]]
+game = "morrowind"
+on = "linux"
+has = ["Morrowind.exe", "Morrowind.ini", "Data Files/Morrowind.esm", "Data Files/Splash/"]
+engine = "openmw"
+mod = "game:Data Files/lamps.omwscripts"
+wrote = [
+  "openmw/settings/openmw.log",
+  "openmw/settings/MyGUI.log",
+  "openmw/settings/settings.cfg",
+  "openmw/settings/input_v3.xml",
+  "openmw/settings/shaders.yaml",
+  "openmw/settings/console_history.txt",
+  "openmw/settings/player_storage.bin",
+  "openmw/settings/global_storage.bin",
+]
+
+[loader.hooks]
+openmw-linux = [
+  "openmw/openmw",
+  "openmw/lib/libSDL2-2.0.so.0",
+  "openmw/openmw.cfg",
+  "openmw/defaults.bin",
+  "openmw/gamecontrollerdb.txt",
+  "openmw/resources/version",
+]
+
+[[loader]]
+game = "morrowind"
+on = "darwin"
+has = ["Morrowind.exe", "Morrowind.ini", "Data Files/Morrowind.esm", "Data Files/Splash/"]
+engine = "openmw"
+mod = "game:Data Files/lamps.omwscripts"
+wrote = [
+  "openmw/settings/openmw.log",
+  "openmw/settings/MyGUI.log",
+  "openmw/settings/settings.cfg",
+  "openmw/settings/input_v3.xml",
+  "openmw/settings/shaders.yaml",
+  "openmw/settings/console_history.txt",
+  "openmw/settings/player_storage.bin",
+  "openmw/settings/global_storage.bin",
+]
+
+[loader.hooks]
+openmw-macos = [
+  "openmw/OpenMW.app/Contents/MacOS/openmw",
+  "openmw/OpenMW.app/Contents/Frameworks/libSDL2-2.0.0.dylib",
+  "openmw/OpenMW.app/Contents/PlugIns/osgPlugins-3.6.5/osgdb_png.so",
+  "openmw/OpenMW.app/Contents/Resources/resources/version",
+  "openmw/OpenMW.app/Contents/Info.plist",
+]
+
+[[loader]]
 game = "palworld"
 has = ["Palworld.exe", "Pal/Binaries/Win64/Palworld-Win64-Shipping.exe", "Pal/Content/Paks/"]
 mod = "game:Pal/Binaries/Win64/ue4ss/Mods/PalSchema/mods/Lamps/items/lamps.json"
