@@ -42,6 +42,8 @@ pub enum Type {
 #[derive(Clone, Debug)]
 pub enum TypeName {
     Word(String),
+    /// One with the class it is of in front, as `Object.Vector`.
+    Of(String, String),
     ClassOf(String),
     Array(Box<TypeName>),
     Delegate(String),

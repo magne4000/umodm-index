@@ -367,20 +367,25 @@ impl Library {
     /// Finds the type a declaration in `outer` names.
     pub fn resolve(&self, name: &TypeName, outer: Outer) -> Result<Type> {
         let missing = |name: &str| format!("no type named {name} exists");
+        let near = |word: &str, structs: &[StructId], enums: &[EnumId]| {
+            let same = |other: &str| other.eq_ignore_ascii_case(word);
+            let found = structs.iter().find(|&&id| same(&self.structure(id).name));
+            let found = found.map(|&id| Type::Struct(id));
+            let other = enums.iter().find(|&&id| same(&self.enumeration(id).name));
+            found.or(other.map(|&id| Type::Enum(id)))
+        };
+        let of = |class: ClassId, word: &str| {
+            near(word, &self.class(class).structs, &self.class(class).enums)
+        };
         Ok(match name {
+            TypeName::Of(class, word) => {
+                let found = self.find_class(class).and_then(|id| of(id, word));
+                found.ok_or_else(|| missing(&format!("{class}.{word}")))?
+            }
             TypeName::Word(word) => {
-                let near = |structs: &[StructId], enums: &[EnumId]| {
-                    let same = |other: &str| other.eq_ignore_ascii_case(word);
-                    let found = structs.iter().find(|&&id| same(&self.structure(id).name));
-                    let found = found.map(|&id| Type::Struct(id));
-                    let other = enums.iter().find(|&&id| same(&self.enumeration(id).name));
-                    found.or(other.map(|&id| Type::Enum(id)))
-                };
                 let inner = match outer {
-                    Outer::Struct(id) => near(&self.structure(id).structs, &[]),
-                    _ => self
-                        .class_of(outer)
-                        .and_then(|id| near(&self.class(id).structs, &self.class(id).enums)),
+                    Outer::Struct(id) => near(word, &self.structure(id).structs, &[]),
+                    _ => self.class_of(outer).and_then(|id| of(id, word)),
                 };
                 inner
                     .or_else(|| self.find_type(word))

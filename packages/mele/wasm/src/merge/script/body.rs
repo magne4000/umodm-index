@@ -2152,6 +2152,17 @@ impl<'a, 's> Body<'a, 's> {
             }
             return self.cast_to(of, token.start);
         };
+        // A variable may have its type's name, and only the type holds values by name.
+        if let Symbol::Var(var) = symbol
+            && matches!(self.lib.var(var).of, Type::Byte | Type::Enum(_))
+            && !is_default
+            && self.is_free()
+            && let Some(id) = self.lib.find_enum(name)
+            && self.c.take_sign(".")
+        {
+            let value = self.c.need_word("the enum's value")?;
+            return self.enum_value(id, &value);
+        }
         let holder = match symbol {
             Symbol::Var(var) => self.lib.var(var).outer,
             _ => Outer::None,

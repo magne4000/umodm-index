@@ -168,7 +168,14 @@ impl<'s> Cursor<'s> {
             self.need_sign(">")?;
             return Ok(Some(TypeName::ClassOf(class)));
         }
-        Ok(self.take(Kind::Word).map(|word| TypeName::Word(word.text)))
+        let Some(word) = self.take(Kind::Word) else {
+            return Ok(None);
+        };
+        if self.take_sign(".") {
+            let of = self.need_word("the type")?.text;
+            return Ok(Some(TypeName::Of(word.text, of)));
+        }
+        Ok(Some(TypeName::Word(word.text)))
     }
 
     /// A value written out: none when something else is next.
@@ -1146,7 +1153,7 @@ fn operand_name(of: &TypeName) -> String {
         TypeName::ClassOf(class) if class == "Object" => "Class".into(),
         TypeName::ClassOf(class) => format!("Class{class}"),
         TypeName::Delegate(name) => name.clone(),
-        TypeName::Word(word) => match &**word {
+        TypeName::Of(_, word) | TypeName::Word(word) => match &**word {
             "int" => "Int",
             "float" => "Float",
             "bool" => "Bool",

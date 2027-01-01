@@ -1936,7 +1936,10 @@ mod tests {
         let text = "class Thing;
             var array<Part> Parts;
             struct Part { var int Size; };
-            function int First(Part P) { return Second(P); }
+            function int First(Thing.Part P) { return Second(P); }
+            enum EWay { Up, Down };
+            var EWay EWay;
+            function EWay Turned() { EWay = EWay.Down; return EWay; }
             function int Second(Part P) { return P.Size; }";
         let mut compiler = Compiler::new(&[], &package).unwrap();
         let class = compiler
