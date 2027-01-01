@@ -15,20 +15,21 @@ schema = 1
 # 7th Heaven's list wins from the top. After the seventh mod keeps this mod
 # below it, so that mod wins: it loads after this one (load_before). Before
 # the sixth mod keeps it above, winning: that mod loads before it
-# (load_after). After Base Mod, which it requires, is noted and left out:
-# umodm loads a dependency first. An order constraint that names no GUID is
-# noted; one inside Compatibility, which 7th Heaven does not read, is not.
+# (load_after). After Base Mod, which it requires, is left out: umodm loads a
+# dependency first. An order constraint that names no GUID is noted; one inside
+# Compatibility, which 7th Heaven does not read, is not.
 #
 # Each FFNxConfig key applies while its attributes hold, the last setting of
 # a key that holds winning: speedhack_max is 8.0 at speed 4 and 2.0 otherwise.
 # An attribute that names no choice of the mod reads another mod's setting:
-# noted, and set.
+# the key is set.
 [[mod]]
 id = "compat-mod"
 name = "Compat Mod"
 contract = "ff7/seventh_heaven"
 files = ["mod.xml"]
 strip = ["base"]
+version = "1.25"
 provides = ["aaaaaaaa-0000-0000-0000-000000000001@1.2.5"]
 depends = [
   "bbbbbbbb-0000-0000-0000-000000000002",
@@ -44,11 +45,9 @@ conflicts = ["eeeeeeee-0000-0000-0000-000000000005"]
 load_after = ["ffffffff-0000-0000-0000-000000000006"]
 load_before = ["77777777-0000-0000-0000-000000000007"]
 notes = [
-  "the FFNx setting enable_bilinear depends on Shadows, an option of another mod. It is always applied",
-  "the mod needs Tools Mod 1.5 or 1.07. umodm only checks for 1.07 or later",
-  "if this mod and Base Mod change the same file, the one from this mod is used, although it asks for the opposite",
-  "the mod asks to load after \"Base Mod\", but this ID is invalid. Check your load order",
-  "when Light is 1, the option Shadows of the mod bbbbbbbb-0000-0000-0000-000000000002 must be 0. Check this yourself",
+  "this mod asks for Tools Mod 1.5 or 1.07. Another version may not work",
+  "this mod asks to load before Base Mod. Check your load order",
+  "the option Lighting may not work with some options of Base Mod. umodm does not check this: if something looks wrong in the game, see the mod's page",
 ]
 
 [[mod.choice]]

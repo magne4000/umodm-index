@@ -28,7 +28,7 @@ files = ["hext/root.txt", "mod.xml"]
 strip = ["Thin", "Common", "Night"]
 provides = ["00000000-0000-0000-0000-0000000000f8@0"]
 notes = [
-  "only the Hext patches of the folder Night were installed because it depends on what happens in the game (FieldID)",
+  "1 part of this mod is not installed, because it turns on and off while you play: Night",
 ]
 
 [[mod.choice]]

@@ -1,0 +1,11 @@
+schema = 1
+game = "project_zomboid"
+log = "project_zomboid/console"
+
+[mods]
+lamps = { "userdata:mods/Lamps/42.13/mod.info" = "lamps.info" }
+bells = { "userdata:mods/Bells/42.13/mod.info" = "bells.info" }
+
+[expect]
+lamps = "loaded"
+bells = "not_seen"

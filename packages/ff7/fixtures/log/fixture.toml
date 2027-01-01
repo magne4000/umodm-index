@@ -1,0 +1,11 @@
+schema = 1
+game = "ff7"
+log = "ff7/ffnx"
+
+[mods]
+lamps = { "game:hext/ff7/en/umodm-0001.txt" = "", "game:mods/Textures/a.png" = "" }
+later = { "game:hext/ff7/en/umodm-0002.txt" = "" }
+pictures = { "game:mods/Textures/b.png" = "" }
+
+[expect]
+lamps = "loaded"

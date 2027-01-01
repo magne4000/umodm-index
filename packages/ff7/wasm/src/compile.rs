@@ -22,7 +22,9 @@
 //! constraint `load_before` or `load_after`.
 //!
 //! A folder that waits on the running game, or on anything else that is not
-//! the player's choices, is left out and named in `notes`.
+//! the player's choices, is left out. `notes` has what the player must know of that,
+//! or can do something about, once for all it is true of; an author's slip that
+//! changes nothing for the player has none.
 
 use std::collections::BTreeMap;
 
@@ -31,7 +33,7 @@ use serde::Serialize;
 use crate::manifest::{
     self, CompatEntry, Condition, ConfigOption, FfnxSetting, FfnxValue, Folder, Manifest,
 };
-use crate::when::{self, Comparison, Expr, MOST_COMBINATIONS, Op, Term};
+use crate::when::{self, Comparison, Expr, Op, Term};
 
 /// What `<FFNxConfig>` patches.
 const FFNX_TOML: &str = "game:FFNx.toml";
@@ -49,6 +51,9 @@ pub struct Mod {
     /// The declared folders, which placement takes off a member's path.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub strip: Vec<String>,
+    /// `<Version>`, as its author wrote it: `provides` has it as it compares.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
     /// Its `<ID>` at its `<Version>`, for other mods to name.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub provides: Vec<String>,
@@ -77,7 +82,7 @@ pub struct Mod {
     /// The `FFNx.toml` keys `<FFNxConfig>` sets.
     #[serde(rename = "patch", skip_serializing_if = "Vec::is_empty")]
     pub patches: Vec<Patch>,
-    /// What this format could not honour, one line each.
+    /// What the player is to know of the mod, one line each.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub notes: Vec<String>,
 }
@@ -148,8 +153,8 @@ struct Choices {
 
 impl Choices {
     /// The choices of `options`: the first of each id, without case. What
-    /// cannot be offered is noted in `notes`.
-    fn new(options: &[ConfigOption], notes: &mut Vec<String>) -> Choices {
+    /// cannot be offered is left out: no folder could ask for it.
+    fn new(options: &[ConfigOption]) -> Choices {
         let mut choices = Choices {
             ids: Vec::new(),
             offered: Vec::new(),
@@ -157,14 +162,7 @@ impl Choices {
             json: Vec::new(),
         };
         for option in options {
-            if option.id.is_empty() {
-                notes.push(format!(
-                    "the option {:?} was skipped because it has no ID",
-                    option.name
-                ));
-                continue;
-            }
-            if choices.find(&option.id).is_some() {
+            if option.id.is_empty() || choices.find(&option.id).is_some() {
                 continue;
             }
             let mut offered: Vec<(i64, String)> = Vec::new();
@@ -172,41 +170,22 @@ impl Choices {
                 offered = vec![(0, "off".into()), (1, "on".into())];
             }
             for (number, name) in &option.values {
-                match number.parse::<i32>() {
-                    Ok(n) if offered.iter().any(|(o, _)| *o == i64::from(n)) => {}
-                    Ok(n) => offered.push((i64::from(n), name.clone())),
-                    Err(_) => notes.push(format!(
-                        "a value of the option {} was skipped because it is not a number \
-                         ({number:?})",
-                        option.id
-                    )),
+                let Ok(number) = number.parse::<i32>().map(i64::from) else {
+                    continue;
+                };
+                if !offered.iter().any(|(known, _)| *known == number) {
+                    offered.push((number, name.clone()));
                 }
             }
             let default = option.default.parse::<i32>().ok().map(i64::from);
             if offered.is_empty() {
                 let Some(default) = default else {
-                    notes.push(format!(
-                        "the option {} was skipped because it has no values",
-                        option.id
-                    ));
                     continue;
                 };
-                notes.push(format!(
-                    "the option {} cannot be changed: its only value is {default}",
-                    option.id
-                ));
                 offered.push((default, String::new()));
             }
-            let at = match default.and_then(|d| offered.iter().position(|(n, _)| *n == d)) {
-                Some(at) => at,
-                None => {
-                    notes.push(format!(
-                        "the default value of the option {} is invalid ({:?}). {} is used instead",
-                        option.id, option.default, offered[0].0
-                    ));
-                    0
-                }
-            };
+            let at = default.and_then(|d| offered.iter().position(|(n, _)| *n == d));
+            let at = at.unwrap_or_default();
             let values: Vec<String> = offered.iter().map(|(n, _)| n.to_string()).collect();
             choices.json.push(Choice {
                 id: option.id.clone(),
@@ -237,7 +216,7 @@ impl Choices {
     }
 
     /// `condition` over these choices, or why it cannot be.
-    fn expr(&self, condition: &Condition) -> Result<Expr, String> {
+    fn expr(&self, condition: &Condition) -> Result<Expr, Why> {
         let all = |children: &[Condition]| {
             children
                 .iter()
@@ -250,14 +229,10 @@ impl Choices {
             Condition::Not(child) => Expr::Not(Box::new(self.expr(child)?)),
             Condition::Option(text) => match when::comparison(text) {
                 Comparison::Always(held) => Expr::Const(held),
-                Comparison::Ffnx(key) => {
-                    return Err(format!("it depends on the FFNx setting {key}"));
-                }
+                Comparison::Ffnx(key) => return Err(Why::Ffnx(key)),
                 Comparison::Option { id, test } => {
                     let Some(choice) = self.find(&id) else {
-                        return Err(format!(
-                            "it depends on the option {id}, which the mod does not have"
-                        ));
+                        return Err(Why::Unsupported);
                     };
                     test.map_or(Expr::Const(false), |(op, number)| Expr::Cmp {
                         choice,
@@ -267,43 +242,42 @@ impl Choices {
                 }
             },
             Condition::Language(held) => Expr::Const(*held),
-            Condition::RuntimeVar(var) => return Err(live(var)),
-            Condition::Unknown(what) => {
-                return Err(format!("its condition is not supported ({what})"));
-            }
+            Condition::RuntimeVar => return Err(Why::Live),
+            Condition::Unknown => return Err(Why::Unsupported),
         })
     }
 
     /// The terms of `folder`'s `ActiveWhen` alone, or why it cannot be
     /// compiled: what switches a `Conditional`'s Hext on, which its
     /// conditions on the running game never gate.
-    fn active_terms(&self, folder: &Folder) -> Result<Vec<Term>, String> {
+    fn active_terms(&self, folder: &Folder) -> Result<Vec<Term>, Why> {
         self.all_terms(folder.active_when.iter().collect())
     }
 
     /// The terms that switch `folder` on, or why it cannot be compiled.
-    fn terms(&self, folder: &Folder) -> Result<Vec<Term>, String> {
+    fn terms(&self, folder: &Folder) -> Result<Vec<Term>, Why> {
         let mut parts: Vec<&Condition> = folder.active_when.iter().collect();
         if folder.conditional {
             let conditions = folder.conditions.iter().map(|(_, c)| c);
-            if let Some(var) = parts
+            if parts
                 .iter()
                 .copied()
                 .chain(conditions)
-                .find_map(Condition::live)
+                .any(Condition::is_live)
             {
-                return Err(live(var));
+                return Err(Why::Live);
             }
             if folder
                 .conditions
                 .iter()
                 .any(|(apply_to, _)| !apply_to.is_empty())
             {
-                return Err("it has conditions for single files (ApplyTo)".into());
+                // It is of single files.
+                return Err(Why::Unsupported);
             }
             match folder.conditions.first() {
                 Some((_, condition)) => parts.push(condition),
-                None => return Err("it has no condition".into()),
+                None => return Err(Why::Unsupported),
             }
         }
         self.all_terms(parts)
@@ -311,25 +285,90 @@ impl Choices {
 
     /// The terms under which every one of `parts` holds, or why they cannot
     /// be compiled.
-    fn all_terms(&self, parts: Vec<&Condition>) -> Result<Vec<Term>, String> {
+    fn all_terms(&self, parts: Vec<&Condition>) -> Result<Vec<Term>, Why> {
         let expr = Expr::All(
             parts
                 .into_iter()
                 .map(|c| self.expr(c))
                 .collect::<Result<_, _>>()?,
         );
-        when::terms(&expr, &self.offered).map_err(|combinations| {
-            format!(
-                "it depends on too many combinations of choices ({combinations}, at most \
-                 {MOST_COMBINATIONS})"
-            )
-        })
+        // It has more combinations of choices than umodm writes down.
+        when::terms(&expr, &self.offered).map_err(|_| Why::Unsupported)
     }
 }
 
-/// Why a folder that waits on `var`, of the running game, is not installed.
-fn live(var: &str) -> String {
-    format!("it depends on what happens in the game ({var})")
+/// Why a folder is not installed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Why {
+    /// It waits on the running game.
+    Live,
+    /// It waits on this setting of FFNx's.
+    Ffnx(String),
+    /// Nothing umodm can say of its condition.
+    Unsupported,
+}
+
+/// The notes for the folders `left` out: one for each kind of reason.
+fn left_out(left: &[(String, Why)]) -> Vec<String> {
+    let of = |is: fn(&Why) -> bool| -> Vec<&str> {
+        let folders = left.iter().filter(|(_, why)| is(why));
+        folders.map(|(folder, _)| folder.as_str()).collect()
+    };
+    let mut settings: Vec<&str> = Vec::new();
+    for (_, why) in left {
+        if let Why::Ffnx(key) = why
+            && !settings.contains(&key.as_str())
+        {
+            settings.push(key);
+        }
+    }
+    let note = |folders: Vec<&str>, one: &str, many: &str| {
+        let (count, listed) = (folders.len(), listed(&folders));
+        match count {
+            0 => None,
+            1 => Some(format!(
+                "1 part of this mod is not installed, because {one}: {listed}"
+            )),
+            _ => Some(format!(
+                "{count} parts of this mod are not installed, because {many}: {listed}"
+            )),
+        }
+    };
+    let keys = listed(&settings);
+    let notes = [
+        note(
+            of(|why| *why == Why::Live),
+            "it turns on and off while you play",
+            "they turn on and off while you play",
+        ),
+        note(
+            of(|why| matches!(why, Why::Ffnx(_))),
+            &format!("it depends on your FFNx settings ({keys})"),
+            &format!("they depend on your FFNx settings ({keys})"),
+        ),
+        note(
+            of(|why| *why == Why::Unsupported),
+            "umodm does not support its condition",
+            "umodm does not support their conditions",
+        ),
+    ];
+    notes.into_iter().flatten().collect()
+}
+
+/// `names` in one line, the first few of many: `a, b, c and 2 more`.
+fn listed(names: &[&str]) -> String {
+    /// How many are named.
+    const SHOWN: usize = 3;
+    match names {
+        [] => String::new(),
+        [only] => (*only).to_string(),
+        [first @ .., last] if names.len() <= SHOWN => format!("{} and {last}", first.join(", ")),
+        _ => format!(
+            "{} and {} more",
+            names[..SHOWN].join(", "),
+            names.len() - SHOWN
+        ),
+    }
 }
 
 /// Whether two names are the same without case.
@@ -550,18 +589,15 @@ impl Mod {
 /// The mod `manifest` describes, over the files `paths`.
 fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
     let mut notes = Vec::new();
-    let choices = Choices::new(&manifest.options, &mut notes);
+    let choices = Choices::new(&manifest.options);
 
     // Each declared folder's path, and the distinct ones, compared without
     // case, in manifest order.
     let mut folders: Vec<(String, String)> = Vec::new();
     let mut declared: Vec<Option<usize>> = Vec::new();
     for folder in &manifest.folders {
+        // No archive holds a file there.
         let Some(path) = folder_path(&folder.path) else {
-            notes.push(format!(
-                "the folder {:?} was not installed because its path is invalid",
-                folder.path
-            ));
             declared.push(None);
             continue;
         };
@@ -584,7 +620,6 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
         .collect();
     let mut files = Vec::new();
     let mut members: Vec<Vec<String>> = vec![Vec::new(); folders.len()];
-    let mut left_at_root = 0;
     let mut unplaced = Unplaced::default();
     for path in paths {
         let lower = path.to_lowercase();
@@ -604,7 +639,8 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
         match owner {
             Some(at) => members[at].push(path.clone()),
             None if manifest.folders.is_empty() || is_hext(path) => files.push(path.clone()),
-            None => left_at_root += 1,
+            // 7th Heaven does not use it either.
+            None => {}
         }
     }
     keep_placed(&mut files, "", &mut unplaced);
@@ -626,6 +662,7 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
     // Each folder: its terms, and those of its Hext files.
     type Terms = Option<Vec<Term>>;
     let mut pending: Vec<(usize, Terms, Terms)> = Vec::new();
+    let mut left: Vec<(String, Why)> = Vec::new();
     for (folder, at) in order {
         let Some(at) = *at else { continue };
         if members[at].is_empty() {
@@ -660,16 +697,15 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
                     && members[at].iter().any(|m| is_hext(under(m, path))))
                 .then(|| choices.active_terms(folder).ok())
                 .flatten();
-                match hext {
-                    Some(terms) => {
-                        notes.push(format!(
-                            "only the Hext patches of the folder {path} were installed because {why}"
-                        ));
-                        pending[slot].2.get_or_insert_with(Vec::new).extend(terms);
+                if let Some(terms) = hext {
+                    pending[slot].2.get_or_insert_with(Vec::new).extend(terms);
+                    // Nothing of it is missing.
+                    if members[at].iter().all(|m| is_hext(under(m, path))) {
+                        continue;
                     }
-                    None => {
-                        notes.push(format!("the folder {path} was not installed because {why}"))
-                    }
+                }
+                if !left.iter().any(|(known, _)| known == path) {
+                    left.push((path.clone(), why));
                 }
             }
         }
@@ -721,12 +757,7 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
     }
     options.extend(hext_options(&layers, &mut files));
 
-    if left_at_root > 0 {
-        notes.push(format!(
-            "{} skipped (not used by mod.xml)",
-            counted(left_at_root, "")
-        ));
-    }
+    notes.extend(left_out(&left));
     unplaced.notes(&mut notes);
     // `<FFNxConfig>` patches `FFNx.toml`; `mod.xml` holds the patches.
     let mod_xml = paths
@@ -738,14 +769,7 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
         files.push(mod_xml.to_string());
     }
     let relations = relations(manifest, &mut notes);
-    notes.extend(manifest.notes.iter().cloned());
-    let mut seen = Vec::new();
-    notes.retain(|note| {
-        !seen.contains(note) && {
-            seen.push(note.clone());
-            true
-        }
-    });
+    notes.extend(beyond_files(manifest, &relations));
 
     let id = match slug(&manifest.name) {
         id if id.is_empty() => slug(&manifest.id),
@@ -756,6 +780,7 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
         name: manifest.name.clone(),
         files,
         strip: folders.into_iter().map(|(path, _)| path).collect(),
+        version: manifest.version.clone().filter(|text| !text.is_empty()),
         provides: relations.provides,
         depends: relations.depends,
         conflicts: relations.conflicts,
@@ -767,6 +792,70 @@ fn from_manifest(paths: &[String], manifest: &Manifest) -> Mod {
         patches,
         notes,
     }
+}
+
+/// The notes for what `manifest` asks beyond files, `relations` being what it says of
+/// other mods.
+fn beyond_files(manifest: &Manifest, relations: &Relations) -> Vec<String> {
+    let texts = |all: &[String]| -> Vec<String> {
+        all.iter().filter(|it| !it.is_empty()).cloned().collect()
+    };
+    let (code, programs) = (texts(&manifest.code), texts(&manifest.programs));
+    let list = |all: &[String]| listed(&all.iter().map(String::as_str).collect::<Vec<_>>());
+    let mut notes = Vec::new();
+    if !code.is_empty() {
+        notes.push(format!(
+            "umodm cannot load {}, so parts of this mod may not work",
+            list(&code)
+        ));
+    }
+    if !programs.is_empty() {
+        let (verb, it) = match programs.len() {
+            1 => ("does", "it"),
+            _ => ("do", "them"),
+        };
+        notes.push(format!(
+            "{} {verb} not start with the game. Start {it} yourself if the mod needs {it}",
+            list(&programs)
+        ));
+    }
+    // What its options ask of other mods', by the names the player knows.
+    let (mut mine, mut theirs): (Vec<&str>, Vec<&str>) = (Vec::new(), Vec::new());
+    for constraint in &manifest.constraints {
+        let mut options = manifest.options.iter();
+        let own = options.find(|it| !it.name.is_empty() && same(&it.id, &constraint.mine));
+        let own = own.map_or(constraint.mine.as_str(), |option| option.name.as_str());
+        if !mine.contains(&own) {
+            mine.push(own);
+        }
+        let title = guid(&constraint.mod_id).and_then(|id| relations.titles.get(&id));
+        let title = title.map_or("", String::as_str);
+        if !theirs.contains(&title) {
+            theirs.push(title);
+        }
+    }
+    if !mine.is_empty() {
+        let who = match mine.contains(&"") {
+            true => "this mod".to_string(),
+            false if mine.len() == 1 => format!("the option {}", mine[0]),
+            false => format!("the options {}", listed(&mine)),
+        };
+        let others = match theirs.contains(&"") {
+            true => "other mods".to_string(),
+            false => listed(&theirs),
+        };
+        notes.push(format!(
+            "{who} may not work with some options of {others}. umodm does not check this: if \
+             something looks wrong in the game, see the mod's page"
+        ));
+    }
+    notes.extend(manifest.foreign.as_ref().map(|languages| {
+        format!(
+            "this mod is made for the game in another language ({languages}). It may not work in \
+             English"
+        )
+    }));
+    notes
 }
 
 /// One layer's Hext files, and when they apply.
@@ -843,7 +932,7 @@ fn hext_options(layers: &[HextLayer<'_>], files: &mut Vec<String>) -> Vec<ModOpt
 }
 
 /// The patches of `FFNx.toml` that `settings` ask for, each held by the
-/// member `mod_xml`; what cannot be set is noted in `notes`.
+/// member `mod_xml`; those that cannot be set are noted in `notes`.
 ///
 /// 7th Heaven sets a key unless one of its attributes names a setting at
 /// another value (`GameLauncher`), the last setting of a key winning. Each
@@ -851,7 +940,7 @@ fn hext_options(layers: &[HextLayer<'_>], files: &mut Vec<String>) -> Vec<ModOpt
 /// whose attributes hold, so at most one sets a key, whatever the choices.
 /// 7th Heaven compares an attribute with the setting of that id, with case,
 /// of every active mod; an id that names none of this mod's choices reads
-/// another mod's, which this format cannot, and is noted.
+/// another mod's, which this format cannot: the key is then set.
 fn ffnx_patches(
     settings: &[FfnxSetting],
     choices: &Choices,
@@ -860,28 +949,20 @@ fn ffnx_patches(
 ) -> Vec<Patch> {
     // Each setting 7th Heaven can apply, and when its attributes hold.
     let mut read: Vec<(&FfnxSetting, Expr)> = Vec::new();
+    let mut unset: Vec<&str> = Vec::new();
     'settings: for setting in settings {
         let mut tests = Vec::new();
         for (id, wanted) in &setting.when {
             let Ok(wanted) = wanted.parse::<i32>() else {
-                notes.push(format!(
-                    "the FFNx setting {} was skipped because its condition is not a number \
-                     ({id} = {wanted:?})",
-                    setting.key
-                ));
+                unset.push(&setting.key);
                 continue 'settings;
             };
-            match choices.ids.iter().position(|known| known == id) {
-                Some(choice) => tests.push(Expr::Cmp {
+            if let Some(choice) = choices.ids.iter().position(|known| known == id) {
+                tests.push(Expr::Cmp {
                     choice,
                     op: Op::Eq,
                     number: i64::from(wanted),
-                }),
-                None => notes.push(format!(
-                    "the FFNx setting {} depends on {id}, an option of another mod. It is always \
-                     applied",
-                    setting.key
-                )),
+                });
             }
         }
         read.push((setting, Expr::All(tests)));
@@ -897,12 +978,8 @@ fn ffnx_patches(
         let terms = match when::terms(&last, &choices.offered) {
             Ok(terms) if terms.is_empty() => continue,
             Ok(terms) => terms,
-            Err(combinations) => {
-                notes.push(format!(
-                    "the FFNx setting {} was skipped because it depends on too many combinations \
-                     of choices ({combinations}, at most {MOST_COMBINATIONS})",
-                    setting.key
-                ));
+            Err(_) => {
+                unset.push(&setting.key);
                 continue;
             }
         };
@@ -915,6 +992,17 @@ fn ffnx_patches(
             expr: format!("{} = {}", setting.key, toml_value(&setting.value)),
             when,
         });
+    }
+    unset.dedup();
+    match unset[..] {
+        [] => {}
+        [only] => notes.push(format!(
+            "the FFNx setting {only} is not set, because umodm does not support its condition"
+        )),
+        _ => notes.push(format!(
+            "the FFNx settings {} are not set, because umodm does not support their conditions",
+            listed(&unset)
+        )),
     }
     patches
 }
@@ -938,7 +1026,7 @@ struct Relations {
 }
 
 /// What `manifest` says of the other mods, as umodm's dependencies,
-/// conflicts and order hints; what cannot be said is noted in `notes`.
+/// conflicts and order hints; what the player must see to himself is noted in `notes`.
 ///
 /// Each mod provides its `<ID>`, the GUID read as [`guid`] reads it, at its
 /// `<Version>` read as [`version`] reads it (0 without one, as 7th Heaven
@@ -947,23 +1035,24 @@ struct Relations {
 fn relations(manifest: &Manifest, notes: &mut Vec<String>) -> Relations {
     let mut relations = Relations::default();
     let own = guid(&manifest.id);
-    match &own {
-        Some(id) => {
-            let text = manifest.version.as_deref().unwrap_or("0");
-            let at = version(text).unwrap_or_else(|| {
-                notes.push(format!(
-                    "the mod's version is not a number ({text:?}). It is read as version 0"
-                ));
-                "0".into()
-            });
-            relations.provides.push(format!("{id}@{at}"));
-        }
-        None if manifest.id.is_empty() => {}
-        None => notes.push(format!(
-            "the mod's ID is invalid ({:?}). Other mods cannot depend on it",
-            manifest.id
-        )),
+    if let Some(id) = &own {
+        let at = manifest.version.as_deref().and_then(version);
+        let at = at.unwrap_or_else(|| "0".into());
+        relations.provides.push(format!("{id}@{at}"));
     }
+    // What people call a mod whose ID is none.
+    let called = |entry: &CompatEntry| match entry.description.is_empty() {
+        true => entry.mod_id.clone(),
+        false => entry.description.clone(),
+    };
+    let unknown = |entries: &[CompatEntry]| -> Vec<String> {
+        let entries = entries.iter().filter(|entry| guid(&entry.mod_id).is_none());
+        entries
+            .map(called)
+            .filter(|name| !name.is_empty())
+            .collect()
+    };
+    let list = |all: &[String]| listed(&all.iter().map(String::as_str).collect::<Vec<_>>());
     let other = |entry: &CompatEntry| guid(&entry.mod_id).filter(|id| Some(id) != own.as_ref());
     let push = |list: &mut Vec<String>, item: String| {
         if !list.contains(&item) {
@@ -975,15 +1064,7 @@ fn relations(manifest: &Manifest, notes: &mut Vec<String>) -> Relations {
     // at a version `Versions` does not list.
     let mut required = Vec::new();
     for entry in &manifest.requires {
-        let Some(id) = other(entry) else {
-            if guid(&entry.mod_id).is_none() {
-                notes.push(format!(
-                    "the mod needs {:?} ({}), but this ID is invalid. Check that you have that mod",
-                    entry.mod_id, entry.description
-                ));
-            }
-            continue;
-        };
+        let Some(id) = other(entry) else { continue };
         required.push(id.clone());
         if !entry.description.is_empty() {
             let title = entry.description.clone();
@@ -1004,12 +1085,12 @@ fn relations(manifest: &Manifest, notes: &mut Vec<String>) -> Relations {
             // A requirement holds one comparison, not a list of versions. The
             // least of them is the closest bound that keeps every one.
             several => {
-                let Some((least, written)) = several.iter().min_by_key(|(at, _)| dotted(at)) else {
+                let Some((least, _)) = several.iter().min_by_key(|(at, _)| dotted(at)) else {
                     continue;
                 };
                 let listed: Vec<&str> = several.iter().map(|(_, text)| *text).collect();
                 notes.push(format!(
-                    "the mod needs {} {}. umodm only checks for {written} or later",
+                    "this mod asks for {} {}. Another version may not work",
                     relations.titles.get(&id).unwrap_or(&id),
                     listed.join(" or ")
                 ));
@@ -1020,15 +1101,22 @@ fn relations(manifest: &Manifest, notes: &mut Vec<String>) -> Relations {
     // `GameLauncher` refuses to start beside a forbidden mod whatever its
     // version: `Versions` only picks the message it shows.
     for entry in &manifest.forbids {
-        match other(entry) {
-            Some(id) => push(&mut relations.conflicts, id),
-            None if guid(&entry.mod_id).is_none() => notes.push(format!(
-                "the mod does not work with {:?} ({}), but this ID is invalid. Check that you do \
-                 not have that mod",
-                entry.mod_id, entry.description
-            )),
-            None => {}
+        if let Some(id) = other(entry) {
+            push(&mut relations.conflicts, id);
         }
+    }
+    let (needed, refused) = (unknown(&manifest.requires), unknown(&manifest.forbids));
+    if !needed.is_empty() {
+        notes.push(format!(
+            "this mod needs {}. umodm cannot check this: make sure you have it",
+            list(&needed)
+        ));
+    }
+    if !refused.is_empty() {
+        notes.push(format!(
+            "this mod does not work with {}. umodm cannot check this: make sure you do not use it",
+            list(&refused)
+        ));
     }
     // 7th Heaven's list wins from its top: `<After>X</After>` keeps this mod
     // below X (`AutoSortBasedOnCategory`, `VerifyOrdering`), so X wins over
@@ -1038,25 +1126,26 @@ fn relations(manifest: &Manifest, notes: &mut Vec<String>) -> Relations {
     // `load_before` name after it, and win. So `<Before>` becomes
     // `load_after` and `<After>` `load_before`, and the same mod wins.
     // umodm loads a dependency before its dependent whatever the hints, so
-    // an `<After>` a mod it requires is noted and left out.
+    // an `<After>` a mod it requires is left out.
     for (texts, list, word) in [
-        (&manifest.before, &mut relations.load_after, "before"),
-        (&manifest.after, &mut relations.load_before, "after"),
+        (&manifest.before, &mut relations.load_after, "after"),
+        (&manifest.after, &mut relations.load_before, "before"),
     ] {
+        let mut unknown = Vec::new();
         for text in texts {
             match guid(text) {
                 Some(id) if Some(&id) == own.as_ref() => {}
-                Some(id) if word == "after" && required.contains(&id) => notes.push(format!(
-                    "if this mod and {} change the same file, the one from this mod is used, \
-                     although it asks for the opposite",
-                    relations.titles.get(&id).unwrap_or(&id)
-                )),
+                Some(id) if word == "before" && required.contains(&id) => {}
                 Some(id) => push(list, id),
-                None => notes.push(format!(
-                    "the mod asks to load {word} {text:?}, but this ID is invalid. Check your \
-                     load order"
-                )),
+                None if text.is_empty() => {}
+                None => push(&mut unknown, text.clone()),
             }
+        }
+        if !unknown.is_empty() {
+            notes.push(format!(
+                "this mod asks to load {word} {}. Check your load order",
+                listed(&unknown.iter().map(String::as_str).collect::<Vec<_>>())
+            ));
         }
     }
     relations
@@ -1297,10 +1386,6 @@ mod tests {
                     { "id": "fx", "when": [{ "Fx": ["1"] }], "files": ["fx/b.txt"] },
                     { "id": "speed/fast", "when": [{ "Speed": ["1", "2"] }], "files": ["speed/fast/c.txt"] },
                 ],
-                "notes": [
-                    "the default value of the option Speed is invalid (\"9\"). 0 is used instead",
-                    "1 file skipped (not used by mod.xml)",
-                ],
             })
         );
     }
@@ -1384,9 +1469,47 @@ mod tests {
         assert_eq!(
             compiled["notes"],
             serde_json::json!([
-                "the folder Event/Wallmarket was not installed because it depends on what happens in the game (FieldID)",
-                "the folder ffnx was not installed because it depends on the FFNx setting enable_lighting",
-                "the folder other was not installed because it depends on the option Missing, which the mod does not have",
+                "1 part of this mod is not installed, because it turns on and off while you play: Event/Wallmarket",
+                "1 part of this mod is not installed, because it depends on your FFNx settings (enable_lighting): ffnx",
+                "1 part of this mod is not installed, because umodm does not support its condition: other",
+            ])
+        );
+    }
+
+    /// What IFRIT, a mod of the interface, asks: 18 lines once.
+    #[test]
+    fn what_many_folders_share_is_one_line() {
+        let mut xml = String::from(
+            r#"<ModInfo><Name>Interface</Name><Version>2,10</Version>
+            <ConfigOption><Type>List</Type><Default>0</Default><ID>font</ID><Name>Font</Name>
+              <Option Value="0" Name="A"/><Option Value="2" Name="B"/></ConfigOption>
+            <Conditional Folder="Fix"><RuntimeVar Var="PPV" Values="1"/></Conditional>
+            <Conditional Folder="Echo"><RuntimeVar Var="Byte:0x719C60" Values="1"/></Conditional>
+            <Unheard/><Compatibility>"#,
+        );
+        for (value, theirs) in [(2, "main"), (2, "battle"), (0, "fonts")] {
+            xml += &format!(
+                "<Setting><MyID>font</MyID><MyValue>{value}</MyValue>\
+                 <ModID>4cbb8a22-3f87-483d-ab8c-81089a875f23</ModID>\
+                 <TheirID>{theirs}</TheirID><Require>0</Require></Setting>"
+            );
+        }
+        xml += "</Compatibility>";
+        let mut paths = vec!["readme.txt".to_string(), "Fix/a".into(), "Echo/a".into()];
+        for layout in ["Wide", "Split", "Full", "Alt", "Font"] {
+            xml += &format!(r#"<ModFolder Folder="{layout}" ActiveWhen="ffnx_aspect_ratio = 1"/>"#);
+            paths.push(format!("{layout}/a"));
+        }
+        xml += "</ModInfo>";
+        let paths: Vec<&str> = paths.iter().map(String::as_str).collect();
+        let compiled = run(&xml, &paths);
+        assert_eq!(compiled["version"], "2.10");
+        assert_eq!(
+            compiled["notes"],
+            serde_json::json!([
+                "2 parts of this mod are not installed, because they turn on and off while you play: Fix and Echo",
+                "5 parts of this mod are not installed, because they depend on your FFNx settings (aspect_ratio): Wide, Split, Full and 2 more",
+                "the option Font may not work with some options of other mods. umodm does not check this: if something looks wrong in the game, see the mod's page",
             ])
         );
     }
@@ -1431,8 +1554,7 @@ mod tests {
         assert_eq!(
             compiled["notes"],
             serde_json::json!([
-                "only the Hext patches of the folder c were installed because it depends on what \
-                 happens in the game (FieldID)",
+                "1 part of this mod is not installed, because it turns on and off while you play: c",
                 "1 save file skipped because umodm does not install saves",
             ])
         );

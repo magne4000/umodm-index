@@ -15,6 +15,7 @@ mod bindings {
             world terraria {
                 import umodm:plugin/log@1.0.0;
                 export umodm:plugin/format@1.0.0;
+                export umodm:plugin/loaded@1.0.0;
             }
         ",
         world: "umodm-index:terraria/terraria",
@@ -27,8 +28,9 @@ mod bindings {
 }
 
 mod tmod;
+mod tmodloader;
 
-use bindings::exports::umodm::plugin::format;
+use bindings::exports::umodm::plugin::{format, loaded};
 use bindings::umodm::plugin::log::log;
 
 struct Package;
@@ -86,5 +88,19 @@ impl format::Guest for Package {
         }
         let told = serde_json::json!({ "id": "", "name": "", "builds": games });
         Ok(Some(format::Compiled::Done(told.to_string())))
+    }
+}
+
+impl loaded::Guest for Package {
+    fn read(
+        name: String,
+        log: String,
+        files: Vec<loaded::File>,
+    ) -> Result<loaded::Told, String> {
+        log_panics();
+        if name != "tmodloader" {
+            return Err(format!("no log named {name}"));
+        }
+        Ok(tmodloader::told(&log, &files))
     }
 }

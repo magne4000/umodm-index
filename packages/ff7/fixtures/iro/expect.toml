@@ -10,7 +10,7 @@ contract = "ff7/seventh_heaven"
 files = ["hext/fixture.txt"]
 strip = ["base", "styles/neat", "night"]
 provides = ["00000000-0000-0000-0000-0000000000f7@0"]
-notes = ["the folder night was not installed because it depends on what happens in the game (FieldID)"]
+notes = ["1 part of this mod is not installed, because it turns on and off while you play: night"]
 
 [[mod.choice]]
 id = "Night"

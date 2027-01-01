@@ -1,0 +1,5 @@
+[2026-12-31] [05:00:00] [NORTHSTAR] [info] Loading mod file at path 'northstar\mods\Nobody-Lamps'
+[2026-12-31] [05:00:00] [NORTHSTAR] [info] 'Lamps' loaded successfully, version 1.2.0
+[2026-12-31] [05:00:00] [NORTHSTAR] [info] Loading mod file at path 'northstar\mods\Nobody-Maps'
+[2026-12-31] [05:00:00] [NORTHSTAR] [info] 'Maps' loaded successfully, version 1.0.0 (DISABLED)
+[2026-12-31] [05:00:00] [NORTHSTAR] [info] Using manifesto version 1 to set mods state.

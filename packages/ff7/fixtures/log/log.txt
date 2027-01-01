@@ -1,0 +1,4 @@
+[00000000] INFO: FFNx driver version 1.26.2.0
+[00000000] TRACE: Applied Hext patch: hext/ff7/en\FFNx._GLOBALS.txt
+[00000000] TRACE: Applied Hext patch: hext/ff7/en\umodm-0001.txt
+[00000641] TRACE: MODE_MAIN_MENU

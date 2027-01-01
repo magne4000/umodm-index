@@ -1,0 +1,13 @@
+schema = 1
+game = "stardew"
+log = "stardew/smapi"
+
+[mods]
+lamps = { "game:Mods/Lamps/manifest.json" = "lamps.json" }
+maps = { "game:Mods/Maps/manifest.json" = "maps.json" }
+bells = { "game:Mods/Bells/manifest.json" = "bells.json" }
+
+[expect]
+lamps = "loaded"
+maps = { failed = "it requires mods which aren't installed (Somebody.Shine)." }
+bells = "not_seen"

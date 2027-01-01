@@ -1,0 +1,15 @@
+schema = 1
+game = "starbound"
+log = "starbound/log"
+
+[mods]
+lamps = { "game:mods/Lamps/_metadata" = "", "game:mods/Lamps/lamp.png" = "" }
+maps = { "game:mods/Maps.pak" = "" }
+night = { "game:openstarbound/mods/Night Maps.pak" = "" }
+bells = { "game:mods/Bells.pak" = "" }
+
+[expect]
+lamps = "loaded"
+maps = { failed = "another mod is also named maps, and the game loads only one of them" }
+night = "loaded"
+bells = "not_seen"

@@ -1,6 +1,6 @@
 id = "titanfall2"
-version = "0.1.1"
-api = "2.0"
+version = "0.2.0"
+api = "2.3"
 games = ["titanfall2"]
 
 # A Northstar mod: each folder with a `mod.json`, and the plugins beside them, with
@@ -9,3 +9,10 @@ games = ["titanfall2"]
 kind = "format"
 name = "mod"
 reads = ["mod.json", "**/mod.json", "manifest.json"]
+
+# Northstar's log, which names a mod by its folder.
+[[provides]]
+kind = "loaded"
+name = "northstar"
+title = "Northstar"
+sees = ["**/mod.json"]

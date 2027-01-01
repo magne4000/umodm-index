@@ -14,11 +14,13 @@ mod bindings {
             world starbound {
                 import umodm:plugin/log@1.0.0;
                 export umodm:plugin/format@1.0.0;
+                export umodm:plugin/loaded@1.0.0;
             }
         ",
         world: "umodm-index:starbound/starbound",
         // The interfaces live in umodm's package, not this inline one.
         generate_all,
+        additional_derives: [PartialEq],
     });
 
     use super::Package;
@@ -28,8 +30,9 @@ mod bindings {
 mod compile;
 mod metadata;
 mod pak;
+mod started;
 
-use bindings::exports::umodm::plugin::format;
+use bindings::exports::umodm::plugin::{format, loaded};
 use bindings::umodm::plugin::log::log;
 
 struct Package;
@@ -88,5 +91,19 @@ impl format::Guest for Package {
                 Ok(None)
             }
         }
+    }
+}
+
+impl loaded::Guest for Package {
+    fn read(
+        name: String,
+        log: String,
+        files: Vec<loaded::File>,
+    ) -> Result<loaded::Told, String> {
+        log_panics();
+        if name != "log" {
+            return Err(format!("no log named {name}"));
+        }
+        Ok(started::told(&log, &files))
     }
 }

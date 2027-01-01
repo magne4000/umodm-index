@@ -1,0 +1,13 @@
+schema = 1
+game = "titanfall2"
+log = "titanfall2/northstar"
+
+[mods]
+lamps = { "game:northstar/mods/Nobody-Lamps/mod.json" = "" }
+maps = { "game:northstar/mods/Nobody-Maps/mod.json" = "" }
+bells = { "game:northstar/mods/Nobody-Bells/mod.json" = "" }
+
+[expect]
+lamps = "loaded"
+maps = { failed = "it is turned off in Northstar's Mods menu" }
+bells = "not_seen"

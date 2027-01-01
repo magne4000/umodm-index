@@ -123,7 +123,7 @@ mods = "game:Mods"
 # SMAPI's log says which mods loaded, and why it skipped one. It lies beside the
 # saves: https://stardewvalleywiki.com/Modding:Player_Guide/Troubleshooting
 [[log]]
-format = "smapi"
+format = "stardew/smapi"
 file = "%APPDATA%/StardewValley/ErrorLogs/SMAPI-latest.txt"
 
 [log.native]

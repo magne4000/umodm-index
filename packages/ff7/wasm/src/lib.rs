@@ -19,6 +19,7 @@ mod bindings {
                 import umodm:plugin/log@1.0.0;
                 export umodm:plugin/container@1.0.0;
                 export umodm:plugin/format@1.0.0;
+                export umodm:plugin/loaded@1.0.0;
             }
         ",
         world: "umodm-index:ff7/ff7",
@@ -31,6 +32,7 @@ mod bindings {
 }
 
 mod compile;
+mod ffnx;
 #[cfg(test)]
 mod fixture;
 mod iro;
@@ -38,7 +40,7 @@ mod lzma;
 mod manifest;
 mod when;
 
-use bindings::exports::umodm::plugin::{container, format};
+use bindings::exports::umodm::plugin::{container, format, loaded};
 use bindings::umodm::plugin::log::log;
 
 struct Package;
@@ -134,5 +136,19 @@ impl format::Guest for Package {
         serde_json::to_string(&compiled)
             .map(|json| Some(format::Compiled::Done(json)))
             .map_err(|error| error.to_string())
+    }
+}
+
+impl loaded::Guest for Package {
+    fn read(
+        name: String,
+        log: String,
+        files: Vec<loaded::File>,
+    ) -> Result<loaded::Told, String> {
+        log_panics();
+        if name != "ffnx" {
+            return Err(format!("no log named {name}"));
+        }
+        Ok(ffnx::told(&log, &files))
     }
 }

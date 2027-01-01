@@ -9,7 +9,8 @@
 //!
 //! Element names are compared as 7th Heaven's XPath compares them, with
 //! case; the names of condition elements without case, as its tables do.
-//! What this format cannot honour becomes a line of [`Manifest::notes`].
+//! What this format cannot honour and the player must know is kept apart, by what
+//! it is; an element 7th Heaven does not know either is not read.
 
 use core::fmt;
 
@@ -65,8 +66,24 @@ pub struct Manifest {
     /// Every `<OrderConstraints><After>`'s text, trimmed: the mods it sits
     /// below.
     pub after: Vec<String>,
-    /// What it asks for beyond files, one line each, in manifest order.
-    pub notes: Vec<String>,
+    /// The libraries and plugins of its own it loads into 7th Heaven or the game.
+    pub code: Vec<String>,
+    /// The programs it starts with the game.
+    pub programs: Vec<String>,
+    /// Every `<Compatibility><Setting>`: what its options ask of other mods' ones.
+    pub constraints: Vec<Constraint>,
+    /// The languages of the game it is for, when none is English.
+    pub foreign: Option<String>,
+}
+
+/// A `<Compatibility><Setting>`: one of the mod's options works with some values of
+/// another mod's option alone.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Constraint {
+    /// `<MyID>`: the option's id, or nothing for the mod as a whole.
+    pub mine: String,
+    /// `<ModID>`: the other mod's `<ID>`.
+    pub mod_id: String,
 }
 
 /// One child of `<FFNxConfig>`: an FFNx option 7th Heaven sets in
@@ -149,23 +166,23 @@ pub enum Condition {
     /// `<GameLanguage>`: whether the English release is of the language it
     /// names.
     Language(bool),
-    /// `<RuntimeVar>`: a test of the running game's state, by its `Var`.
-    RuntimeVar(String),
+    /// `<RuntimeVar>`: a test of the running game's state.
+    RuntimeVar,
     /// What 7th Heaven cannot read either: an element of another name, or
     /// one missing its child.
-    Unknown(String),
+    Unknown,
 }
 
 impl Condition {
-    /// The `Var` of the first `<RuntimeVar>` in it, if any.
-    pub fn live(&self) -> Option<&str> {
+    /// Whether it waits on the running game.
+    pub fn is_live(&self) -> bool {
         match self {
             Condition::All(children) | Condition::Any(children) => {
-                children.iter().find_map(Condition::live)
+                children.iter().any(Condition::is_live)
             }
-            Condition::Not(child) => child.live(),
-            Condition::RuntimeVar(var) => Some(var),
-            Condition::Option(_) | Condition::Language(_) | Condition::Unknown(_) => None,
+            Condition::Not(child) => child.is_live(),
+            Condition::RuntimeVar => true,
+            Condition::Option(_) | Condition::Language(_) | Condition::Unknown => false,
         }
     }
 }
@@ -204,48 +221,25 @@ pub fn parse(bytes: &[u8]) -> Result<Manifest, Error> {
                     .get_or_insert_with(|| inner_text(node).trim().replace(',', "."));
             }
             "GameLanguage" => languages.push(inner_text(node)),
-            "Author" | "Category" | "Description" | "ReleaseNotes" | "ReleaseDate" | "Link"
-            | "DonationLink" => {}
             "ModFolder" | "Conditional" => manifest.folders.push(folder(node)),
             "ConfigOption" => manifest
                 .options
                 .push(config_option(node, &mut manifest.previews)),
-            "LoadLibrary" => manifest.notes.push(format!(
-                "{} will not be loaded because native libraries are not supported",
-                inner_text(node).trim()
-            )),
-            "LoadAssembly" => manifest.notes.push(format!(
-                "{} will not be loaded because .NET libraries are not supported",
-                inner_text(node).trim()
-            )),
-            "LoadPlugin" => manifest.notes.push(format!(
-                "{} will not be loaded because 7th Heaven plugins are not supported",
-                inner_text(node).trim()
-            )),
-            "LoadPrograms" => {
-                for program in elements(node) {
-                    let path = child_text(program, "PathToProgram");
-                    manifest.notes.push(format!(
-                        "{path} will not start with the game. Start it yourself if the mod needs it"
-                    ));
-                }
+            "LoadLibrary" | "LoadAssembly" | "LoadPlugin" => {
+                manifest.code.push(inner_text(node).trim().to_string());
             }
+            "LoadPrograms" => manifest
+                .programs
+                .extend(elements(node).map(|program| child_text(program, "PathToProgram"))),
             "FFNxConfig" => manifest.ffnx.extend(elements(node).map(ffnx_setting)),
-            // Names for live game state: a folder that waits on it has a note.
-            "Variable" | "Variables" => {}
             "Compatibility" => compatibility(node, &mut manifest),
             "OrderConstraints" => order_constraints(node, &mut manifest),
-            other => manifest
-                .notes
-                .push(format!("<{other}> in mod.xml is not supported")),
+            _ => {}
         }
     }
     let made_for = languages.join(",");
     if !languages.is_empty() && !made_for.split(',').any(is_english) {
-        manifest.notes.push(format!(
-            "the mod is made for the game in another language ({made_for}). It may not work in \
-             English"
-        ));
+        manifest.foreign = Some(made_for);
     }
     manifest.id = id.unwrap_or_default();
     manifest.name = name.unwrap_or_default();
@@ -307,7 +301,7 @@ fn folder(node: Node<'_, '_>) -> Folder {
     let active_when = match child(node, "ActiveWhen") {
         Some(element) => Some(match elements(element).next() {
             Some(first) => when_condition(first, 0),
-            None => Condition::Unknown("an empty <ActiveWhen>".into()),
+            None => Condition::Unknown,
         }),
         None => node
             .attribute("ActiveWhen")
@@ -334,7 +328,7 @@ fn folder(node: Node<'_, '_>) -> Folder {
 /// named without case.
 fn when_condition(node: Node<'_, '_>, depth: usize) -> Condition {
     if depth >= MAX_DEPTH {
-        return Condition::Unknown(format!("more than {MAX_DEPTH} nested conditions"));
+        return Condition::Unknown;
     }
     let children = || {
         elements(node)
@@ -347,11 +341,11 @@ fn when_condition(node: Node<'_, '_>, depth: usize) -> Condition {
         "or" => Condition::Any(children()),
         "not" => match elements(node).next() {
             Some(first) => Condition::Not(Box::new(when_condition(first, depth + 1))),
-            None => Condition::Unknown("a <Not> with no condition".into()),
+            None => Condition::Unknown,
         },
         "option" => Condition::Option(inner_text(node)),
         "gamelanguage" => Condition::Language(is_english(&inner_text(node))),
-        _ => Condition::Unknown(format!("<{name}>")),
+        _ => Condition::Unknown,
     }
 }
 
@@ -359,7 +353,7 @@ fn when_condition(node: Node<'_, '_>, depth: usize) -> Condition {
 /// without case.
 fn runtime_condition(node: Node<'_, '_>, depth: usize) -> Condition {
     if depth >= MAX_DEPTH {
-        return Condition::Unknown(format!("more than {MAX_DEPTH} nested conditions"));
+        return Condition::Unknown;
     }
     let children = || {
         elements(node)
@@ -372,10 +366,10 @@ fn runtime_condition(node: Node<'_, '_>, depth: usize) -> Condition {
         "or" => Condition::Any(children()),
         "not" => match elements(node).next() {
             Some(first) => Condition::Not(Box::new(runtime_condition(first, depth + 1))),
-            None => Condition::Unknown("a <Not> with no condition".into()),
+            None => Condition::Unknown,
         },
-        "runtimevar" => Condition::RuntimeVar(attr(node, "Var").to_string()),
-        _ => Condition::Unknown(format!("<{name}>")),
+        "runtimevar" => Condition::RuntimeVar,
+        _ => Condition::Unknown,
     }
 }
 
@@ -435,19 +429,19 @@ fn ffnx_setting(setting: Node<'_, '_>) -> FfnxSetting {
     }
 }
 
-/// What `<Compatibility>` requires and forbids, and the notes for the
-/// settings it constrains, which no install contract can say.
+/// What `<Compatibility>` requires, forbids, and asks of other mods' settings,
+/// which no install contract can say.
 fn compatibility(node: Node<'_, '_>, manifest: &mut Manifest) {
     for rule in elements(node) {
         match rule.tag_name().name() {
             "Require" => manifest.requires.push(compat_entry(rule)),
             "Forbid" => manifest.forbids.push(compat_entry(rule)),
-            "Setting" => manifest.notes.push(setting(rule)),
-            // 7th Heaven reads them only under `<ModInfo>`.
-            "OrderConstraints" => {}
-            name => manifest
-                .notes
-                .push(format!("<{name}> in mod.xml is not supported")),
+            "Setting" => manifest.constraints.push(Constraint {
+                mine: child_text(rule, "MyID"),
+                mod_id: child_text(rule, "ModID"),
+            }),
+            // 7th Heaven reads `<OrderConstraints>` only under `<ModInfo>`.
+            _ => {}
         }
     }
 }
@@ -463,34 +457,6 @@ fn compat_entry(node: Node<'_, '_>) -> CompatEntry {
     }
 }
 
-/// The note for one `<Compatibility><Setting>`.
-fn setting(node: Node<'_, '_>) -> String {
-    let mut rule = String::new();
-    let mine = child_text(node, "MyID");
-    if !mine.is_empty() {
-        rule.push_str(&format!("when {mine} is {}, ", child_text(node, "MyValue")));
-    }
-    rule.push_str(&format!(
-        "the option {} of the mod {}",
-        child_text(node, "TheirID"),
-        child_text(node, "ModID")
-    ));
-    let require = child_text(node, "Require");
-    if !require.is_empty() {
-        rule.push_str(&format!(" must be {require}"));
-    }
-    let forbid: Vec<String> = elements(node)
-        .filter(|n| n.tag_name().name() == "Forbid")
-        .map(|n| inner_text(n).trim().to_string())
-        .collect();
-    if !forbid.is_empty() {
-        let and = if require.is_empty() { "" } else { " and" };
-        rule.push_str(&format!("{and} must not be {}", forbid.join(" or ")));
-    }
-    rule.push_str(". Check this yourself");
-    rule
-}
-
 /// What `<OrderConstraints>` says: the mods it sits above or below.
 fn order_constraints(node: Node<'_, '_>, manifest: &mut Manifest) {
     for rule in elements(node) {
@@ -498,9 +464,7 @@ fn order_constraints(node: Node<'_, '_>, manifest: &mut Manifest) {
         match rule.tag_name().name() {
             "Before" => manifest.before.push(id),
             "After" => manifest.after.push(id),
-            name => manifest
-                .notes
-                .push(format!("<{name}> in mod.xml is not supported")),
+            _ => {}
         }
     }
 }
@@ -556,7 +520,7 @@ mod tests {
         // One condition per `ApplyTo`, the last written, without case.
         assert_eq!(icon.conditions.len(), 2);
         assert_eq!(icon.conditions[1].0, "A.TEX");
-        assert_eq!(icon.conditions[0].1.live(), Some("Byte:0x914B1A"));
+        assert!(icon.conditions[0].1.is_live());
         assert_eq!(
             manifest.ffnx,
             [FfnxSetting {
@@ -577,7 +541,7 @@ mod tests {
         assert_eq!(manifest.forbids[0].versions, None);
         // 7th Heaven reads order constraints only under `<ModInfo>`.
         assert!(manifest.after.is_empty());
-        assert!(manifest.notes.is_empty(), "{:#?}", manifest.notes);
+        assert_eq!(manifest.foreign, None);
     }
 
     #[test]

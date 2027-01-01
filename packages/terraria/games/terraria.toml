@@ -101,5 +101,5 @@ settings = [
 
 # tModLoader's client.log says which mods loaded, and why one did not.
 [[log]]
-format = "tmodloader"
+format = "terraria/tmodloader"
 file = "tModLoader-Logs/client.log"

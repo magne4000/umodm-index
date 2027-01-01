@@ -1,6 +1,6 @@
 id = "project_zomboid"
-version = "0.1.1"
-api = "2.0"
+version = "0.2.0"
+api = "2.3"
 games = ["project_zomboid"]
 
 # A mod by its mod.info: its id, what it requires, what it does not work with and
@@ -22,3 +22,10 @@ inputs = [
   "game:java/zombie/core/Core.class",
   "game:java/projectzomboid.jar!/zombie/core/Core.class",
 ]
+
+# The log of the game, or of its server, which names a mod by its id.
+[[provides]]
+kind = "loaded"
+name = "console"
+title = "Project Zomboid"
+reads = ["**/mod.info"]

@@ -1,6 +1,6 @@
 id = "starbound"
-version = "0.2.1"
-api = "2.0"
+version = "0.3.0"
+api = "2.3"
 games = ["starbound"]
 
 # A Starbound mod: its packs and its folders, each with what its `_metadata` says
@@ -11,3 +11,17 @@ games = ["starbound"]
 kind = "format"
 name = "mod"
 reads = ["_metadata", ".metadata", "**/_metadata", "**/.metadata"]
+
+# The log of the game or of OpenStarbound, which names a mod by its pack or its folder.
+[[provides]]
+kind = "loaded"
+name = "log"
+title = "Starbound"
+sees = [
+  "game:mods/*.pak",
+  "game:mods/*/_metadata",
+  "game:mods/*/.metadata",
+  "game:openstarbound/mods/*.pak",
+  "game:openstarbound/mods/*/_metadata",
+  "game:openstarbound/mods/*/.metadata",
+]

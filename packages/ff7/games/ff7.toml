@@ -27,6 +27,12 @@ exe = "ff7_en.exe"
 # One per language, which the launcher picks from.
 # https://github.com/julianxhokaxhiu/FF78Launcher/blob/master/src/winmain.cpp
 runs = ["ff7_??.exe"]
+# The 1.02 program, which plays every mod, puts the whole path of data/sound/audio.fmt
+# in 128 characters, with a zero at the end, and stops in a longer one: FFNx gives it the
+# folder it starts in (`dotemuRegQueryValueExA`), which 21 characters follow there. Seen
+# on Linux with a folder of 115 characters.
+# https://github.com/julianxhokaxhiu/FFNx/blob/master/src/common.cpp
+longest_path = 106
 undo = "journaled_backup"
 
 # GOG and Microsoft sell the 2026 edition alone.
@@ -403,3 +409,8 @@ settings = [
   { file = "data/kernel/window.bin", op = "copy", expr = "ff7/workingdir/data/lang-ja/kernel/window.bin", unless = ["data/kernel/window.bin"] },
 ]
 note = "the game will start in English, without its launcher. Saves made with mods are kept separately, in ff7/workingdir/save. To change the language, edit game_language in FFNx.toml"
+
+# FFNx writes it as it starts the game.
+[[log]]
+format = "ff7/ffnx"
+file = "FFNx.log"

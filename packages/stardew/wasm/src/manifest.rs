@@ -94,6 +94,16 @@ impl Manifest {
     }
 }
 
+/// The name and the version by which SMAPI's log speaks of the mod whose
+/// `manifest.json` holds `bytes`.
+pub fn called(bytes: &[u8]) -> Option<(String, Option<String>)> {
+    let text = String::from_utf8_lossy(bytes);
+    let json: Value = serde_json::from_str(&strict(text.trim_start_matches('\u{feff}'))).ok()?;
+    let fields = json.as_object()?;
+    let name = text_of(fields, "Name")?.to_owned();
+    Some((name, text_of(fields, "Version").map(str::to_owned)))
+}
+
 /// The field `name`, whatever its case.
 fn field<'a>(fields: &'a Map<String, Value>, name: &str) -> Option<&'a Value> {
     fields.get(name).or_else(|| {

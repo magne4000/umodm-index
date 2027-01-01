@@ -1,0 +1,13 @@
+schema = 1
+game = "satisfactory"
+log = "satisfactory/sml"
+
+[mods]
+lamps = { "game:FactoryGame/Mods/Lamps/Lamps.uplugin" = "" }
+maps = { "game:FactoryGame/Mods/Maps/Maps.uplugin" = "" }
+bells = { "game:FactoryGame/Mods/Bells/Bells.uplugin" = "" }
+
+[expect]
+lamps = "loaded"
+maps = { failed = "module 'Maps' could not be found." }
+bells = "not_seen"

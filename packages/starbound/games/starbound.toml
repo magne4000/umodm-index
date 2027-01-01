@@ -208,3 +208,31 @@ expr = '{"op":"add","path":"/assetSources","value":["../../assets/packed.pak",".
 file = "openstarbound/osx/sbinit.config"
 op = "json_patch"
 expr = '{"op":"add","path":"/assetDirectories","value":["../assets/","../../mods/","../mods/"]}'
+
+# The game says which mods it loads as it starts, and a server does too. OpenStarbound
+# writes the same, in its own folder.
+[[log]]
+format = "starbound/log"
+file = "storage/starbound.log"
+game_engine = "game"
+
+[[log]]
+format = "starbound/log"
+file = "storage/starbound_server.log"
+game_engine = "game"
+
+# OpenStarbound unpacked over the game, as its page says to.
+[[log]]
+format = "starbound/log"
+file = "logs/starbound.log"
+game_engine = "game"
+
+[[log]]
+format = "starbound/log"
+file = "openstarbound/logs/starbound.log"
+game_engine = "openstarbound"
+
+[[log]]
+format = "starbound/log"
+file = "openstarbound/logs/starbound_server.log"
+game_engine = "openstarbound"

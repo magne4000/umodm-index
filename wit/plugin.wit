@@ -170,6 +170,38 @@ interface patch {
     -> result<list<u8>, string>;
 }
 
+/// The log in which a mod loader, or the game itself, says what it loaded (SPEC §9
+/// The loader's log).
+interface loaded {
+  /// A file of a mod in the game that the manifest's `reads` or `sees` matches: its
+  /// game path, and its bytes when `reads` does.
+  record file { path: string, bytes: option<list<u8>> }
+  /// What the log calls a mod, and its version where the log says it.
+  record named { name: string, version: option<string> }
+  /// What became of a mod.
+  variant outcome {
+    loaded,
+    /// The game did not load it, for the reason it gives, in its own words.
+    failed(string),
+  }
+  record logged { mod: named, outcome: outcome }
+  record told {
+    /// Each mod the log speaks of, in its order.
+    mods: list<logged>,
+    /// Whether the game was done with every mod: one the log does not name was then
+    /// not loaded.
+    complete: bool,
+    /// Whether the log names only the mods that failed: once it is complete, the
+    /// others were loaded.
+    failed-alone: bool,
+    /// For each of `files`, in their order, what the log calls the mod that has it;
+    /// nothing for a file that says no name.
+    names: list<list<named>>,
+  }
+  /// `log`: the log's text. `files`: those files of every mod, one after the other.
+  read: func(name: string, log: string, files: list<file>) -> result<told, string>;
+}
+
 /// Every interface. A package's crate declares its own world: it imports
 /// `log` at most, and exports the interfaces its `provides` entries need.
 world plugin {
@@ -182,4 +214,5 @@ world plugin {
   export transform-all;
   export transform-parts;
   export patch;
+  export loaded;
 }

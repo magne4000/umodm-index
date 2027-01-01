@@ -1,6 +1,6 @@
 id = "terraria"
-version = "1.5.2"
-api = "2.0"
+version = "1.6.0"
+api = "2.3"
 games = ["terraria"]
 
 # What Terraria a mod is made for, from the start of its .tmod files: tModLoader
@@ -9,3 +9,10 @@ games = ["terraria"]
 kind = "format"
 name = "tmod"
 reads = []
+
+# tModLoader's log, which names a mod as its file is.
+[[provides]]
+kind = "loaded"
+name = "tmodloader"
+title = "tModLoader"
+sees = ["**/*.tmod"]

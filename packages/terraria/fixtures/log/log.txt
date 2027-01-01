@@ -1,0 +1,8 @@
+[05:00:01.000] [.NET TP Worker/INFO] [tML]: Finding Mods...
+[05:00:01.100] [.NET TP Worker/INFO] [tML]: Sandboxing: Lamps (Night Lamps) v1.2
+[05:00:01.200] [.NET TP Worker/INFO] [tML]: Sandboxing: Maps (Maps) v0.3
+[05:00:02.500] [.NET TP Worker/INFO] [tML]: Disabling Mod: Maps
+[05:00:02.501] [.NET TP Worker/ERROR] [tML]: An error occurred while loading Maps v0.3
+[05:00:09.000] [.NET TP Worker/INFO] [tML]: Finding Mods...
+[05:00:09.500] [.NET TP Worker/INFO] [tML]: Sandboxing: Lamps (Night Lamps) v1.2
+[05:00:10.000] [.NET TP Worker/INFO] [tML]: Mod Load Completed in 1000ms

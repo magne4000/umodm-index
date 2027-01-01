@@ -136,9 +136,9 @@ tree = "Mods/SML"
 # The game's log, in which SML lists the mods it loaded; a server's is in its folder.
 # https://docs.ficsit.app/satisfactory-modding/latest/faq.html#Files_Logs
 [[log]]
-format = "sml"
+format = "satisfactory/sml"
 file = "%LOCALAPPDATA%/FactoryGame/Saved/Logs/FactoryGame.log"
 
 [[log]]
-format = "sml"
+format = "satisfactory/sml"
 file = "FactoryGame/Saved/Logs/FactoryGame.log"

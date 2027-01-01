@@ -180,9 +180,9 @@ why = "it is made for version {field} of the game"
 # The game says which mods it loads, and which it cannot, in its log; a dedicated server
 # in one of its own (`zombie.network.GameServer.main`).
 [[log]]
-format = "zomboid"
+format = "project_zomboid/console"
 file = "userdata:console.txt"
 
 [[log]]
-format = "zomboid"
+format = "project_zomboid/console"
 file = "userdata:server-console.txt"

@@ -1,0 +1,6 @@
+[2026.12.31-23.55.01:058][  0]LogPluginManager: Error: Plugin 'Maps' failed to load because module 'Maps' could not be found.  Please ensure the plugin is properly installed.
+[2026.12.31-23.55.04:853][  0]LogSatisfactoryModLoader: Display: List of loaded mods:
+[2026.12.31-23.55.04:856][  0]LogSatisfactoryModLoader: Display: Lamps: 2.1.2
+[2026.12.31-23.55.04:856][  0]LogSatisfactoryModLoader: Display: FactoryGame: 588266.0.0
+[2026.12.31-23.55.04:856][  0]LogSatisfactoryModLoader: Display: SML: 3.12.1
+[2026.12.31-23.55.05:315][  0]LogStaticMesh: [PowerSnail] Mesh is marked for CPU read.

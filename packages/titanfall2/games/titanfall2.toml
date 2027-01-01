@@ -167,5 +167,5 @@ launch = { exe = "NorthstarLauncher.exe", args = ["-profile=northstar"] }
 
 # A new one each time it starts.
 [[log]]
-format = "northstar"
+format = "titanfall2/northstar"
 file = "northstar/logs/nslog*.txt"

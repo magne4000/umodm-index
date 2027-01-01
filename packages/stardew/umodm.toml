@@ -1,6 +1,6 @@
 id = "stardew"
-version = "0.8.3"
-api = "2.0"
+version = "0.9.0"
+api = "2.3"
 games = ["stardew"]
 
 # A mod by its folders' manifest.json: its UniqueID and version, and the mods
@@ -9,3 +9,10 @@ games = ["stardew"]
 kind = "format"
 name = "manifest"
 reads = ["manifest.json", "**/manifest.json"]
+
+# SMAPI's log, which names a mod as its manifest does.
+[[provides]]
+kind = "loaded"
+name = "smapi"
+title = "SMAPI"
+reads = ["**/manifest.json"]

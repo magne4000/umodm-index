@@ -1,0 +1,10 @@
+[05:00:00 INFO  SMAPI] SMAPI 4.1.10 with Stardew Valley 1.6.15 build 24356 on Microsoft Windows 11
+[05:00:02 INFO  SMAPI] Loaded 2 mods:
+[05:00:02 INFO  SMAPI]    Content Patcher 2.5.0 by Nobody | Loads content packs which edit game data.
+[05:00:02 INFO  SMAPI]    Night Lamps 1.2.0 by Nobody
+[05:00:02 INFO  SMAPI] 
+[05:00:02 ERROR SMAPI]    Skipped mods
+[05:00:02 ERROR SMAPI]    --------------------------------------------------
+[05:00:02 ERROR SMAPI]       - Maps 0.3.0 because it requires mods which aren't installed (Somebody.Shine).
+[05:00:02 ERROR SMAPI] 
+[05:00:03 DEBUG SMAPI] Mods loaded and ready!

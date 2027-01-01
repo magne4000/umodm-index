@@ -1,6 +1,6 @@
 id = "ff7"
-version = "0.11.2"
-api = "2.0"
+version = "0.12.0"
+api = "2.3"
 games = ["ff7"]
 
 # A 7th Heaven `.iro` archive, unpacked one entry at a time.
@@ -15,3 +15,11 @@ opens = ["*.iro"]
 kind = "format"
 name = "seventh_heaven"
 reads = ["mod.xml", "*/mod.xml"]
+
+# FFNx's log, which names the Hext patches it applied. It does not say which textures or
+# other files it read.
+[[provides]]
+kind = "loaded"
+name = "ffnx"
+title = "FFNx"
+sees = ["game:hext/**"]

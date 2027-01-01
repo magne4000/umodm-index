@@ -1,0 +1,13 @@
+schema = 1
+game = "terraria"
+log = "terraria/tmodloader"
+
+[mods]
+lamps = { "userdata:Mods/Lamps.tmod" = "" }
+maps = { "userdata:Mods/Maps.tmod" = "" }
+bells = { "userdata:Mods/Bells.tmod" = "" }
+
+[expect]
+lamps = "loaded"
+maps = { failed = "An error occurred while loading Maps v0.3" }
+bells = "not_seen"

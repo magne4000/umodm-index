@@ -1,0 +1,4 @@
+LOG  : General      f:0> Loading Mods
+WARN : Mod          f:0 at ZomboidFileSystem.loadModAndRequired> required mod "Shine" not found
+LOG  : Mod          f:0> loading Lamps
+LOG  : General      f:0> Loading Translations
