@@ -10,7 +10,7 @@ use super::config::{self, Action, Config};
 use super::package::{Game, Package, put};
 use super::port::loaded;
 use super::squad::{self, Outfit};
-use super::types::Types;
+use super::types::{Said, Types};
 use super::{emails, transform::stem};
 use crate::mount;
 
@@ -46,7 +46,26 @@ pub struct Parts {
     pub inputs: HashMap<String, Vec<u8>>,
 }
 
-pub fn file(name: &str, parts: Parts) -> Result<Vec<u8>, String> {
+/// Whether the game loads the file at `path` before the others: a class is looked
+/// for there.
+pub fn is_below(game: Game, path: &str) -> bool {
+    let inside = path.to_lowercase();
+    let file = inside.split_once("/cookedpcconsole/").filter(|(folder, _)| !folder.contains("/dlc/"));
+    file.is_some_and(|(_, file)| {
+        let mut names = loaded(game).iter();
+        names.any(|name| file.strip_suffix(".pcc").is_some_and(|stem| stem.eq_ignore_ascii_case(name)))
+    })
+}
+
+/// The bytes of the file `name`, and what was read of the packages below; none for
+/// all of it.
+pub fn file(name: &str, parts: Parts) -> Result<(Vec<u8>, Option<Said>), String> {
+    let mut said = Some(Said::default());
+    let made = make(name, parts, &mut said)?;
+    Ok((made, said))
+}
+
+fn make(name: &str, parts: Parts, said: &mut Option<Said>) -> Result<Vec<u8>, String> {
     let game = parts.game;
     let lower = name.to_ascii_lowercase();
     if lower == "mount.dlc" {
@@ -58,7 +77,7 @@ pub fn file(name: &str, parts: Parts) -> Result<Vec<u8>, String> {
     let images = parts.outfits.iter().filter_map(|manifest| {
         let bytes = manifest.images.as_ref()?;
         let name = format!("SFXHenchImages_{}", manifest.dlc);
-        Some(Package::read(&name, bytes.as_slice().into()).map(|p| (manifest.dlc.clone(), p)))
+        Some(Package::read(&name, bytes.clone().into()).map(|p| (manifest.dlc.clone(), p)))
     });
     let images: BTreeMap<String, Package> = images.collect::<Result<_, String>>()?;
     let first = CONDITION + parts.emails_there();
@@ -89,8 +108,12 @@ pub fn file(name: &str, parts: Parts) -> Result<Vec<u8>, String> {
             }
             Ok(text.into_bytes())
         }
-        (Game::Le2, _) if lower.starts_with("startup_") => parts.startup(&outfits),
-        (Game::Le2, "biod_nor_103messages.pcc") => parts.terminal(name),
+        (Game::Le2, _) if lower.starts_with("startup_") => {
+            // Its conditions are scripts.
+            *said = None;
+            parts.startup(&outfits)
+        }
+        (Game::Le2, "biod_nor_103messages.pcc") => parts.terminal(name, said),
         (Game::Le2, _) if name.eq_ignore_ascii_case(squad::LAST_MISSION) => {
             parts.streams(name, &outfits, true)
         }
@@ -152,7 +175,7 @@ impl Parts {
             }
         }
         let (_, path) = best.ok_or_else(|| format!("{name} is missing from the game"))?;
-        Package::read(stem(name), self.inputs[path].as_slice().into())
+        Package::read(stem(name), self.inputs[path].clone().into())
     }
 
     fn mount_game(&self) -> mount::Game {
@@ -199,7 +222,7 @@ impl Parts {
         for name in loaded(self.game) {
             let path = format!("{folder}/{name}.pcc").to_lowercase();
             if let Some(bytes) = self.inputs.get(&path) {
-                below.push(Package::read(name, bytes.as_slice().into())?);
+                below.push(Package::read(name, bytes.clone().into())?);
             }
         }
         Ok(Rc::new(below))
@@ -208,7 +231,7 @@ impl Parts {
     /// The package of conditions and transitions the game loads at its start.
     fn startup(&self, outfits: &[Outfit]) -> Result<Vec<u8>, String> {
         let name = format!("Startup_{FOLDER}");
-        let package = Package::read(&name, self.own(&format!("{name}.pcc"))?.into())?;
+        let package = Package::read(&name, self.own(&format!("{name}.pcc"))?.to_vec().into())?;
         let mut target = Target::new(package, self.below()?)?;
         let emails = self.emails()?;
         emails::transitions(&mut target.package, &emails)?;
@@ -226,14 +249,15 @@ impl Parts {
         target.package.write()
     }
 
-    fn terminal(&self, name: &str) -> Result<Vec<u8>, String> {
+    fn terminal(&self, name: &str, said: &mut Option<Said>) -> Result<Vec<u8>, String> {
         let mut package = self.highest(name)?;
         let templates = "103Message_Templates_LE2";
         let bytes = self.own(&format!("{templates}.pcc"))?;
-        let templates = Package::read(templates, bytes.into())?;
+        let templates = Package::read(templates, bytes.to_vec().into())?;
         let types = Types::over(self.below()?);
         emails::terminal(&mut package, &templates, &types, &self.emails()?)?;
         types.check()?;
+        *said = types.said();
         package.write()
     }
 

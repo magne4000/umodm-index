@@ -174,7 +174,7 @@ enum Global {
     Const(ConstId),
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Library {
     pub third: bool,
     pub classes: Vec<Class>,

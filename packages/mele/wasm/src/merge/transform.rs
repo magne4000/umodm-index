@@ -4,13 +4,14 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use super::apply::Target;
 use super::config::{self, Config};
-use super::extra::{self, Manifest, Parts};
+use super::extra::{self, Manifest};
 use super::m3m::Merge;
-use super::package::{Game, Package};
+use super::package::{Game, Package, Parts};
+use super::types::{Said, Types};
 use super::{global_shaders, plots, tables, textures};
 
 /// The fields of a `merge_package` effect a merge needs (SPEC §7).
@@ -64,13 +65,75 @@ pub fn stem(path: &str) -> &str {
     file.rsplit_once('.').map_or(file, |(stem, _)| stem)
 }
 
-/// The target's bytes after `effects`. `inputs`: the files they name, then
-/// the game's, the packages it loads first in that order.
+/// A target after its merges.
+pub struct Made {
+    pub content: Content,
+    /// The game's files it read a part of, or nothing, and what it read of them; the
+    /// others it read whole.
+    pub partly: Option<Partly>,
+}
+
+pub enum Content {
+    Whole(Vec<u8>),
+    Parts(Parts),
+}
+
+/// What a merge read of some of the game's files: with files that say the same of
+/// it, it makes the same.
+pub struct Partly {
+    pub inputs: Vec<String>,
+    /// [`Told`], as JSON.
+    pub told: String,
+}
+
+#[derive(Serialize, Deserialize)]
+struct Told {
+    target: String,
+    said: Said,
+}
+
+impl Partly {
+    fn new(target: &str, inputs: Vec<String>, said: Option<Said>) -> Option<Self> {
+        let target = target.to_owned();
+        let told = serde_json::to_string(&Told { target, said: said? }).ok()?;
+        Some(Self { inputs, told })
+    }
+}
+
+/// Whether `inputs`, the files a merge read as `told` says, still say the same.
+pub fn same(told: &str, inputs: Vec<(String, Vec<u8>)>) -> Result<bool, String> {
+    let Told { target, said } = serde_json::from_str(told).map_err(|error| error.to_string())?;
+    let below = below(&target, inputs)?;
+    Ok(Types::say_the_same(Rc::new(below), said))
+}
+
+/// The packages the game loads before `target`, of its files `inputs`.
+fn below(target: &str, inputs: Vec<(String, Vec<u8>)>) -> Result<Vec<Package>, String> {
+    let name = stem(target);
+    let before = { inputs.into_iter() }.take_while(|(path, _)| !stem(path).eq_ignore_ascii_case(name));
+    let packages = before.map(|(path, bytes)| Package::read(stem(&path), bytes.into()));
+    packages.collect()
+}
+
+/// The whole of what [`make`] makes.
 pub fn apply(
     effects: &[String],
     prior: Option<&[u8]>,
     inputs: Vec<(String, Vec<u8>)>,
 ) -> Result<Vec<u8>, String> {
+    match make(effects, prior.map(<[u8]>::to_vec), inputs)?.content {
+        Content::Whole(bytes) => Ok(bytes),
+        Content::Parts(parts) => parts.file(prior.unwrap_or_default()),
+    }
+}
+
+/// The target after `effects`. `inputs`: the files they name, then the game's, the
+/// packages it loads first in that order.
+pub fn make(
+    effects: &[String],
+    prior: Option<Vec<u8>>,
+    inputs: Vec<(String, Vec<u8>)>,
+) -> Result<Made, String> {
     let read = |effect: &String| serde_json::from_str::<Effect>(effect);
     let effects = effects.iter().map(read).collect::<Result<Vec<_>, _>>();
     let effects = effects.map_err(|error| format!("invalid effect: {error}"))?;
@@ -81,21 +144,36 @@ pub fn apply(
         .partition(|(path, _)| path.starts_with("game:"));
     let members: Members = members.into_iter().collect();
     let file = file_name(&target);
+    let names = game_files.iter().map(|(path, _)| path.clone());
+    let whole = |bytes| Made {
+        content: Content::Whole(bytes),
+        partly: None,
+    };
     if let Some((_, rest)) = target.split_once("/BioGame/DLC/") {
         let folder = rest.split('/').next().unwrap_or_default();
         if folder == extra::FOLDER {
-            return extra::file(file, parts(game, &effects, &members, game_files)?);
+            let below = names.filter(|path| extra::is_below(game, path)).collect();
+            let (made, said) = extra::file(file, parts(game, &effects, &members, game_files)?)?;
+            return Ok(Made {
+                content: Content::Whole(made),
+                partly: Partly::new(&target, below, said),
+            });
         }
         if is(file, "btp") {
-            return overrides(game, folder, &effects, &members);
+            return overrides(game, folder, &effects, &members).map(whole);
         }
     }
     if is(file, "ini") || is(file, "bin") && !file.starts_with("GlobalShaderCache") {
-        return settings(game, file, prior, &effects, &members);
+        return settings(game, file, prior.as_deref(), &effects, &members).map(whole);
     }
     let prior = prior.ok_or_else(|| missing(&target))?;
     if is(file, "pcc") {
-        return package(file, prior, &effects, &members, game_files);
+        let names = names.collect();
+        let (parts, said) = package(&target, prior, &effects, &members, game_files)?;
+        return Ok(Made {
+            content: Content::Parts(parts),
+            partly: Partly::new(&target, names, said),
+        });
     }
     let mut shaders = Vec::new();
     for effect in &effects {
@@ -107,7 +185,7 @@ pub fn apply(
             shaders.push((number, bytes));
         }
     }
-    global_shaders::merge(prior, &shaders)
+    global_shaders::merge(&prior, &shaders).map(whole)
 }
 
 fn game(target: &str) -> Option<Game> {
@@ -121,22 +199,17 @@ fn game(target: &str) -> Option<Game> {
     }
 }
 
-/// Changes one of the game's packages.
+/// Changes one of the game's packages. Returns what was read of those below too; none
+/// for all of it.
 fn package(
-    file: &str,
-    prior: &[u8],
+    target: &str,
+    prior: Vec<u8>,
     effects: &[Effect],
     members: &Members,
     game_files: Vec<(String, Vec<u8>)>,
-) -> Result<Vec<u8>, String> {
-    let name = stem(file);
-    let mut below = Vec::new();
-    for (path, bytes) in game_files {
-        if stem(&path).eq_ignore_ascii_case(name) {
-            break;
-        }
-        below.push(Package::read(stem(&path), bytes.into())?);
-    }
+) -> Result<(Parts, Option<Said>), String> {
+    let (file, name) = (file_name(target), stem(target));
+    let below = below(target, game_files)?;
     let mut to = Target::new(Package::read(name, prior.into())?, Rc::new(below))?;
     for effect in effects {
         for member in effect.of("m3m", members) {
@@ -178,7 +251,7 @@ fn table(
             Err(error) => Some(Err(error)),
         });
         let from = from.ok_or_else(|| format!("{} is missing from the mod", part.from))??;
-        let from = Package::read(stem(&part.from), from.into())?;
+        let from = Package::read(stem(&part.from), from.to_vec().into())?;
         tables::merge(&mut to.package, &to.types, &part, &from)?;
     }
     Ok(())
@@ -257,7 +330,7 @@ fn overrides(
     textures::combine(game, dlc, &manifests, &|name| {
         let bytes = packages.get(&name.to_lowercase());
         let bytes = bytes.ok_or_else(|| format!("{name} is missing from the mod"))?;
-        Package::read(stem(name), (*bytes).into())
+        Package::read(stem(name), bytes.to_vec().into())
     })
 }
 
@@ -268,7 +341,7 @@ fn parts(
     effects: &[Effect],
     members: &Members,
     game_files: Vec<(String, Vec<u8>)>,
-) -> Result<Parts, String> {
+) -> Result<extra::Parts, String> {
     let mut groups: Vec<Vec<&Effect>> = Vec::new();
     for effect in effects {
         match groups.last_mut() {
@@ -276,7 +349,7 @@ fn parts(
             _ => groups.push(vec![effect]),
         }
     }
-    let mut parts = Parts {
+    let mut parts = extra::Parts {
         game,
         outfits: Vec::new(),
         emails: Vec::new(),

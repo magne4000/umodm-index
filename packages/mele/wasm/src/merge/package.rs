@@ -4,12 +4,15 @@
 //! The packages are large: 600 MB once decoded, for some. So the data of an
 //! export is decoded when it is asked for, and a package is written with the
 //! compressed chunks it was read with: only the tables and what changed are
-//! compressed again. A changed export moves to the end of the file.
+//! compressed again, and umodm does that on every core ([`Parts`]).
 
 use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::ops::Range;
 use std::rc::Rc;
+
+use serde::{Deserialize, Serialize};
 
 use super::oodle::{BLOCK, Decoder, compress};
 
@@ -204,7 +207,7 @@ struct Chunk {
 
 /// The file a package was read from.
 struct Source {
-    bytes: Rc<[u8]>,
+    bytes: Rc<Vec<u8>>,
     /// Empty for a package that is not compressed.
     chunks: Vec<Chunk>,
     cache: RefCell<Cache>,
@@ -212,6 +215,8 @@ struct Source {
 
 struct Cache {
     decoder: Decoder,
+    /// The last one asked for: most exports lie beside the one before.
+    last: Option<((usize, usize), Rc<Vec<u8>>)>,
     blocks: HashMap<(usize, usize), Rc<Vec<u8>>>,
     order: VecDeque<(usize, usize)>,
 }
@@ -219,8 +224,12 @@ struct Cache {
 impl Source {
     fn block(&self, chunk: usize, index: usize) -> Result<Rc<Vec<u8>>, String> {
         let mut cache = self.cache.borrow_mut();
-        if let Some(block) = cache.blocks.get(&(chunk, index)) {
+        if let Some((_, block)) = cache.last.as_ref().filter(|(at, _)| *at == (chunk, index)) {
             return Ok(block.clone());
+        }
+        if let Some(block) = cache.blocks.get(&(chunk, index)).cloned() {
+            cache.last = Some(((chunk, index), block.clone()));
+            return Ok(block);
         }
         let Block { at, packed, size } = self.chunks[chunk].blocks[index];
         let packed = self
@@ -235,6 +244,7 @@ impl Source {
         }
         cache.order.push_back((chunk, index));
         cache.blocks.insert((chunk, index), block.clone());
+        cache.last = Some(((chunk, index), block.clone()));
         Ok(block)
     }
 
@@ -404,12 +414,12 @@ pub fn put_string(out: &mut Vec<u8>, text: &str, game: Game) {
 }
 
 impl Package {
-    pub fn read(file: &str, bytes: Rc<[u8]>) -> Result<Self, String> {
+    pub fn read(file: &str, bytes: Rc<Vec<u8>>) -> Result<Self, String> {
         Self::parse(file, bytes)
             .map_err(|error| format!("{file} is damaged or not supported: {error}"))
     }
 
-    fn parse(file: &str, bytes: Rc<[u8]>) -> Result<Self, String> {
+    fn parse(file: &str, bytes: Rc<Vec<u8>>) -> Result<Self, String> {
         let mut r = Reader::new(&bytes, 0);
         if r.u32()? != TAG {
             return Err("it is not a package".into());
@@ -490,6 +500,7 @@ impl Package {
             chunks,
             cache: RefCell::new(Cache {
                 decoder: Decoder::new(),
+                last: None,
                 blocks: HashMap::new(),
                 order: VecDeque::new(),
             }),
@@ -956,8 +967,9 @@ impl Package {
         }
     }
 
-    /// The header, for tables that follow it at once.
-    fn head(&self, tables: &Tables, at: usize, chunks: &[Written]) -> Vec<u8> {
+    /// The header, for tables that follow it at once, and where it lists `chunks`:
+    /// without where each lies in the file, which [`Head::finish`] adds.
+    fn head(&self, tables: &Tables, at: usize, chunks: &[Written]) -> (Vec<u8>, usize) {
         let h = &self.header;
         let mut out = TAG.to_le_bytes().to_vec();
         let (version, licensee) = self.game.versions();
@@ -1000,8 +1012,9 @@ impl Package {
         }
         out.extend(if chunks.is_empty() { 0 } else { OODLE }.to_le_bytes());
         put(&mut out, chunks.len() as i32);
+        let listed = out.len();
         for chunk in chunks {
-            for value in [chunk.start, chunk.size, chunk.at, chunk.bytes.len()] {
+            for value in [chunk.start, chunk.size, 0, 0] {
                 put(&mut out, value as i32);
             }
         }
@@ -1010,13 +1023,13 @@ impl Package {
         for name in &h.cooked_with {
             put_string(&mut out, name, self.game);
         }
-        out
+        (out, listed)
     }
 
     /// Where the tables start in the decoded file, whose header counts no
     /// chunk.
     fn tables_at(&self) -> usize {
-        self.head(&Tables::default(), 0, &[]).len()
+        self.head(&Tables::default(), 0, &[]).0.len()
     }
 
     /// The package with nothing compressed, its exports in the table's order.
@@ -1033,7 +1046,7 @@ impl Package {
             })
             .collect();
         let tables = self.tables(&offsets, at);
-        let mut out = self.head(&tables, at, &[]);
+        let (mut out, _) = self.head(&tables, at, &[]);
         out.extend(&tables.bytes);
         for (i, &offset) in offsets.iter().enumerate() {
             debug_assert_eq!(out.len(), offset);
@@ -1045,10 +1058,15 @@ impl Package {
         Ok(out)
     }
 
-    /// The package as the game reads it. The data lies in the table's order, as
-    /// in every package of the games: Mass Effect 1 looks into a table whose
-    /// cells it has not read yet, and stops, when they lie further on.
+    /// The package as the game reads it.
     pub fn write(&self) -> Result<Vec<u8>, String> {
+        self.parts()?.file(&self.source.bytes)
+    }
+
+    /// What the package is made of, as the game reads it. The data lies in the
+    /// table's order, as in every package of the games: Mass Effect 1 looks into a
+    /// table whose cells it has not read yet, and stops, when they lie further on.
+    pub fn parts(&self) -> Result<Parts, String> {
         if self.source.chunks.is_empty() {
             let plain = self.write_plain()?;
             return Package::read(&self.file, plain.into())?.pack();
@@ -1059,8 +1077,7 @@ impl Package {
         let mut written = vec![Written {
             start: at,
             size: self.tables(&blank, at).bytes.len(),
-            at: 0,
-            bytes: Vec::new(),
+            part: Part::Pack(Vec::new()),
         }];
         let mut offsets = Vec::with_capacity(self.exports.len());
         let mut gathered: Vec<u8> = Vec::new();
@@ -1069,8 +1086,12 @@ impl Package {
             let whole = self.whole_chunk(first);
             let full = gathered.len() + export.size > CHUNK;
             if !gathered.is_empty() && (whole.is_some() || full) {
-                add(&mut written, gathered.len(), pack(&gathered));
-                gathered.clear();
+                let size = gathered.len();
+                add(
+                    &mut written,
+                    size,
+                    Part::Pack(std::mem::take(&mut gathered)),
+                );
             }
             let mut offset = end(&written) + gathered.len();
             if let Some((chunk, last)) = whole {
@@ -1078,8 +1099,8 @@ impl Package {
                     offset += e.size;
                     offset - e.size
                 }));
-                let bytes = &self.source.bytes[chunk.at..chunk.at + chunk.packed];
-                add(&mut written, chunk.size, bytes.to_vec());
+                let kept = Part::Prior(chunk.at..chunk.at + chunk.packed);
+                add(&mut written, chunk.size, kept);
                 continue;
             }
             let index = first as i32 + 1;
@@ -1089,11 +1110,12 @@ impl Package {
             gathered.extend(data);
         }
         if !gathered.is_empty() {
-            add(&mut written, gathered.len(), pack(&gathered));
+            add(&mut written, gathered.len(), Part::Pack(gathered));
         }
-        let tables = self.tables(&offsets, at);
-        written[0].bytes = pack(&tables.bytes);
-        self.assemble(&tables, at, written)
+        let mut tables = self.tables(&offsets, at);
+        let (head, listed) = self.head(&tables, at, &written);
+        written[0].part = Part::Pack(std::mem::take(&mut tables.bytes));
+        self.assemble(head, listed, written)
     }
 
     /// The compressed chunk that holds the data of the exports from place
@@ -1118,8 +1140,8 @@ impl Package {
         (next == start + chunk.size).then_some((chunk, self.exports.len()))
     }
 
-    /// Compresses a whole package that was not.
-    fn pack(&self) -> Result<Vec<u8>, String> {
+    /// A whole package that is not compressed, to compress.
+    fn pack(&self) -> Result<Parts, String> {
         let at = self.tables_at();
         let offsets: Vec<usize> = self.exports.iter().map(|e| e.offset).collect();
         let tables = self.tables(&offsets, at);
@@ -1128,50 +1150,42 @@ impl Package {
         let mut end = at + tables.bytes.len();
         for export in &self.exports {
             if end > start && end + export.size - start > CHUNK {
-                let bytes = pack(&self.source.bytes[start..end]);
+                let bytes = self.source.bytes[start..end].to_vec();
                 written.push(Written {
                     start,
                     size: end - start,
-                    at: 0,
-                    bytes,
+                    part: Part::Pack(bytes),
                 });
                 start = end;
             }
             end += export.size;
         }
-        let bytes = pack(&self.source.bytes[start..end]);
+        let bytes = self.source.bytes[start..end].to_vec();
         written.push(Written {
             start,
             size: end - start,
-            at: 0,
-            bytes,
+            part: Part::Pack(bytes),
         });
-        self.assemble(&tables, at, written)
+        let (head, listed) = self.head(&tables, at, &written);
+        self.assemble(head, listed, written)
     }
 
     fn assemble(
         &self,
-        tables: &Tables,
-        at: usize,
-        mut written: Vec<Written>,
-    ) -> Result<Vec<u8>, String> {
-        let mut next = self.head(tables, at, &written).len();
-        for chunk in &mut written {
-            chunk.at = next;
-            next += chunk.bytes.len();
+        bytes: Vec<u8>,
+        listed: usize,
+        written: Vec<Written>,
+    ) -> Result<Parts, String> {
+        if i32::try_from(end(&written)).is_err() {
+            return Err(too_large(&self.file));
         }
-        if i32::try_from(end(&written)).is_err() || i32::try_from(next).is_err() {
-            return Err(format!(
-                "{} would pass 2 GB, more than the game reads",
-                self.file
-            ));
-        }
-        let mut out = self.head(tables, at, &written);
-        out.reserve(next - out.len());
-        for chunk in written {
-            out.extend(chunk.bytes);
-        }
-        Ok(out)
+        let head = Head {
+            file: self.file.clone(),
+            bytes,
+            listed,
+        };
+        let parts = written.into_iter().map(|chunk| chunk.part).collect();
+        Ok(Parts { head, parts })
     }
 
     /// The names an export's class goes by, from its own to `Object`, as far
@@ -1195,13 +1209,75 @@ struct Tables {
     depends: usize,
 }
 
-/// A chunk to write: where it starts decoded and in the file, and its bytes
-/// there.
+/// A chunk to write, and where it starts decoded.
 struct Written {
     start: usize,
     size: usize,
-    at: usize,
+    part: Part,
+}
+
+/// What a package is made of: a header that says where the chunks lie, then the
+/// chunks. Most are those the package was read with, and compressing the others is
+/// most of the work of a merge.
+pub struct Parts {
+    pub head: Head,
+    pub parts: Vec<Part>,
+}
+
+/// A chunk of a package.
+pub enum Part {
+    /// This range of the file the package was read from.
+    Prior(Range<usize>),
+    /// What [`pack`] makes of these bytes.
+    Pack(Vec<u8>),
+}
+
+/// A header, until how long each chunk is says where they lie.
+#[derive(Serialize, Deserialize)]
+pub struct Head {
+    file: String,
     bytes: Vec<u8>,
+    /// Where it lists the chunks.
+    listed: usize,
+}
+
+impl Head {
+    /// The header's bytes, for chunks of `lengths` bytes in the file.
+    pub fn finish(mut self, lengths: &[u64]) -> Result<Vec<u8>, String> {
+        let int = |value: u64| i32::try_from(value).map_err(|_| too_large(&self.file));
+        let mut next = self.bytes.len() as u64;
+        for (i, &length) in lengths.iter().enumerate() {
+            let place = self.listed + 16 * i + 8;
+            let entry = self.bytes.get_mut(place..place + 8);
+            let (at, size) = entry.ok_or("a chunk has no place")?.split_at_mut(4);
+            at.copy_from_slice(&int(next)?.to_le_bytes());
+            size.copy_from_slice(&int(length)?.to_le_bytes());
+            next += length;
+        }
+        int(next)?;
+        Ok(self.bytes)
+    }
+}
+
+impl Parts {
+    /// The whole package, `prior` being the file it was read from.
+    pub fn file(self, prior: &[u8]) -> Result<Vec<u8>, String> {
+        let chunks: Vec<Cow<'_, [u8]>> = { self.parts.into_iter() }
+            .map(|part| match part {
+                Part::Prior(range) => Cow::Borrowed(&prior[range]),
+                Part::Pack(bytes) => Cow::Owned(pack(&bytes)),
+            })
+            .collect();
+        let lengths: Vec<u64> = chunks.iter().map(|chunk| chunk.len() as u64).collect();
+        let mut out = self.head.finish(&lengths)?;
+        out.reserve(chunks.iter().map(|chunk| chunk.len()).sum());
+        chunks.iter().for_each(|chunk| out.extend(&**chunk));
+        Ok(out)
+    }
+}
+
+fn too_large(file: &str) -> String {
+    format!("{file} would pass 2 GB, more than the game reads")
 }
 
 /// Where the decoded data of `written` ends.
@@ -1210,17 +1286,16 @@ fn end(written: &[Written]) -> usize {
 }
 
 /// Puts a chunk behind the others.
-fn add(written: &mut Vec<Written>, size: usize, bytes: Vec<u8>) {
+fn add(written: &mut Vec<Written>, size: usize, part: Part) {
     written.push(Written {
         start: end(written),
         size,
-        at: 0,
-        bytes,
+        part,
     });
 }
 
 /// Compresses a chunk, header included.
-fn pack(data: &[u8]) -> Vec<u8> {
+pub fn pack(data: &[u8]) -> Vec<u8> {
     let blocks: Vec<(usize, Vec<u8>)> = data
         .chunks(BLOCK)
         .map(|block| (block.len(), compress(block)))

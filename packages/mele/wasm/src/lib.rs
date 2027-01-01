@@ -18,7 +18,7 @@ mod bindings {
                 import umodm:plugin/log@1.0.0;
                 export umodm:plugin/format@1.0.0;
                 export umodm:plugin/transform@1.0.0;
-                export umodm:plugin/transform-all@1.0.0;
+                export umodm:plugin/transform-parts@1.0.0;
             }
         ",
         world: "umodm-index:mele/mele",
@@ -37,8 +37,10 @@ mod merges;
 mod mount;
 mod terms;
 
-use bindings::exports::umodm::plugin::{format, transform, transform_all};
+use bindings::exports::umodm::plugin::{format, transform, transform_parts};
 use bindings::umodm::plugin::log::log;
+use merge::package::{self, Head};
+use merge::transform::Content;
 use merges::Starts;
 
 struct Package;
@@ -115,25 +117,76 @@ impl transform::Guest for Package {
         effect: String,
         prior: Option<Vec<u8>>,
         inputs: Vec<transform::Input>,
-        params: String,
+        _params: String,
     ) -> Result<Vec<u8>, String> {
-        <Self as transform_all::Guest>::apply(name, vec![effect], prior, inputs, params)
+        check(&name)?;
+        merge::transform::apply(&[effect], prior.as_deref(), given(inputs))
     }
 }
 
-impl transform_all::Guest for Package {
+fn check(name: &str) -> Result<(), String> {
+    log_panics();
+    if name == "merge" {
+        return Ok(());
+    }
+    Err(format!("no transform named {name}"))
+}
+
+fn given(inputs: Vec<transform::Input>) -> Vec<(String, Vec<u8>)> {
+    let inputs = inputs.into_iter();
+    inputs.map(|input| (input.name, input.bytes)).collect()
+}
+
+impl transform_parts::Guest for Package {
     fn apply(
         name: String,
         effects: Vec<String>,
         prior: Option<Vec<u8>>,
         inputs: Vec<transform::Input>,
         _params: String,
-    ) -> Result<Vec<u8>, String> {
-        log_panics();
-        if name != "merge" {
-            return Err(format!("no transform named {name}"));
-        }
-        let inputs = inputs.into_iter().map(|input| (input.name, input.bytes));
-        merge::transform::apply(&effects, prior.as_deref(), inputs.collect())
+    ) -> Result<transform_parts::Made, String> {
+        check(&name)?;
+        let made = merge::transform::make(&effects, prior, given(inputs))?;
+        let (head, parts) = match made.content {
+            Content::Whole(bytes) => (None, vec![transform_parts::Part::Whole(bytes)]),
+            Content::Parts(made) => {
+                let head = serde_json::to_vec(&made.head).map_err(|error| error.to_string())?;
+                let part = |part| match part {
+                    package::Part::Prior(range) => {
+                        transform_parts::Part::Prior(transform_parts::Range {
+                            offset: range.start as u64,
+                            length: range.len() as u64,
+                        })
+                    }
+                    package::Part::Pack(bytes) => transform_parts::Part::Pack(bytes),
+                };
+                (Some(head), made.parts.into_iter().map(part).collect())
+            }
+        };
+        let partly = made.partly.map(|partly| transform_parts::Partly {
+            inputs: partly.inputs,
+            told: partly.told,
+        });
+        Ok(transform_parts::Made {
+            head,
+            parts,
+            partly,
+        })
+    }
+
+    fn pack(name: String, bytes: Vec<u8>) -> Result<Vec<u8>, String> {
+        check(&name)?;
+        Ok(package::pack(&bytes))
+    }
+
+    fn head(name: String, head: Vec<u8>, lengths: Vec<u64>) -> Result<Vec<u8>, String> {
+        check(&name)?;
+        let head: Head = serde_json::from_slice(&head).map_err(|error| error.to_string())?;
+        head.finish(&lengths)
+    }
+
+    fn same(name: String, told: String, inputs: Vec<transform::Input>) -> Result<bool, String> {
+        check(&name)?;
+        merge::transform::same(&told, given(inputs))
     }
 }

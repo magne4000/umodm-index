@@ -4,11 +4,11 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use super::m3m::{AssetUpdate, Change, Merge, PropertyUpdate, SequenceSkip};
-use super::package::{FLAG_PUBLIC, Name, Package};
+use super::package::{FLAG_PUBLIC, Name, Package, Parts};
 use super::port::Port;
 use super::props::{self, Tag, Value};
-use super::script::{self, Compiler, Moved};
-use super::types::Types;
+use super::script::{self, Below, Compiler, Moved};
+use super::types::{Said, Types};
 
 pub struct Target {
     pub package: Package,
@@ -17,6 +17,9 @@ pub struct Target {
     below: Rc<Vec<Package>>,
     /// Knows every class, once a script asks for it.
     compiler: Option<Compiler>,
+    /// What those loaded before it gave every compiler so far: each of its scripts
+    /// that follows an object takes a new one.
+    classes: Option<Below>,
     /// What an older compiler changed.
     moved: Vec<Moved>,
 }
@@ -31,6 +34,7 @@ impl Target {
             types,
             below,
             compiler: None,
+            classes: None,
             moved: Vec::new(),
         })
     }
@@ -39,7 +43,12 @@ impl Target {
         match self.compiler.take() {
             Some(compiler) => Ok(compiler),
             None => {
-                let mut compiler = Compiler::new(&self.below, &self.package)?;
+                let classes = match self.classes.take() {
+                    Some(classes) => classes,
+                    None => Below::read(&self.below)?,
+                };
+                let mut compiler = Compiler::over(&classes, &self.package)?;
+                self.classes = Some(classes);
                 compiler.moved = std::mem::take(&mut self.moved);
                 Ok(compiler)
             }
@@ -64,14 +73,20 @@ impl Target {
         Ok(())
     }
 
-    /// The package once all is merged.
-    pub fn write(mut self) -> Result<Vec<u8>, String> {
+    /// The package once all is merged, and what was read of the packages below; none
+    /// for all of it.
+    pub fn write(mut self) -> Result<(Parts, Option<Said>), String> {
         if self.compiler.is_some() || !self.moved.is_empty() {
             let compiler = self.compiler()?;
             compiler.renumber(&mut self.package, &self.types)?;
         }
         self.types.check()?;
-        self.package.write()
+        // A compiler reads every class there is.
+        let said = match self.classes {
+            Some(_) => None,
+            None => self.types.said(),
+        };
+        Ok((self.package.parts()?, said))
     }
 
     /// Puts conditions of a plot in `holder`, the class that holds the

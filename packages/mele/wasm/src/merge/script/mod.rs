@@ -66,13 +66,29 @@ struct ReadState {
     start: usize,
 }
 
+/// What the packages loaded before another hold: they stay the same while it changes.
+pub struct Below(Library);
+
+impl Below {
+    /// `packages`: those, in order.
+    pub fn read(packages: &[Package]) -> Result<Self> {
+        let mut lib = Library::default();
+        for package in packages {
+            lib.load(package, None)?;
+        }
+        Ok(Self(lib))
+    }
+}
+
 impl Compiler {
     /// `below`: the packages loaded before `package`, in order.
     pub fn new(below: &[Package], package: &Package) -> Result<Self> {
-        let mut lib = Library::default();
-        for package in below.iter().chain([package]) {
-            lib.load(package, None)?;
-        }
+        Self::over(&Below::read(below)?, package)
+    }
+
+    pub fn over(Below(below): &Below, package: &Package) -> Result<Self> {
+        let mut lib = below.clone();
+        lib.load(package, None)?;
         Ok(Self {
             lib,
             moved: Vec::new(),

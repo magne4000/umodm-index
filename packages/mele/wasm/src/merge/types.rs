@@ -3,8 +3,10 @@
 //! the engine lies in the file.
 
 use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
+
+use serde::{Deserialize, Serialize};
 
 use super::package::{Name, Package, Reader};
 
@@ -95,13 +97,31 @@ pub struct Types {
     /// own hold thousands, and a merge asks for a few.
     below: Rc<Vec<Package>>,
     /// Where each of theirs lies, by its name.
-    places: Places,
+    places: Rc<Places>,
     classes: RefCell<Shapes>,
     structs: RefCell<Shapes>,
     enums: HashSet<String>,
     lists: RefCell<HashMap<(String, bool), Properties>>,
     /// Why one of those below does not read, once one did not.
     broken: RefCell<Option<String>>,
+    /// What was asked of those below.
+    asked: RefCell<BTreeSet<(Of, String)>>,
+}
+
+/// What a name is of, in the packages below.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+enum Of {
+    Class,
+    Struct,
+    Enum,
+}
+
+/// All that some packages below were asked, and what tells their answers from
+/// others: with the same answers, what was made with them comes out the same.
+#[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Said {
+    asked: BTreeSet<(Of, String)>,
+    answers: String,
 }
 
 type Shapes = HashMap<String, Rc<Shape>>;
@@ -148,22 +168,59 @@ impl Types {
         }
         Self {
             below,
-            places,
+            places: Rc::new(places),
             ..Self::default()
         }
     }
 
-    /// The shape of `name` in `known`, else in `places`.
-    fn shape(
-        &self,
-        known: &RefCell<Shapes>,
-        places: &HashMap<String, (usize, i32)>,
-        name: &str,
-    ) -> Option<Rc<Shape>> {
+    /// What the packages below said so far; none when one of them does not read.
+    pub fn said(&self) -> Option<Said> {
+        let asked = self.asked.borrow().clone();
+        let below = Self {
+            below: self.below.clone(),
+            places: self.places.clone(),
+            ..Self::default()
+        };
+        below.say(asked)
+    }
+
+    /// Whether `below` would say the same as those that `said` is of.
+    pub fn say_the_same(below: Rc<Vec<Package>>, said: Said) -> bool {
+        let now = Self::over(below).say(said.asked.clone());
+        now.is_some_and(|now| now == said)
+    }
+
+    /// What the packages below say when `asked`, with nothing above them.
+    fn say(&self, asked: BTreeSet<(Of, String)>) -> Option<Said> {
+        let mut answers = md5::Context::new();
+        for (of, name) in &asked {
+            let answer = match of {
+                Of::Class => format!("{:?}", self.class(name)),
+                Of::Struct => format!("{:?}", self.structure(name)),
+                Of::Enum => self.places.enums.contains(name).to_string(),
+            };
+            answers.consume(format!("{of:?} {name} {answer}\n"));
+        }
+        self.check().ok()?;
+        let answers = format!("{:x}", answers.finalize());
+        Some(Said { asked, answers })
+    }
+
+    fn ask(&self, of: Of, name: &str) {
+        self.asked.borrow_mut().insert((of, name.to_owned()));
+    }
+
+    /// The shape of `name`: what the packages above say, else those below.
+    fn shape(&self, of: Of, name: &str) -> Option<Rc<Shape>> {
+        let (known, places) = match of {
+            Of::Class => (&self.classes, &self.places.classes),
+            _ => (&self.structs, &self.places.structs),
+        };
         let name = name.to_ascii_lowercase();
         if let Some(shape) = known.borrow().get(&name) {
             return Some(shape.clone());
         }
+        self.ask(of, &name);
         let &(at, index) = places.get(&name)?;
         let package = &self.below[at];
         match shape(package, index, true).map_err(unread(package, index)) {
@@ -227,6 +284,8 @@ impl Types {
     ) -> Result<(), String> {
         let name = named(package, index);
         let known = |name: &String| {
+            self.ask(Of::Struct, name);
+            self.ask(Of::Enum, name);
             self.places.structs.contains_key(name)
                 || self.places.enums.contains(name)
                 || self.structs.borrow().contains_key(name)
@@ -257,11 +316,11 @@ impl Types {
     }
 
     pub fn class(&self, name: &str) -> Option<Rc<Shape>> {
-        self.shape(&self.classes, &self.places.classes, name)
+        self.shape(Of::Class, name)
     }
 
     fn structure(&self, name: &str) -> Option<Rc<Shape>> {
-        self.shape(&self.structs, &self.places.structs, name)
+        self.shape(Of::Struct, name)
     }
 
     /// Whether `class` is `base` or extends it.
