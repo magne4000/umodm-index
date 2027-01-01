@@ -1,0 +1,12 @@
+schema = 1
+game = "morrowind"
+log = "morrowind/mwse"
+
+[mods]
+lamps = { "game:Data Files/MWSE/mods/Bob/Lamps/main.lua" = "main.lua" }
+quick_loot = { "game:Data Files/MWSE/mods/QuickLoot/mod_init.lua" = "main.lua" }
+
+# It names only the mods that failed.
+[expect]
+lamps = { failed = "Data Files\\MWSE\\mods\\bob\\lamps\\main.lua:3: attempt to index a nil value" }
+quick_loot = "loaded"

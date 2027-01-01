@@ -1,4 +1,24 @@
 id = "morrowind"
-version = "0.10.0"
-api = "2.1"
+version = "0.11.0"
+api = "2.3"
 games = ["morrowind"]
+
+# MWSE's log, which names the mods that failed, by the folder of their script.
+[[provides]]
+kind = "loaded"
+name = "mwse"
+title = "MWSE"
+sees = ["**/MWSE/mods/**/main.lua", "**/MWSE/mods/**/mod_init.lua"]
+
+# OpenMW's log, which names the plugins it read.
+[[provides]]
+kind = "loaded"
+name = "openmw"
+title = "OpenMW"
+sees = [
+  "game:openmw/mods/*.esm",
+  "game:openmw/mods/*.esp",
+  "game:openmw/mods/*.omwaddon",
+  "game:openmw/mods/*.omwgame",
+  "game:openmw/mods/*.omwscripts",
+]

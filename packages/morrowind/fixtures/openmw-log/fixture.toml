@@ -1,0 +1,11 @@
+schema = 1
+game = "morrowind"
+log = "morrowind/openmw"
+
+[mods]
+gifts = { "game:openmw/mods/Clean Granny Claus' Christmas Gifts.esp" = "plugin" }
+lamps = { "game:openmw/mods/Lamps.omwscripts" = "plugin" }
+
+[expect]
+gifts = "loaded"
+lamps = "not_seen"

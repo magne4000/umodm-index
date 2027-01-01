@@ -23,7 +23,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | Package | Game | Code |
 |---|---|---|
 | `minecraft` | Minecraft Java Edition, on Fabric, Quilt, NeoForge or Forge, from the Minecraft Launcher | `jar`, a format that reads what a mod jar and the jars inside it declare to their loader |
-| `stardew` | Stardew Valley | `manifest`, a format that reads each mod folder's `manifest.json`: its UniqueID and version, and the mods it needs |
+| `stardew` | Stardew Valley | `manifest`, a format that reads each mod folder's `manifest.json`: its UniqueID and version, and the mods it needs; `smapi`, which reads SMAPI's log |
 | `mele` | Mass Effect Legendary Edition | `moddesc`, a format that reads ME3Tweaks Mod Manager mods (`moddesc.ini`) and DLC folders, with their mount priorities; `merge`, a transform that applies their merge files (`.m3m`) and the lists Mod Manager reads in DLC folders to the games' packages and settings. This package is under the GPL-3, as Mod Manager's own code is |
 | `skyrimse` | Skyrim Special Edition | none |
 | `skyrim` | Skyrim, the 2011 one | none |
@@ -36,10 +36,10 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `oblivion` | The Elder Scrolls IV: Oblivion | none |
 | `fallout3` | Fallout 3 | none |
 | `falloutnv` | Fallout: New Vegas | none |
-| `morrowind` | The Elder Scrolls III: Morrowind, and OpenMW, another program that plays it | none |
+| `morrowind` | The Elder Scrolls III: Morrowind, and OpenMW, another program that plays it | `mwse` and `openmw`, which read the logs of MWSE and OpenMW |
 | `bannerlord` | Mount & Blade II: Bannerlord | `module`, a format that reads the `SubModule.xml` of a mod's modules: the folder of each, and what they need |
 | `ksp` | Kerbal Space Program | none |
-| `terraria` | Terraria, on tModLoader | `tmod`, a format that reads which Terraria a mod's `.tmod` is made for |
+| `terraria` | Terraria, on tModLoader | `tmod`, a format that reads which Terraria a mod's `.tmod` is made for; `tmodloader`, which reads tModLoader's log |
 | `wow` | World of Warcraft | none |
 | `sims4` | The Sims 4 | none |
 | `gta5` | Grand Theft Auto V Enhanced | none |
@@ -72,7 +72,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `palworld` | Palworld | none |
 | `hogwarts` | Hogwarts Legacy | none |
 | `ready_or_not` | Ready or Not | none |
-| `satisfactory` | Satisfactory | `mod`, a format that reads the `.uplugin` of a mod: its reference and version, the versions of the game, of the Satisfactory Mod Loader and of the mods it needs, and the files for each build of the game |
+| `satisfactory` | Satisfactory | `mod`, a format that reads the `.uplugin` of a mod: its reference and version, the versions of the game, of the Satisfactory Mod Loader and of the mods it needs, and the files for each build of the game; `sml`, which reads the Satisfactory Mod Loader's log |
 | `marvel_rivals` | Marvel Rivals | none |
 | `oblivion_remastered` | The Elder Scrolls IV: Oblivion Remastered | none |
 | `stellar_blade` | Stellar Blade | none |
@@ -80,10 +80,10 @@ umodm.rev                 the umodm commit CI builds and checks with
 | `7dtd` | 7 Days to Die | none |
 | `doom` | DOOM (1993), as DOOM + DOOM II | `wad`, a format that reads which game a WAD's maps are for |
 | `rimworld` | RimWorld | `about`, a format that reads a mod's `About.xml`; `mods_config`, a writer of the game's `ModsConfig.xml`, the user's Workshop mods kept; one of those meets a need |
-| `project_zomboid` | Project Zomboid | `mod_info`, a format that reads the `mod.info` of each mod in an archive or a Workshop item, for the game's own version: its id, what it requires, its maps, and which versions of the game it is for |
-| `ff7` | Final Fantasy VII, the 2013 edition and the 2026 one | `iro`, a container that unpacks 7th Heaven archives; `seventh_heaven`, a format that reads their `mod.xml` |
-| `starbound` | Starbound, and OpenStarbound, another program that plays it | `mod`, a format that reads the `_metadata` of a mod's packs and folders: its name, priority and version, what it needs and what it loads after |
-| `titanfall2` | Titanfall 2, and Northstar, another program that plays it and takes mods | `mod`, a format that finds the folders of a mod that Northstar loads, its plugins, and the names its `mod.json` files give |
+| `project_zomboid` | Project Zomboid | `mod_info`, a format that reads the `mod.info` of each mod in an archive or a Workshop item, for the game's own version: its id, what it requires, its maps, and which versions of the game it is for; `console`, which reads the game's log |
+| `ff7` | Final Fantasy VII, the 2013 edition and the 2026 one | `iro`, a container that unpacks 7th Heaven archives; `seventh_heaven`, a format that reads their `mod.xml`; `ffnx`, which reads FFNx's log |
+| `starbound` | Starbound, and OpenStarbound, another program that plays it | `mod`, a format that reads the `_metadata` of a mod's packs and folders: its name, priority and version, what it needs and what it loads after; `log`, which reads the game's log |
+| `titanfall2` | Titanfall 2, and Northstar, another program that plays it and takes mods | `mod`, a format that finds the folders of a mod that Northstar loads, its plugins, and the names its `mod.json` files give; `northstar`, which reads Northstar's log |
 | `bg3` | Baldur's Gate 3 | `pak`, a format that reads mod paks' `meta.lsx`, and whether they hold scripts, loose data and Native Mod Loader plugins; `modsettings`, a writer of the game's `modsettings.lsx` load order |
 
 ## Adding a game

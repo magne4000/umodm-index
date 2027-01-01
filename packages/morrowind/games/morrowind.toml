@@ -514,12 +514,12 @@ drop = [
 # MWSE says which of its mods failed, and runs the others.
 # https://github.com/MWSE/MWSE/blob/master/misc/package/Data%20Files/MWSE/core/startLuaMods.lua
 [[log]]
-format = "mwse"
+format = "morrowind/mwse"
 file = "MWSE.log"
 game_engine = "game"
 
 # OpenMW names each plugin it reads.
 [[log]]
-format = "openmw"
+format = "morrowind/openmw"
 file = "openmw/settings/openmw.log"
 game_engine = "openmw"

@@ -1,0 +1,6 @@
+Morrowind Script Extender v2.1.0-5478 (built Dec 20 2026) hooked.
+Found MGE XE. Version: 0.19.1.0
+[LuaManager] ERROR: Failed to run mod initialization script 'bob.lamps.main':
+Data Files\MWSE\mods\bob\lamps\main.lua:3: attempt to index a nil value
+MWSE Lua interface initialized.
+Fouille rapide mod config registered

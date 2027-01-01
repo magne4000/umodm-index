@@ -1,0 +1,4 @@
+[12:43:09.018 I] Adding BSA archive /games/Morrowind/Data Files/Bloodmoon.bsa
+[12:43:09.090 I] Loading content file Morrowind.esm
+[12:43:09.310 I] Loading content file Clean Granny Claus' Christmas Gifts.esp
+[12:43:25.269 I] Using /home/a/.local/share/openmw/navmesh.db to store navigation mesh cache
