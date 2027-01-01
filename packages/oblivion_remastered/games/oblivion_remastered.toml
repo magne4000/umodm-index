@@ -380,6 +380,18 @@ carrier = "profile"
 write = false
 semantics = "priority_asc"
 
+# A plugin of OBSE's that looks the game's functions up in the Address Library stops
+# the game without it, or does not load. It is a mod of its own, which such a plugin
+# names by its files.
+# https://github.com/libxse/commonlib-shared/blob/main/src/REL/IDDB.cpp
+# https://www.nexusmods.com/oblivionremastered/mods/4475
+[[unfit]]
+id = "address_library"
+files = ["OblivionRemastered/Binaries/Win64/OBSE/Plugins/*.dll"]
+holds = ["versionlib-{}", "version-{}", "versionlib-%d", "version-%d", "{}-{}.bin"]
+works_with = ["OblivionRemastered/Binaries/Win64/OBSE/Plugins/versionlib-*.bin"]
+needs = { name = "Address Library for OBSE Plugins", page = "https://www.nexusmods.com/oblivionremastered/mods/4475" }
+
 # OBSE64's plugins look the game's functions up in a file for its version. A mod has
 # them all, up to the version its author knew.
 # https://github.com/ianpatt/obse64/blob/master/obse64/PluginManager.cpp

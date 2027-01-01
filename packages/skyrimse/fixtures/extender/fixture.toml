@@ -33,3 +33,12 @@ files = ["Data/SKSE/Plugins/MadeUp.dll"]
 id = "addresses"
 name = "Made Up Addresses"
 files = ["Data/SKSE/Plugins/versionlib-1-6-640-0.bin"]
+
+# It looks the game's functions up in the Address Library.
+[[mod]]
+id = "reader"
+name = "Made Up Reader"
+files = ["Data/SKSE/Plugins/Reader.dll"]
+
+[mod.metadata."Data/SKSE/Plugins/Reader.dll"]
+Unfit = "address_library"

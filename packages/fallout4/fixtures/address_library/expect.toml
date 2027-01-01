@@ -1,0 +1,22 @@
+schema = 1
+
+# Which plugins of F4SE's look the game's functions up in the Address Library, by the
+# names of its files they hold.
+[[mod]]
+id = "artifact"
+name = "artifact"
+files = [
+  { file = "F4SE/Plugins/free.dll", to = "game:Data/F4SE/Plugins/free.dll" },
+  { file = "F4SE/Plugins/narrow.dll", to = "game:Data/F4SE/Plugins/narrow.dll" },
+  { file = "F4SE/Plugins/older.dll", to = "game:Data/F4SE/Plugins/older.dll" },
+  { file = "F4SE/Plugins/wide.dll", to = "game:Data/F4SE/Plugins/wide.dll" },
+]
+
+[mod.metadata."F4SE/Plugins/narrow.dll"]
+Unfit = "address_library"
+
+[mod.metadata."F4SE/Plugins/older.dll"]
+Unfit = "address_library"
+
+[mod.metadata."F4SE/Plugins/wide.dll"]
+Unfit = "address_library"

@@ -98,6 +98,18 @@ find = ["*.ini", "*.modgroups"]
 take = ["*.ini", "*.modgroups"]
 at = "game:Data"
 
+# A plugin of SFSE's that looks the game's functions up in the Address Library stops
+# the game without it, or does not load. It is a mod of its own, which such a plugin
+# names by its files.
+# https://github.com/libxse/commonlib-shared/blob/main/src/REL/IDDB.cpp
+# https://www.nexusmods.com/starfield/mods/3256
+[[unfit]]
+id = "address_library"
+files = ["Data/SFSE/Plugins/*.dll"]
+holds = ["versionlib-{}", "version-{}", "versionlib-%d", "version-%d", "{}-{}.bin"]
+works_with = ["Data/SFSE/Plugins/versionlib-*.bin"]
+needs = { name = "Address Library for SFSE Plugins", page = "https://www.nexusmods.com/starfield/mods/3256" }
+
 # The game reads loose files from two folders: its own, and one beside the
 # player's settings. What the second has of a folder such as Textures hides all
 # of that folder in the first, and the game keeps its photos and the message of

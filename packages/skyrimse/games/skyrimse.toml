@@ -118,6 +118,18 @@ find = ["*.ini", "*.modgroups"]
 take = ["*.ini", "*.modgroups"]
 at = "game:Data"
 
+# A plugin of SKSE's that looks the game's functions up in the Address Library stops
+# the game without it, or does not load. It is a mod of its own, which such a plugin
+# names by its files.
+# https://github.com/CharmedBaryon/CommonLibSSE-NG/blob/main/include/REL/ID.h
+# https://www.nexusmods.com/skyrimspecialedition/mods/32444
+[[unfit]]
+id = "address_library"
+files = ["Data/SKSE/Plugins/*.dll"]
+holds = ["versionlib-{}", "version-{}", "versionlib-%d", "version-%d", "{}-{}.bin"]
+works_with = ["Data/SKSE/Plugins/version*.bin"]
+needs = { name = "Address Library for SKSE Plugins", page = "https://www.nexusmods.com/skyrimspecialedition/mods/32444" }
+
 # SKSE's plugins look the game's functions up in a file for its version, and stop
 # the game without one. A mod has them all, up to the version its author knew.
 # https://github.com/CharmedBaryon/CommonLibSSE-NG/blob/main/include/REL/ID.h

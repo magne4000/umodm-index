@@ -98,6 +98,18 @@ find = ["*.ini", "*.modgroups"]
 take = ["*.ini", "*.modgroups"]
 at = "game:Data"
 
+# A plugin of F4SE's that looks the game's functions up in the Address Library stops
+# the game without it, or does not load. It is a mod of its own, which such a plugin
+# names by its files.
+# https://github.com/Ryan-rsm-McKenzie/CommonLibF4/blob/67173f8d44b9a928dbab983d25e576ac5f1e83ac/CommonLibF4/include/REL/Relocation.h#L597
+# https://www.nexusmods.com/fallout4/mods/47327
+[[unfit]]
+id = "address_library"
+files = ["Data/F4SE/Plugins/*.dll"]
+holds = ["versionlib-{}", "version-{}", "versionlib-%d", "version-%d", "{}-{}.bin"]
+works_with = ["Data/F4SE/Plugins/version-*.bin"]
+needs = { name = "Address Library for F4SE Plugins", page = "https://www.nexusmods.com/fallout4/mods/47327" }
+
 # F4SE's plugins look the game's functions up in a file for its version, and stop
 # the game without one. A mod has them all, up to the version its author knew.
 # https://github.com/libxse/commonlib-shared/blob/main/src/REL/IDDB.cpp
