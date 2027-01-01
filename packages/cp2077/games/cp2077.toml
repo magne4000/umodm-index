@@ -91,13 +91,13 @@ at = "game:red4ext/plugins/{folder}"
 
 # modlist.txt lists every archive in the folder: those the profile places
 # first, in its order, then the others in ASCII order, as the game would load
-# them without the file. Reordering never renames a file. Two mods shipping
-# one archive name break the install.
+# them without the file. Reordering never renames a file. Of two mods
+# that ship one archive name, the later in the profile is installed.
 [[plane]]
 id = "archives"
 substance = "archive"
 root = "game:archive/pc/mod"
-collision = "error"
+collision = "override"
 install = ["fomod"]
 order = "file"
 carrier = "game:archive/pc/mod/modlist.txt"

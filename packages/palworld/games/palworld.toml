@@ -3,8 +3,8 @@ schema = 1
 # Unreal mounts every pak under Paks, and of two that have one asset the one
 # with the higher number in its name wins: `_2_P` before `_P`, and that before
 # a name without it. Priority is the pak's name, so ordering is a rename, and
-# no file records an order. ~mods keeps mod paks apart from the game's own. Two mods shipping one pak name break the install, so the plan
-# refuses them.
+# no file records an order. ~mods keeps mod paks apart from the game's own. Of two mods
+# that ship one pak name, the later in the profile is installed.
 
 [game]
 id = "palworld"
@@ -179,7 +179,7 @@ at = "game:Pal/Content/Paks/~mods"
 id = "paks"
 substance = "archive"
 root = "game:Pal/Content/Paks"
-collision = "error"
+collision = "override"
 install = ["raw_layout"]
 order = "name"
 carrier = "derived:filename"

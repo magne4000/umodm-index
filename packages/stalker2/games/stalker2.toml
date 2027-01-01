@@ -208,13 +208,13 @@ take = [
 ]
 at = "game:Stalker2/Binaries/Win64"
 
-# Two mods shipping one pak name in one folder break the install, so the plan refuses
-# them.
+# Of two mods that ship one pak name, as their texts, the later in the profile is
+# installed.
 [[plane]]
 id = "paks"
 substance = "archive"
 root = "game:Stalker2/Content/Paks"
-collision = "error"
+collision = "override"
 install = ["raw_layout"]
 order = "name"
 carrier = "derived:filename"

@@ -171,12 +171,13 @@ find = ["d3d11.dll", "d3d12.dll", "dinput8.dll", "dsound.dll", "dxgi.dll", "winh
 take = ["d3d11.dll", "d3d12.dll", "dinput8.dll", "dsound.dll", "dxgi.dll", "winhttp.dll", "winmm.dll", "*.asi", "*.ini"]
 at = "game:SB/Binaries/Win64"
 
-# Two mods shipping one pak name break the install, so the plan refuses them.
+# Of two mods that ship one pak name, as the outfits both change, the later in the
+# profile is installed.
 [[plane]]
 id = "paks"
 substance = "archive"
 root = "game:SB/Content/Paks"
-collision = "error"
+collision = "override"
 install = ["raw_layout"]
 order = "name"
 carrier = "derived:filename"

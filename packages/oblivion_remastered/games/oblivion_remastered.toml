@@ -272,14 +272,14 @@ at = "game:OblivionRemastered/Binaries/Win64/OBSE/Plugins"
 unless = ["**.exe", "**.asi"]
 
 # Unreal mounts every pak under Paks, and of two that have one asset the one with the
-# higher number in its name wins. ~mods keeps mod paks apart from the game's own. Two
-# mods shipping one pak name break the install, so the plan refuses them.
+# higher number in its name wins. ~mods keeps mod paks apart from the game's own. Of two
+# mods that ship one pak name, the later in the profile is installed.
 # https://dev.epicgames.com/documentation/unreal-engine/patching-content-delivery-and-dlc-in-unreal-engine
 [[plane]]
 id = "paks"
 substance = "archive"
 root = "game:OblivionRemastered/Content/Paks"
-collision = "error"
+collision = "override"
 install = ["raw_layout"]
 order = "name"
 carrier = "derived:filename"

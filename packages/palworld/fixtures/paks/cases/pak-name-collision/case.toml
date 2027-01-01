@@ -1,33 +1,63 @@
 schema = 1
 
-# Two builds of one mod ship the same pak name. Neither can win: one would
-# overwrite the other's files, so the plan is refused.
+# Two builds of one mod ship the same pak name. One folder has one of them: that of
+# the later mod of the profile.
 
 [profile]
 name = "pak-name-collision"
 mods = ["better_pals", "better_pals_old"]
 
 [expect]
-status = "refused"
-reason = "pak name collision on a plane whose collision policy is error"
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "better_pals_old:~mods/BetterPals_P.pak"
+target = "game:Pal/Content/Paks/~mods/BetterPals_P.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "better_pals_old:~mods/BetterPals_P.utoc"
+target = "game:Pal/Content/Paks/~mods/BetterPals_P.utoc"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "better_pals_old:~mods/BetterPals_P.ucas"
+target = "game:Pal/Content/Paks/~mods/BetterPals_P.ucas"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "paks"
+carrier = "derived:filename"
+write = false
+entries = ["BetterPals_P.pak"]
 
 [[expect.conflict]]
 target = "game:Pal/Content/Paks/~mods/BetterPals_P.pak"
 plane = "paks"
-resolution = "error"
+resolution = "override"
 contenders = ["better_pals", "better_pals_old"]
-reason = "both mods ship ~mods/BetterPals_P.pak"
+winner = "better_pals_old"
+reason = "both mods ship it"
 
 [[expect.conflict]]
 target = "game:Pal/Content/Paks/~mods/BetterPals_P.utoc"
 plane = "paks"
-resolution = "error"
+resolution = "override"
 contenders = ["better_pals", "better_pals_old"]
-reason = "both mods ship ~mods/BetterPals_P.utoc"
+winner = "better_pals_old"
+reason = "both mods ship it"
 
 [[expect.conflict]]
 target = "game:Pal/Content/Paks/~mods/BetterPals_P.ucas"
 plane = "paks"
-resolution = "error"
+resolution = "override"
 contenders = ["better_pals", "better_pals_old"]
-reason = "both mods ship ~mods/BetterPals_P.ucas"
+winner = "better_pals_old"
+reason = "both mods ship it"

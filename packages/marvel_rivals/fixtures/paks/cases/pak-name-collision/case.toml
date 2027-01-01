@@ -1,38 +1,67 @@
 schema = 1
 
-# Two builds of one mod ship the same pak name. Neither can win: one would
-# overwrite the other's files, so the plan is refused.
+# Two builds of one mod ship the same pak name. One folder has one of them: that of
+# the later mod of the profile.
 
 [profile]
 name = "pak-name-collision"
 mods = ["clean_hud", "clean_hud_old"]
 
 [expect]
-status = "refused"
-reason = "pak name collision on a plane whose collision policy is error"
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "clean_hud_old:~mods/CleanHUD_P.pak"
+target = "game:MarvelGame/Marvel/Content/Paks/~mods/CleanHUD_P.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "clean_hud_old:~mods/CleanHUD_P.utoc"
+target = "game:MarvelGame/Marvel/Content/Paks/~mods/CleanHUD_P.utoc"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "clean_hud_old:~mods/CleanHUD_P.ucas"
+target = "game:MarvelGame/Marvel/Content/Paks/~mods/CleanHUD_P.ucas"
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "paks"
+carrier = "derived:filename"
+write = false
+entries = ["CleanHUD_P.pak"]
 
 [[expect.conflict]]
 target = "game:MarvelGame/Marvel/Content/Paks/~mods/CleanHUD_P.pak"
 plane = "paks"
-resolution = "error"
+resolution = "override"
 contenders = ["clean_hud", "clean_hud_old"]
-reason = "both mods ship ~mods/CleanHUD_P.pak"
+winner = "clean_hud_old"
+reason = "both mods ship it"
 
 [[expect.conflict]]
 target = "game:MarvelGame/Marvel/Content/Paks/~mods/CleanHUD_P.utoc"
 plane = "paks"
-resolution = "error"
+resolution = "override"
 contenders = ["clean_hud", "clean_hud_old"]
-reason = "both mods ship ~mods/CleanHUD_P.utoc"
+winner = "clean_hud_old"
+reason = "both mods ship it"
 
 [[expect.conflict]]
 target = "game:MarvelGame/Marvel/Content/Paks/~mods/CleanHUD_P.ucas"
 plane = "paks"
-resolution = "error"
+resolution = "override"
 contenders = ["clean_hud", "clean_hud_old"]
-reason = "both mods ship ~mods/CleanHUD_P.ucas"
+winner = "clean_hud_old"
+reason = "both mods ship it"
 
-# The game loads no .utoc of a mod's by itself.
 [[expect.finding]]
 status = "hook_missing"
 severity = "warning"
