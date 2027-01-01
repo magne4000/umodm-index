@@ -1,5 +1,5 @@
 id = "stardew"
-version = "0.8.1"
+version = "0.8.2"
 api = "1.36"
 games = ["stardew"]
 
