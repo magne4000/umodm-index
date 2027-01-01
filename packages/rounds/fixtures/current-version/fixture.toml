@@ -22,7 +22,10 @@ artifact = [
 [[mod]]
 id = "unbound"
 name = "Unbound"
-files = [{ file = "UnboundLib.dll", to = "game:BepInEx/plugins/Some-Unbound/UnboundLib.dll" }]
+files = [
+  { file = "manifest.json", to = "game:BepInEx/plugins/Some-Unbound/manifest.json" },
+  { file = "UnboundLib.dll", to = "game:BepInEx/plugins/Some-Unbound/UnboundLib.dll" },
+]
 
 [mod.metadata."UnboundLib.dll"]
 Unfit = "current_version"

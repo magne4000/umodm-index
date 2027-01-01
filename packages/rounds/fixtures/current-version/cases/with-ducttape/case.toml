@@ -26,17 +26,23 @@ files = [
 [[expect.effect]]
 seq = 1
 kind = "place_file"
+src = "unbound:manifest.json"
+target = "game:BepInEx/plugins/Some-Unbound/manifest.json"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
 src = "unbound:UnboundLib.dll"
 target = "game:BepInEx/plugins/Some-Unbound/UnboundLib.dll"
 
 [[expect.effect]]
-seq = 2
+seq = 3
 kind = "place_file"
 src = "ducttape:patchers/rounds-port.AutoFix.dll"
 target = "game:BepInEx/patchers/kieron_exe-DuctTape/rounds-port.AutoFix.dll"
 
 [[expect.effect]]
-seq = 3
+seq = 4
 kind = "write_order"
 plane = "plugins"
 carrier = "profile"
@@ -44,7 +50,7 @@ write = false
 entries = ["unbound"]
 
 [[expect.effect]]
-seq = 4
+seq = 5
 kind = "write_order"
 plane = "patchers"
 carrier = "profile"
