@@ -1,6 +1,6 @@
 id = "mele"
 version = "1.7.0"
-api = "2.4"
+api = "2.5"
 games = ["mele"]
 
 # A mod made for ME3Tweaks Mod Manager, by its moddesc.ini: DLC folders, files
