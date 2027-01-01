@@ -39,6 +39,13 @@ name = "ME3Tweaks Mod Manager"
 provides = ["nexus/2", "github/ME3Tweaks/ME3TweaksModManager"]
 pages = ["https://me3tweaks.com/modmanager"]
 
+# Modded hair shows in the first two games once a save names it, and umodm changes no save.
+# https://github.com/KarlitosVII/trilogy-save-editor
+[[manager]]
+name = "Trilogy Save Editor"
+provides = ["nexus/20", "github/KarlitosVII/trilogy-save-editor"]
+left = "edit your save with Trilogy Save Editor, as the mod's page explains"
+
 # Textures for Mass Effect Modder, which writes them into the game's own
 # packages, after every other mod. A mod of loose textures comes as a DLC folder.
 # https://github.com/MassEffectModder/MassEffectModderLegendary
