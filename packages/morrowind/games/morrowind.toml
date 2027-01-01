@@ -186,6 +186,9 @@ carrier = "game:Morrowind.ini"
 semantics = "masters_first"
 params = { dir = "Data Files", plugins = ["bsa"], masters = [] }
 file_times = true
+# The game reads a loose file only when it is newer than these, which Steam dates at the
+# install. MWSE and the Morrowind Code Patch make them older too.
+older_than_loose = true
 writer = "ini_list"
 writer_params = { section = "Archives", key = "Archive {n}", skip = ["Morrowind.bsa"], encoding = "ansi" }
 

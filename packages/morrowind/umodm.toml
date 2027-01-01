@@ -1,6 +1,6 @@
 id = "morrowind"
-version = "0.11.0"
-api = "2.3"
+version = "0.12.0"
+api = "2.4"
 games = ["morrowind"]
 
 # MWSE's log, which names the mods that failed, by the folder of their script.
