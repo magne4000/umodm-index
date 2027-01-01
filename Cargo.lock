@@ -890,6 +890,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "umodm-package-project_zomboid"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "wit-bindgen",
+]
+
+[[package]]
 name = "umodm-package-rimworld"
 version = "0.0.0"
 dependencies = [

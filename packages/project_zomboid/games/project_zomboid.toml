@@ -1,0 +1,202 @@
+schema = 1
+
+# A mod is a folder with a mod.info, which names it by its id. The game has the mods it
+# loads in a list of its own, the player's, and loads each after those it requires. What
+# is said of the game below is in its own code, 42.23 and 41.78: the classes are named
+# beside it. Most mods are on the Steam Workshop, whose copy of a mod the game takes
+# before the one in the player's folder (`zombie.ZomboidFileSystem.getAllModFolders`).
+
+[game]
+id = "project_zomboid"
+title = "Project Zomboid"
+picture = "https://shared.steamstatic.com/store_item_assets/steam/apps/108600/library_600x900_2x.jpg"
+family = "archive_stack"
+# What Steam starts on each system: https://api.steamcmd.net/v1/info/108600. The 32-bit
+# one came with build 41.
+exe = "ProjectZomboid64.exe"
+exe_also = ["ProjectZomboid32.exe", "ProjectZomboid64.bat"]
+# https://api.steamcmd.net/v1/info/380870. The game's own folder has another for players
+# who have no such tool, ProjectZomboidServer.bat: it is the game's all the same.
+exe_server = ["StartServer64.bat", "StartServer32.bat"]
+# What these start, beside the game's own program. All but the last are files of the
+# copies named at [native] below. A player who hosts a game runs a server by the Java the
+# game came with (`zombie.network.CoopMaster`).
+# https://pzwiki.net/wiki/Dedicated_server
+runs = [
+  "jre*/bin/java*",
+  "ProjectZomboid??",
+  "projectzomboid/ProjectZomboid??",
+  "projectzomboid/jre*/bin/java",
+  "Project Zomboid.app/Contents/PlugIns/*/Contents/Home/bin/java",
+]
+# One folder runs several servers, each by its name: `zombie.network.ServerOptions.init`
+# and `GameServer.serverName`.
+servers = { at = "userdata:Server/{server}.ini", name = "servertest" }
+
+# https://store.steampowered.com/app/108600/ and
+# https://www.gogdb.org/product/1453298883
+[stores]
+steam = "108600"
+gog = "1453298883"
+
+# "Project Zomboid Dedicated Server", a tool of Steam's:
+# https://api.steamcmd.net/v1/info/380870
+[store.steam]
+also = ["380870"]
+
+# https://www.nexusmods.com/projectzomboid and
+# https://steamcommunity.com/app/108600/workshop/
+[sources]
+nexus = "projectzomboid"
+steam_workshop = "108600"
+
+# The mods, the lists of those that are on, the saves, the servers and the log are in
+# the user's Zomboid folder on every system: `zombie.ZomboidFileSystem.getCacheDir` and
+# https://pzwiki.net/wiki/Game_files
+[roots]
+game = "%GAME%"
+userdata = "%USERPROFILE%/Zomboid"
+
+# The game's version is in projectzomboid.jar, and in zombie/core/Core.class in build 41,
+# which has its classes loose. Where each copy has them, which the `mod_info` format
+# reads:
+# - Windows: in the game's folder. GOG lists the files of its copies:
+#   https://www.gogdb.org/product/1453298883#builds
+# - Linux: in projectzomboid/, beside the projectzomboid.sh that starts it, or beside it:
+#   https://github.com/Minidoracat/MinidoracatJavaPatchFor42/blob/HEAD/patcher/installer-java/LinuxPlatform.java
+# - macOS: in the application's Contents/Java, as GOG lists too
+# - a dedicated server: in java/:
+#   https://github.com/guspuffygit/project-zomboid-storm/blob/HEAD/docs/installation.md
+# and both builds: https://github.com/xD3I/PZ_Optimization/blob/HEAD/launcher/src/pzopt/launcher/Model.kt
+[native.linux]
+exe = ["projectzomboid.sh"]
+exe_server = ["start-server.sh"]
+roots = { userdata = "%HOME%/Zomboid" }
+
+[native.macos]
+exe = ["Project Zomboid.app/Contents/MacOS/JavaAppLauncher"]
+roots = { userdata = "%HOME%/Zomboid" }
+
+# For a mod the `mod_info` format leaves to umodm: a folder as the game reads it
+# (https://pzwiki.net/wiki/Mod_structure).
+[[layout]]
+find = ["mod.info", "common/mod.info", "42*/mod.info"]
+at = "userdata:mods/{folder}"
+
+# A later mod's file is used in place of the same one of an earlier mod
+# (`zombie.ZomboidFileSystem.loadMod`). Two mods never share a folder here: the format
+# names it by the mod's id, which the game loads once. In an item of the Workshop, a
+# mod.info may be one folder deeper than umodm looks by itself.
+[[plane]]
+id = "mods"
+substance = "content"
+root = "userdata:mods"
+collision = "error"
+install = ["project_zomboid/mod_info"]
+order = "manager"
+carrier = "profile"
+write = false
+semantics = "priority_asc"
+workshop = { first = true, downloads = true, files = ["mods/*/*/mod.info"] }
+
+[[install]]
+id = "project_zomboid/mod_info"
+place = [{ glob = "**", at = "plane" }]
+
+# The mods that are on in the main menu and in every new game: default.txt
+# (`zombie.modding.ActiveModsFile`, `zombie.ZomboidFileSystem.loadMods`). A save has a
+# list of its own, mods.txt, made from that one (`lua/client/OptionScreens/LoadGameScreen.lua`).
+#
+# The first start of a new build empties default.txt, unless the file it leaves then is
+# there, with this text (`zombie.ZomboidFileSystem.resetDefaultModsForNewRelease`, called
+# for 42_00 in 42.23 and for 41_51 in 41.78).
+#
+# The format gives the `ModId` of each mod.info the game reads. No other file is in the
+# list: no mod.info lies in mods/ itself.
+[[hook]]
+id = "mods_on"
+name = "Project Zomboid"
+kind = "setting"
+class = "managed"
+side = "client"
+note = "saves you already have keep their own mods. To change them, open Load in the game, select the save, then More and Choose Mods"
+
+[[hook.settings]]
+root = "userdata"
+file = "mods/default.txt"
+op = "block_list"
+expr = '{"block":"mods","entry":"mod","head":"VERSION = 1,\n","items":[{targets}]}'
+targets = { at = "userdata:mods", glob = "mod.info", field = "ModId", each = '"{field}"' }
+
+[[hook.settings]]
+root = "userdata"
+file = "mods/reset-mods-42_00.txt"
+op = "base64"
+expr = "SWYgdGhpcyBmaWxlIGRvZXMgbm90IGV4aXN0LCBkZWZhdWx0LnR4dCB3aWxsIGJlIHJlc2V0IHRvIGVtcHR5IChubyBtb2RzIGFjdGl2ZSku"
+
+[[hook.settings]]
+root = "userdata"
+file = "mods/reset-mods-41_51.txt"
+op = "base64"
+expr = "SWYgdGhpcyBmaWxlIGRvZXMgbm90IGV4aXN0LCBkZWZhdWx0LnR4dCB3aWxsIGJlIHJlc2V0IHRvIGVtcHR5IChubyBtb2RzIGFjdGl2ZSku"
+
+# A server has the mods it loads, the items of the Workshop it and its players download,
+# and its maps, in its own settings (`zombie.network.GameServer`, `ServerOptions`;
+# https://pzwiki.net/wiki/Server_settings). Of two maps of one place, the first of the
+# list counts, so a mod's comes before the game's own, as the game's own editor of these
+# settings has it (`lua/client/OptionScreens/ServerSettingsScreen.lua`). A server that
+# never started has no such file. It takes what it finds in one, and adds the rest at its
+# first start (`zombie.network.ServerOptions.init`).
+[[hook]]
+id = "mods_on_server"
+name = "Project Zomboid"
+kind = "setting"
+class = "managed"
+side = "server"
+
+[[hook.settings]]
+root = "userdata"
+file = "Server/{server}.ini"
+op = "joined_list"
+expr = '{"line":"Mods=","join":";","items":[{targets}]}'
+targets = { at = "userdata:mods", glob = "mod.info", field = "ModId", each = '"{field}"' }
+
+[[hook.settings]]
+root = "userdata"
+file = "Server/{server}.ini"
+op = "joined_list"
+expr = '{"line":"WorkshopItems=","join":";","items":[{targets}]}'
+targets = { at = "userdata:mods", glob = "mod.info", field = "WorkshopItem", each = '"{field}"' }
+
+[[hook.settings]]
+root = "userdata"
+file = "Server/{server}.ini"
+op = "joined_list"
+expr = '{"line":"Map=","join":";","first":true,"default":"Muldraugh, KY","items":[{targets}]}'
+targets = { at = "userdata:mods", glob = "mod.info", field = "Map", each = '"{field}"' }
+
+# The game leaves a mod out in silence when its mod.info is for other versions, or lies
+# where another build looks (`zombie.gameStates.ChooseGameInfo`). The `mod_info` format
+# says so.
+[[unfit]]
+id = "other_version"
+field = "MadeFor"
+why = "it is made for version {field} of the game"
+
+# The game says which mods it loads, and which it cannot, in its log; a dedicated server
+# in one of its own (`zombie.network.GameServer.main`).
+[[log]]
+format = "zomboid"
+file = "userdata:console.txt"
+
+[[log]]
+format = "zomboid"
+file = "userdata:server-console.txt"
+
+# The order must satisfy what the mods declare; whether their files get along, only the
+# game says.
+[verify]
+mode = "constraint"
+
+[undo]
+model = "reversible"

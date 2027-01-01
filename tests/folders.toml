@@ -571,3 +571,34 @@ files = ["REDprelauncher.exe", "bin/x64/witcher3.exe", "bin/x64_dx12/witcher3.ex
 game = "witcher3"
 what = "GOG, the classic game"
 files = ["goggame-1207664643.info", "bin/x64/witcher3.exe", "content/content0/bundles/xml.bundle"]
+
+[[copy]]
+game = "project_zomboid"
+what = "Steam and GOG, for Windows"
+files = ["ProjectZomboid64.exe", "ProjectZomboid64.bat", "ProjectZomboidServer.bat", "jre64/bin/java.exe", "projectzomboid.jar"]
+
+[[copy]]
+game = "project_zomboid"
+what = "Steam, for Linux"
+files = ["projectzomboid.sh", "projectzomboid/ProjectZomboid64", "projectzomboid/projectzomboid.jar"]
+
+[[copy]]
+game = "project_zomboid"
+what = "Steam and GOG, for macOS"
+on = "darwin"
+files = [
+  "Project Zomboid.app/Contents/MacOS/JavaAppLauncher",
+  "Project Zomboid.app/Contents/Java/projectzomboid.jar",
+]
+
+[[copy]]
+game = "project_zomboid"
+what = "server for Windows"
+server = true
+files = ["StartServer64.bat", "StartServer32.bat", "java/projectzomboid.jar", "jre64/bin/java.exe"]
+
+[[copy]]
+game = "project_zomboid"
+what = "server for Linux"
+server = true
+files = ["start-server.sh", "ProjectZomboid64", "java/projectzomboid.jar", "jre64/bin/java"]

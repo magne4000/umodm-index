@@ -1,0 +1,63 @@
+schema = 1
+
+# Only the mod the player picked of an item is there, and on.
+[profile]
+name = "main"
+mods = ["doors"]
+choices = { doors = { MadeUpDoors = "MadeUpDoorsLite" } }
+
+[expect]
+status = "ready"
+verification = "constraint"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "doors:Lite/42/mod.info"
+target = "userdata:mods/MadeUpDoorsLite/42/mod.info"
+
+[[expect.effect]]
+seq = 1
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:mods/default.txt"
+op = "block_list"
+expr = '{"block":"mods","entry":"mod","head":"VERSION = 1,\n","items":["MadeUpDoorsLite"]}'
+
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:mods/reset-mods-42_00.txt"
+op = "base64"
+expr = 'SWYgdGhpcyBmaWxlIGRvZXMgbm90IGV4aXN0LCBkZWZhdWx0LnR4dCB3aWxsIGJlIHJlc2V0IHRvIGVtcHR5IChubyBtb2RzIGFjdGl2ZSku'
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:mods/reset-mods-41_51.txt"
+op = "base64"
+expr = 'SWYgdGhpcyBmaWxlIGRvZXMgbm90IGV4aXN0LCBkZWZhdWx0LnR4dCB3aWxsIGJlIHJlc2V0IHRvIGVtcHR5IChubyBtb2RzIGFjdGl2ZSku'
+
+[[expect.effect]]
+seq = 4
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["doors"]
+
+[[expect.finding]]
+status = "hook_note"
+severity = "info"
+hook = "mods_on"
+
+[[expect.file]]
+path = "userdata:mods/default.txt"
+text = "VERSION = 1,\r\n\r\nmods\r\n{\r\n    mod = Own,\r\n    mod = MadeUpDoorsLite,\r\n}\r\n\r\nmaps\r\n{\r\n}\r\n"
+
+[[expect.file]]
+path = "userdata:mods/reset-mods-42_00.txt"
+text = "If this file does not exist, default.txt will be reset to empty (no mods active)."

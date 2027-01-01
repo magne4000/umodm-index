@@ -1,0 +1,77 @@
+schema = 1
+
+# The server loads the mods, and it and its players download those the Workshop has. The
+# map of a mod comes before the game's own, which would hide it.
+[profile]
+name = "main"
+mods = ["town", "lamps"]
+
+[expect]
+status = "ready"
+verification = "constraint"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "framework:42/mod.info"
+target = "userdata:mods/MadeUpFramework/42/mod.info"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "town:42/mod.info"
+target = "userdata:mods/MadeUpTown/42/mod.info"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "town:42/media/maps/Lamp Town/map.info"
+target = "userdata:mods/MadeUpTown/42/media/maps/Lamp Town/map.info"
+
+[[expect.effect]]
+seq = 3
+kind = "place_file"
+src = "lamps:42/mod.info"
+target = "userdata:mods/MadeUpLamps/42/mod.info"
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "mods_on_server"
+target = "userdata:Server/servertest.ini"
+op = "joined_list"
+expr = '{"line":"Mods=","join":";","items":["MadeUpFramework", "MadeUpTown", "MadeUpLamps"]}'
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "mods_on_server"
+target = "userdata:Server/servertest.ini"
+op = "joined_list"
+expr = '{"line":"WorkshopItems=","join":";","items":["1111111111", "2222222222"]}'
+
+[[expect.effect]]
+seq = 6
+kind = "set_setting"
+hook = "mods_on_server"
+target = "userdata:Server/servertest.ini"
+op = "joined_list"
+expr = '{"line":"Map=","join":";","first":true,"default":"Muldraugh, KY","items":["Lamp Town"]}'
+
+[[expect.effect]]
+seq = 7
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["framework", "town", "lamps"]
+
+[[expect.finding]]
+status = "dependency_added"
+severity = "info"
+mod = "framework"
+
+[[expect.file]]
+path = "userdata:Server/servertest.ini"
+text = "PVP=true\n\n# Made up\nMap=Lamp Town;Muldraugh, KY\n\nMods=Own;MadeUpFramework;MadeUpTown;MadeUpLamps\n\nWorkshopItems=3333333333;1111111111;2222222222\n\nPublic=false"

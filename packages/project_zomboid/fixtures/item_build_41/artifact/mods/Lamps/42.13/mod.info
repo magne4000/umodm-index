@@ -1,0 +1,9 @@
+﻿name=Made Up Lamps
+poster=poster.png
+id=MadeUpLamps
+renamedFromId=Made Up Lamps
+modversion=1.2.0
+versionMin=42.13
+require=\MadeUpFramework,\Made Up Tools
+incompatible=\MadeUpTorches
+loadModAfter=\MadeUpPaint

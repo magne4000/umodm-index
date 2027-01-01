@@ -1,0 +1,3 @@
+name=Made Up Door Paint
+id=MadeUpDoorPaint
+require=\MadeUpFramework,\MadeUpDoors

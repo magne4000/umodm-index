@@ -1,0 +1,29 @@
+schema = 1
+
+# A Workshop item, for 42.23: the game reads the folder of 42.13 and common/, and the
+# mod says there what it needs. What the other folders say does not count, but they go
+# in too: the game takes another one day.
+[[mod]]
+id = "made-up-lamps"
+name = "Made Up Lamps"
+contract = "project_zomboid/mod_info"
+files = [
+  { file = "mods/Lamps/42.13/media/lua/client/MadeUpLamps.lua", to = "userdata:mods/MadeUpLamps/42.13/media/lua/client/MadeUpLamps.lua" },
+  { file = "mods/Lamps/42.13/mod.info", to = "userdata:mods/MadeUpLamps/42.13/mod.info" },
+  { file = "mods/Lamps/42.30/mod.info", to = "userdata:mods/MadeUpLamps/42.30/mod.info" },
+  { file = "mods/Lamps/42/mod.info", to = "userdata:mods/MadeUpLamps/42/mod.info" },
+  { file = "mods/Lamps/common/media/maps/Lamp Town/map.info", to = "userdata:mods/MadeUpLamps/common/media/maps/Lamp Town/map.info" },
+  { file = "mods/Lamps/media/maps/Lampville/map.info", to = "userdata:mods/MadeUpLamps/media/maps/Lampville/map.info" },
+  { file = "mods/Lamps/mod.info", to = "userdata:mods/MadeUpLamps/mod.info" },
+]
+provides = ["MadeUpLamps@1.2.0", "Made_Up_Lamps"]
+depends = ["MadeUpFramework", "Made_Up_Tools"]
+conflicts = ["MadeUpLamps", "MadeUpTorches"]
+load_after = ["MadeUpPaint"]
+titles = { MadeUpLamps = "Made Up Lamps", Made_Up_Tools = "Made Up Tools" }
+
+[mod.metadata."mods/Lamps/42.13/mod.info"]
+ModId = "MadeUpLamps"
+
+[mod.metadata."mods/Lamps/common/media/maps/Lamp Town/map.info"]
+Map = "Lamp Town"

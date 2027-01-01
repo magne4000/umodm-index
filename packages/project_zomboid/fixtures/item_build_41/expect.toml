@@ -1,0 +1,26 @@
+schema = 1
+
+# The same item for 41.78, which reads the mod's own folder alone.
+[[mod]]
+id = "made-up-lamps-build-41"
+name = "Made Up Lamps [build 41]"
+contract = "project_zomboid/mod_info"
+files = [
+  { file = "mods/Lamps/42.13/media/lua/client/MadeUpLamps.lua", to = "userdata:mods/MadeUpLamps/42.13/media/lua/client/MadeUpLamps.lua" },
+  { file = "mods/Lamps/42.13/mod.info", to = "userdata:mods/MadeUpLamps/42.13/mod.info" },
+  { file = "mods/Lamps/42.30/mod.info", to = "userdata:mods/MadeUpLamps/42.30/mod.info" },
+  { file = "mods/Lamps/42/mod.info", to = "userdata:mods/MadeUpLamps/42/mod.info" },
+  { file = "mods/Lamps/common/media/maps/Lamp Town/map.info", to = "userdata:mods/MadeUpLamps/common/media/maps/Lamp Town/map.info" },
+  { file = "mods/Lamps/media/maps/Lampville/map.info", to = "userdata:mods/MadeUpLamps/media/maps/Lampville/map.info" },
+  { file = "mods/Lamps/mod.info", to = "userdata:mods/MadeUpLamps/mod.info" },
+]
+provides = ["MadeUpLamps"]
+depends = ["MadeUpFramework"]
+conflicts = ["MadeUpLamps"]
+titles = { MadeUpLamps = "Made Up Lamps [build 41]" }
+
+[mod.metadata."mods/Lamps/mod.info"]
+ModId = "MadeUpLamps"
+
+[mod.metadata."mods/Lamps/media/maps/Lampville/map.info"]
+Map = "Lampville"

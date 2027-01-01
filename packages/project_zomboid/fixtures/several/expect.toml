@@ -1,0 +1,74 @@
+schema = 1
+
+# An item as its author zips it. Two of its mods exclude each other, so the player has
+# one or none. Another adds to the first, and is there with it. The last is for a mod of
+# someone else's, which nobody needs for the rest: it is off, and says what it needs.
+[[mod]]
+id = "artifact"
+name = "artifact"
+contract = "project_zomboid/mod_info"
+files = []
+provides = ["MadeUpDoors", "MadeUpDoorsLite", "MadeUpDoorPaint", "MadeUpTruckDoors"]
+depends = ["MadeUpFramework"]
+conflicts = ["MadeUpDoors", "MadeUpDoorPaint"]
+
+[mod.titles]
+MadeUpDoors = "Made Up Doors"
+MadeUpDoorsLite = "Made Up Doors, Lite"
+MadeUpDoorPaint = "Made Up Door Paint"
+MadeUpTruckDoors = "Made Up Truck Doors"
+
+[mod.metadata."Contents/mods/Doors/42/mod.info"]
+ModId = "MadeUpDoors"
+
+[mod.metadata."Contents/mods/Doors Lite/42/mod.info"]
+ModId = "MadeUpDoorsLite"
+
+[mod.metadata."Contents/mods/Doors Paint/42/mod.info"]
+ModId = "MadeUpDoorPaint"
+
+[mod.metadata."Contents/mods/Doors Trucks/42/mod.info"]
+ModId = "MadeUpTruckDoors"
+
+[[mod.choice]]
+id = "MadeUpDoors"
+name = "Variant"
+default = "MadeUpDoors"
+values = [
+  { id = "MadeUpDoors", name = "Made Up Doors" },
+  { id = "MadeUpDoorsLite", name = "Made Up Doors, Lite" },
+  { id = "none", name = "None" },
+]
+
+[[mod.choice]]
+id = "MadeUpDoorPaint"
+name = "Made Up Door Paint"
+default = "yes"
+values = [{ id = "yes", name = "Yes" }, { id = "no", name = "No" }]
+when = [{ MadeUpDoors = ["MadeUpDoors"] }]
+
+[[mod.choice]]
+id = "MadeUpTruckDoors"
+name = "Made Up Truck Doors (needs MadeUpTrucks)"
+default = "no"
+values = [{ id = "yes", name = "Yes" }, { id = "no", name = "No" }]
+
+[[mod.option]]
+id = "MadeUpDoors"
+files = [{ file = "Contents/mods/Doors/42/mod.info", to = "userdata:mods/MadeUpDoors/42/mod.info" }]
+when = [{ MadeUpDoors = ["MadeUpDoors"] }]
+
+[[mod.option]]
+id = "MadeUpDoorsLite"
+files = [{ file = "Contents/mods/Doors Lite/42/mod.info", to = "userdata:mods/MadeUpDoorsLite/42/mod.info" }]
+when = [{ MadeUpDoors = ["MadeUpDoorsLite"] }]
+
+[[mod.option]]
+id = "MadeUpDoorPaint"
+files = [{ file = "Contents/mods/Doors Paint/42/mod.info", to = "userdata:mods/MadeUpDoorPaint/42/mod.info" }]
+when = [{ MadeUpDoorPaint = ["yes"] }]
+
+[[mod.option]]
+id = "MadeUpTruckDoors"
+files = [{ file = "Contents/mods/Doors Trucks/42/mod.info", to = "userdata:mods/MadeUpTruckDoors/42/mod.info" }]
+when = [{ MadeUpTruckDoors = ["yes"] }]

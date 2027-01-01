@@ -1,0 +1,25 @@
+schema = 1
+
+# One says it does not work with the other.
+[profile]
+name = "main"
+mods = ["lamps", "torches"]
+
+[expect]
+status = "refused"
+reason = "Torches does not work with Lamps"
+
+[[expect.finding]]
+status = "incompatible"
+severity = "error"
+mod = "torches"
+
+[[expect.finding]]
+status = "dependency_added"
+severity = "info"
+mod = "framework"
+
+[[expect.finding]]
+status = "hook_note"
+severity = "info"
+hook = "mods_on"

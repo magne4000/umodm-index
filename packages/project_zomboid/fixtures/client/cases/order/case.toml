@@ -1,0 +1,81 @@
+schema = 1
+
+# The framework the lamps require is added before them, and the paint comes after the
+# lamps as its author asks, though the profile lists it first. All are on, after the
+# player's own.
+[profile]
+name = "main"
+mods = ["paint", "lamps"]
+
+[expect]
+status = "ready"
+verification = "constraint"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "framework:42/mod.info"
+target = "userdata:mods/MadeUpFramework/42/mod.info"
+
+[[expect.effect]]
+seq = 1
+kind = "place_file"
+src = "lamps:42/mod.info"
+target = "userdata:mods/MadeUpLamps/42/mod.info"
+
+[[expect.effect]]
+seq = 2
+kind = "place_file"
+src = "paint:42/mod.info"
+target = "userdata:mods/MadeUpPaint/42/mod.info"
+
+[[expect.effect]]
+seq = 3
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:mods/default.txt"
+op = "block_list"
+expr = '{"block":"mods","entry":"mod","head":"VERSION = 1,\n","items":["MadeUpFramework", "MadeUpLamps", "MadeUpPaint"]}'
+
+[[expect.effect]]
+seq = 4
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:mods/reset-mods-42_00.txt"
+op = "base64"
+expr = 'SWYgdGhpcyBmaWxlIGRvZXMgbm90IGV4aXN0LCBkZWZhdWx0LnR4dCB3aWxsIGJlIHJlc2V0IHRvIGVtcHR5IChubyBtb2RzIGFjdGl2ZSku'
+
+[[expect.effect]]
+seq = 5
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:mods/reset-mods-41_51.txt"
+op = "base64"
+expr = 'SWYgdGhpcyBmaWxlIGRvZXMgbm90IGV4aXN0LCBkZWZhdWx0LnR4dCB3aWxsIGJlIHJlc2V0IHRvIGVtcHR5IChubyBtb2RzIGFjdGl2ZSku'
+
+[[expect.effect]]
+seq = 6
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["framework", "lamps", "paint"]
+
+[[expect.finding]]
+status = "dependency_added"
+severity = "info"
+mod = "framework"
+
+[[expect.finding]]
+status = "hook_note"
+severity = "info"
+hook = "mods_on"
+
+[[expect.file]]
+path = "userdata:mods/default.txt"
+text = "VERSION = 1,\r\n\r\nmods\r\n{\r\n    mod = Own,\r\n    mod = MadeUpFramework,\r\n    mod = MadeUpLamps,\r\n    mod = MadeUpPaint,\r\n}\r\n\r\nmaps\r\n{\r\n}\r\n"
+
+[[expect.file]]
+path = "userdata:mods/reset-mods-42_00.txt"
+text = "If this file does not exist, default.txt will be reset to empty (no mods active)."

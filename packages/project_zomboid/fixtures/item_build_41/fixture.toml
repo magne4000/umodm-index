@@ -1,0 +1,6 @@
+schema = 1
+game = "project_zomboid"
+
+# A made-up class of the game's: it makes its version and nothing else.
+[inputs]
+"game:zombie/core/Core.class" = "Core.class"

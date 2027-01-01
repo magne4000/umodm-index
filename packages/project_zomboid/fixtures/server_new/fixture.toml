@@ -1,0 +1,44 @@
+schema = 1
+game = "project_zomboid"
+side = "server"
+
+# A dedicated server that never started: it has no settings yet.
+[tree]
+files = ["StartServer64.bat", "java/projectzomboid.jar", "jre64/bin/java.exe"]
+
+[[mod]]
+id = "framework"
+name = "Framework"
+contract = "project_zomboid/mod_info"
+files = [{ file = "42/mod.info", to = "userdata:mods/MadeUpFramework/42/mod.info" }]
+provides = ["MadeUpFramework"]
+conflicts = ["MadeUpFramework"]
+origin = { source = "steam_workshop", project = "1111111111", slug = "1111111111", release = "1", version = "", file = "", hosted = true }
+metadata = { "42/mod.info" = { ModId = "MadeUpFramework" } }
+
+[[mod]]
+id = "lamps"
+name = "Lamps"
+contract = "project_zomboid/mod_info"
+files = [{ file = "42/mod.info", to = "userdata:mods/MadeUpLamps/42/mod.info" }]
+provides = ["MadeUpLamps"]
+conflicts = ["MadeUpLamps"]
+metadata = { "42/mod.info" = { ModId = "MadeUpLamps" } }
+
+# With a map.
+[[mod]]
+id = "town"
+name = "Town"
+contract = "project_zomboid/mod_info"
+files = [
+  { file = "42/mod.info", to = "userdata:mods/MadeUpTown/42/mod.info" },
+  { file = "42/media/maps/Lamp Town/map.info", to = "userdata:mods/MadeUpTown/42/media/maps/Lamp Town/map.info" },
+]
+provides = ["MadeUpTown"]
+conflicts = ["MadeUpTown"]
+depends = ["MadeUpFramework"]
+origin = { source = "steam_workshop", project = "2222222222", slug = "2222222222", release = "1", version = "", file = "", hosted = true }
+
+[mod.metadata]
+"42/mod.info" = { ModId = "MadeUpTown" }
+"42/media/maps/Lamp Town/map.info" = { Map = "Lamp Town" }

@@ -1,0 +1,18 @@
+schema = 1
+
+# The mod's folder, zipped: build 42 finds no mod.info of its own in it, and would leave
+# the mod out in silence.
+[[mod]]
+id = "made-up-barn"
+name = "Made Up Barn"
+contract = "project_zomboid/mod_info"
+files = [
+  { file = "MadeUpBarn/media/scripts/barn.txt", to = "userdata:mods/MadeUpBarn/media/scripts/barn.txt" },
+  { file = "MadeUpBarn/mod.info", to = "userdata:mods/MadeUpBarn/mod.info" },
+]
+provides = ["MadeUpBarn"]
+conflicts = ["MadeUpBarn"]
+titles = { MadeUpBarn = "Made Up Barn" }
+
+[mod.metadata."MadeUpBarn/mod.info"]
+MadeFor = "41"

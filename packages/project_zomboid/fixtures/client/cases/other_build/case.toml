@@ -1,0 +1,60 @@
+schema = 1
+
+# A mod for build 41 goes in, and the plan says that the game leaves it out. The
+# game's list stays as it is.
+[profile]
+name = "main"
+mods = ["barn"]
+
+[expect]
+status = "ready"
+verification = "constraint"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "barn:mod.info"
+target = "userdata:mods/MadeUpBarn/mod.info"
+
+[[expect.effect]]
+seq = 1
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:mods/reset-mods-42_00.txt"
+op = "base64"
+expr = 'SWYgdGhpcyBmaWxlIGRvZXMgbm90IGV4aXN0LCBkZWZhdWx0LnR4dCB3aWxsIGJlIHJlc2V0IHRvIGVtcHR5IChubyBtb2RzIGFjdGl2ZSku'
+
+[[expect.effect]]
+seq = 2
+kind = "set_setting"
+hook = "mods_on"
+target = "userdata:mods/reset-mods-41_51.txt"
+op = "base64"
+expr = 'SWYgdGhpcyBmaWxlIGRvZXMgbm90IGV4aXN0LCBkZWZhdWx0LnR4dCB3aWxsIGJlIHJlc2V0IHRvIGVtcHR5IChubyBtb2RzIGFjdGl2ZSku'
+
+[[expect.effect]]
+seq = 3
+kind = "write_order"
+plane = "mods"
+carrier = "profile"
+write = false
+entries = ["barn"]
+
+[[expect.finding]]
+status = "unsupported_build"
+severity = "warning"
+mod = "barn"
+
+[[expect.finding]]
+status = "hook_note"
+severity = "info"
+hook = "mods_on"
+
+[[expect.file]]
+path = "userdata:mods/default.txt"
+text = "VERSION = 1,\r\n\r\nmods\r\n{\r\n    mod = Own,\r\n}\r\n\r\nmaps\r\n{\r\n}\r\n"
+
+[[expect.file]]
+path = "userdata:mods/reset-mods-42_00.txt"
+text = "If this file does not exist, default.txt will be reset to empty (no mods active)."

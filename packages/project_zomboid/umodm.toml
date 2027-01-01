@@ -1,0 +1,24 @@
+id = "project_zomboid"
+version = "0.1.0"
+api = "1.53"
+games = ["project_zomboid"]
+
+# A mod by its mod.info: its id, what it requires, what it does not work with and
+# where it loads, for the game's own version, which is in a class of the game. That
+# class lies loose in build 41 and in projectzomboid.jar since, and a loose one comes
+# first in the game's classpath. Each pair is a layout games/project_zomboid.toml
+# gives the sources of: Windows, Linux, macOS, a dedicated server.
+[[provides]]
+kind = "format"
+name = "mod_info"
+reads = ["mod.info", "**/mod.info"]
+inputs = [
+  "game:zombie/core/Core.class",
+  "game:projectzomboid.jar!/zombie/core/Core.class",
+  "game:projectzomboid/zombie/core/Core.class",
+  "game:projectzomboid/projectzomboid.jar!/zombie/core/Core.class",
+  "game:Project Zomboid.app/Contents/Java/zombie/core/Core.class",
+  "game:Project Zomboid.app/Contents/Java/projectzomboid.jar!/zombie/core/Core.class",
+  "game:java/zombie/core/Core.class",
+  "game:java/projectzomboid.jar!/zombie/core/Core.class",
+]

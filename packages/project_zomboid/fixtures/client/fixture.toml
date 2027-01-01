@@ -1,0 +1,117 @@
+schema = 1
+game = "project_zomboid"
+
+# The game, which ran, with a mod of the player's own on; and made-up mods as the
+# `mod_info` format reads them.
+[tree]
+files = ["ProjectZomboid64.exe", "projectzomboid.jar"]
+
+[bytes]
+"userdata:mods/default.txt" = "default.txt"
+
+[[mod]]
+id = "framework"
+name = "Framework"
+contract = "project_zomboid/mod_info"
+files = [{ file = "42/mod.info", to = "userdata:mods/MadeUpFramework/42/mod.info" }]
+provides = ["MadeUpFramework"]
+conflicts = ["MadeUpFramework"]
+metadata = { "42/mod.info" = { ModId = "MadeUpFramework" } }
+
+[[mod]]
+id = "lamps"
+name = "Lamps"
+contract = "project_zomboid/mod_info"
+files = [{ file = "42/mod.info", to = "userdata:mods/MadeUpLamps/42/mod.info" }]
+provides = ["MadeUpLamps"]
+conflicts = ["MadeUpLamps"]
+depends = ["MadeUpFramework"]
+metadata = { "42/mod.info" = { ModId = "MadeUpLamps" } }
+
+# Its author asks for it after the lamps.
+[[mod]]
+id = "paint"
+name = "Paint"
+contract = "project_zomboid/mod_info"
+files = [{ file = "42/mod.info", to = "userdata:mods/MadeUpPaint/42/mod.info" }]
+provides = ["MadeUpPaint"]
+conflicts = ["MadeUpPaint"]
+load_after = ["MadeUpLamps"]
+metadata = { "42/mod.info" = { ModId = "MadeUpPaint" } }
+
+[[mod]]
+id = "tuner"
+name = "Tuner"
+contract = "project_zomboid/mod_info"
+files = [{ file = "42/mod.info", to = "userdata:mods/MadeUpTuner/42/mod.info" }]
+provides = ["MadeUpTuner"]
+conflicts = ["MadeUpTuner"]
+depends = ["MadeUpTools"]
+metadata = { "42/mod.info" = { ModId = "MadeUpTuner" } }
+
+[[mod]]
+id = "lost"
+name = "Lost"
+contract = "project_zomboid/mod_info"
+files = [{ file = "42/mod.info", to = "userdata:mods/MadeUpLost/42/mod.info" }]
+provides = ["MadeUpLost"]
+conflicts = ["MadeUpLost"]
+depends = ["MadeUpNowhere"]
+metadata = { "42/mod.info" = { ModId = "MadeUpLost" } }
+
+[[mod]]
+id = "torches"
+name = "Torches"
+contract = "project_zomboid/mod_info"
+files = [{ file = "42/mod.info", to = "userdata:mods/MadeUpTorches/42/mod.info" }]
+provides = ["MadeUpTorches"]
+conflicts = ["MadeUpTorches", "MadeUpLamps"]
+metadata = { "42/mod.info" = { ModId = "MadeUpTorches" } }
+
+[[mod]]
+id = "barn"
+name = "Barn"
+contract = "project_zomboid/mod_info"
+files = [{ file = "mod.info", to = "userdata:mods/MadeUpBarn/mod.info" }]
+provides = ["MadeUpBarn"]
+conflicts = ["MadeUpBarn"]
+metadata = { "mod.info" = { MadeFor = "41" } }
+
+# One item with two mods that exclude each other.
+[[mod]]
+id = "doors"
+name = "Doors"
+contract = "project_zomboid/mod_info"
+files = []
+provides = ["MadeUpDoors", "MadeUpDoorsLite"]
+conflicts = ["MadeUpDoors"]
+
+[mod.metadata]
+"Doors/42/mod.info" = { ModId = "MadeUpDoors" }
+"Lite/42/mod.info" = { ModId = "MadeUpDoorsLite" }
+
+[[mod.choice]]
+id = "MadeUpDoors"
+name = "Variant"
+default = "MadeUpDoors"
+values = [{ id = "MadeUpDoors" }, { id = "MadeUpDoorsLite" }, { id = "none" }]
+
+[[mod.option]]
+id = "MadeUpDoors"
+files = [{ file = "Doors/42/mod.info", to = "userdata:mods/MadeUpDoors/42/mod.info" }]
+when = [{ MadeUpDoors = ["MadeUpDoors"] }]
+
+[[mod.option]]
+id = "MadeUpDoorsLite"
+files = [{ file = "Lite/42/mod.info", to = "userdata:mods/MadeUpDoorsLite/42/mod.info" }]
+when = [{ MadeUpDoors = ["MadeUpDoorsLite"] }]
+
+# Through the Steam Workshop.
+[[workshop]]
+id = "workshop-1111111111"
+name = "Tools"
+contract = "project_zomboid/mod_info"
+files = [{ file = "42/mod.info", to = "userdata:mods/MadeUpTools/42/mod.info" }]
+provides = ["MadeUpTools"]
+conflicts = ["MadeUpTools"]
+metadata = { "42/mod.info" = { ModId = "MadeUpTools" } }

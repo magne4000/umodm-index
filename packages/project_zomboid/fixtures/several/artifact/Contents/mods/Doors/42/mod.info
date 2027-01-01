@@ -1,0 +1,4 @@
+name=Made Up Doors
+id=MadeUpDoors
+require=\MadeUpFramework
+incompatible=\MadeUpDoorsLite
