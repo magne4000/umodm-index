@@ -1,0 +1,30 @@
+schema = 1
+
+# The game reads its patches by itself: paks need no loader.
+
+[profile]
+name = "paks-alone"
+mods = ["palico_pak"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "reversible"
+
+[[expect.effect]]
+seq = 0
+kind = "place_file"
+src = "palico_pak:palico.pak"
+target = "game:re_chunk_000.pak.patch_003.pak"
+
+[[expect.effect]]
+seq = 1
+kind = "write_order"
+plane = "paks"
+carrier = "profile"
+write = false
+entries = ["palico_pak"]
+
+[[expect.file]]
+path = "game:re_chunk_000.pak.patch_003.pak"
+text = "palico_pak:palico.pak\n"
