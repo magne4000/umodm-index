@@ -18,6 +18,7 @@ pub mod script;
 mod shaders;
 pub mod squad;
 pub mod tables;
+pub mod texts;
 pub mod textures;
 pub mod transform;
 pub mod types;
@@ -25,4 +26,6 @@ pub mod types;
 #[cfg(test)]
 mod made_up;
 #[cfg(test)]
-mod tests;
+mod real_texts;
+#[cfg(test)]
+pub mod tests;

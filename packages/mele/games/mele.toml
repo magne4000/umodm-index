@@ -10,8 +10,10 @@ schema = 1
 #
 # Many mods also change objects inside the game's own files, or bring lines for
 # them: merge files (.m3m), and what ME3Tweaks Mod Manager reads in a DLC folder
-# (.m3cd, .m3da, .m3gs, .m3to, .pmu, .sqm, .emm). The package's transform applies
-# them all, in the order the DLC folders mount: the last wins.
+# (.m3cd, .m3da, .m3gs, .m3to, .pmu, .sqm, .emm). The first game keeps the texts of a
+# conversation in its package, and a mod changes them there (GAME1_EMBEDDED_TLK). The
+# package's transform applies them all, in the order the DLC folders mount: the last
+# wins.
 # https://github.com/ME3Tweaks/ME3TweaksModManager/tree/staticfiles/documentation
 
 [game]
@@ -53,7 +55,8 @@ root = "game:Game/ME1/BioGame/DLC"
 collision = "error"
 install = ["mele/moddesc"]
 # A folder's settings, and its textures that take the place of the game's, are
-# changed right in it. Its textures' file is made from all of its lists.
+# changed right in it, and so are the texts of its packages. Its textures' file is made
+# from all of its lists.
 transform = "mele/merge"
 transform_inputs = ["game:Game/ME1/BioGame/DLC/*/CookedPCConsole/*.m3to"]
 
@@ -62,8 +65,8 @@ carrier = "metadata:Game/ME1/BioGame/DLC/DLC_*/AutoLoad.ini#MountPriority"
 semantics = "mount_priority_ascending"
 
 # What a merge points at lies in the packages the game always has loaded, in
-# this order. The merge files themselves lie where no game looks, and stay in
-# the library.
+# this order. The merge files themselves, and the files of texts, lie where no game
+# looks, and stay in the library.
 [[plane]]
 id = "le1_game"
 root = "game:Game/ME1"

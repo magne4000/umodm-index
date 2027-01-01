@@ -873,6 +873,7 @@ dependencies = [
  "lzma-rust2",
  "md5",
  "oozextract",
+ "roxmltree",
  "serde",
  "serde_json",
  "wit-bindgen",

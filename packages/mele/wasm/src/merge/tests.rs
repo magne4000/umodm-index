@@ -6,6 +6,7 @@ use super::package::{Export, Game, Name, Package, Reader, put};
 use super::port::class_import;
 use super::props::Value;
 use super::script::{Compiler, object_class};
+use super::texts;
 use super::transform::{Content, apply, make, same};
 
 /// A package with nothing in it.
@@ -495,4 +496,196 @@ fn a_copy_takes_the_next_free_number() {
         package.path(copy)
     });
     assert_eq!(names, ["X_4", "X_6"]);
+}
+
+/// The bytes of a table, as the game's own tools write them, and its texts: 5 is "ab",
+/// 9 is without letters and -3 is "b".
+fn table() -> Vec<u8> {
+    let mut out = Vec::new();
+    for part in [3, 5, 1, 0, 9, 0, -1, -3, 1, 1] {
+        put(&mut out, part);
+    }
+    // The root: a bit 1 leads to the zero, a bit 0 to a and b.
+    put(&mut out, 5);
+    out.extend([0, 1, 0, 2, 0]);
+    out.extend([1, 0, 0]);
+    out.extend([0, 3, 0, 4, 0]);
+    out.extend([1, b'b', 0, 1, b'a', 0]);
+    // a is 00, b is 01 and the zero is 1.
+    put(&mut out, 2);
+    for (length, bits) in [(3, 0b1_1000), (2, 0b110)] {
+        put(&mut out, length);
+        put(&mut out, 1);
+        out.push(bits);
+    }
+    out
+}
+
+/// The package `BioA_Lvl`, which has the table `talk_D.tlk`.
+fn with_table() -> Vec<u8> {
+    let mut package = empty(Game::Le1, "BioA_Lvl");
+    let holder = ("Core", "Package");
+    let outer = add(&mut package, 0, "talk_D", holder, List::default(), &[]);
+    let mut list = List::default();
+    list.set(&mut package, "m_nHashTableSize", Value::Int(3));
+    list.set(&mut package, "LanguageRef", Value::Int(7));
+    let class = ("SFXGame", "BioTlkFile");
+    add(&mut package, outer, "tlk", class, list, &table());
+    package.write().unwrap()
+}
+
+/// `<number> <flags> <letters>` of each text of the table `talk_D.tlk`.
+fn shown(package: &Package) -> Vec<String> {
+    let index = package.find_export("talk_D.tlk").unwrap();
+    let texts = texts::table(package, index).unwrap().into_iter();
+    let line = |text: texts::Text| {
+        let letters = text.letters.map(|text| String::from_utf16(&text).unwrap());
+        format!(
+            "{} {} {}",
+            text.id,
+            text.flags,
+            letters.unwrap_or("-".into())
+        )
+    };
+    texts.map(line).collect()
+}
+
+/// An XML of texts, as Mod Manager's tools write it.
+pub fn texts_xml(texts: &[(i32, &str)]) -> Vec<u8> {
+    let texts = texts.iter().map(|(id, text)| {
+        format!(
+            "    <string>\r\n        <id>{id}</id>\r\n        <flags>1</flags>\r\n        \
+             <data>{text}</data>\r\n    </string>\r\n"
+        )
+    });
+    let texts: String = texts.collect();
+    let head = "\u{feff}<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n";
+    format!("{head}<tlkFile Name=\"tlk\">\r\n{texts}</tlkFile>").into_bytes()
+}
+
+/// A packed file of `texts`, each with its name and the place of its option in `keys`.
+pub fn packed_texts(texts: &[(&str, u8, Vec<u8>)], keys: &[&str]) -> Vec<u8> {
+    use lzma_rust2::{LzmaOptions, LzmaWriter};
+    use std::io::Write;
+    let pack = |bytes: &[u8]| {
+        let options = LzmaOptions::with_preset(1);
+        let mut writer = LzmaWriter::new_no_header(Vec::new(), &options, false).unwrap();
+        writer.write_all(bytes).unwrap();
+        let mut out = vec![options.get_props()];
+        out.extend(options.dict_size.to_le_bytes());
+        out.extend(writer.finish().unwrap());
+        out
+    };
+    let wide = |out: &mut Vec<u8>, text: &str| {
+        out.extend(text.encode_utf16().chain([0]).flat_map(u16::to_le_bytes));
+    };
+    let (mut list, mut data) = (Vec::new(), Vec::new());
+    put(&mut list, texts.len() as i32);
+    for (name, key, bytes) in texts {
+        let packed = pack(bytes);
+        wide(&mut list, name);
+        for part in [data.len(), bytes.len(), packed.len()] {
+            put(&mut list, part as i32);
+        }
+        list.push(*key);
+        data.extend(packed);
+    }
+    list.push(keys.len() as u8);
+    keys.iter().for_each(|key| wide(&mut list, key));
+    let packed = pack(&list);
+    let mut out = b"CTMD\x02".to_vec();
+    for part in [list.len(), packed.len()] {
+        put(&mut out, part as i32);
+    }
+    out.extend(packed);
+    put(&mut out, data.len() as i32);
+    out.extend(data);
+    out
+}
+
+#[test]
+fn texts_change_by_their_number_one_mod_after_the_other() {
+    let shipped = with_table();
+    assert_eq!(
+        shown(&Package::read("BioA_Lvl", shipped.clone().into()).unwrap()),
+        ["5 1 ab", "9 0 -", "-3 1 b"]
+    );
+    let target = "ME1/BioGame/CookedPCConsole/BioA_Lvl.pcc";
+    let (talk, other) = ("BioA_Lvl.talk_D.tlk.xml", "BioA_Lvl.gone_D.tlk.xml");
+    let effects = [
+        effect("a", target, "talk_D.tlk", &[talk, other]),
+        effect("b", target, "talk_D.tlk", &[talk]),
+    ];
+    let first = [(5, "\"Élan &amp; l\u{1F600}\"\r\nb"), (7, "new")];
+    let second = [(7, "newer"), (9, "never shown"), (2, "")];
+    let files = vec![
+        (format!("a:{talk}"), texts_xml(&first)),
+        (format!("a:{other}"), texts_xml(&first)),
+        (format!("b:{talk}"), texts_xml(&second)),
+        // A game's package no text asks for.
+        ("game:Game/ME1/SFXGame.pcc".to_owned(), b"no".to_vec()),
+    ];
+    let made = make(&effects, Some(shipped.clone()), files).unwrap();
+    assert_eq!(made.partly.unwrap().inputs.len(), 1);
+    let Content::Parts(parts) = made.content else {
+        panic!("a package is made part by part");
+    };
+    let merged = Package::read("BioA_Lvl", parts.file(&shipped).unwrap().into()).unwrap();
+    assert_eq!(
+        shown(&merged),
+        [
+            "2 1 ",
+            "5 1 \"Élan & l\u{1F600}\"\nb",
+            "7 1 newer",
+            "9 0 -",
+            "-3 1 b"
+        ]
+    );
+    let table = merged.find_export("talk_D.tlk").unwrap();
+    let list = Object::open(&merged, table).unwrap().list;
+    assert_eq!(list.int("m_nHashTableSize"), Some(5));
+    assert_eq!(list.int("LanguageRef"), Some(7));
+}
+
+#[test]
+fn packed_texts_apply_as_far_as_the_merge_names_them() {
+    let name = "BioA_Lvl.talk_D.tlk.xml";
+    let packed = packed_texts(
+        &[
+            (name, 0xFF, texts_xml(&[(5, "always")])),
+            (name, 0, texts_xml(&[(5, "picked")])),
+        ],
+        &["More"],
+    );
+    let list = texts::list(&packed).unwrap();
+    assert_eq!(list[0].key, None);
+    assert_eq!(list[1].key.as_deref(), Some("More"));
+    let ranges = [
+        (0, texts::list_end(&packed).unwrap()),
+        (list[0].offset, list[0].length),
+    ];
+    let parts = ranges.map(|(offset, length)| {
+        format!(r#"{{"member":"t.m3za","offset":{offset},"length":{length}}}"#)
+    });
+    let target = "ME1/BioGame/DLC/DLC_MOD_A/CookedPCConsole/LVL/BioA_Lvl.pcc";
+    let effect = effect("a", target, "talk_D.tlk", &["t.m3za"]);
+    let effect = effect.replace("}", &format!(r#","parts":[{}]}}"#, parts.join(",")));
+    let mut files: Vec<(String, Vec<u8>)> = { ranges.iter() }
+        .map(|&(offset, length)| {
+            let bytes = packed[offset as usize..][..length as usize].to_vec();
+            (format!("a:t.m3za@{offset}"), bytes)
+        })
+        .collect();
+    // What the plane of the DLC folders gives.
+    let game = "game:Game/ME1/BioGame/DLC/DLC_MOD_B/CookedPCConsole/a.m3to";
+    files.push((game.to_owned(), b"{}".to_vec()));
+    let made = make(&[effect], Some(with_table()), files.clone()).unwrap();
+    let Content::Parts(parts) = made.content else {
+        panic!("a package is made part by part");
+    };
+    let merged = parts.file(&with_table()).unwrap();
+    let merged = Package::read("BioA_Lvl", merged.into()).unwrap();
+    assert_eq!(shown(&merged), ["5 1 always", "9 0 -", "-3 1 b"]);
+    let inputs = files.split_off(2);
+    assert_eq!(same(&made.partly.unwrap().told, inputs), Ok(true));
 }

@@ -6,7 +6,8 @@ games = ["mele"]
 # A mod made for ME3Tweaks Mod Manager, by its moddesc.ini: DLC folders, files
 # of the game itself, merge files, and the alternates the player picks or
 # another DLC turns on. Or bare DLC folders. It reads each folder's mount
-# priority, and what the folder merges into the game's files.
+# priority, and what the folder merges into the game's files. Of a large file that
+# holds merges or texts, it reads the start.
 [[provides]]
 kind = "format"
 name = "moddesc"

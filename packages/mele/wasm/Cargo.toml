@@ -17,9 +17,15 @@ oozextract = "0.5.8"
 lzma-rust2 = { version = "0.27.0", default-features = false, features = ["std"] }
 # Tells whether a part of a sequence is still the one a merge knows (MIT).
 md5 = { version = "0.8.0", default-features = false }
+# Reads the texts a mod brings, which are XML (MIT or Apache-2.0).
+roxmltree.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 wit-bindgen.workspace = true
+
+# Packs what the tests' mods hold.
+[dev-dependencies]
+lzma-rust2 = { version = "0.27.0", default-features = false, features = ["encoder", "std"] }
 
 # wit-bindgen's macros emit unsafe code: this crate denies it, and allows it
 # only in the generated bindings.

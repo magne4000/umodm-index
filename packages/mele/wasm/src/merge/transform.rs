@@ -12,7 +12,7 @@ use super::extra::{self, Manifest};
 use super::m3m::Merge;
 use super::package::{Game, Package, Parts};
 use super::types::{Said, Types};
-use super::{global_shaders, plots, tables, textures};
+use super::{global_shaders, plots, tables, texts, textures};
 
 /// The fields of a `merge_package` effect a merge needs (SPEC §7).
 #[derive(Deserialize)]
@@ -22,6 +22,15 @@ struct Effect {
     #[serde(default)]
     records: Vec<String>,
     members: Vec<String>,
+    #[serde(default)]
+    parts: Vec<Part>,
+}
+
+/// A range of a member the merge gets instead of the whole.
+#[derive(Deserialize)]
+struct Part {
+    member: String,
+    offset: u64,
 }
 
 type Members = HashMap<String, Vec<u8>>;
@@ -37,6 +46,43 @@ impl Effect {
         })
     }
 
+    /// The files of texts it brings, each with the table it is for.
+    fn texts(&self, members: &Members) -> Result<Vec<(String, Vec<u8>)>, String> {
+        let mut all = Vec::new();
+        for member in self.of("xml", members) {
+            let (name, bytes) = member?;
+            let (_, table) = texts::place(name).ok_or_else(|| unplaced(name))?;
+            all.push((table.to_owned(), bytes.to_vec()));
+        }
+        for member in self.members.iter().filter(|member| is(member, "m3za")) {
+            let part = |offset: u64| {
+                let bytes = members.get(&format!("{}:{member}@{offset}", self.src));
+                bytes.ok_or_else(|| format!("{member} is missing from {}", self.src))
+            };
+            let list = texts::list(part(0)?).map_err(self.fail(file_name(member)))?;
+            let parts = self.parts.iter().filter(|part| part.member == *member);
+            for offset in parts.map(|part| part.offset).filter(|&offset| offset > 0) {
+                let packed = list.iter().find(|packed| packed.offset == offset);
+                let packed = packed.ok_or_else(|| format!("{member} has no text at {offset}"))?;
+                let (_, table) =
+                    texts::place(&packed.name).ok_or_else(|| unplaced(&packed.name))?;
+                let text = packed.unpack(part(offset)?);
+                all.push((
+                    table.to_owned(),
+                    text.map_err(self.fail(file_name(member)))?,
+                ));
+            }
+        }
+        Ok(all)
+    }
+
+    /// Whether it brings texts and nothing else.
+    fn is_texts(&self) -> bool {
+        self.members
+            .iter()
+            .all(|member| is(member, "xml") || is(member, "m3za"))
+    }
+
     fn fail<'a>(&'a self, member: &'a str) -> impl Fn(String) -> String + 'a {
         move |error| format!("{member} of {}: {error}", self.src)
     }
@@ -46,6 +92,10 @@ impl Effect {
         let record = self.records.first().map_or("", String::as_str);
         record.split_once('/').map_or(record, |(dlc, _)| dlc)
     }
+}
+
+fn unplaced(name: &str) -> String {
+    format!("{name} does not say which table it is for")
 }
 
 type Member<'a> = Result<(&'a str, &'a [u8]), String>;
@@ -114,8 +164,10 @@ pub fn same(told: &str, inputs: Vec<(String, Vec<u8>)>) -> Result<bool, String> 
 /// The packages the game loads before `target`, of its files `inputs`.
 fn below(target: &str, inputs: Vec<(String, Vec<u8>)>) -> Result<Vec<Package>, String> {
     let name = stem(target);
-    let before =
-        { inputs.into_iter() }.take_while(|(path, _)| !stem(path).eq_ignore_ascii_case(name));
+    // A DLC's folder gives no package, but lists of textures.
+    let before = { inputs.into_iter() }
+        .filter(|(path, _)| is(path, "pcc"))
+        .take_while(|(path, _)| !stem(path).eq_ignore_ascii_case(name));
     let packages = before.map(|(path, bytes)| Package::read(stem(&path), bytes.into()));
     packages.collect()
 }
@@ -214,6 +266,16 @@ fn package(
     game_files: Vec<(String, Vec<u8>)>,
 ) -> Result<(Parts, Option<Said>), String> {
     let (file, name) = (file_name(target), stem(target));
+    // Texts point at nothing in the other packages.
+    if effects.iter().all(Effect::is_texts) {
+        let mut package = Package::read(name, prior.into())?;
+        for effect in effects {
+            for (table, text) in effect.texts(members)? {
+                texts::merge(&mut package, &table, &text).map_err(effect.fail(file))?;
+            }
+        }
+        return Ok((package.parts()?, Types::default().said()));
+    }
     let below = below(target, game_files)?;
     let mut to = Target::new(Package::read(name, prior.into())?, Rc::new(below))?;
     for effect in effects {
@@ -235,6 +297,9 @@ fn package(
             let (name, bytes) = member?;
             table(&mut to, file, &config::text(bytes), effect, members)
                 .map_err(effect.fail(name))?;
+        }
+        for (table, text) in effect.texts(members)? {
+            texts::merge(&mut to.package, &table, &text).map_err(effect.fail(file))?;
         }
     }
     to.write()

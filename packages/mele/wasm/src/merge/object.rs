@@ -208,7 +208,7 @@ pub struct Object {
     pub index: i32,
     before: Vec<u8>,
     pub list: List,
-    after: Vec<u8>,
+    pub after: Vec<u8>,
 }
 
 impl Object {

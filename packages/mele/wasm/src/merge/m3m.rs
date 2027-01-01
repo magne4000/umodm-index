@@ -110,7 +110,7 @@ struct Asset<'a> {
 }
 
 /// Unpacks a raw LZMA stream after its five bytes of properties.
-fn unpack(packed: &[u8], size: usize) -> Result<Vec<u8>, String> {
+pub fn unpack(packed: &[u8], size: usize) -> Result<Vec<u8>, String> {
     let broken = |error: &dyn std::fmt::Display| format!("it is damaged: {error}");
     let (head, stream) = packed.split_at_checked(5).ok_or("it is damaged")?;
     let dictionary = u32::from_le_bytes([head[1], head[2], head[3], head[4]]);

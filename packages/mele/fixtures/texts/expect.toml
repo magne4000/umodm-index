@@ -1,0 +1,70 @@
+schema = 1
+
+# A mod for the first game with texts for two of the game's packages, all packed in one
+# file. It brings a copy of one of the packages, so that copy takes its texts; an option
+# turns other words on.
+
+[[mod]]
+contract = "mele/moddesc"
+id = "words-le1"
+metadata = { "DLC_MOD_Words/AutoLoad.ini" = { MountPriority = 40 } }
+name = "Words"
+provides = ["DLC_MOD_Words@1.0"]
+
+[[mod.choice]]
+about = "Shorter still"
+default = "no"
+id = "short-words"
+name = "Short words"
+values = [
+  { id = "yes" },
+  { id = "no" },
+]
+
+[[mod.option]]
+files = [
+  { file = "DLC_MOD_Words/AutoLoad.ini", to = "game:Game/ME1/BioGame/DLC/DLC_MOD_Words/AutoLoad.ini" },
+  { file = "DLC_MOD_Words/CookedPCConsole/BIOA_Quiet_LOC_INT.pcc", to = "game:Game/ME1/BioGame/DLC/DLC_MOD_Words/CookedPCConsole/BIOA_Quiet_LOC_INT.pcc" },
+]
+id = "dlc"
+when = [{}]
+
+[[mod.option]]
+files = [
+  { file = "GAME1_EMBEDDED_TLK/CombinedTLKMergeData.m3za", to = "game:Game/ME1/MergeMods/GAME1_EMBEDDED_TLK/CombinedTLKMergeData.m3za" },
+]
+id = "texts"
+when = [{}]
+
+[[mod.merge]]
+target = "game:Game/ME1/BioGame/CookedPCConsole/BIOA_Loud_LOC_INT.pcc"
+order = { plane = "le1_game" }
+records = ["talk_D.tlk"]
+members = ["GAME1_EMBEDDED_TLK/CombinedTLKMergeData.m3za"]
+optional = true
+parts = [
+  { member = "GAME1_EMBEDDED_TLK/CombinedTLKMergeData.m3za", offset = 0, length = 124 },
+  { member = "GAME1_EMBEDDED_TLK/CombinedTLKMergeData.m3za", offset = 262, length = 140 },
+]
+
+[[mod.merge]]
+target = "game:Game/ME1/BioGame/DLC/DLC_MOD_Words/CookedPCConsole/BIOA_Quiet_LOC_INT.pcc"
+order = { plane = "le1_dlc", entry = "DLC_MOD_Words" }
+records = ["talk_D.tlk"]
+members = ["GAME1_EMBEDDED_TLK/CombinedTLKMergeData.m3za"]
+parts = [
+  { member = "GAME1_EMBEDDED_TLK/CombinedTLKMergeData.m3za", offset = 0, length = 124 },
+  { member = "GAME1_EMBEDDED_TLK/CombinedTLKMergeData.m3za", offset = 128, length = 134 },
+]
+
+[[mod.merge]]
+target = "game:Game/ME1/BioGame/CookedPCConsole/BIOA_Loud_LOC_INT.pcc"
+order = { plane = "le1_game" }
+records = ["talk_D.tlk"]
+members = ["GAME1_EMBEDDED_TLK/CombinedTLKMergeData.m3za"]
+optional = true
+parts = [
+  { member = "GAME1_EMBEDDED_TLK/CombinedTLKMergeData.m3za", offset = 0, length = 124 },
+  { member = "GAME1_EMBEDDED_TLK/CombinedTLKMergeData.m3za", offset = 402, length = 133 },
+]
+when = [{ short-words = ["yes"] }]

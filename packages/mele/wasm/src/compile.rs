@@ -21,7 +21,7 @@ use serde::Serialize;
 
 use crate::asi::{self, Plugin};
 use crate::ini::{Ini, Struct, list, structs};
-use crate::merges::{Installed, Merge, Merges, Starts};
+use crate::merges::{Installed, Merge, Merges, Starts, TextOption};
 use crate::mount::{self, Game, is_mount};
 use crate::several;
 use crate::terms::{self, Terms, always, and, is, never, not, or};
@@ -168,6 +168,9 @@ pub fn compile(
 
 /// How `moddesc.ini` calls the program that starts the three games.
 const LAUNCHER: &str = "LELAUNCHER";
+
+/// The part of `moddesc.ini`, and the folder, of texts for the first game's packages.
+const TEXTS: &str = "GAME1_EMBEDDED_TLK";
 
 /// A mod of the games' launcher: the files of one folder, which take the place of its
 /// own.
@@ -325,6 +328,10 @@ struct Reader<'a> {
     changes: Vec<Placement>,
     /// The merge files, in the order they apply, each while what holds.
     merges: Vec<(String, Terms)>,
+    /// The files that change the first game's texts, each with its path in their folder,
+    /// and the options that turn some on.
+    texts: Vec<(&'a str, &'a str)>,
+    text_options: Vec<TextOption>,
     out: Mod,
 }
 
@@ -359,6 +366,8 @@ fn described(
         base: Vec::new(),
         changes: Vec::new(),
         merges: Vec::new(),
+        texts: Vec::new(),
+        text_options: Vec::new(),
         out: Mod {
             id: game_slug(name, game),
             name: name.to_owned(),
@@ -370,6 +379,7 @@ fn described(
     reader.custom_dlc()?;
     reader.basegame()?;
     reader.localization()?;
+    reader.texts()?;
     reader.alternates()?;
     reader.relations();
     reader.unsupported();
@@ -531,6 +541,21 @@ impl<'a> Reader<'a> {
             self.install("localization", file, to);
         }
         self.out.depends.push(dlc.to_owned());
+        Ok(())
+    }
+
+    /// Texts for the tables in the first game's packages. Only the transform reads them,
+    /// as it does merge files.
+    fn texts(&mut self) -> Result<(), String> {
+        let used = self.ini.get(TEXTS, "usesfeature");
+        if self.game != Game::Le1 || !used.is_some_and(|used| used.eq_ignore_ascii_case("true")) {
+            return Ok(());
+        }
+        self.texts = self.folder(TEXTS)?;
+        for (file, rel) in self.texts.clone() {
+            let to = self.target(&format!("MergeMods/{TEXTS}/{rel}"));
+            self.install("texts", file, to);
+        }
         Ok(())
     }
 
@@ -861,6 +886,11 @@ impl<'a> Reader<'a> {
                 let files = list(get("MergeFiles"));
                 self.merge_files(&files, &alternate.picked, Some(&alternate.id))?;
             }
+            "OP_ENABLE_TLKMERGE_OPTIONKEY" => self.text_options.push(TextOption {
+                key: get("LE1TLKOptionKey").to_owned(),
+                name: alternate.name().to_owned(),
+                when: alternate.picked.clone(),
+            }),
             other => self.out.notes.push(format!(
                 "the option {:?} was skipped because it is not supported ({other})",
                 alternate.name()
@@ -982,6 +1012,7 @@ impl<'a> Reader<'a> {
                 "BASEGAME",
                 "LOCALIZATION",
                 "ASIMODS",
+                TEXTS,
             ];
             if !known.iter().any(|known| known.eq_ignore_ascii_case(header)) {
                 self.out.notes.push(format!(
@@ -1025,6 +1056,7 @@ impl<'a> Reader<'a> {
         };
         merges.merge_files(&self.merges, starts);
         merges.in_folders();
+        merges.texts(&self.texts, &self.text_options, starts);
         self.out.merges = merges.out;
         self.out.notes.append(&mut merges.notes);
 
@@ -1509,6 +1541,110 @@ mod tests {
             line.starts_with("DLC/DLC_MOD_M3_MERGE/") && line.ends_with("SquadmateMergeInfo.sqm")
         }));
         assert_eq!(m.merges[2].when, Some(is("suit", YES)));
+    }
+
+    /// A mod for the first game with a DLC folder mounted at 5, one at 9 that a choice
+    /// adds, both with a package of their own, and an option that turns texts on.
+    const TEXT_MOD: &str = "[ModManager]\ncmmver=9.0\n[ModInfo]\ngame=LE1\nmodname=M\n\
+        [CUSTOMDLC]\nsourcedirs=DLC_MOD_A\ndestdirs=DLC_MOD_A\n\
+        altdlc=((Condition=COND_MANUAL,FriendlyName=More,ModOperation=OP_ENABLE_TLKMERGE_OPTIONKEY,\
+        LE1TLKOptionKey=more),(Condition=COND_MANUAL,FriendlyName=None,\
+        ModOperation=OP_ENABLE_TLKMERGE_OPTIONKEY,LE1TLKOptionKey=gone),\
+        (Condition=COND_MANUAL,FriendlyName=Late,ModOperation=OP_ADD_CUSTOMDLC,\
+        ModAltDLC=DLC_MOD_B,ModDestDLC=DLC_MOD_B))\n[GAME1_EMBEDDED_TLK]\nusesfeature=true\n";
+
+    /// Compiles [`TEXT_MOD`] with `texts` in its folder of texts.
+    fn with_texts(texts: &[(&str, &[u8])]) -> Mod {
+        let mut files: Vec<(String, &[u8])> = vec![
+            ("moddesc.ini".into(), TEXT_MOD.as_bytes()),
+            (
+                "DLC_MOD_A/AutoLoad.ini".into(),
+                b"[ME1DLCMOUNT]\nModMount=5\n",
+            ),
+            ("DLC_MOD_A/CookedPCConsole/LVL/Lvl.pcc".into(), b""),
+            (
+                "DLC_MOD_B/AutoLoad.ini".into(),
+                b"[ME1DLCMOUNT]\nModMount=9\n",
+            ),
+            ("DLC_MOD_B/CookedPCConsole/LVL.pcc".into(), b""),
+        ];
+        let texts = texts.iter();
+        files.extend(texts.map(|&(name, bytes)| (format!("GAME1_EMBEDDED_TLK/{name}"), bytes)));
+        let paths: Vec<String> = files.iter().map(|(path, _)| path.clone()).collect();
+        let known = |path: &str| {
+            let file = files.iter().find(|(file, _)| file == path);
+            file.map(|&(_, bytes)| bytes)
+        };
+        let starts = Starts {
+            sizes: &|path| known(path).map_or(0, |bytes| bytes.len() as u64),
+            read: &known,
+            wanted: RefCell::default(),
+        };
+        super::compile(&paths, &known, &starts).unwrap().unwrap()
+    }
+
+    #[test]
+    fn texts_go_to_the_copy_of_the_package_the_game_loads() {
+        let files = [
+            "Lvl.a_D.tlk.xml",
+            "Lvl.a_D.tlk_M.xml",
+            "more/Other_FR.b.xml",
+            "odd.xml",
+        ];
+        let m = with_texts(&files.map(|file| (file, &b""[..])));
+        let own = "GAME1_EMBEDDED_TLK/Lvl.a_D.tlk.xml+GAME1_EMBEDDED_TLK/Lvl.a_D.tlk_M.xml";
+        assert_eq!(
+            merged(&m),
+            [
+                format!("DLC/DLC_MOD_B/CookedPCConsole/LVL.pcc a_D.tlk+a_D.tlk_M {own}"),
+                format!("DLC/DLC_MOD_A/CookedPCConsole/LVL/Lvl.pcc a_D.tlk+a_D.tlk_M {own}"),
+                "CookedPCConsole/Other_FR.pcc? b GAME1_EMBEDDED_TLK/more/Other_FR.b.xml".into(),
+            ]
+        );
+        let whens: Vec<_> = m.merges.iter().map(|merge| merge.when.clone()).collect();
+        assert_eq!(
+            whens,
+            [
+                Some(is("late", YES)),
+                Some(is("late", NO)),
+                Some(is("more", YES))
+            ]
+        );
+        assert_eq!(m.merges[0].order.entry.as_deref(), Some("DLC_MOD_B"));
+        assert_eq!(m.merges[2].order.plane, "le1_game");
+        assert_eq!(m.notes.len(), 2, "{:?}", m.notes);
+        assert!(m.notes[0].starts_with("odd.xml was not installed"));
+        assert!(m.notes[1].starts_with("the option \"None\" changes no texts"));
+    }
+
+    #[test]
+    fn a_merge_takes_only_its_own_texts_of_a_packed_file() {
+        use crate::merge::tests::{packed_texts, texts_xml};
+        let xml = || texts_xml(&[(1, "a")]);
+        let all = [
+            ("Alone.a.xml", 0xFF, xml()),
+            ("Lvl.a.xml", 0, xml()),
+            ("Alone.b.xml", 0xFF, xml()),
+        ];
+        let packed = packed_texts(&all, &["more", "gone"]);
+        let m = with_texts(&[("CombinedTLKMergeData.m3za", &packed), ("Lvl.a.xml", b"")]);
+        let file = "GAME1_EMBEDDED_TLK/CombinedTLKMergeData.m3za";
+        assert_eq!(
+            merged(&m),
+            [
+                format!("CookedPCConsole/Alone.pcc? a+b {file}"),
+                format!("DLC/DLC_MOD_B/CookedPCConsole/LVL.pcc a {file}"),
+                format!("DLC/DLC_MOD_A/CookedPCConsole/LVL/Lvl.pcc a {file}"),
+            ]
+        );
+        let parts = &m.merges[0].parts;
+        assert!(parts.len() == 3 && parts[0].offset == 0, "{parts:?}");
+        assert!(parts[1].offset == parts[0].length + 4 && parts[2].offset > parts[1].offset);
+        assert!(
+            m.notes.len() == 1 && m.notes[0].contains("\"None\""),
+            "{:?}",
+            m.notes
+        );
     }
 
     #[test]

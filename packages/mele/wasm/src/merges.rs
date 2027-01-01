@@ -3,15 +3,16 @@
 //! https://github.com/ME3Tweaks/ME3TweaksModManager/tree/staticfiles/documentation
 
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Serialize;
 
 use crate::compile::{Bytes, Placed, file_name, in_dlc};
 use crate::merge::extra::FOLDER;
 use crate::merge::squad::{self, LAST_MISSION};
-use crate::merge::{config, global_shaders, m3m, package, plots, tables, textures};
-use crate::mount::Game;
+use crate::merge::{config, global_shaders, m3m, package, plots, tables, texts, textures};
+use crate::mount::{self, Game};
 use crate::terms::{Terms, always, and, is_always, never, not, or};
 
 /// Records of the mod merged into one of the game's files (SPEC §12).
@@ -20,11 +21,22 @@ pub struct Merge {
     pub target: String,
     pub records: Vec<String>,
     pub members: Vec<String>,
+    /// What it takes of them, when that is not all.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub parts: Vec<Part>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub optional: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub when: Option<Terms>,
     pub order: Order,
+}
+
+/// A range of a member.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Part {
+    pub member: String,
+    pub offset: u64,
+    pub length: u64,
 }
 
 /// What ranks a merge among the others of its target (SPEC §7).
@@ -35,7 +47,7 @@ pub struct Order {
     pub entry: Option<String>,
 }
 
-/// The start of a merge file, which holds its manifest.
+/// The start of a file, which most often holds its manifest or its list.
 const START: u64 = 0x1_0000;
 
 /// The starts of large files, read as they turn out to be needed.
@@ -48,11 +60,12 @@ pub struct Starts<'a> {
 }
 
 impl Starts<'_> {
-    /// The manifest of a merge file; none until enough of it is read.
-    fn manifest(&self, file: &str) -> Option<Result<String, String>> {
+    /// The first bytes of `file`, as many as `end` says by those read so far; none
+    /// until they are read.
+    fn start(&self, file: &str, end: fn(&[u8]) -> Option<u64>) -> Option<&[u8]> {
         let bytes = (self.read)(file).unwrap_or_default();
         let size = (self.sizes)(file);
-        let needed = match m3m::start_size(bytes) {
+        let needed = match end(bytes) {
             Some(needed) => needed.min(size),
             None => START.min(size),
         };
@@ -60,8 +73,36 @@ impl Starts<'_> {
             self.wanted.borrow_mut().push((file.to_owned(), needed));
             return None;
         }
-        Some(m3m::manifest(bytes))
+        Some(bytes)
     }
+}
+
+/// An option of the mod that turns texts on.
+pub struct TextOption {
+    /// The folder they are in.
+    pub key: String,
+    pub name: String,
+    pub when: Terms,
+}
+
+/// The file that holds all of a mod's texts, packed.
+const PACKED_TEXTS: &str = "CombinedTLKMergeData.m3za";
+
+/// A file of texts of the mod.
+struct TextFile {
+    name: String,
+    /// The option that turns it on.
+    key: Option<String>,
+    /// Its path, or the packed file's and where it lies there.
+    member: String,
+    range: Option<(u64, u64)>,
+}
+
+/// The texts for one package.
+struct PackageTexts<'a> {
+    package: &'a str,
+    tables: Vec<String>,
+    files: Vec<&'a TextFile>,
 }
 
 /// A file the mod installs, while `when` holds.
@@ -111,6 +152,7 @@ impl Merges<'_, '_> {
             target: format!("game:{}/BioGame/{target}", self.game.folder()),
             records,
             members: members.to_vec(),
+            parts: Vec::new(),
             optional: false,
             when: (!is_always(when)).then(|| when.clone()),
             order: Order {
@@ -124,9 +166,10 @@ impl Merges<'_, '_> {
     /// is merged.
     pub fn merge_files(&mut self, files: &[(String, Terms)], starts: &Starts<'_>) {
         for (file, when) in files {
-            let Some(manifest) = starts.manifest(file) else {
+            let Some(start) = starts.start(file, m3m::start_size) else {
                 continue;
             };
+            let manifest = m3m::manifest(start);
             if let Err(error) = manifest.and_then(|text| self.merge_file(file, &text, when)) {
                 self.notes
                     .push(format!("{} was not installed: {error}", file_name(file)));
@@ -178,6 +221,199 @@ impl Merges<'_, '_> {
             }
         }
         Ok(())
+    }
+
+    /// The texts of the folder `GAME1_EMBEDDED_TLK`, each of its `files` with its path
+    /// there: those of a folder in it, while one of `options` turns them on.
+    pub fn texts(&mut self, files: &[(&str, &str)], options: &[TextOption], starts: &Starts<'_>) {
+        let packed = files
+            .iter()
+            .find(|(_, rel)| rel.eq_ignore_ascii_case(PACKED_TEXTS));
+        let mut list_end = 0;
+        let found: Vec<TextFile> = if let Some(&(file, _)) = packed {
+            let Some(start) = starts.start(file, texts::list_end) else {
+                return;
+            };
+            list_end = texts::list_end(start).unwrap_or_default();
+            let list = match texts::list(start) {
+                Ok(list) => list.into_iter(),
+                Err(error) => {
+                    let name = file_name(file);
+                    self.notes
+                        .push(format!("{name} was not installed: {error}"));
+                    return;
+                }
+            };
+            list.map(|packed| TextFile {
+                name: packed.name,
+                key: packed.key,
+                member: file.to_owned(),
+                range: Some((packed.offset, packed.length)),
+            })
+            .collect()
+        } else {
+            let loose = files
+                .iter()
+                .filter(|(_, rel)| rel.to_ascii_lowercase().ends_with(".xml"));
+            loose
+                .map(|&(file, rel)| TextFile {
+                    name: file_name(rel).to_owned(),
+                    key: rel
+                        .rsplit_once('/')
+                        .map(|(folder, _)| file_name(folder).to_owned()),
+                    member: file.to_owned(),
+                    range: None,
+                })
+                .collect()
+        };
+        let unplaced = found
+            .iter()
+            .filter(|text| texts::place(&text.name).is_none());
+        let unplaced: Vec<&str> = unplaced.map(|text| &*text.name).collect();
+        if let Some(first) = unplaced.first() {
+            let (others, was, name) = match unplaced.len() {
+                1 => (String::new(), "was", "the name does"),
+                count => (format!(" and {} more", count - 1), "were", "the names do"),
+            };
+            self.notes.push(format!(
+                "{first}{others} {was} not installed: {name} not say which texts of the game to \
+                 change"
+            ));
+        }
+        // Of two that change one text, the option's wins, then the later option's.
+        let mut turned: Vec<(Option<&str>, Terms)> = vec![(None, always())];
+        for option in options {
+            let is_its = |key: &str| key.eq_ignore_ascii_case(&option.key);
+            if !found
+                .iter()
+                .any(|text| text.key.as_deref().is_some_and(is_its))
+            {
+                self.notes.push(format!(
+                    "the option {:?} changes no texts: the mod does not have them",
+                    option.name
+                ));
+                continue;
+            }
+            let mut known = turned.iter_mut();
+            match known.find(|(key, _)| key.is_some_and(is_its)) {
+                Some((_, when)) => *when = or(std::mem::take(when), option.when.clone()),
+                None => turned.push((Some(&option.key), option.when.clone())),
+            }
+        }
+        let copies = self.copies();
+        for (key, when) in turned {
+            let mut packages: BTreeMap<String, PackageTexts<'_>> = BTreeMap::new();
+            for text in &found {
+                let on = match (&text.key, key) {
+                    (Some(own), Some(key)) => own.eq_ignore_ascii_case(key),
+                    (own, key) => own.is_none() && key.is_none(),
+                };
+                let Some((package, table)) = texts::place(&text.name).filter(|_| on) else {
+                    continue;
+                };
+                let into = packages.entry(package.to_lowercase());
+                let into = into.or_insert_with(|| PackageTexts {
+                    package,
+                    tables: Vec::new(),
+                    files: Vec::new(),
+                });
+                into.tables.push(table.to_owned());
+                into.files.push(text);
+            }
+            for (package, texts) in packages {
+                let copies = copies.get(&package).map_or(&[][..], Vec::as_slice);
+                self.package_texts(&texts, copies, list_end, &when);
+            }
+        }
+    }
+
+    /// Merges texts into the copy of their package that the game loads, of those the
+    /// mod brings, `copies`, else into the game's own.
+    fn package_texts(
+        &mut self,
+        texts: &PackageTexts<'_>,
+        copies: &[usize],
+        list_end: u64,
+        when: &Terms,
+    ) {
+        let members: BTreeSet<&str> = texts.files.iter().map(|text| &*text.member).collect();
+        let members: Vec<String> = members.into_iter().map(str::to_owned).collect();
+        let mut parts: Vec<Part> = Vec::new();
+        for text in &texts.files {
+            let Some((offset, length)) = text.range else {
+                continue;
+            };
+            let part = |offset, length| Part {
+                member: text.member.clone(),
+                offset,
+                length,
+            };
+            if parts.is_empty() {
+                parts.push(part(0, list_end));
+            }
+            parts.push(part(offset, length));
+        }
+        let installed = self.installed;
+        let mut left = when.clone();
+        for &at in copies {
+            let Some((_, path)) = installed[at].placed.to.split_once("/BioGame/") else {
+                continue;
+            };
+            let here = self.effective(at);
+            let now = and(&left, &here);
+            if !now.is_empty() {
+                let dlc = in_dlc(&installed[at].placed.to).map(|(dlc, _)| dlc);
+                self.add(path, dlc, texts.tables.clone(), &members, &now);
+                if let Some(last) = self.out.last_mut() {
+                    last.parts.clone_from(&parts);
+                }
+            }
+            left = and(&left, &not(&here, self.values));
+        }
+        if left.is_empty() {
+            return;
+        }
+        let target = format!("CookedPCConsole/{}.pcc", texts.package);
+        self.add(&target, None, texts.tables.clone(), &members, &left);
+        if let Some(last) = self.out.last_mut() {
+            last.parts = parts;
+            // The game may lack the language.
+            last.optional = true;
+        }
+    }
+
+    /// The packages the mod installs in DLC folders, by their names in lower case, the
+    /// one of the folder mounted last first: the game loads that one.
+    fn copies(&self) -> BTreeMap<String, Vec<usize>> {
+        let mut priorities: BTreeMap<String, Option<i64>> = BTreeMap::new();
+        let mut copies: BTreeMap<String, Vec<(Option<i64>, usize)>> = BTreeMap::new();
+        for (at, file) in self.installed.iter().enumerate() {
+            let Some((dlc, rest)) = in_dlc(&file.placed.to) else {
+                continue;
+            };
+            let rest = rest.to_lowercase();
+            let Some(name) = rest
+                .strip_prefix("cookedpcconsole/")
+                .and_then(|rest| file_name(rest).strip_suffix(".pcc"))
+            else {
+                continue;
+            };
+            let priority = *{ priorities.entry(dlc.to_lowercase()) }.or_insert_with(|| {
+                let mounts = self.installed.iter().find(|other| {
+                    in_dlc(&other.placed.to).is_some_and(|(of, rest)| {
+                        of.eq_ignore_ascii_case(dlc) && mount::is_mount(rest)
+                    })
+                })?;
+                mount::priority(self.game, (self.read)(&mounts.placed.file)?).ok()
+            });
+            let known = copies.entry(name.to_owned()).or_default();
+            known.push((priority, at));
+        }
+        let sorted = copies.into_iter().map(|(name, mut all)| {
+            all.sort_by_key(|&(priority, _)| Reverse(priority));
+            (name, all.into_iter().map(|(_, at)| at).collect())
+        });
+        sorted.collect()
     }
 
     fn package_game(&self) -> package::Game {
