@@ -185,15 +185,13 @@ python3 tests/loaders.py                # an undo leaves nothing of a loader
 
 `<last>` holds the latest release's `games.list` and `packages-<serial>.bin`, which
 umodm verifies as the app does. On main, CI then runs `umodm index build`, which checks
-each new version, adds it to the last snapshot, and leaves out the versions no umodm
-loads any more. CI signs the list with minisign, checks the result as the app does,
-tags each new version `<id>@<version>`, and publishes the release `snapshot-<serial>`:
+each new version, and puts it in the last snapshot in the place of the one before it.
+CI signs the list with minisign, checks the result as the app does, tags each new
+version `<id>@<version>`, and publishes the release `snapshot-<serial>`:
 
 ```text
 games.list                the signed list: every version, with the hash of its files
 packages-<serial>.bin     those files, of which umodm downloads what it lacks
-snapshot.tar, .minisig    the last archive of every version, as it was signed, for the
-                          umodms from before there was a list
 ```
 
 A fresh umodm then refreshes from it and must list every package's game.

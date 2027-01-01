@@ -177,8 +177,6 @@ jobs:
           umodm --json index check . --last "$OUT" | tee "$RUNNER_TEMP/signed.json"
           jq -e '.report.packages | all(.new | not)' "$RUNNER_TEMP/signed.json"
 
-      # A umodm from before there was a list downloads snapshot.tar, the last archive
-      # of every version: each release carries it as it was signed.
       - name: Publish the snapshot
         if: steps.build.outputs.serial
         env:
@@ -190,9 +188,7 @@ jobs:
             git tag "$tag" "$GITHUB_SHA"
             git push origin "refs/tags/$tag"
           done < "$RUNNER_TEMP/tags"
-          gh release download --repo "$GITHUB_REPOSITORY" --pattern 'snapshot.tar*' --dir "$OUT"
           gh release create "snapshot-$SERIAL" "$OUT/games.list" "$OUT/packages-$SERIAL.bin" \
-            "$OUT/snapshot.tar" "$OUT/snapshot.tar.minisig" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "Snapshot $SERIAL" \
             --notes "Adds $(paste -sd ' ' "$RUNNER_TEMP/tags")."
