@@ -127,6 +127,9 @@ interface transform-parts {
     prior(range),
     /// What `pack` makes of these bytes.
     pack(list<u8>),
+    /// What `finish` gives once the others are made, such as a header that says how
+    /// long each is.
+    late,
   }
   /// Some of the game's files, which the transform did not read whole.
   record partly {
@@ -136,10 +139,9 @@ interface transform-parts {
     told: string,
   }
   record made {
-    /// What `head` makes the target's first bytes from, once the parts are made;
-    /// none when the first part comes first.
-    head: option<list<u8>>,
     parts: list<part>,
+    /// What `finish` needs; empty when no part is late.
+    rest: list<u8>,
     /// None when it read all of its inputs.
     partly: option<partly>,
   }
@@ -149,9 +151,10 @@ interface transform-parts {
   /// Makes a part: it gets nothing else, for umodm calls it for many at once, and
   /// once for the same bytes.
   pack: func(name: string, bytes: list<u8>) -> result<list<u8>, string>;
-  /// The bytes that come before the parts, `lengths` being how long each is.
-  head: func(name: string, head: list<u8>, lengths: list<u64>)
-    -> result<list<u8>, string>;
+  /// The bytes of each late part, in their order. `lengths`: how long each part is,
+  /// 0 for a late one.
+  finish: func(name: string, rest: list<u8>, lengths: list<u64>)
+    -> result<list<list<u8>>, string>;
   /// Whether `inputs`, the files a call named in `partly` as they are now, would say
   /// the same of what it read. Its target then stays as that call made it, when
   /// nothing else it got changed.

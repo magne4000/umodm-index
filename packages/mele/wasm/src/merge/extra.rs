@@ -50,10 +50,15 @@ pub struct Parts {
 /// for there.
 pub fn is_below(game: Game, path: &str) -> bool {
     let inside = path.to_lowercase();
-    let file = inside.split_once("/cookedpcconsole/").filter(|(folder, _)| !folder.contains("/dlc/"));
+    let file = inside
+        .split_once("/cookedpcconsole/")
+        .filter(|(folder, _)| !folder.contains("/dlc/"));
     file.is_some_and(|(_, file)| {
         let mut names = loaded(game).iter();
-        names.any(|name| file.strip_suffix(".pcc").is_some_and(|stem| stem.eq_ignore_ascii_case(name)))
+        names.any(|name| {
+            file.strip_suffix(".pcc")
+                .is_some_and(|stem| stem.eq_ignore_ascii_case(name))
+        })
     })
 }
 

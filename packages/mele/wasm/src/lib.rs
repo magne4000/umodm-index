@@ -39,7 +39,8 @@ mod terms;
 
 use bindings::exports::umodm::plugin::{format, transform, transform_parts};
 use bindings::umodm::plugin::log::log;
-use merge::package::{self, Head};
+use merge::oodle;
+use merge::package::{self, Heads};
 use merge::transform::Content;
 use merges::Starts;
 
@@ -147,20 +148,21 @@ impl transform_parts::Guest for Package {
     ) -> Result<transform_parts::Made, String> {
         check(&name)?;
         let made = merge::transform::make(&effects, prior, given(inputs))?;
-        let (head, parts) = match made.content {
-            Content::Whole(bytes) => (None, vec![transform_parts::Part::Whole(bytes)]),
+        let (rest, parts) = match made.content {
+            Content::Whole(bytes) => (Vec::new(), vec![transform_parts::Part::Whole(bytes)]),
             Content::Parts(made) => {
-                let head = serde_json::to_vec(&made.head).map_err(|error| error.to_string())?;
+                let rest = serde_json::to_vec(&made.heads).map_err(|error| error.to_string())?;
                 let part = |part| match part {
+                    package::Part::Head => transform_parts::Part::Late,
                     package::Part::Prior(range) => {
                         transform_parts::Part::Prior(transform_parts::Range {
                             offset: range.start as u64,
                             length: range.len() as u64,
                         })
                     }
-                    package::Part::Pack(bytes) => transform_parts::Part::Pack(bytes),
+                    package::Part::Block(bytes) => transform_parts::Part::Pack(bytes),
                 };
-                (Some(head), made.parts.into_iter().map(part).collect())
+                (rest, made.parts.into_iter().map(part).collect())
             }
         };
         let partly = made.partly.map(|partly| transform_parts::Partly {
@@ -168,21 +170,24 @@ impl transform_parts::Guest for Package {
             told: partly.told,
         });
         Ok(transform_parts::Made {
-            head,
             parts,
+            rest,
             partly,
         })
     }
 
     fn pack(name: String, bytes: Vec<u8>) -> Result<Vec<u8>, String> {
         check(&name)?;
-        Ok(package::pack(&bytes))
+        if bytes.is_empty() || bytes.len() > oodle::BLOCK {
+            return Err(format!("{} bytes are no block of a package", bytes.len()));
+        }
+        Ok(oodle::compress(&bytes))
     }
 
-    fn head(name: String, head: Vec<u8>, lengths: Vec<u64>) -> Result<Vec<u8>, String> {
+    fn finish(name: String, rest: Vec<u8>, lengths: Vec<u64>) -> Result<Vec<Vec<u8>>, String> {
         check(&name)?;
-        let head: Head = serde_json::from_slice(&head).map_err(|error| error.to_string())?;
-        head.finish(&lengths)
+        let heads: Heads = serde_json::from_slice(&rest).map_err(|error| error.to_string())?;
+        heads.finish(&lengths)
     }
 
     fn same(name: String, told: String, inputs: Vec<transform::Input>) -> Result<bool, String> {

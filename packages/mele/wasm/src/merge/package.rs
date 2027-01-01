@@ -968,7 +968,7 @@ impl Package {
     }
 
     /// The header, for tables that follow it at once, and where it lists `chunks`:
-    /// without where each lies in the file, which [`Head::finish`] adds.
+    /// without where each lies in the file, which [`Heads::finish`] adds.
     fn head(&self, tables: &Tables, at: usize, chunks: &[Written]) -> (Vec<u8>, usize) {
         let h = &self.header;
         let mut out = TAG.to_le_bytes().to_vec();
@@ -1077,7 +1077,7 @@ impl Package {
         let mut written = vec![Written {
             start: at,
             size: self.tables(&blank, at).bytes.len(),
-            part: Part::Pack(Vec::new()),
+            data: Data::Changed(Vec::new()),
         }];
         let mut offsets = Vec::with_capacity(self.exports.len());
         let mut gathered: Vec<u8> = Vec::new();
@@ -1090,7 +1090,7 @@ impl Package {
                 add(
                     &mut written,
                     size,
-                    Part::Pack(std::mem::take(&mut gathered)),
+                    Data::Changed(std::mem::take(&mut gathered)),
                 );
             }
             let mut offset = end(&written) + gathered.len();
@@ -1099,7 +1099,7 @@ impl Package {
                     offset += e.size;
                     offset - e.size
                 }));
-                let kept = Part::Prior(chunk.at..chunk.at + chunk.packed);
+                let kept = Data::Kept(chunk.at..chunk.at + chunk.packed);
                 add(&mut written, chunk.size, kept);
                 continue;
             }
@@ -1110,11 +1110,11 @@ impl Package {
             gathered.extend(data);
         }
         if !gathered.is_empty() {
-            add(&mut written, gathered.len(), Part::Pack(gathered));
+            add(&mut written, gathered.len(), Data::Changed(gathered));
         }
         let mut tables = self.tables(&offsets, at);
         let (head, listed) = self.head(&tables, at, &written);
-        written[0].part = Part::Pack(std::mem::take(&mut tables.bytes));
+        written[0].data = Data::Changed(std::mem::take(&mut tables.bytes));
         self.assemble(head, listed, written)
     }
 
@@ -1154,7 +1154,7 @@ impl Package {
                 written.push(Written {
                     start,
                     size: end - start,
-                    part: Part::Pack(bytes),
+                    data: Data::Changed(bytes),
                 });
                 start = end;
             }
@@ -1164,7 +1164,7 @@ impl Package {
         written.push(Written {
             start,
             size: end - start,
-            part: Part::Pack(bytes),
+            data: Data::Changed(bytes),
         });
         let (head, listed) = self.head(&tables, at, &written);
         self.assemble(head, listed, written)
@@ -1172,20 +1172,14 @@ impl Package {
 
     fn assemble(
         &self,
-        bytes: Vec<u8>,
+        start: Vec<u8>,
         listed: usize,
         written: Vec<Written>,
     ) -> Result<Parts, String> {
         if i32::try_from(end(&written)).is_err() {
             return Err(too_large(&self.file));
         }
-        let head = Head {
-            file: self.file.clone(),
-            bytes,
-            listed,
-        };
-        let parts = written.into_iter().map(|chunk| chunk.part).collect();
-        Ok(Parts { head, parts })
+        Ok(Parts::new(&self.file, start, listed, written))
     }
 
     /// The names an export's class goes by, from its own to `Object`, as far
@@ -1213,66 +1207,134 @@ struct Tables {
 struct Written {
     start: usize,
     size: usize,
-    part: Part,
+    data: Data,
+}
+
+enum Data {
+    /// This range of the file the package was read from.
+    Kept(Range<usize>),
+    /// These bytes, to compress.
+    Changed(Vec<u8>),
 }
 
 /// What a package is made of: a header that says where the chunks lie, then the
-/// chunks. Most are those the package was read with, and compressing the others is
-/// most of the work of a merge.
+/// chunks, each a header that says how long its blocks are, then the blocks. Most
+/// chunks are those the package was read with, and compressing the blocks of the
+/// others is most of the work of a merge.
 pub struct Parts {
-    pub head: Head,
     pub parts: Vec<Part>,
+    pub heads: Heads,
 }
 
-/// A chunk of a package.
 pub enum Part {
-    /// This range of the file the package was read from.
+    /// A header: [`Heads::finish`] makes it once all else is made.
+    Head,
+    /// A chunk, which is this range of the file the package was read from.
     Prior(Range<usize>),
-    /// What [`pack`] makes of these bytes.
-    Pack(Vec<u8>),
+    /// A block: what [`compress`] makes of these bytes.
+    Block(Vec<u8>),
 }
 
-/// A header, until how long each chunk is says where they lie.
+/// The headers, until how long each block is says what is in them.
 #[derive(Serialize, Deserialize)]
-pub struct Head {
+pub struct Heads {
     file: String,
-    bytes: Vec<u8>,
-    /// Where it lists the chunks.
+    /// The first bytes of the file.
+    start: Vec<u8>,
+    /// Where they list the chunks.
     listed: usize,
-}
-
-impl Head {
-    /// The header's bytes, for chunks of `lengths` bytes in the file.
-    pub fn finish(mut self, lengths: &[u64]) -> Result<Vec<u8>, String> {
-        let int = |value: u64| i32::try_from(value).map_err(|_| too_large(&self.file));
-        let mut next = self.bytes.len() as u64;
-        for (i, &length) in lengths.iter().enumerate() {
-            let place = self.listed + 16 * i + 8;
-            let entry = self.bytes.get_mut(place..place + 8);
-            let (at, size) = entry.ok_or("a chunk has no place")?.split_at_mut(4);
-            at.copy_from_slice(&int(next)?.to_le_bytes());
-            size.copy_from_slice(&int(length)?.to_le_bytes());
-            next += length;
-        }
-        int(next)?;
-        Ok(self.bytes)
-    }
+    /// By chunk, the decoded sizes of the blocks to compress; none in one that stays
+    /// as it was.
+    blocks: Vec<Vec<usize>>,
 }
 
 impl Parts {
+    /// The parts that start with `start`, which lists the chunks `written` at `listed`.
+    fn new(file: &str, start: Vec<u8>, listed: usize, written: Vec<Written>) -> Self {
+        let mut parts = vec![Part::Head];
+        let blocks = written.into_iter().map(|chunk| match chunk.data {
+            Data::Kept(range) => {
+                parts.push(Part::Prior(range));
+                Vec::new()
+            }
+            Data::Changed(bytes) => {
+                parts.push(Part::Head);
+                let blocks = bytes.chunks(BLOCK);
+                parts.extend(blocks.clone().map(|block| Part::Block(block.to_vec())));
+                blocks.map(<[u8]>::len).collect()
+            }
+        });
+        let heads = Heads {
+            blocks: blocks.collect(),
+            file: file.to_owned(),
+            start,
+            listed,
+        };
+        Self { parts, heads }
+    }
+
     /// The whole package, `prior` being the file it was read from.
     pub fn file(self, prior: &[u8]) -> Result<Vec<u8>, String> {
-        let chunks: Vec<Cow<'_, [u8]>> = { self.parts.into_iter() }
+        let made: Vec<Cow<'_, [u8]>> = { self.parts.iter() }
             .map(|part| match part {
-                Part::Prior(range) => Cow::Borrowed(&prior[range]),
-                Part::Pack(bytes) => Cow::Owned(pack(&bytes)),
+                Part::Head => Cow::Borrowed(&[][..]),
+                Part::Prior(range) => Cow::Borrowed(&prior[range.clone()]),
+                Part::Block(bytes) => Cow::Owned(compress(bytes)),
             })
             .collect();
-        let lengths: Vec<u64> = chunks.iter().map(|chunk| chunk.len() as u64).collect();
-        let mut out = self.head.finish(&lengths)?;
-        out.reserve(chunks.iter().map(|chunk| chunk.len()).sum());
-        chunks.iter().for_each(|chunk| out.extend(&**chunk));
+        let lengths: Vec<u64> = made.iter().map(|part| part.len() as u64).collect();
+        let mut heads = self.heads.finish(&lengths)?.into_iter();
+        let mut out = Vec::new();
+        for (part, made) in self.parts.iter().zip(&made) {
+            match part {
+                Part::Head => out.extend(heads.next().unwrap_or_default()),
+                _ => out.extend(&**made),
+            }
+        }
         Ok(out)
+    }
+}
+
+impl Heads {
+    /// Each header, in the order of the parts, which are `lengths` long in the file: 0
+    /// for a header.
+    pub fn finish(self, lengths: &[u64]) -> Result<Vec<Vec<u8>>, String> {
+        let int = |value: u64| i32::try_from(value).map_err(|_| too_large(&self.file));
+        let mut start = self.start;
+        let mut next = start.len() as u64;
+        let mut heads = Vec::new();
+        // The first is the file's own.
+        let mut lengths = lengths.iter().skip(1);
+        let mut length = || lengths.next().copied().ok_or("a part has no length");
+        for (i, blocks) in self.blocks.iter().enumerate() {
+            let mut size = length()?;
+            if !blocks.is_empty() {
+                let packed = { blocks.iter() }
+                    .map(|_| length())
+                    .collect::<Result<Vec<u64>, _>>()?;
+                let all: u64 = packed.iter().sum();
+                let mut head = TAG.to_le_bytes().to_vec();
+                let decoded: usize = blocks.iter().sum();
+                for value in [BLOCK as u64, all, decoded as u64] {
+                    put(&mut head, int(value)?);
+                }
+                for (&packed, &size) in packed.iter().zip(blocks) {
+                    put(&mut head, int(packed)?);
+                    put(&mut head, size as i32);
+                }
+                size = head.len() as u64 + all;
+                heads.push(head);
+            }
+            let place = self.listed + 16 * i + 8;
+            let entry = start.get_mut(place..place + 8);
+            let (at, length) = entry.ok_or("a chunk has no place")?.split_at_mut(4);
+            at.copy_from_slice(&int(next)?.to_le_bytes());
+            length.copy_from_slice(&int(size)?.to_le_bytes());
+            next += size;
+        }
+        int(next)?;
+        heads.insert(0, start);
+        Ok(heads)
     }
 }
 
@@ -1286,32 +1348,10 @@ fn end(written: &[Written]) -> usize {
 }
 
 /// Puts a chunk behind the others.
-fn add(written: &mut Vec<Written>, size: usize, part: Part) {
+fn add(written: &mut Vec<Written>, size: usize, data: Data) {
     written.push(Written {
         start: end(written),
         size,
-        part,
+        data,
     });
-}
-
-/// Compresses a chunk, header included.
-pub fn pack(data: &[u8]) -> Vec<u8> {
-    let blocks: Vec<(usize, Vec<u8>)> = data
-        .chunks(BLOCK)
-        .map(|block| (block.len(), compress(block)))
-        .collect();
-    let packed: usize = blocks.iter().map(|(_, block)| block.len()).sum();
-    let mut out = Vec::with_capacity(16 + 8 * blocks.len() + packed);
-    out.extend(TAG.to_le_bytes());
-    for value in [BLOCK, packed, data.len()] {
-        put(&mut out, value as i32);
-    }
-    for (size, block) in &blocks {
-        put(&mut out, block.len() as i32);
-        put(&mut out, *size as i32);
-    }
-    for (_, block) in blocks {
-        out.extend(block);
-    }
-    out
 }

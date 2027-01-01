@@ -95,7 +95,11 @@ struct Told {
 impl Partly {
     fn new(target: &str, inputs: Vec<String>, said: Option<Said>) -> Option<Self> {
         let target = target.to_owned();
-        let told = serde_json::to_string(&Told { target, said: said? }).ok()?;
+        let told = serde_json::to_string(&Told {
+            target,
+            said: said?,
+        })
+        .ok()?;
         Some(Self { inputs, told })
     }
 }
@@ -110,7 +114,8 @@ pub fn same(told: &str, inputs: Vec<(String, Vec<u8>)>) -> Result<bool, String> 
 /// The packages the game loads before `target`, of its files `inputs`.
 fn below(target: &str, inputs: Vec<(String, Vec<u8>)>) -> Result<Vec<Package>, String> {
     let name = stem(target);
-    let before = { inputs.into_iter() }.take_while(|(path, _)| !stem(path).eq_ignore_ascii_case(name));
+    let before =
+        { inputs.into_iter() }.take_while(|(path, _)| !stem(path).eq_ignore_ascii_case(name));
     let packages = before.map(|(path, bytes)| Package::read(stem(&path), bytes.into()));
     packages.collect()
 }

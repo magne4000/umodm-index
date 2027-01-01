@@ -18,7 +18,7 @@ use super::package::{Export, Game, Name, Package};
 use super::port::class_import;
 use super::props::Value;
 use super::script::{Compiler, object_class};
-use super::tests::{empty, merge_file};
+use super::tests::{empty, merge_with};
 
 const MB: usize = 1 << 20;
 
@@ -170,6 +170,30 @@ fn script(file: &str, index: usize, base: &str) -> String {
     )
 }
 
+/// Adds the object `Object_<number>`, with properties and `after` them.
+fn object(package: &mut Package, class: i32, number: i32, after: &[u8]) -> usize {
+    let mut data = vec![0; 4];
+    let mut list = List::default();
+    list.set(package, "Speed1", Value::Int(number));
+    list.set(package, "Range1", Value::Float(1.0));
+    list.set(package, "Label1", Value::Str(format!("Object {number}")));
+    list.write(package, &mut data);
+    data.extend(after);
+    let size = data.len();
+    let mut export = Export::new(class, 0, 0, 0, data);
+    export.name = package.put_name(&Name::new("Object", number + 1));
+    package.add_export(export);
+    size
+}
+
+/// A package a merge file brings, with `Object_<number>` in it.
+fn asset(game: Game, number: usize, after: &[u8]) -> Vec<u8> {
+    let mut package = empty(game, "MadeUp");
+    let class = class_import(&mut package, "SFXGame", "SFXGameThing1");
+    object(&mut package, class, number as i32, after);
+    package.write().unwrap()
+}
+
 /// Adds objects with properties, and data after them, up to `size` packed.
 fn fill(package: &mut Package, plan: &Plan, scale: f64) {
     let mut dice = Dice::new(&format!("{}{}", folder(plan.game), plan.file));
@@ -183,17 +207,8 @@ fn fill(package: &mut Package, plan: &Plan, scale: f64) {
             1..5 => 5_000 + dice.below(40_000),
             _ => 100 + dice.below(2_000),
         };
-        let mut data = vec![0; 4];
-        let mut list = List::default();
-        list.set(package, "Speed1", Value::Int(index));
-        list.set(package, "Range1", Value::Float(1.0));
-        list.set(package, "Label1", Value::Str(format!("Object {index}")));
-        list.write(package, &mut data);
-        data.extend(dice.data(size));
-        left = left.saturating_sub(data.len());
-        let mut export = Export::new(class, 0, 0, 0, data);
-        export.name = package.put_name(&Name::new("Object", index + 1));
-        package.add_export(export);
+        let after = dice.data(size);
+        left = left.saturating_sub(object(package, class, index, &after));
         index += 1;
     }
 }
@@ -240,9 +255,17 @@ fn cooked(root: &Path, game: Game) -> PathBuf {
     dir
 }
 
+/// Changes to the object `number`: another takes its place, of the package `from`.
+fn replaced(number: usize, from: &str) -> String {
+    format!(
+        r#"{{"entryname":"Object_{number}","assetupdate":{{"assetname":"{from}",
+        "entryname":"Object_{number}"}}}}"#
+    )
+}
+
 /// What a mod changes in the package `file`: a few objects' properties, and
-/// for a script a function of a class.
-fn changes(file: &str, dice: &mut Dice, scripts: bool) -> String {
+/// for scripts functions of classes, with `between` them if any.
+fn changes(file: &str, dice: &mut Dice, scripts: bool, between: Option<String>) -> String {
     let mut all: Vec<String> = (0..2 + dice.below(4))
         .map(|_| {
             format!(
@@ -255,13 +278,21 @@ fn changes(file: &str, dice: &mut Dice, scripts: bool) -> String {
             )
         })
         .collect();
-    if scripts {
+    let mut script = || {
         let class = dice.below(400);
-        all.push(format!(
+        format!(
             r#"{{"entryname":"{file}Thing{class}.Name{class}","scriptupdate":{{"scripttext":
             "function string Name{class}(int A) {{ if (On{class}) {{ return \"other {}\"; }} return Label{class}; }}"}}}}"#,
             dice.below(100)
-        ));
+        )
+    };
+    if scripts {
+        all.push(script());
+    }
+    // An object between two scripts, as in many real mods.
+    if let Some(between) = between {
+        all.push(between);
+        all.push(script());
     }
     format!(r#""changes":[{}]"#, all.join(","))
 }
@@ -300,8 +331,9 @@ fn a_mod(root: &Path, number: usize, scale: f64) {
         fs::write(inside.join("ConfigDelta-MadeUp.m3cd"), text).unwrap();
     }
     let mut files = Vec::new();
-    let mut change = |file: &str, all: bool, scripts: bool, dice: &mut Dice| {
-        let changes = changes(file.split('_').next().unwrap(), dice, scripts);
+    let mut assets = Vec::new();
+    let mut change = |file: &str, all: bool, scripts: bool, dice: &mut Dice, between| {
+        let changes = changes(file.split('_').next().unwrap(), dice, scripts, between);
         let all = if all {
             r#""applytoalllocalizations":true,"#
         } else {
@@ -311,24 +343,49 @@ fn a_mod(root: &Path, number: usize, scale: f64) {
     };
     if dice.below(2) == 0 {
         let scripts = dice.below(2) == 0;
-        change("SFXGame", false, scripts, &mut dice);
+        let between = (scripts && dice.below(2) == 0).then(|| {
+            let (object, size) = (dice.below(300), 2_000 + dice.below(20_000));
+            assets.push(("Small.pcc", asset(game, object, &dice.data(size))));
+            replaced(object, "Small.pcc")
+        });
+        change("SFXGame", false, scripts, &mut dice, between);
     }
     if dice.below(6) == 0 {
-        change("Engine", false, false, &mut dice);
+        change("Engine", false, false, &mut dice, None);
     }
     match (game, dice.below(5)) {
-        (Game::Le3, 0) => change("Startup", false, false, &mut dice),
-        (Game::Le3, 1) => change("BIO_COMMON", false, false, &mut dice),
-        (Game::Le1 | Game::Le2, 0) => change("Startup_INT", true, false, &mut dice),
+        (Game::Le3, 0) => change("Startup", false, false, &mut dice, None),
+        (Game::Le3, 1) => change("BIO_COMMON", false, false, &mut dice, None),
+        (Game::Le1 | Game::Le2, 0) => change("Startup_INT", true, false, &mut dice, None),
         _ => {}
     }
     let levels = if game == Game::Le3 { 40 } else { 15 };
     let first = dice.below(levels);
     for level in [first, (first + 1 + dice.below(levels - 1)) % levels] {
-        change(&format!("BioD_Lvl{level:03}"), false, false, &mut dice);
+        change(
+            &format!("BioD_Lvl{level:03}"),
+            false,
+            false,
+            &mut dice,
+            None,
+        );
+    }
+    // One mod in fifteen brings new screens, for every language.
+    if number % 15 == 1 {
+        let object = dice.below(300);
+        let size = (16 * MB) as f64 * scale;
+        assets.push(("Large.pcc", asset(game, object, &dice.data(size as usize))));
+        files.push(format!(
+            r#"{{"filename":"Startup_INT.pcc","applytoalllocalizations":true,"changes":[{}]}}"#,
+            replaced(object, "Large.pcc")
+        ));
     }
     let manifest = format!(r#"{{"game":"LE{short}","files":[{}]}}"#, files.join(","));
-    fs::write(dir.join("MergeMods/MadeUp.m3m"), merge_file(&manifest)).unwrap();
+    fs::write(
+        dir.join("MergeMods/MadeUp.m3m"),
+        merge_with(&manifest, &assets),
+    )
+    .unwrap();
     let ini = format!(
         "[ModManager]\ncmmver = 8.0\n\n[ModInfo]\ngame = LE{short}\nmodname = Made Up {number:03}\n\
          moddev = umodm\nmoddesc = A made-up mod.\nmodver = 1.0\n\n\

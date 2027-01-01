@@ -5,7 +5,8 @@ use super::object::{self, Body, List, Object};
 use super::package::{Export, Game, Name, Package, Reader, put};
 use super::port::class_import;
 use super::props::Value;
-use super::transform::apply;
+use super::script::{Compiler, object_class};
+use super::transform::{Content, apply, make, same};
 
 /// A package with nothing in it.
 pub fn empty(game: Game, file: &str) -> Package {
@@ -51,11 +52,25 @@ fn add(
 }
 
 pub fn merge_file(manifest: &str) -> Vec<u8> {
+    merge_with(manifest, &[])
+}
+
+/// A merge file that brings `assets`, each with its name.
+pub fn merge_with(manifest: &str, assets: &[(&str, Vec<u8>)]) -> Vec<u8> {
+    let text = |out: &mut Vec<u8>, text: &str| {
+        put(out, text.len() as i32 + 1);
+        out.extend(text.as_bytes());
+        out.push(0);
+    };
     let mut out = b"M3MM\x01".to_vec();
-    put(&mut out, manifest.len() as i32 + 1);
-    out.extend(manifest.as_bytes());
-    out.push(0);
-    put(&mut out, 0);
+    text(&mut out, manifest);
+    put(&mut out, assets.len() as i32);
+    for (name, bytes) in assets {
+        out.extend(b"MMV1");
+        text(&mut out, name);
+        put(&mut out, bytes.len() as i32);
+        out.extend(bytes);
+    }
     out
 }
 
@@ -110,6 +125,87 @@ fn merges_change_a_property_one_after_the_other() {
     let error = apply(&effects, None, files).unwrap_err();
     assert!(error.starts_with("Game/ME3"), "{error}");
     assert!(error.ends_with("is missing from the game"), "{error}");
+}
+
+/// A package the others point at, with the class all others come from and `classes`,
+/// each a script.
+fn classes(file: &str, classes: &[(&str, &str)]) -> Vec<u8> {
+    let mut package = empty(Game::Le3, file);
+    object_class(&mut package);
+    let mut compiler = Compiler::new(&[], &package).unwrap();
+    for (name, text) in classes {
+        let made = compiler.class(&mut package, &[], 0, None, name, text);
+        made.unwrap_or_else(|error| panic!("{name}: {error}"));
+    }
+    package.write().unwrap()
+}
+
+#[test]
+fn a_merge_is_the_same_while_the_classes_it_asks_for_are() {
+    const THING: &str = "class Thing extends Base; var int Speed; var float Range;";
+    let base = ("Base", "class Base extends Object; var string Label;");
+    let below = |more: &[(&str, &str)]| {
+        let all = [&[base][..], more].concat();
+        let path = "game:Game/ME3/BioGame/CookedPCConsole/SFXGame.pcc";
+        vec![(path.to_owned(), classes("SFXGame", &all))]
+    };
+    let shipped = {
+        let mut package = empty(Game::Le3, "BioD_Lvl");
+        let mut list = List::default();
+        list.set(&mut package, "Speed", Value::Int(1));
+        let class = ("SFXGame", "Thing");
+        add(&mut package, 0, "Thing_2", class, list, b"rest");
+        package.write().unwrap()
+    };
+    let change = |change: &str| {
+        let manifest = format!(
+            r#"{{"game":"LE3","files":[{{"filename":"BioD_Lvl.pcc","changes":[{{"entryname":
+                "Thing_2",{change}}}]}}]}}"#
+        );
+        vec![("a:m.m3m".to_owned(), merge_file(&manifest))]
+    };
+    let target = "ME3/BioGame/CookedPCConsole/BioD_Lvl.pcc";
+    let effects = [effect("a", target, "Thing_2", &["m.m3m"])];
+    let property = |name: &str, kind: &str, value: &str| {
+        change(&format!(
+            r#""propertyupdates":[{{"propertyname":"{name}","propertytype":"{kind}",
+                "propertyvalue":"{value}"}}]"#
+        ))
+    };
+    let merged = |merge: Vec<(String, Vec<u8>)>, below: Vec<(String, Vec<u8>)>| {
+        let inputs = merge.into_iter().chain(below).collect();
+        make(&effects, Some(shipped.clone()), inputs).unwrap()
+    };
+    let speed = || property("Speed", "IntProperty", "7");
+    let made = merged(speed(), below(&[("Thing", THING)]));
+    let told = made.partly.expect("it reads few classes");
+    assert_eq!(told.inputs.len(), 1);
+    let Content::Parts(parts) = made.content else {
+        panic!("a package is made part by part");
+    };
+    let bytes = parts.file(&shipped).unwrap();
+
+    // Another class does not count, nor what comes with one that does not change.
+    let other = [("Other", "class Other; var int Size;"), ("Thing", THING)];
+    assert_eq!(same(&told.told, below(&other)), Ok(true));
+    let inputs = speed().into_iter().chain(below(&other)).collect();
+    assert!(apply(&effects, Some(&shipped), inputs).unwrap() == bytes);
+    for changed in [
+        "class Thing extends Base; var float Speed; var float Range;",
+        "class Thing extends Object; var int Speed; var float Range;",
+    ] {
+        let now = below(&[("Thing", changed)]);
+        assert_eq!(same(&told.told, now), Ok(false), "{changed}");
+    }
+    assert_eq!(same(&told.told, below(&[])), Ok(false));
+    assert_eq!(same(&told.told, Vec::new()), Ok(false));
+    let damaged = vec![("game:Game/ME3/SFXGame.pcc".to_owned(), b"no".to_vec())];
+    assert!(same(&told.told, damaged).is_err());
+
+    // A list is written by the scripts' compiler, which reads every class.
+    let list = property("Names", "ArrayProperty", "(\\\"a\\\")");
+    let thing = "class Thing extends Base; var array<string> Names; var int Speed;";
+    assert!(merged(list, below(&[("Thing", thing)])).partly.is_none());
 }
 
 #[test]
