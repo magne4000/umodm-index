@@ -24,7 +24,7 @@ umodm.rev                 the umodm commit CI builds and checks with
 |---|---|---|
 | `minecraft` | Minecraft Java Edition, on Fabric, Quilt, NeoForge or Forge, from the Minecraft Launcher | `jar`, a format that reads what a mod jar and the jars inside it declare to their loader |
 | `stardew` | Stardew Valley | `manifest`, a format that reads each mod folder's `manifest.json`: its UniqueID and version, and the mods it needs; `smapi`, which reads SMAPI's log |
-| `mele` | Mass Effect Legendary Edition | `moddesc`, a format that reads ME3Tweaks Mod Manager mods (`moddesc.ini`) and DLC folders, with their mount priorities; `merge`, a transform that applies their merge files (`.m3m`) and the lists Mod Manager reads in DLC folders to the games' packages and settings. This package is under the GPL-3, as Mod Manager's own code is |
+| `mele` | Mass Effect Legendary Edition | `moddesc`, a format that reads ME3Tweaks Mod Manager mods (`moddesc.ini`) and DLC folders, with their mount priorities; `merge`, a transform that applies their merge files (`.m3m`) and the lists Mod Manager reads in DLC folders to the games' packages and settings; `mem`, a container that turns the texture files of Mass Effect Modder (`.mem`) into what LE Texture Override loads. This package is under the GPL-3, as Mod Manager's own code is |
 | `skyrimse` | Skyrim Special Edition | none |
 | `skyrim` | Skyrim, the 2011 one | none |
 | `skyrimvr` | Skyrim VR | none |
