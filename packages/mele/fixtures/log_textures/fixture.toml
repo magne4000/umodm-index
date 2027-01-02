@@ -1,0 +1,15 @@
+schema = 1
+game = "mele"
+log = "mele/texture_override"
+
+[mods]
+lamps = { "game:Game/ME2/BioGame/DLC/DLC_MOD_Lamps/CookedPCConsole/Textures_DLC_MOD_Lamps.tfc" = "" }
+bells = { "game:Game/ME2/BioGame/DLC/DLC_MOD_Bells/CombinedTextureOverrides.btp" = "" }
+# The log is never done: of one it does not name, nothing is known.
+maps = { "game:Game/ME2/BioGame/DLC/DLC_MOD_Maps/CookedPCConsole/Textures_DLC_MOD_Maps.tfc" = "" }
+# The same folder in another of the three games.
+third = { "game:Game/ME3/BioGame/DLC/DLC_MOD_Lamps/CookedPCConsole/Textures_DLC_MOD_Lamps.tfc" = "" }
+
+[expect]
+lamps = "loaded"
+bells = "loaded"

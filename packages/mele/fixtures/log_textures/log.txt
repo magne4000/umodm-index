@@ -1,0 +1,4 @@
+[12:08:47.481 info] (LE2TextureOverride) globals initialized
+[12:08:47.544 info] (LE2TextureOverride) loading manifest ../../BioGame/DLC/DLC_MOD_Bells\CombinedTextureOverrides.btp
+[12:08:47.554 info] (LE2TextureOverride) manifests loaded
+[12:08:48.804 info] (LE2TextureOverride) Registering DLC mod TFC: ..\..\BIOGame\DLC\DLC_MOD_Lamps\CookedPCConsole\Textures_DLC_MOD_Lamps.tfc

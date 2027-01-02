@@ -35,6 +35,7 @@ mod bindings {
 mod asi;
 mod compile;
 mod egm;
+mod folders;
 mod ini;
 mod lists;
 pub mod merge;
@@ -63,10 +64,12 @@ fn log_panics() {
 impl loaded::Guest for Package {
     fn read(name: String, log: String, files: Vec<loaded::File>) -> Result<loaded::Told, String> {
         log_panics();
-        if name != "bink_proxy" {
-            return Err(format!("no log named {name}"));
+        match name.as_str() {
+            "bink_proxy" => Ok(proxy::told(&log, &files)),
+            "autoload_enabler" => Ok(folders::autoload(&log, &files)),
+            "texture_override" => Ok(folders::textures(&log, &files)),
+            _ => Err(format!("no log named {name}")),
         }
-        Ok(proxy::told(&log, &files))
     }
 }
 

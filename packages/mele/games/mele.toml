@@ -314,18 +314,37 @@ folder = "ME3TweaksCore/GameFilesystem/Bink/64"
 at = "Game/Launcher"
 names = { "bink2w64_enhanced.dll" = "bink2w64_original.dll" }
 
-# Which plug-ins a game started, and the one it was at when it closed.
+# Which plug-ins a game started, the one it was at when it closed, and the folders of mods
+# it loaded. The first game names every folder; the two others those with textures.
 [[log]]
 format = "mele/bink_proxy"
 file = "Game/ME1/Binaries/Win64/Logs/bink2w64_proxy.log"
+program = "me1"
+
+[[log]]
+format = "mele/autoload_enabler"
+file = "Game/ME1/Binaries/Win64/Logs/AutoloadEnabler.log"
+program = "me1"
 
 [[log]]
 format = "mele/bink_proxy"
 file = "Game/ME2/Binaries/Win64/Logs/bink2w64_proxy.log"
+program = "me2"
+
+[[log]]
+format = "mele/texture_override"
+file = "Game/ME2/Binaries/Win64/Logs/TextureOverride.log"
+program = "me2"
 
 [[log]]
 format = "mele/bink_proxy"
 file = "Game/ME3/Binaries/Win64/Logs/bink2w64_proxy.log"
+program = "me3"
+
+[[log]]
+format = "mele/texture_override"
+file = "Game/ME3/Binaries/Win64/Logs/TextureOverride.log"
+program = "me3"
 
 # AutoTOC writes these lists again at each start, the game's own and one in each
 # mod's folder: they say how large each file is.

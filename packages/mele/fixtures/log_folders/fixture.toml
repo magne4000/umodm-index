@@ -1,0 +1,13 @@
+schema = 1
+game = "mele"
+log = "mele/autoload_enabler"
+
+[mods]
+lamps = { "game:Game/ME1/BioGame/DLC/DLC_MOD_Lamps/AutoLoad.ini" = "" }
+maps = { "game:Game/ME1/BioGame/DLC/DLC_MOD_Maps/AutoLoad.ini" = "" }
+# A folder of another of the three games: this log is not about it.
+second = { "game:Game/ME2/BioGame/DLC/DLC_MOD_Lamps/CookedPCConsole/Mount.dlc" = "" }
+
+[expect]
+lamps = "loaded"
+maps = "not_seen"

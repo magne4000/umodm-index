@@ -1,0 +1,5 @@
+[12:18:22.629 info] (LE1AutoloadEnabler) Performing DLC content scan
+[12:18:22.630 info] (LE1AutoloadEnabler) Found DLC Autoload.ini: ../../BioGame/DLC/DLC_MOD_Lamps\AutoLoad.ini, mount 2356
+[12:18:22.630 info] (LE1AutoloadEnabler) 	Scanning ../../BioGame/DLC/DLC_MOD_Lamps\CookedPCConsole
+[12:18:42.696 info] (LE1AutoloadEnabler) Mounting startup file: Startup_MOD_Lamps
+[12:18:42.701 info] (LE1AutoloadEnabler) All AutoLoaderEnabler tasks completed
