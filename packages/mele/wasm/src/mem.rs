@@ -618,7 +618,10 @@ fn images<'a>(
         let image = r.take(pixels * bytes)?;
         // The game has no smaller squares.
         if !(squares && width < 4 && height < 4) {
-            images.push((width as u16, height as u16, image));
+            // The game gives an image of less than a square the size of one.
+            let least = if squares { 4 } else { 1 };
+            let size = |side: usize| side.max(least) as u16;
+            images.push((size(width), size(height), image));
         }
     }
     if wanted.single {
@@ -873,6 +876,21 @@ pub mod tests {
             assert!(plain.iter().all(|byte| *byte == at as u8), "{at}");
             assert_eq!(plain.len(), usize::from(image.width).pow(2) / 2);
         }
+    }
+
+    #[test]
+    fn the_smallest_image_of_a_wide_texture_is_a_square() {
+        let rows = known::table(Game::Le1).into_iter();
+        let mut rows = rows.filter(|row| {
+            let format = FORMATS[usize::from(row.format)];
+            format == "PF_DXT1" && !row.single && row.width == 2 * row.height
+        });
+        let crc = rows.next().unwrap().crc;
+        let files = open(&mem(1, &[(TEXTURE, "A", 0, crc, dxt1(64, 32))])).unwrap();
+        let list: List = serde_json::from_slice(&files[LIST]).unwrap();
+        let sizes = list.textures[0].images.iter();
+        let sizes: Vec<_> = sizes.map(|own| (own.width, own.height)).collect();
+        assert_eq!(sizes, [(64, 32), (32, 16), (16, 8), (8, 4), (4, 4)]);
     }
 
     #[test]
