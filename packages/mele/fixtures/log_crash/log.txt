@@ -1,0 +1,27 @@
+11:15:38.920  Attached...
+LEBinkProxy by d00telemental/ME3Tweaks
+Version="2.0.0.14", built="Feb  1 2026 12:47:02", config="RELEASE"
+Only trust distributions installed by ME3Tweaks Mod Manager 7.0+.
+11:15:38.925  ..AssociateWindowTitle: detected game index = 2
+11:15:38.925  ..Initialize: exe path = C:\Games\Mass Effect Legendary Edition\Game\ME2\Binaries\Win64\MassEffect2.exe
+11:15:38.925  ..Initialize: exe name = MassEffect2.exe
+11:15:38.925  OnAttach: instanced the SPI! (ver = 3)
+11:15:38.927  Found ASI: AutoTOC_LE-v2.asi
+11:15:38.927  Found ASI: LE2Lamps-v1.0.asi
+11:15:38.927  Found ASI: LE2Maps-v3.0.asi
+11:15:38.927  AsiLoaderModule.Activate: loading AutoTOC_LE-v2.asi...
+11:15:42.080  registerLoadInfo_: failed to find SpiSupportDecl (last error = 127). Likely, SPI is just not supported.
+11:15:42.080  AsiLoaderModule.Activate:   successfully registered the load info.
+11:15:42.080  AsiLoaderModule.Activate: loading LE2Lamps-v1.0.asi...
+11:15:42.091  registerLoadInfo_: all SPI procs were found!
+11:15:42.091  registerLoadInfo_: provided info: 'LE2Lamps' (ver 1.0.5.1) by 'Somebody', supported games (bitset) = 4, min ver = 3
+11:15:42.092  AsiLoaderModule.Activate:   successfully registered the load info.
+11:15:42.102  AsiLoaderModule.Activate: loading LE2Maps-v3.0.asi...
+11:15:42.130  registerLoadInfo_: all SPI procs were found!
+11:15:42.130  registerLoadInfo_: provided info: 'LE2Maps' (ver 3.0.5.2) by 'Somebody', supported games (bitset) = 4, min ver = 3
+11:15:42.130  AsiLoaderModule.Activate:   successfully registered the load info.
+11:15:42.130  OnAttach: got to preload / 0x000000000485F8E0
+11:15:42.382  WaitForDRMv3 - found the pattern in 1 iteration(s), stopping the poll.
+11:15:42.434  dispatchAttach_: got IsAsyncAttachMode (= 1)
+11:15:42.434  PostLoad: OnAttach dispatch succeeded [LE2Lamps-v1.0.asi] (mode = 1)
+11:15:42.434  dispatchAttach_: got IsAsyncAttachMode (= 0)

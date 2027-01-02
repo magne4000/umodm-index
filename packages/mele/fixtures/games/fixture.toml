@@ -13,6 +13,10 @@ id = "le1_bink_proxy"
 present = true
 
 [[hook]]
+id = "le1_vc_runtime"
+present = true
+
+[[hook]]
 id = "le1_autotoc"
 present = true
 
@@ -21,11 +25,19 @@ id = "le2_bink_proxy"
 present = true
 
 [[hook]]
+id = "le2_vc_runtime"
+present = true
+
+[[hook]]
 id = "le2_autotoc"
 present = true
 
 [[hook]]
 id = "le3_bink_proxy"
+present = true
+
+[[hook]]
+id = "le3_vc_runtime"
 present = true
 
 [[hook]]

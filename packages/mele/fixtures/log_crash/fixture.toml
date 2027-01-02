@@ -1,0 +1,13 @@
+schema = 1
+game = "mele"
+log = "mele/bink_proxy"
+
+[mods]
+lamps = { "game:Game/ME2/Binaries/Win64/ASI/LE2Lamps-v1.0.asi" = "" }
+maps = { "game:Game/ME2/Binaries/Win64/ASI/LE2Maps-v3.0.asi" = "" }
+# A plug-in of another of the three games: this log is not about it.
+third = { "game:Game/ME3/Binaries/Win64/ASI/LE3Maps-v3.0.asi" = "" }
+
+[expect]
+lamps = "loaded"
+maps = { failed = "the log ends while it starts" }

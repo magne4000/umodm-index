@@ -20,6 +20,7 @@ mod bindings {
                 export umodm:plugin/transform@1.0.0;
                 export umodm:plugin/transform-parts@1.0.0;
                 export umodm:plugin/modlist@1.0.0;
+                export umodm:plugin/loaded@1.0.0;
             }
         ",
         world: "umodm-index:mele/mele",
@@ -39,10 +40,11 @@ mod lists;
 pub mod merge;
 mod merges;
 mod mount;
+mod proxy;
 mod several;
 mod terms;
 
-use bindings::exports::umodm::plugin::{format, modlist, transform, transform_parts};
+use bindings::exports::umodm::plugin::{format, loaded, modlist, transform, transform_parts};
 use bindings::umodm::plugin::log::log;
 use merge::oodle;
 use merge::package::{self, Heads};
@@ -56,6 +58,16 @@ struct Package;
 fn log_panics() {
     static HOOK: Once = Once::new();
     HOOK.call_once(|| std::panic::set_hook(Box::new(|info| log(&info.to_string()))));
+}
+
+impl loaded::Guest for Package {
+    fn read(name: String, log: String, files: Vec<loaded::File>) -> Result<loaded::Told, String> {
+        log_panics();
+        if name != "bink_proxy" {
+            return Err(format!("no log named {name}"));
+        }
+        Ok(proxy::told(&log, &files))
+    }
 }
 
 impl format::Guest for Package {
