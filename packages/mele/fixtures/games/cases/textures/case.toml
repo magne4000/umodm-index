@@ -1,0 +1,36 @@
+schema = 1
+
+# Two textures of a .mem go into the folder umodm makes. A DLC folder that comes later in
+# the player's order has one of them itself: that one is the folder's.
+
+[profile]
+name = "textures"
+mods = ["eyes", "stare"]
+
+[expect]
+status = "ready"
+verification = "static"
+undo = "journaled_backup"
+effect = [
+  { seq = 0, kind = "place_file", src = "stare:DLC_MOD_Stare/AutoLoad.ini", target = "game:Game/ME1/BioGame/DLC/DLC_MOD_Stare/AutoLoad.ini" },
+  { seq = 1, kind = "place_file", src = "stare:DLC_MOD_Stare/CookedPCConsole/TextureOverride-Stare.m3to", target = "game:Game/ME1/BioGame/DLC/DLC_MOD_Stare/CookedPCConsole/TextureOverride-Stare.m3to" },
+  { seq = 2, kind = "place_file", src = "eyes:Eyes.mem/0.tfc", target = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/CookedPCConsole/Textures_DLC_MOD_UMODM_TEXTURES_T01234567N0.tfc" },
+  { seq = 3, kind = "set_setting", hook = "le1_autotoc", target = "game:Game/ME1/BioGame/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 4, kind = "set_setting", hook = "le1_autoload_enabler", target = "game:Game/ME1/BioGame/DLC/LoadOrder.Txt", op = "rewritten", expr = "" },
+  { seq = 5, kind = "merge_package", src = "eyes", target = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/CombinedTextureOverrides.btp", records = ["BIOG_HMM_HED_PROMorph.Eye.EYE_Diff", "BIOG_Humanoid_MASTER_MTR_R.Eye.HMM_EYE_MASTER_Diffuse"], members = ["Eyes.mem/textures.json", "Eyes.mem/images.bin"] },
+  { seq = 6, kind = "merge_package", src = "stare", target = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/CombinedTextureOverrides.btp", records = ["BIOG_HMM_HED_PROMorph.Eye.EYE_Diff"], members = ["DLC_MOD_Stare/CookedPCConsole/TextureOverride-Stare.m3to"] },
+  { seq = 7, kind = "merge_package", src = "eyes", target = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/AutoLoad.ini", records = ["Textures_DLC_MOD_UMODM_TEXTURES_T01234567N0"], members = ["Eyes.mem/textures.json"] },
+  { seq = 8, kind = "write_order", plane = "le1_dlc", carrier = "metadata:Game/ME1/BioGame/DLC/DLC_*/AutoLoad.ini#MountPriority", write = false, entries = ["DLC_MOD_Stare"] },
+  { seq = 9, kind = "write_order", plane = "le1_textures", carrier = "profile", write = false, entries = ["eyes", "stare"] },
+]
+
+[[expect.conflict]]
+target = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/CombinedTextureOverrides.btp"
+plane = "le1_textures"
+resolution = "override"
+contenders = ["eyes", "stare"]
+winner = "stare"
+
+[[expect.file]]
+path = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/AutoLoad.ini"
+text = "[ME1DLCMOUNT]\r\nModName=umodm textures\r\nModMount=45823\r\n"

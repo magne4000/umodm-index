@@ -52,6 +52,10 @@ present = true
 id = "le1_autoload_enabler"
 present = true
 
+[[hook]]
+id = "le1_texture_override"
+present = true
+
 # As the moddesc format reads them: each file with its place, and each mount
 # file with its priority.
 [[mod]]
@@ -163,6 +167,51 @@ records = ["29338 bool 0"]
 members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"]
 order = { plane = "le3_dlc", entry = "DLC_MOD_EGM" }
 
+# A .mem for the first game with two textures, as the format reads it, and a DLC folder
+# that replaces one of the two itself.
+[[mod]]
+id = "eyes"
+name = "Eyes"
+contract = "mele/moddesc"
+files = [
+  { file = "Eyes.mem/0.tfc", to = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/CookedPCConsole/Textures_DLC_MOD_UMODM_TEXTURES_T01234567N0.tfc" },
+  { file = "Eyes.mem/textures.json", to = "game:Game/ME1/MergeMods/Textures_DLC_MOD_UMODM_TEXTURES_T01234567N0/textures.json" },
+  { file = "Eyes.mem/images.bin", to = "game:Game/ME1/MergeMods/Textures_DLC_MOD_UMODM_TEXTURES_T01234567N0/images.bin" },
+]
+
+[[mod.merge]]
+target = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/CombinedTextureOverrides.btp"
+records = ["BIOG_HMM_HED_PROMorph.Eye.EYE_Diff", "BIOG_Humanoid_MASTER_MTR_R.Eye.HMM_EYE_MASTER_Diffuse"]
+members = ["Eyes.mem/textures.json", "Eyes.mem/images.bin"]
+always = true
+order = { plane = "le1_textures" }
+
+[[mod.merge]]
+target = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/AutoLoad.ini"
+records = ["Textures_DLC_MOD_UMODM_TEXTURES_T01234567N0"]
+members = ["Eyes.mem/textures.json"]
+always = true
+order = { plane = "le1_textures" }
+
+[[mod]]
+id = "stare"
+name = "Stare"
+contract = "mele/moddesc"
+metadata = { "DLC_MOD_Stare/AutoLoad.ini" = { MountPriority = 3320 } }
+files = [
+  { file = "DLC_MOD_Stare/AutoLoad.ini", to = "game:Game/ME1/BioGame/DLC/DLC_MOD_Stare/AutoLoad.ini" },
+  { file = "DLC_MOD_Stare/CookedPCConsole/TextureOverride-Stare.m3to", to = "game:Game/ME1/BioGame/DLC/DLC_MOD_Stare/CookedPCConsole/TextureOverride-Stare.m3to" },
+]
+
+[[mod.merge]]
+target = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/CombinedTextureOverrides.btp"
+records = ["BIOG_HMM_HED_PROMorph.Eye.EYE_Diff"]
+members = ["DLC_MOD_Stare/CookedPCConsole/TextureOverride-Stare.m3to"]
+order = { plane = "le1_textures" }
+
 [bytes]
 "painted:DLC_MOD_Painted/CookedPCConsole/BIOUI.ini" = "bytes/BIOUI.ini"
 "painted:Blue.m3cd" = "bytes/Blue.m3cd"
+"eyes:Eyes.mem/textures.json" = "bytes/textures.json"
+"eyes:Eyes.mem/images.bin" = "bytes/images.bin"
+"stare:DLC_MOD_Stare/CookedPCConsole/TextureOverride-Stare.m3to" = "bytes/Stare.m3to"

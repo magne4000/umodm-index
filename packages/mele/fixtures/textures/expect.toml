@@ -1,11 +1,48 @@
 schema = 1
 
-# Textures for Mass Effect Modder beside a plugin are left out, and the note says
-# why.
+# A .mem becomes a folder of its name: the texture file the game gets, and what the merge
+# of the loader's list reads. A film, and a texture the game does not have, are named.
 [[mod]]
-id = "artifact"
-name = "artifact"
-files = [
-  { file = "Game/ME1/Binaries/Win64/ASI/madeup.asi", to = "game:Game/ME1/Binaries/Win64/ASI/madeup.asi" },
+contract = "mele/moddesc"
+id = "madeup"
+name = "madeup"
+notes = [
+    "not installed from madeup.mem, as umodm cannot replace films in the game's files: Advert",
+    "not installed from madeup.mem, as the game has no such texture: 0x12345678",
 ]
-notes = ["not installed: Textures/: it is a texture package (.mem) for Mass Effect Modder, which umodm cannot install. If its page also has an M3TO file, add that one instead"]
+
+[[mod.files]]
+file = "Textures/madeup.mem/0.tfc"
+to = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/CookedPCConsole/Textures_DLC_MOD_UMODM_TEXTURES_TDA6F5FCDN0.tfc"
+
+[[mod.files]]
+file = "Textures/madeup.mem/textures.json"
+to = "game:Game/ME1/MergeMods/Textures_DLC_MOD_UMODM_TEXTURES_TDA6F5FCDN0/textures.json"
+
+[[mod.files]]
+file = "Textures/madeup.mem/images.bin"
+to = "game:Game/ME1/MergeMods/Textures_DLC_MOD_UMODM_TEXTURES_TDA6F5FCDN0/images.bin"
+
+[[mod.merge]]
+always = true
+members = [
+    "Textures/madeup.mem/textures.json",
+    "Textures/madeup.mem/images.bin",
+]
+records = [
+    "BIOG_HMM_HED_PROMorph.Eye.EYE_Diff",
+    "BIOG_Humanoid_MASTER_MTR_R.Eye.HMM_EYE_MASTER_Diffuse",
+]
+target = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/CombinedTextureOverrides.btp"
+
+[mod.merge.order]
+plane = "le1_textures"
+
+[[mod.merge]]
+always = true
+members = ["Textures/madeup.mem/textures.json"]
+records = ["Textures_DLC_MOD_UMODM_TEXTURES_TDA6F5FCDN0"]
+target = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/AutoLoad.ini"
+
+[mod.merge.order]
+plane = "le1_textures"
