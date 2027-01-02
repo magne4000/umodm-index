@@ -22,6 +22,7 @@ use serde::Serialize;
 use crate::asi::{self, Plugin};
 use crate::egm;
 use crate::ini::{Ini, Struct, list, structs};
+use crate::mems;
 use crate::merges::{Installed, Merge, Merges, Starts, TextOption};
 use crate::mount::{self, Game, is_mount};
 use crate::several;
@@ -150,12 +151,29 @@ pub fn compile(
     read: &Bytes<'_>,
     starts: &Starts<'_>,
 ) -> Result<Option<Mod>, String> {
+    let (textures, others): (Vec<String>, Vec<String>) =
+        { paths.iter().cloned() }.partition(|path| mems::is_part(path));
+    if textures.is_empty() {
+        return packages(paths, read, starts);
+    }
+    if has_installer(paths) {
+        return Ok(None);
+    }
+    mems::add(packages(&others, read, starts)?, &textures, &others, read)
+}
+
+/// Reads what the mod whose files are `paths` has besides textures in `.mem`.
+fn packages(
+    paths: &[String],
+    read: &Bytes<'_>,
+    starts: &Starts<'_>,
+) -> Result<Option<Mod>, String> {
     let roots = several::roots(paths);
     if roots.is_empty() {
         return if has_installer(paths) {
             Ok(None)
         } else {
-            bare(paths, read)
+            bare(paths, read, starts)
         };
     }
     let mut mods = Vec::with_capacity(roots.len());
@@ -236,7 +254,7 @@ fn has_installer(paths: &[String]) -> bool {
 
 /// DLC folders with no `moddesc.ini`: a folder named `DLC_…` that holds a
 /// mount file.
-fn bare(paths: &[String], read: &Bytes<'_>) -> Result<Option<Mod>, String> {
+fn bare(paths: &[String], read: &Bytes<'_>, starts: &Starts<'_>) -> Result<Option<Mod>, String> {
     let mut mounts: BTreeMap<String, (&str, &str, Game)> = BTreeMap::new();
     for path in paths {
         let Some(folder) = mount::mounted(path) else {
@@ -296,6 +314,7 @@ fn bare(paths: &[String], read: &Bytes<'_>) -> Result<Option<Mod>, String> {
             notes: Vec::new(),
         };
         merges.in_folders();
+        merges.lists(starts);
         compiled.merges.append(&mut merges.out);
         compiled.notes.append(&mut merges.notes);
         compiled
@@ -1069,6 +1088,7 @@ impl<'a> Reader<'a> {
                 "BASEGAME",
                 "LOCALIZATION",
                 "ASIMODS",
+                "TEXTUREMODS",
                 TEXTS,
             ];
             if !known.iter().any(|known| known.eq_ignore_ascii_case(header)) {
@@ -1113,6 +1133,7 @@ impl<'a> Reader<'a> {
         };
         merges.merge_files(&self.merges, starts);
         merges.in_folders();
+        merges.lists(starts);
         merges.texts(&self.texts, &self.text_options, starts);
         self.out.merges = merges.out;
         self.out.merges.append(&mut self.settings);
@@ -1609,6 +1630,11 @@ mod tests {
             "DLC/DLC_MOD_A/CombinedTextureOverrides.btp DLC_MOD_A/TextureOverride-1.m3to \
              src/CookedPCConsole/TextureOverride-1.m3to+src/CookedPCConsole/TO_A.pcc"
         );
+        assert_eq!(
+            shown.pop().unwrap(),
+            "DLC/DLC_MOD_UMODM_TEXTURES/CombinedTextureOverrides.btp A.B \
+             src/CookedPCConsole/TextureOverride-1.m3to"
+        );
         // The mount, eight languages, the streams, conditions and settings.
         assert_eq!(shown.len(), 2 + 12);
         assert!(shown[2..].iter().all(|line| {
@@ -1895,7 +1921,7 @@ mod tests {
         let m = read(
             "requireddlc=DLC_MOD_EGM[minversion=0.99,optionkey=[option=A,uistring='a']];\
              DLC_HEN_PR;?DLC_MOD_P;?DLC_MOD_Q\n[CUSTOMDLC]\nsourcedirs=DLC_MOD_A\n\
-             outdatedcustomdlc=DLC_MOD_A;DLC_MOD_Old\n[TEXTUREMODS]\nfiles=x.mem\n",
+             outdatedcustomdlc=DLC_MOD_A;DLC_MOD_Old\n[HEADMORPHS]\nfiles=x.me3headmorph\n",
             &["DLC_MOD_A/CookedPCConsole/Mount.dlc"],
         )
         .unwrap();
@@ -1915,7 +1941,7 @@ mod tests {
             "{:?}",
             m.notes
         );
-        assert!(m.notes[1].contains("[TEXTUREMODS]"), "{:?}", m.notes);
+        assert!(m.notes[1].contains("[HEADMORPHS]"), "{:?}", m.notes);
         // With no choice to make, its files need no option.
         assert_eq!(m.files.len(), 1);
     }

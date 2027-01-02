@@ -67,6 +67,45 @@ interface container {
     -> result<list<u8>, string>;
 }
 
+/// What `container` does, for an archive that umodm makes a few large files of, each of
+/// many parts: a component has this one or the other. umodm decodes many parts at once,
+/// and never holds a whole file.
+interface container-parts {
+  /// As `container`'s.
+  record chunk { offset: u64, bytes: list<u8> }
+  record span { offset: u64, length: u64 }
+  /// One part of a file.
+  record part {
+    /// Its stored bytes: a range of the archive, which may be empty.
+    offset: u64,
+    length: u64,
+    /// How many bytes it is made of once it is decoded, about.
+    size: u64,
+    /// What `decode` needs to know of it.
+    about: string,
+  }
+  /// A file: its path, `/`-separated, and its parts, one after the other.
+  record file { path: string, parts: list<part> }
+  /// What `read-table` needs next, as `container`'s, or the files it has umodm make.
+  variant table { need(list<span>), files(list<file>) }
+  record decoded {
+    /// The part's bytes in its file.
+    bytes: list<u8>,
+    /// What `finish` needs to know of them.
+    told: list<u8>,
+  }
+  /// A part that is written: how many bytes it has in its file, and what `decode` told.
+  record written { length: u64, told: list<u8> }
+  record made { path: string, bytes: list<u8> }
+  read-table: func(name: string, size: u64, chunks: list<chunk>)
+    -> result<table, string>;
+  decode: func(name: string, about: string, stored: list<u8>)
+    -> result<decoded, string>;
+  /// More files, small ones, such as one that says where the parts lie. `parts`: those of
+  /// each file, in the order `read-table` gave them.
+  finish: func(name: string, parts: list<list<written>>) -> result<list<made>, string>;
+}
+
 /// An order semantics (SPEC §4).
 interface order {
   record resolved { entries: list<string>, last-wins: bool }
@@ -222,6 +261,7 @@ world plugin {
   import log;
   export format;
   export container;
+  export container-parts;
   export order;
   export writer;
   export transform;

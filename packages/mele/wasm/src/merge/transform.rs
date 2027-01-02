@@ -11,6 +11,7 @@ use super::config::{self, Config};
 use super::extra::{self, Manifest};
 use super::m3m::Merge;
 use super::package::{Game, Package, Parts};
+use super::shared::{self, Brought};
 use super::types::{Said, Types};
 use super::{global_shaders, plots, tables, texts, textures};
 
@@ -74,6 +75,28 @@ impl Effect {
             }
         }
         Ok(all)
+    }
+
+    /// What it has for the folder of the textures of `.mem` files: those of one, or the
+    /// paths of those a DLC folder replaces itself.
+    fn textures<'a>(&self, members: &'a Members) -> Result<Brought<'a>, String> {
+        if let Some(list) = self.of("json", members).next() {
+            let (name, bytes) = list?;
+            let list = serde_json::from_slice(bytes).map_err(|error| error.to_string());
+            let images = self.members.iter().find(|member| is(member, "bin"));
+            let images = images.and_then(|member| members.get(&format!("{}:{member}", self.src)));
+            let images = images.map_or(&[][..], Vec::as_slice);
+            return Ok(Brought::Mem(list.map_err(self.fail(name))?, images));
+        }
+        if let Some(list) = self.of("m3to", members).next() {
+            let (name, bytes) = list?;
+            let paths = textures::paths(&config::text(bytes)).map_err(self.fail(name))?;
+            return Ok(Brought::Folder(paths));
+        }
+        let part = { self.parts.iter() }
+            .find_map(|part| members.get(&format!("{}:{}@{}", self.src, part.member, part.offset)));
+        let paths = shared::listed(part.ok_or("a list of textures is missing")?)?;
+        Ok(Brought::Folder(paths))
     }
 
     /// Whether it brings texts and nothing else.
@@ -215,6 +238,16 @@ pub fn make(
                 content: Content::Whole(made),
                 partly: Partly::new(&target, below, said),
             });
+        }
+        if folder == shared::FOLDER.name {
+            if !is(file, "btp") {
+                return shared::make(game, file).map(whole);
+            }
+            let mods: Result<Vec<_>, String> = {
+                let effects = effects.iter();
+                effects.map(|effect| effect.textures(&members)).collect()
+            };
+            return shared::overrides(game, &mods?).map(whole);
         }
         if is(file, "btp") {
             return overrides(game, folder, &effects, &members).map(whole);

@@ -168,6 +168,7 @@ pub fn settings(
                         members: vec![member.to_owned()],
                         parts: Vec::new(),
                         optional: false,
+                        always: false,
                         when: Some(is(&id, &value.id)),
                         order: Order {
                             plane: "le3_dlc".into(),

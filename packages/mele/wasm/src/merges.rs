@@ -9,9 +9,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Serialize;
 
 use crate::compile::{Bytes, Placed, file_name, in_dlc};
+use crate::mems::textures_plane;
 use crate::merge::extra::FOLDER;
 use crate::merge::squad::{self, LAST_MISSION};
-use crate::merge::{config, global_shaders, m3m, package, plots, tables, texts, textures};
+use crate::merge::{config, global_shaders, m3m, package, plots, shared, tables, texts, textures};
 use crate::mount::{self, Game};
 use crate::terms::{Terms, always, and, is_always, never, not, or};
 
@@ -26,6 +27,9 @@ pub struct Merge {
     pub parts: Vec<Part>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub optional: bool,
+    /// Whether its plane, one that holds what several mods share, has it all the same.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub always: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub when: Option<Terms>,
     pub order: Order,
@@ -154,6 +158,7 @@ impl Merges<'_, '_> {
             members: members.to_vec(),
             parts: Vec::new(),
             optional: false,
+            always: false,
             when: (!is_always(when)).then(|| when.clone()),
             order: Order {
                 plane: format!("{game}_{kind}"),
@@ -417,10 +422,58 @@ impl Merges<'_, '_> {
     }
 
     fn package_game(&self) -> package::Game {
-        match self.game {
-            Game::Le1 => package::Game::Le1,
-            Game::Le2 => package::Game::Le2,
-            Game::Le3 => package::Game::Le3,
+        self.game.of_package()
+    }
+
+    /// Tells the folder of the textures of `.mem` files which `paths` the mod replaces in
+    /// a folder of its own, by its `member`: a later mod's are then used. `length`: how
+    /// much of it says them, when that is not all.
+    fn textures(&mut self, paths: Vec<String>, member: &str, length: Option<u64>, when: &Terms) {
+        if paths.is_empty() {
+            return;
+        }
+        let game = self.game.folder();
+        let part = |length| Part {
+            member: member.to_owned(),
+            offset: 0,
+            length,
+        };
+        self.out.push(Merge {
+            target: format!(
+                "game:{game}/BioGame/DLC/{}/{}",
+                shared::FOLDER.name,
+                shared::OVERRIDES
+            ),
+            records: paths,
+            members: vec![member.to_owned()],
+            parts: length.map(part).into_iter().collect(),
+            optional: false,
+            always: false,
+            when: (!is_always(when)).then(|| when.clone()),
+            order: Order {
+                plane: textures_plane(self.game).into(),
+                entry: None,
+            },
+        });
+    }
+
+    /// The lists of textures the mod ships ready for the loader.
+    pub fn lists(&mut self, starts: &Starts<'_>) {
+        let installed = self.installed;
+        for (at, file) in installed.iter().enumerate() {
+            let list = in_dlc(&file.placed.to);
+            if !list.is_some_and(|(_, rest)| rest.eq_ignore_ascii_case(shared::OVERRIDES)) {
+                continue;
+            }
+            let member = &file.placed.file;
+            let Some(start) = starts.start(member, shared::listed_end) else {
+                continue;
+            };
+            let when = self.effective(at);
+            match shared::listed(start) {
+                Ok(paths) => self.textures(paths, member, shared::listed_end(start), &when),
+                Err(error) => self.notes.push(format!("{}: {error}", file_name(member))),
+            }
         }
     }
 
@@ -621,6 +674,7 @@ impl Merges<'_, '_> {
             "m3to" => {
                 let target = format!("{folder}/CombinedTextureOverrides.btp");
                 let names = textures::packages(&text())?;
+                self.textures(textures::paths(&text())?, file, None, when);
                 for (members, when) in self.ways(dlc, file, &names, when)? {
                     self.add(&target, Some(dlc), vec![own.clone()], &members, &when);
                 }

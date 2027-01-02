@@ -15,6 +15,8 @@ doctest = false
 oozextract = "0.5.8"
 # LZMA, for what a merge file holds (Apache-2.0).
 lzma-rust2 = { version = "0.27.0", default-features = false, features = ["std"] }
+# Zlib, for a few of Mass Effect Modder's texture packages (MIT).
+miniz_oxide = { version = "0.9.1", default-features = false, features = ["with-alloc"] }
 # Tells whether a part of a sequence is still the one a merge knows (MIT).
 md5 = { version = "0.8.0", default-features = false }
 # Reads the texts a mod brings, which are XML (MIT or Apache-2.0).

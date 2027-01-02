@@ -47,9 +47,10 @@ effect = [
   { seq = 31, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_UPD_Patch03/PCConsoleTOC.bin", op = "rewritten", expr = "" },
   { seq = 32, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/PCConsoleTOC.bin", op = "rewritten", expr = "" },
   { seq = 33, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_MOD_M3_MERGE/PCConsoleTOC.bin", op = "rewritten", expr = "" },
-  { seq = 34, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/PCConsoleTOC.bin", op = "rewritten", expr = "" },
-  { seq = 35, kind = "merge_package", src = "painted", target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/BIOUI.ini", records = ["DLC_MOD_Painted/ConfigDelta-Blue.m3cd"], members = ["Blue.m3cd"] },
-  { seq = 36, kind = "write_order", plane = "le2_dlc", carrier = "metadata:Game/ME2/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority", write = false, entries = ["DLC_MOD_Painted"] },
+  { seq = 34, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 35, kind = "set_setting", hook = "le2_autotoc", target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 36, kind = "merge_package", src = "painted", target = "game:Game/ME2/BioGame/DLC/DLC_MOD_Painted/CookedPCConsole/BIOUI.ini", records = ["DLC_MOD_Painted/ConfigDelta-Blue.m3cd"], members = ["Blue.m3cd"] },
+  { seq = 37, kind = "write_order", plane = "le2_dlc", carrier = "metadata:Game/ME2/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority", write = false, entries = ["DLC_MOD_Painted"] },
 ]
 
 [[expect.file]]

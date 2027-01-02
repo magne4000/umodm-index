@@ -16,6 +16,7 @@ mod bindings {
 
             world mele {
                 import umodm:plugin/log@1.0.0;
+                export umodm:plugin/container-parts@1.0.0;
                 export umodm:plugin/format@1.0.0;
                 export umodm:plugin/transform@1.0.0;
                 export umodm:plugin/transform-parts@1.0.0;
@@ -38,6 +39,8 @@ mod egm;
 mod folders;
 mod ini;
 mod lists;
+pub mod mem;
+mod mems;
 pub mod merge;
 mod merges;
 mod mount;
@@ -45,7 +48,9 @@ mod proxy;
 mod several;
 mod terms;
 
-use bindings::exports::umodm::plugin::{format, loaded, modlist, transform, transform_parts};
+use bindings::exports::umodm::plugin::{
+    container_parts, format, loaded, modlist, transform, transform_parts,
+};
 use bindings::umodm::plugin::log::log;
 use merge::oodle;
 use merge::package::{self, Heads};
@@ -70,6 +75,70 @@ impl loaded::Guest for Package {
             "texture_override" => Ok(folders::textures(&log, &files)),
             _ => Err(format!("no log named {name}")),
         }
+    }
+}
+
+impl container_parts::Guest for Package {
+    fn read_table(
+        name: String,
+        size: u64,
+        chunks: Vec<container_parts::Chunk>,
+    ) -> Result<container_parts::Table, String> {
+        textures(&name)?;
+        let chunks = chunks.iter().map(|chunk| (chunk.offset, &*chunk.bytes));
+        Ok(match mem::read_table(size, &chunks.collect::<Vec<_>>())? {
+            mem::Table::Need(spans) => {
+                let span = |(offset, length)| container_parts::Span { offset, length };
+                container_parts::Table::Need(spans.into_iter().map(span).collect())
+            }
+            mem::Table::Files(files) => {
+                let part = |part: mem::Part| container_parts::Part {
+                    offset: part.offset,
+                    length: part.length,
+                    size: part.size,
+                    about: part.about,
+                };
+                let file = |file: mem::File| container_parts::File {
+                    path: file.path,
+                    parts: file.parts.into_iter().map(part).collect(),
+                };
+                container_parts::Table::Files(files.into_iter().map(file).collect())
+            }
+        })
+    }
+
+    fn decode(
+        name: String,
+        about: String,
+        stored: Vec<u8>,
+    ) -> Result<container_parts::Decoded, String> {
+        textures(&name)?;
+        let (bytes, told) = mem::decode(&about, &stored)?;
+        Ok(container_parts::Decoded { bytes, told })
+    }
+
+    fn finish(
+        name: String,
+        parts: Vec<Vec<container_parts::Written>>,
+    ) -> Result<Vec<container_parts::Made>, String> {
+        textures(&name)?;
+        let told = |part: container_parts::Written| (part.length, part.told);
+        let parts = parts.into_iter();
+        let parts: Vec<Vec<_>> = parts
+            .map(|parts| parts.into_iter().map(told).collect())
+            .collect();
+        let made = mem::finish(&parts)?.into_iter();
+        Ok(made
+            .map(|(path, bytes)| container_parts::Made { path, bytes })
+            .collect())
+    }
+}
+
+fn textures(name: &str) -> Result<(), String> {
+    log_panics();
+    match name {
+        "mem" => Ok(()),
+        _ => Err(format!("no container named {name}")),
     }
 }
 

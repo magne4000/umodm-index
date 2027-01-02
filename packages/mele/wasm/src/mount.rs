@@ -4,9 +4,10 @@
 //! https://www.me3tweaks.com/blog/modding/dlc-modding-for-mass-effect-1-legendary-edition
 
 use crate::ini::Ini;
+use crate::merge::package;
 
 /// One of the edition's three games.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Game {
     Le1,
     Le2,
@@ -20,6 +21,15 @@ impl Game {
             Self::Le1 => "Game/ME1",
             Self::Le2 => "Game/ME2",
             Self::Le3 => "Game/ME3",
+        }
+    }
+
+    /// The game its packages are of.
+    pub fn of_package(self) -> package::Game {
+        match self {
+            Self::Le1 => package::Game::Le1,
+            Self::Le2 => package::Game::Le2,
+            Self::Le3 => package::Game::Le3,
         }
     }
 

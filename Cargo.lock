@@ -872,6 +872,7 @@ version = "0.0.0"
 dependencies = [
  "lzma-rust2",
  "md5",
+ "miniz_oxide",
  "oozextract",
  "roxmltree",
  "serde",

@@ -1,7 +1,15 @@
 id = "mele"
-version = "1.9.0"
-api = "2.8"
+version = "1.10.0"
+api = "2.9"
 games = ["mele"]
+
+# Textures for Mass Effect Modder: what it writes into the game's packages, umodm makes
+# into what LE Texture Override reads, as the mod is added.
+[[provides]]
+kind = "container"
+name = "mem"
+opens = ["*.mem"]
+inside = true
 
 # A mod made for ME3Tweaks Mod Manager, by its moddesc.ini: DLC folders, files
 # of the game itself, merge files, and the alternates the player picks or
@@ -14,6 +22,7 @@ name = "moddesc"
 reads = [
   "moddesc.ini", "*/moddesc.ini", "**/moddesc.ini", "**/Mount.dlc", "**/AutoLoad.ini",
   "**/*.pmu", "**/*.sqm", "**/*.emm", "**/*.m3cd", "**/*.m3da", "**/*.m3to",
+  "**/*.mem/textures.json",
 ]
 
 # Applies those merges as Mod Manager does, to one of the game's files at a time.
@@ -30,6 +39,7 @@ opens = ["*.biq2"]
 reads = [
   "moddesc.ini", "*/moddesc.ini", "**/moddesc.ini", "**/Mount.dlc", "**/AutoLoad.ini",
   "**/*.pmu", "**/*.sqm", "**/*.emm", "**/*.m3cd", "**/*.m3da",
+  "**/*.mem/textures.json",
 ]
 
 # Which plug-ins of a game its loader started, by the loader's log.
@@ -44,7 +54,7 @@ sees = ["**/Binaries/Win64/ASI/*.asi"]
 kind = "loaded"
 name = "autoload_enabler"
 title = "LE1 Autoload Enabler"
-sees = ["**/ME1/BioGame/DLC/*/AutoLoad.ini"]
+sees = ["**/ME1/BioGame/DLC/*/AutoLoad.ini", "**/ME1/BioGame/DLC/*/CookedPCConsole/*.tfc"]
 
 # Whose textures the two others took. They say nothing of a folder without any.
 [[provides]]

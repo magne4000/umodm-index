@@ -36,12 +36,13 @@ effect = [
   { seq = 20, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_UPD_Patch02/PCConsoleTOC.bin", op = "rewritten", expr = "" },
   { seq = 21, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/PCConsoleTOC.bin", op = "rewritten", expr = "" },
   { seq = 22, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_MOD_M3_MERGE/PCConsoleTOC.bin", op = "rewritten", expr = "" },
-  { seq = 23, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_MOD_EGM/PCConsoleTOC.bin", op = "rewritten", expr = "" },
-  { seq = 24, kind = "merge_package", src = "galaxy", target = "game:Game/ME3/Binaries/EGMSettings.ini", records = ["29333 int 5"], members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"] },
-  { seq = 25, kind = "merge_package", src = "galaxy", target = "game:Game/ME3/Binaries/EGMSettings.ini", records = ["29338 bool 0"], members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"] },
-  { seq = 26, kind = "merge_package", src = "galaxy", target = "game:Game/ME3/Binaries/EGMSettingsVersion.ini", records = ["29333 int 5"], members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"] },
-  { seq = 27, kind = "merge_package", src = "galaxy", target = "game:Game/ME3/Binaries/EGMSettingsVersion.ini", records = ["29338 bool 0"], members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"] },
-  { seq = 28, kind = "write_order", plane = "le3_dlc", carrier = "metadata:Game/ME3/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority", write = false, entries = ["DLC_MOD_EGM"] },
+  { seq = 23, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 24, kind = "set_setting", hook = "le3_autotoc", target = "game:Game/ME3/BioGame/DLC/DLC_MOD_EGM/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { seq = 25, kind = "merge_package", src = "galaxy", target = "game:Game/ME3/Binaries/EGMSettings.ini", records = ["29333 int 5"], members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"] },
+  { seq = 26, kind = "merge_package", src = "galaxy", target = "game:Game/ME3/Binaries/EGMSettings.ini", records = ["29338 bool 0"], members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"] },
+  { seq = 27, kind = "merge_package", src = "galaxy", target = "game:Game/ME3/Binaries/EGMSettingsVersion.ini", records = ["29333 int 5"], members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"] },
+  { seq = 28, kind = "merge_package", src = "galaxy", target = "game:Game/ME3/Binaries/EGMSettingsVersion.ini", records = ["29338 bool 0"], members = ["DLC_MOD_EGM/CookedPCConsole/Mount.dlc"] },
+  { seq = 29, kind = "write_order", plane = "le3_dlc", carrier = "metadata:Game/ME3/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority", write = false, entries = ["DLC_MOD_EGM"] },
 ]
 
 [[expect.file]]

@@ -182,17 +182,17 @@ pub fn read(file: &str, bytes: &[u8]) -> Result<List, String> {
             )),
         }
     }
-    if !group.texturemodfiles.is_empty() {
-        let names = group.texturemodfiles.iter().filter_map(|own| {
-            let path = own["path"].as_str()?.replace('\\', "/");
-            Some(file_name(&path).to_owned())
+    // The list does not say where they come from.
+    for own in &group.texturemodfiles {
+        let Some(path) = own["path"].as_str() else {
+            continue;
+        };
+        mods.push(Entry {
+            name: file_name(&path.replace('\\', "/")).to_owned(),
+            from: None,
+            at: None,
+            own: None,
         });
-        let names: Vec<String> = names.collect();
-        left.push(format!(
-            "textures for Mass Effect Modder (.mem), which umodm cannot install. If their pages \
-             also have M3TO files, add those: {}",
-            names.join(", ")
-        ));
     }
     let name = match group.queuename.trim() {
         "" => file
@@ -346,8 +346,7 @@ mod tests {
             "texturemodfiles": [{"hash": "1", "path": "LE3\\Hands.mem"}, {"path": "Eyes.mem"}]"#;
         let list = list(mods, more);
         assert_eq!(list.name, "LE3 mods");
-        let mods: Vec<_> = list
-            .mods
+        let mods: Vec<_> = list.mods[..4]
             .iter()
             .map(|own| (&*own.name, own.from.as_deref()))
             .collect();
@@ -378,7 +377,9 @@ mod tests {
             Some("Game/ME3/Binaries/Win64/ASI/LE3PNGScreenshots-v2.0.asi")
         );
         assert!(list.left[0].contains("number 999"));
-        assert!(list.left[1].ends_with("Hands.mem, Eyes.mem"));
+        let textures = list.mods[4..].iter().map(|own| (&*own.name, &own.from));
+        let textures: Vec<_> = textures.collect();
+        assert_eq!(textures, [("Hands.mem", &None), ("Eyes.mem", &None)]);
         assert!(
             read("a.biq2", br#"{"game": "ME3"}"#)
                 .unwrap_err()

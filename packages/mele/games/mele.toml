@@ -89,13 +89,6 @@ name = "Trilogy Save Editor"
 provides = ["nexus/20", "github/KarlitosVII/trilogy-save-editor"]
 left = "edit your save with Trilogy Save Editor, as the mod's page explains"
 
-# Textures for Mass Effect Modder, which writes them into the game's own
-# packages, after every other mod. A mod of loose textures comes as a DLC folder.
-# https://github.com/MassEffectModder/MassEffectModderLegendary
-[[layout]]
-find = ["*.mem"]
-refused = "it is a texture package (.mem) for Mass Effect Modder, which umodm cannot install. If its page also has an M3TO file, add that one instead"
-
 # The first game lost its DLC system: ME3Tweaks' plugins mount these folders by
 # the ModMount of their AutoLoad.ini.
 # https://www.me3tweaks.com/blog/modding/dlc-modding-for-mass-effect-1-legendary-edition
@@ -113,6 +106,19 @@ transform_inputs = ["game:Game/ME1/BioGame/DLC/*/CookedPCConsole/*.m3to"]
 [plane.order]
 carrier = "metadata:Game/ME1/BioGame/DLC/DLC_*/AutoLoad.ini#MountPriority"
 semantics = "mount_priority_ascending"
+
+# The folder umodm makes for the textures of .mem files. Mass Effect Modder writes those
+# into every package that has one, by the number of its image. The loader puts them in the
+# place of the same textures by their paths, as the game runs: no package changes. It takes a
+# texture from the folder mounted last, which this one is: of two mods with one texture, the
+# player's order says which is used, and its list leaves out those a later mod has in a DLC
+# folder of its own (.m3to, .btp).
+[[plane]]
+id = "le1_textures"
+root = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES"
+transform = "mele/merge"
+record_collision = "override"
+shared = {}
 
 # What a merge points at lies in the packages the game always has loaded, in
 # this order. The merge files themselves, and the files of texts, lie where no game
@@ -144,6 +150,13 @@ transform_inputs = ["game:Game/ME2/BioGame/DLC/*/CookedPCConsole/*.m3to"]
 [plane.order]
 carrier = "metadata:Game/ME2/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority"
 semantics = "mount_priority_ascending"
+
+[[plane]]
+id = "le2_textures"
+root = "game:Game/ME2/BioGame/DLC/DLC_MOD_UMODM_TEXTURES"
+transform = "mele/merge"
+record_collision = "override"
+shared = {}
 
 # The folder Mod Manager makes for the squad's outfits and the messages of the
 # private terminal: its files come from every mod's (.sqm, .emm) together, and
@@ -200,6 +213,13 @@ transform_inputs = ["game:Game/ME3/BioGame/DLC/*/CookedPCConsole/*.m3to"]
 [plane.order]
 carrier = "metadata:Game/ME3/BioGame/DLC/DLC_*/CookedPCConsole/Mount.dlc#MountPriority"
 semantics = "mount_priority_ascending"
+
+[[plane]]
+id = "le3_textures"
+root = "game:Game/ME3/BioGame/DLC/DLC_MOD_UMODM_TEXTURES"
+transform = "mele/merge"
+record_collision = "override"
+shared = {}
 
 [[plane]]
 id = "le3_merge"
@@ -396,6 +416,7 @@ settings = [
   { file = "Game/ME2/BioGame/DLC/DLC_UPD_Patch03/PCConsoleTOC.bin", op = "rewritten", expr = "" },
   { file = "Game/ME2/BioGame/PCConsoleTOC.bin", op = "rewritten", expr = "" },
   { file = "Game/ME2/BioGame/DLC/DLC_MOD_M3_MERGE/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { file = "Game/ME2/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/PCConsoleTOC.bin", op = "rewritten", expr = "" },
   { file = "Game/ME2/BioGame/DLC/{folder}/PCConsoleTOC.bin", op = "rewritten", expr = "", targets = { glob = "*/CookedPCConsole/Mount.dlc" } },
 ]
 
@@ -428,6 +449,7 @@ settings = [
   { file = "Game/ME3/BioGame/DLC/DLC_UPD_Patch02/PCConsoleTOC.bin", op = "rewritten", expr = "" },
   { file = "Game/ME3/BioGame/PCConsoleTOC.bin", op = "rewritten", expr = "" },
   { file = "Game/ME3/BioGame/DLC/DLC_MOD_M3_MERGE/PCConsoleTOC.bin", op = "rewritten", expr = "" },
+  { file = "Game/ME3/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/PCConsoleTOC.bin", op = "rewritten", expr = "" },
   { file = "Game/ME3/BioGame/DLC/{folder}/PCConsoleTOC.bin", op = "rewritten", expr = "", targets = { glob = "*/CookedPCConsole/Mount.dlc" } },
 ]
 
