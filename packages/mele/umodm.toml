@@ -22,7 +22,7 @@ name = "moddesc"
 reads = [
   "moddesc.ini", "*/moddesc.ini", "**/moddesc.ini", "**/Mount.dlc", "**/AutoLoad.ini",
   "**/*.pmu", "**/*.sqm", "**/*.emm", "**/*.m3cd", "**/*.m3da", "**/*.m3to",
-  "**/*.mem/textures.json",
+  "*.mem/textures.json", "**/*.mem/textures.json",
 ]
 
 # Applies those merges as Mod Manager does, to one of the game's files at a time.
@@ -39,7 +39,7 @@ opens = ["*.biq2"]
 reads = [
   "moddesc.ini", "*/moddesc.ini", "**/moddesc.ini", "**/Mount.dlc", "**/AutoLoad.ini",
   "**/*.pmu", "**/*.sqm", "**/*.emm", "**/*.m3cd", "**/*.m3da",
-  "**/*.mem/textures.json",
+  "*.mem/textures.json", "**/*.mem/textures.json",
 ]
 
 # Which plug-ins of a game its loader started, by the loader's log.

@@ -1,0 +1,47 @@
+schema = 1
+
+# A .mem that is the whole mod, as a player adds it.
+[[mod]]
+contract = "mele/moddesc"
+id = "madeup"
+name = "madeup"
+notes = [
+    "not installed from madeup.mem, as umodm cannot replace films in the game's files: Advert",
+    "not installed from madeup.mem, as the game has no such texture: 0x12345678",
+]
+
+[[mod.files]]
+file = "madeup.mem/0.tfc"
+to = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/CookedPCConsole/Textures_DLC_MOD_UMODM_TEXTURES_TDA6F5FCDN0.tfc"
+
+[[mod.files]]
+file = "madeup.mem/textures.json"
+to = "game:Game/ME1/MergeMods/Textures_DLC_MOD_UMODM_TEXTURES_TDA6F5FCDN0/textures.json"
+
+[[mod.files]]
+file = "madeup.mem/images.bin"
+to = "game:Game/ME1/MergeMods/Textures_DLC_MOD_UMODM_TEXTURES_TDA6F5FCDN0/images.bin"
+
+[[mod.merge]]
+always = true
+members = [
+    "madeup.mem/textures.json",
+    "madeup.mem/images.bin",
+]
+records = [
+    "BIOG_HMM_HED_PROMorph.Eye.EYE_Diff",
+    "BIOG_Humanoid_MASTER_MTR_R.Eye.HMM_EYE_MASTER_Diffuse",
+]
+target = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/CombinedTextureOverrides.btp"
+
+[mod.merge.order]
+plane = "le1_textures"
+
+[[mod.merge]]
+always = true
+members = ["madeup.mem/textures.json"]
+records = ["Textures_DLC_MOD_UMODM_TEXTURES_TDA6F5FCDN0"]
+target = "game:Game/ME1/BioGame/DLC/DLC_MOD_UMODM_TEXTURES/AutoLoad.ini"
+
+[mod.merge.order]
+plane = "le1_textures"
